@@ -21,15 +21,16 @@ function FamilyViewModal({ student, data, onClose, hideContacts = false, showMes
   const terms = settings.terms || DEFAULT_SETTINGS.terms;
 
   const attendanceSummary = useMemo(
-    () => attendanceCountsForRange(data.attendance, student.id),
+    () => attendanceCountsForRange(data.attendance, student.id, (data.settings || DEFAULT_SETTINGS).academicYear?.startDate),
     [data.attendance, student.id]
   );
 
   const termSummaries = useMemo(
     () => terms
-      .filter((term) => term.startDate && term.endDate)
+      // Only terms that have started (Myri, 29 Nov 2026: Term 2 and 3 showed 0 · 0 · 0).
+      .filter((term) => term.startDate && term.endDate && term.startDate <= today)
       .map((term) => ({ ...term, counts: attendanceCountsForRange(data.attendance, student.id, term.startDate, term.endDate) })),
-    [data.attendance, student.id, terms]
+    [data.attendance, student.id, terms, today]
   );
 
   const portfolioEntries = [...data.portfolio]
@@ -248,16 +249,17 @@ function ParentStudentView({ data, persist, profile }) {
   const terms = settings.terms || DEFAULT_SETTINGS.terms;
 
   const attendanceSummary = useMemo(
-    () => (activeStudent ? attendanceCountsForRange(data.attendance, activeStudent.id) : { present: 0, absent: 0, late: 0 }),
-    [data.attendance, activeStudent]
+    () => (activeStudent ? attendanceCountsForRange(data.attendance, activeStudent.id, settings.academicYear?.startDate) : { present: 0, absent: 0, late: 0 }),
+    [data.attendance, activeStudent, settings]
   );
 
   const termSummaries = useMemo(() => {
     if (!activeStudent) return [];
     return terms
-      .filter((term) => term.startDate && term.endDate)
+      // Only terms that have started (Myri, 29 Nov 2026: Term 2 and 3 showed 0 · 0 · 0).
+      .filter((term) => term.startDate && term.endDate && term.startDate <= today)
       .map((term) => ({ ...term, counts: attendanceCountsForRange(data.attendance, activeStudent.id, term.startDate, term.endDate) }));
-  }, [data.attendance, activeStudent, terms]);
+  }, [data.attendance, activeStudent, terms, today]);
 
   const billingHistory = activeStudent
     ? [...(data.billing || [])].filter((b) => b.studentId === activeStudent.id).sort((a, b) => b.date.localeCompare(a.date))
