@@ -69,7 +69,7 @@ function usePhotoUrls(paths) {
 
 // Fills what the teacher has not written yet from the Gradebook: specialist
 // comments (written appreciations) and the homeroom term note.
-export function earlyYearsDefaults(grade, prev, subjectComment, homeroomNote) {
+export function earlyYearsDefaults(grade, prev, subjectComment, homeroomNote, subjectLevel = () => null) {
   const ey = JSON.parse(JSON.stringify(prev || {}));
   ey.areas = ey.areas || {};
   ey.enrich = ey.enrich || {};
@@ -77,6 +77,9 @@ export function earlyYearsDefaults(grade, prev, subjectComment, homeroomNote) {
     const cur = ey.enrich[e.id] || {};
     const fromGb = (subjectComment(e.subject) || "").trim();
     if (!cur.text && fromGb) ey.enrich[e.id] = { ...cur, text: fromGb };
+    // Specialists give one level per term on their page (1 Dec 2026); it always wins on refresh.
+    const lv = subjectLevel(e.subject);
+    if (lv) ey.enrich[e.id] = { ...(ey.enrich[e.id] || {}), level: lv };
   });
   if (!ey.note && homeroomNote) ey.note = homeroomNote;
   return ey;
@@ -303,7 +306,7 @@ export function EarlyYearsDocument({ report, lang, logoUrl }) {
                     <Photos list={x.photos} urls={urls} single />
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
                       <span style={{ fontFamily: serif, fontSize: 16, fontWeight: 500 }}>{L(e)}</span>
-                      {x.teacher && <span style={{ fontSize: 11, color: "#5A4447" }}>{x.teacher}</span>}
+                      {x.level ? <LevelMark level={x.level} lang={lang} /> : x.teacher && <span style={{ fontSize: 11, color: "#5A4447" }}>{x.teacher}</span>}
                     </div>
                     {(x.text || "").trim() && <p className="bs-ey-text" style={{ fontSize: 12.5 }}>{x.text}</p>}
                   </div>

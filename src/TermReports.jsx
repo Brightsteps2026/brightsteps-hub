@@ -243,7 +243,8 @@ function buildContent(stu, grade, term, srcAll, data, keep, leavingOpt) {
         kind: "early-years",
         ey: earlyYearsDefaults(grade, keep?.ey,
           (subject) => src.comments.find((c) => c.student_id === stu.id && c.subject === subject)?.comment || "",
-          homeroomNote)
+          homeroomNote,
+          (subject) => { const r = src.comments.find((c) => c.student_id === stu.id && c.subject === subject); return r?.term_status || r?.term_level || null; })
       }
     : {};
   return {

@@ -198,10 +198,10 @@ export default function SchoolGradebook({ profile, data, persist }) {
   // Youngest classes first.
   // Specialists (1 Dec 2026, Myri): no assessments this year. They observe the
   // children and give one result per child per term for the report card.
-  const mySpecialGrades = [...myEarly, ...myUpper];
+  // 1 Dec 2026 (Myri): levels only, nothing to write, one page for every class.
+  const mySpecialGrades = [...myEY, ...myEarly, ...myUpper];
   const sections = onlySubjects ? [
-    myEY.length > 0 && { id: "eyspecial", label: "Report card · Pre-N–KG" },
-    mySpecialGrades.length > 0 && { id: "specialterm", label: "Report card · Grade 1–7" }
+    mySpecialGrades.length > 0 && { id: "specialterm", label: "Report card levels" }
   ].filter(Boolean) : [
     myEY.length > 0 && { id: "ey", label: "Early years · Pre-N–KG" },
     myEarly.length > 0 && { id: "early", label: "Levels · Grade 1–2" },
@@ -276,7 +276,13 @@ function EYSpecialistComments({ grades, editGrades, subjects }) {
   );
 }
 
-// Specialists, Grade 1–7: one observed level per child for the term, plus an
+const EY_SCALE = [
+  { id: "beginning", short: "B", label: "Beginning", tone: TONES.warn },
+  { id: "growing", short: "G", label: "Growing", tone: TONES.info },
+  { id: "secure", short: "S", label: "Secure", tone: TONES.ok }
+];
+
+// Specialists, all grades: one observed level per child for the term, plus an
 // optional short comment. Saved in gb_subject_comments (term_level); the report
 // card uses it directly. Nothing to set up, no assessments (1 Dec 2026).
 function SpecialistTermResults({ grades, editGrades, subjects }) {
@@ -336,6 +342,9 @@ function SpecialistTermResults({ grades, editGrades, subjects }) {
   };
 
   const done = students.filter((s) => rows[s.id]?.term_level || rows[s.id]?.term_status).length;
+  // Pre-N to KG report cards use Beginning / Growing / Secure; Grade 1–7 use E / D / M / Ex.
+  const eyScale = EY_GRADES.includes(grade);
+  const scale = eyScale ? EY_SCALE : LEVELS;
 
   return (
     <div style={card}>
@@ -351,8 +360,9 @@ function SpecialistTermResults({ grades, editGrades, subjects }) {
         {!loading && !error && <span style={{ fontSize: 13, color: done === students.length && students.length ? COLORS.ok : COLORS.muted }}>{done} of {students.length} done</span>}
       </div>
       <p style={{ margin: "0 0 12px", fontSize: 13, color: COLORS.muted }}>
-        From what you have observed this term, tap one level for each child. A short comment is optional. Everything saves straight away and goes on the report card.
-        {" "}E = Emerging · D = Developing · M = Meeting · Ex = Exceeding.
+        Tap one level for each child, from what you have observed this term. It saves straight away and goes on the report card.
+        {" "}{eyScale ? "B = Beginning · G = Growing · S = Secure." : "E = Emerging · D = Developing · M = Meeting · Ex = Exceeding."}
+        {" "}NYA = joined too recently · IE = missed too much this term.
       </p>
       {msg && <p style={{ margin: "0 0 10px", fontSize: 13, color: COLORS.bad }}>{msg}</p>}
       {loading ? <p style={{ margin: 0, fontSize: 14, color: COLORS.muted }}>Loading…</p>
@@ -361,13 +371,12 @@ function SpecialistTermResults({ grades, editGrades, subjects }) {
         : students.map((s) => {
           const r = rows[s.id] || {};
           const chosen = r.term_status || r.term_level || null;
-          const value = s.id in drafts ? drafts[s.id] : r.comment || "";
           return (
             <div key={s.id} style={{ borderTop: `1px solid ${COLORS.line}`, padding: "10px 0" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                 <span style={{ fontSize: 14, fontWeight: 600 }}>{s.full_name}</span>
                 <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                  {[...LEVELS, ...NO_LEVELS].map((l) => {
+                  {[...scale, ...NO_LEVELS].map((l) => {
                     const on = chosen === l.id;
                     return (
                       <button key={l.id} type="button" title={l.label} disabled={!canEdit} onClick={() => pick(s.id, l.id)}
@@ -381,11 +390,6 @@ function SpecialistTermResults({ grades, editGrades, subjects }) {
                   })}
                 </span>
               </div>
-              {canEdit ? (
-                <input value={value} maxLength={300} placeholder="Optional comment, e.g. Keeps the beat well; next, singing in a small group."
-                  onChange={(e) => setDrafts((d) => ({ ...d, [s.id]: e.target.value }))} onBlur={() => saveComment(s.id)}
-                  style={{ ...input, marginTop: 8, fontSize: 14 }} />
-              ) : value ? <p style={{ margin: "6px 0 0", fontSize: 14 }}>{value}</p> : null}
             </div>
           );
         })}
