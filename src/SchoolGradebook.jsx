@@ -5,6 +5,7 @@ import { AssessmentTab } from "./screens/Assessment";
 import EarlyYearsAssessment from "./EarlyYearsAssessment";
 import { TermReportsStaff } from "./TermReports";
 import { EY_GRADES, eyEnrichment } from "./data/earlyYears";
+import { TermStandardsSection, useAssessmentStandards, StandardsChecklist } from "./TermStandards";
 
 // Staff screen, English only.
 // Gradebook backed by the gb_* tables (see gradebook-setup.sql and
@@ -205,6 +206,7 @@ export default function SchoolGradebook({ profile, data, persist }) {
     myEY.length > 0 && { id: "ey", label: "Early years · Pre-N–KG" },
     myEarly.length > 0 && { id: "early", label: "Levels · Grade 1–2" },
     myUpper.length > 0 && { id: "academic", label: "Gradebook · Grade 3–7" },
+    myAll.length > 0 && { id: "standards", label: "Standards" },
     myAll.length > 0 && { id: "skills", label: "ATL · SEL · Life skills" },
     myAll.length > 0 && { id: "reports", label: "Report cards" },
     hasNotes && { id: "notes", label: "Student notes" }
@@ -232,6 +234,7 @@ export default function SchoolGradebook({ profile, data, persist }) {
         <SpecialistTermResults grades={mySpecialGrades} editGrades={editGrades} subjects={onlySubjects} />
       )}
       {section === "eyspecial" && onlySubjects && myEY.length > 0 && <EYSpecialistComments grades={myEY} editGrades={editGrades} subjects={onlySubjects} />}
+      {!onlySubjects && section === "standards" && myAll.length > 0 && <TermStandardsSection grades={myAll} editGrades={editGrades} />}
       {!onlySubjects && section === "skills" && myAll.length > 0 && <SkillsGradebook grades={myAll} editGrades={editGrades} />}
       {!onlySubjects && section === "notes" && hasNotes && (
         <div style={{ margin: "0 -16px" }}>
@@ -423,6 +426,8 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
   const [justAdded, setJustAdded] = useState(null);
 
   const canEdit = editGrades.includes(grade);
+  // Standards this assessment checks (ELA, Math, French; 1 Dec 2026).
+  const stdPick = useAssessmentStandards({ grade, subject, term, assessmentId: editingId, open: formOpen && !onlySubjects });
 
   // Student counts for the class buttons.
   useEffect(() => {
@@ -658,6 +663,10 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
     const { data: savedRow, error: err } = editingId
       ? await supabase.from("gb_assessments").update(row).eq("id", editingId).select("id").maybeSingle()
       : await supabase.from("gb_assessments").insert({ ...row, grade, subject, term, school_year: SCHOOL_YEAR }).select("id").single();
+    if (!err && savedRow?.id && stdPick.options.length) {
+      const stdErr = await stdPick.save(savedRow.id);
+      if (stdErr) { setSaving(false); setStatus(`Saved, but the standards were not: ${stdErr.message}`); load(); return; }
+    }
     setSaving(false);
     if (err) { setStatus(`Not saved: ${err.message}`); return; }
     setFormOpen(false);
@@ -906,6 +915,8 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
               <input style={input} type="date" value={form.assessed_on} onChange={(e) => setForm({ ...form, assessed_on: e.target.value })} />
             </div>
           </div>
+
+          <StandardsChecklist options={stdPick.options} chosen={stdPick.chosen} setChosen={stdPick.setChosen} />
 
           {canShare ? (
             <label style={{ display: "flex", gap: 12, alignItems: "flex-start", marginTop: 14, padding: 14, borderRadius: 12, background: COLORS.tint, cursor: "pointer" }}>

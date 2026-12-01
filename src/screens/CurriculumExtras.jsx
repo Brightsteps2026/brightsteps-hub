@@ -109,7 +109,7 @@ export function CurriculumStandards({ grade, subject }) {
     if (!show) return;
     let live = true;
     setRows(null); setFailed(false); setOpen(null); setQ("");
-    supabase.from("gb_standards").select("id, code, subject, grade, description, sort").eq("grade", grade).order("sort").order("code")
+    supabase.from("gb_standards").select("id, code, subject, grade, description, i_can, term, sort").eq("grade", grade).order("sort").order("code")
       .then(({ data, error }) => {
         if (!live) return;
         if (error) { console.error(error); setFailed(true); setRows([]); } else setRows(data || []);
@@ -127,7 +127,7 @@ export function CurriculumStandards({ grade, subject }) {
       {rows && !failed && subjects.map((s) => {
         const list = rows.filter((r) => r.subject === s);
         const isOpen = open === s || !!subject;
-        const shown = needle ? list.filter((r) => `${r.code || ""} ${r.description}`.toLowerCase().includes(needle)) : list;
+        const shown = needle ? list.filter((r) => `${r.code || ""} ${r.description} ${r.i_can || ""}`.toLowerCase().includes(needle)) : list;
         return (
           <div key={s} style={{ borderTop: "1px solid #F0E8E2", padding: "8px 0" }}>
             <div className="bsf-row-head" style={{ justifyContent: "space-between" }}>
@@ -145,7 +145,7 @@ export function CurriculumStandards({ grade, subject }) {
                   {shown.length === 0 && <p className="bsf-muted">No standards match.</p>}
                   {shown.map((r) => (
                     <p key={r.id} style={{ margin: 0, padding: "6px 0", borderBottom: "1px solid #F6F0EC", fontSize: 13 }}>
-                      <strong>{r.code}</strong> {r.description}
+                      <strong>{r.code}</strong> {r.i_can || r.description}{r.term ? <span style={{ color: "#6B7578", fontSize: 12 }}> · Term {r.term}</span> : null}
                     </p>
                   ))}
                 </div>
