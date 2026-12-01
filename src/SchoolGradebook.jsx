@@ -195,10 +195,12 @@ export default function SchoolGradebook({ profile, data, persist }) {
   const onlySubjects = !isAdmin && Array.isArray(profile?.subjects) && profile.subjects.length > 0 ? profile.subjects : null;
 
   // Youngest classes first.
+  // Specialists (1 Dec 2026, Myri): no assessments this year. They observe the
+  // children and give one result per child per term for the report card.
+  const mySpecialGrades = [...myEarly, ...myUpper];
   const sections = onlySubjects ? [
-    myEY.length > 0 && { id: "eyspecial", label: "Comments · Pre-N–KG" },
-    myEarly.length > 0 && { id: "early", label: "Levels · Grade 1–2" },
-    myUpper.length > 0 && { id: "academic", label: "Gradebook · Grade 3–7" }
+    myEY.length > 0 && { id: "eyspecial", label: "Report card · Pre-N–KG" },
+    mySpecialGrades.length > 0 && { id: "specialterm", label: "Report card · Grade 1–7" }
   ].filter(Boolean) : [
     myEY.length > 0 && { id: "ey", label: "Early years · Pre-N–KG" },
     myEarly.length > 0 && { id: "early", label: "Levels · Grade 1–2" },
@@ -226,6 +228,9 @@ export default function SchoolGradebook({ profile, data, persist }) {
       {!onlySubjects && section === "reports" && myAll.length > 0 && <TermReportsStaff profile={profile} data={data} />}
       {section === "academic" && myUpper.length > 0 && <ClassGradebook key="academic" grades={myUpper} editGrades={editGrades} early={false} onlySubjects={onlySubjects} />}
       {section === "early" && myEarly.length > 0 && <ClassGradebook key="early" grades={myEarly} editGrades={editGrades} early onlySubjects={onlySubjects} />}
+      {section === "specialterm" && onlySubjects && mySpecialGrades.length > 0 && (
+        <SpecialistTermResults grades={mySpecialGrades} editGrades={editGrades} subjects={onlySubjects} />
+      )}
       {section === "eyspecial" && onlySubjects && myEY.length > 0 && <EYSpecialistComments grades={myEY} editGrades={editGrades} subjects={onlySubjects} />}
       {!onlySubjects && section === "skills" && myAll.length > 0 && <SkillsGradebook grades={myAll} editGrades={editGrades} />}
       {!onlySubjects && section === "notes" && hasNotes && (
@@ -264,6 +269,123 @@ function EYSpecialistComments({ grades, editGrades, subjects }) {
           <SubjectComments key={`${grade}:${subject}:${term}`} grade={grade} subject={subject} term={term} canEdit={editGrades.includes(grade)} />
         </>
       ) : <p style={{ margin: 0, color: COLORS.muted }}>Your subject is not part of this class's report card.</p>}
+    </div>
+  );
+}
+
+// Specialists, Grade 1–7: one observed level per child for the term, plus an
+// optional short comment. Saved in gb_subject_comments (term_level); the report
+// card uses it directly. Nothing to set up, no assessments (1 Dec 2026).
+function SpecialistTermResults({ grades, editGrades, subjects }) {
+  const [grade, setGrade] = useState(grades[0]);
+  const [subject, setSubject] = useState(subjects[0]);
+  const [term, setTerm] = useState(1);
+  const [students, setStudents] = useState([]);
+  const [rows, setRows] = useState({});
+  const [drafts, setDrafts] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [msg, setMsg] = useState("");
+  const canEdit = editGrades.includes(grade);
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      setLoading(true); setError(""); setMsg(""); setDrafts({});
+      const st = await supabase.from("students").select("id, full_name").is("withdrawn_on", null).eq("grade", grade).order("full_name");
+      if (st.error) { if (alive) { setError(st.error.message); setLoading(false); } return; }
+      const ids = (st.data || []).map((x) => x.id);
+      const map = {};
+      if (ids.length) {
+        const cm = await supabase.from("gb_subject_comments").select("student_id, comment, term_status, term_level")
+          .in("student_id", ids).eq("subject", subject).eq("term", term).eq("school_year", SCHOOL_YEAR);
+        if (cm.error) { if (alive) { setError(cm.error.message); setLoading(false); } return; }
+        (cm.data || []).forEach((r) => { map[r.student_id] = r; });
+      }
+      if (alive) { setStudents(st.data || []); setRows(map); setLoading(false); }
+    })();
+    return () => { alive = false; };
+  }, [grade, subject, term]);
+
+  async function save(studentId, patch) {
+    const { error: err } = await supabase.from("gb_subject_comments").upsert(
+      { student_id: studentId, school_year: SCHOOL_YEAR, term, subject, ...patch },
+      { onConflict: "student_id,school_year,term,subject" }
+    );
+    if (err) { setMsg(`Not saved: ${err.message}`); return false; }
+    setRows((m) => ({ ...m, [studentId]: { ...(m[studentId] || {}), ...patch } }));
+    setMsg("");
+    return true;
+  }
+
+  // Picking a level clears NYA/IE, and the other way round. Tapping the chosen level again clears it.
+  const pick = (studentId, id) => {
+    const r = rows[studentId] || {};
+    if (id === "nya" || id === "ie") return save(studentId, r.term_status === id ? { term_status: null } : { term_status: id, term_level: null });
+    return save(studentId, r.term_level === id ? { term_level: null } : { term_level: id, term_status: null });
+  };
+
+  const saveComment = async (studentId) => {
+    if (!(studentId in drafts)) return;
+    const text = drafts[studentId].trim();
+    if (text !== (rows[studentId]?.comment || "")) await save(studentId, { comment: text || null });
+    setDrafts((d) => { const n = { ...d }; delete n[studentId]; return n; });
+  };
+
+  const done = students.filter((s) => rows[s.id]?.term_level || rows[s.id]?.term_status).length;
+
+  return (
+    <div style={card}>
+      <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginBottom: 10 }}>
+        {grades.map((g) => <button key={g} onClick={() => setGrade(g)} style={grade === g ? chipOn : chip}>{g}</button>)}
+      </div>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 }}>
+        {[1, 2, 3].map((t) => <button key={t} onClick={() => setTerm(t)} style={term === t ? chipOn : chip}>Term {t}</button>)}
+        {subjects.length > 1 && subjects.map((sj) => <button key={sj} onClick={() => setSubject(sj)} style={subject === sj ? chipOn : chip}>{sj}</button>)}
+      </div>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10, flexWrap: "wrap", marginBottom: 4 }}>
+        <p style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>{grade} · {subject} · Term {term}</p>
+        {!loading && !error && <span style={{ fontSize: 13, color: done === students.length && students.length ? COLORS.ok : COLORS.muted }}>{done} of {students.length} done</span>}
+      </div>
+      <p style={{ margin: "0 0 12px", fontSize: 13, color: COLORS.muted }}>
+        From what you have observed this term, tap one level for each child. A short comment is optional. Everything saves straight away and goes on the report card.
+        {" "}E = Emerging · D = Developing · M = Meeting · Ex = Exceeding.
+      </p>
+      {msg && <p style={{ margin: "0 0 10px", fontSize: 13, color: COLORS.bad }}>{msg}</p>}
+      {loading ? <p style={{ margin: 0, fontSize: 14, color: COLORS.muted }}>Loading…</p>
+        : error ? <p style={{ margin: 0, fontSize: 14, color: COLORS.bad }}>Could not load: {error}</p>
+        : students.length === 0 ? <p style={{ margin: 0, fontSize: 14, color: COLORS.muted }}>No students in {grade}.</p>
+        : students.map((s) => {
+          const r = rows[s.id] || {};
+          const chosen = r.term_status || r.term_level || null;
+          const value = s.id in drafts ? drafts[s.id] : r.comment || "";
+          return (
+            <div key={s.id} style={{ borderTop: `1px solid ${COLORS.line}`, padding: "10px 0" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                <span style={{ fontSize: 14, fontWeight: 600 }}>{s.full_name}</span>
+                <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  {[...LEVELS, ...NO_LEVELS].map((l) => {
+                    const on = chosen === l.id;
+                    return (
+                      <button key={l.id} type="button" title={l.label} disabled={!canEdit} onClick={() => pick(s.id, l.id)}
+                        style={{ minWidth: 40, minHeight: 36, padding: "4px 8px", borderRadius: 8, fontFamily: "inherit", fontSize: 13, fontWeight: 700,
+                          cursor: canEdit ? "pointer" : "default",
+                          border: `1.5px solid ${on ? l.tone.fg : COLORS.line}`,
+                          background: on ? l.tone.bg : "#fff", color: on ? l.tone.fg : COLORS.muted }}>
+                        {l.short}
+                      </button>
+                    );
+                  })}
+                </span>
+              </div>
+              {canEdit ? (
+                <input value={value} maxLength={300} placeholder="Optional comment, e.g. Keeps the beat well; next, singing in a small group."
+                  onChange={(e) => setDrafts((d) => ({ ...d, [s.id]: e.target.value }))} onBlur={() => saveComment(s.id)}
+                  style={{ ...input, marginTop: 8, fontSize: 14 }} />
+              ) : value ? <p style={{ margin: "6px 0 0", fontSize: 14 }}>{value}</p> : null}
+            </div>
+          );
+        })}
     </div>
   );
 }

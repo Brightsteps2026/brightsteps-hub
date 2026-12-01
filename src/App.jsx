@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { LayoutDashboard, Users, BookOpen, ClipboardList, Megaphone, CheckSquare, ClipboardCheck, Settings as SettingsIcon, Calendar as CalendarIcon, UserCheck, Menu as MenuIcon, UserPlus, FileText, FileCheck, Percent, Briefcase, FolderOpen, Award, LogOut, Utensils, Bus, Banknote, NotebookPen, Clock3, Target, Baby, Handshake, MessageSquare } from "lucide-react";
+import { LayoutDashboard, Users, BookOpen, ClipboardList, Megaphone, CheckSquare, ClipboardCheck, Settings as SettingsIcon, Calendar as CalendarIcon, UserCheck, Menu as MenuIcon, UserPlus, FileText, FileCheck, Percent, Briefcase, FolderOpen, Award, LogOut, Utensils, Bus, Banknote, NotebookPen, Clock3, Target, Baby, Handshake, MessageSquare, ScrollText } from "lucide-react";
 import { useAuth } from "./LoginGate";
 import { LanguageProvider, useLanguage } from "./lib/i18n";
 import CanteenTab from "./CanteenTab";
@@ -14,6 +14,7 @@ import MeetingsTab, { meetingGrades } from "./Meetings";
 import StaffCheckinTab, { CheckinIcon, CheckinBanner } from "./StaffCheckinTab";
 import SchoolGradebook from "./SchoolGradebook";
 import { FamilyGradesTab } from "./FamilyGrades";
+import { TermReportsStaff } from "./TermReports";
 import { GRADES, DEFAULT_SETTINGS, ACTIVITY_AREA_LABELS } from "./data/constants";
 import { useSchoolData } from "./data/useSchoolData";
 import { uid } from "./lib/format";
@@ -92,19 +93,20 @@ function BrightStepsHubInner() {
       };
   const myLinkedStudent = isStudent ? data.students.find((s) => (profile.student_ids || [])[0] === s.id) : null;
   const isUpperStudent = !!myLinkedStudent && GRADES.indexOf(myLinkedStudent.grade) >= GRADES.indexOf("Grade 3");
-  const PARENT_HIDDEN_TABS = ["daily", "conferences", "standards", "weekly", "checkin", "leave", "classes", "staff", "admissions", "behavior", "accreditation", "planning", "gradebook"]; // timetable shown to families from 24 Oct 2026 (Myri approved)
+  const PARENT_HIDDEN_TABS = ["reportcards", "daily", "conferences", "standards", "weekly", "checkin", "leave", "classes", "staff", "admissions", "behavior", "accreditation", "planning", "gradebook"]; // timetable shown to families from 24 Oct 2026 (Myri approved)
   const ADMIN_ONLY_TABS = ["accreditation","staff","admissions"];
   // A learning assistant supports specific grades day to day; they don't need
   // enrollment, staffing, or school-wide admin tools, just the classroom-facing ones.
-  const LEARNING_ASSISTANT_ALLOWED_TABS = ["messages", "bus", "daily", "conferences", "weekly", "checkin", "leave", "gradebook", "dashboard", "students", "canteen", "attendance", "portfolio", "assessment", "classes", "calendar", "timetable", "standards", "assignments", "updates", "resources"];
+  const LEARNING_ASSISTANT_ALLOWED_TABS = ["reportcards", "messages", "bus", "daily", "conferences", "weekly", "checkin", "leave", "gradebook", "dashboard", "students", "canteen", "attendance", "portfolio", "assessment", "classes", "calendar", "timetable", "standards", "assignments", "updates", "resources"];
   // An accountant only ever needs billing, nothing about students' academic
   // records, behavior, or staff information.
   const ACCOUNTANT_ALLOWED_TABS = ["dashboard", "checkin", "leave", "stafffiles", "bus", "fees"]; // Billing tab removed 4 Nov 2026 (Myri)
-  const RESTRICTED_TEACHER_TABS = ["messages", "bus", "daily", "conferences", "weekly", "checkin", "leave", "stafffiles", "dashboard", "students", "canteen", "attendance", "portfolio", "assessment", "planning", "assignments", "timetable", "standards", "reports", "calendar", "incidents", "updates", "resources"];
+  const RESTRICTED_TEACHER_TABS = ["reportcards", "messages", "bus", "daily", "conferences", "weekly", "checkin", "leave", "stafffiles", "dashboard", "students", "canteen", "attendance", "portfolio", "assessment", "planning", "assignments", "timetable", "standards", "reports", "calendar", "incidents", "updates", "resources"];
   // Set per teacher by the admin in the database (profiles.limited_access).
   const isRestrictedTeacher = profile?.role === "teacher" && profile?.limited_access === true;
   // Specialist teachers (swimming, PE, music...) don't write weekly updates (Myri, 4 Nov 2026).
   // Also anyone the admin marked as not writing weekly updates (profiles.weekly_exempt, e.g. Mr Jonathan).
+  const hasOnlySubjects = profile?.role === "teacher" && Array.isArray(profile?.subjects) && profile.subjects.length > 0;
   const isSpecialist = (profile?.role === "teacher" && Array.isArray(profile?.subjects) && profile.subjects.length > 0) || profile?.weekly_exempt === true;
   // Pre-N through Grade 2: reflections only. Grade 3 and up: can also see (not edit)
   // their own attendance and grades.
@@ -148,6 +150,7 @@ function BrightStepsHubInner() {
     if (tab === "daily" && staffDailyGrades(profile).length === 0) setTab("dashboard");
     if (tab === "conferences" && meetingGrades(profile).length === 0) setTab("dashboard");
     if (tab === "standards") setTab("assessment");
+    if (tab === "reportcards" && (isAccountant || isStudent || hasOnlySubjects)) setTab("dashboard");
     if (tab === "stafffiles" && !isAdmin && !isAccountant) setTab("dashboard");
     if (tab === "fees" && !canSeeFees) setTab("dashboard");
     if (tab === "bus" && !canSeeBus) setTab("dashboard");
@@ -202,6 +205,9 @@ function BrightStepsHubInner() {
     { id: "incidents", label: "Incidents", navKey: "nav.incidents", icon: IncidentsIcon, category: "classroom" },
     { id: "admissions", label: "Admissions", navKey: "nav.admissions", icon: UserPlus, category: "office" },
     { id: "assessment", label: "Assessment", navKey: "nav.assessment", icon: ClipboardCheck, category: "classroom" },
+    // Report cards get their own tile (1 Dec 2026) so homeroom teachers find them quickly.
+    // Specialists give their term results inside Assessment instead.
+    { id: "reportcards", label: "Report cards", navKey: "nav.reportCards", icon: ScrollText, category: "classroom", hidden: isParent || isStudent || isAccountant || hasOnlySubjects },
     { id: "weekly", label: "Weekly updates", navKey: "nav.weekly", icon: NotebookPen, category: "classroom" },
     // Pre-N daily log: only for the admin and staff of a class that uses it.
     { id: "conferences", label: "Conferences", navKey: "nav.conferences", icon: Handshake, category: "classroom", hidden: meetingGrades(profile).length === 0 },
@@ -342,6 +348,12 @@ function BrightStepsHubInner() {
       {tab === "assessment" && (isParent || isStudent
         ? <FamilyGradesTab data={data} profile={profile} />
         : <SchoolGradebook profile={profile} data={data} persist={persist} />)}
+      {tab === "reportcards" && !isParent && !isStudent && !isAccountant && !hasOnlySubjects && (
+        <div style={{ padding: "16px 16px 90px", maxWidth: 960, margin: "0 auto" }}>
+          <ReportCardSteps />
+          <TermReportsStaff profile={profile} data={data} />
+        </div>
+      )}
       {tab === "gradebook" && isStudent && isUpperStudent && <GradebookTab data={data} persist={persist} profile={profile} onNavigate={goTo} />}
       {tab === "planning" && !isParent && !isLearningAssistant && <PlanningTab data={data} persist={persist} profile={profile} />}
       {tab === "calendar" && <CalendarTab data={data} persist={persist} profile={profile} />}
@@ -436,5 +448,26 @@ function FeeSuspendedBanner({ kids, language, canSeeFees, onFees }) {
         )}
       </div>
     </div>
+  );
+}
+
+// Three steps shown above the report cards (staff screen, English only).
+function ReportCardSteps() {
+  const steps = [
+    ["Grades", "Make sure every mark for the term is in Assessment (Gradebook, Levels or Early years), plus ATL · SEL · Life skills."],
+    ["Drafts", "Pick your class and the term, then tap \u201cMake drafts\u201d or \u201cRefresh drafts from the Gradebook\u201d so the latest marks are pulled in."],
+    ["Comments", "Tap each child's name and write your homeroom comment. It is saved on the report card. Ms Myriam reviews and publishes."]
+  ];
+  return (
+    <section style={{ background: "#fff", border: "1px solid #E6E1DC", borderRadius: 14, padding: "14px 16px", marginBottom: 14 }}>
+      <p style={{ margin: "0 0 10px", fontSize: 15, fontWeight: 700 }}>How to complete your report cards</p>
+      <ol style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 6, fontSize: 14, lineHeight: 1.5 }}>
+        {steps.map(([title, text]) => <li key={title}><strong>{title}.</strong> {text}</li>)}
+      </ol>
+      <button className="bsf-btn" style={{ marginTop: 12, minHeight: 40 }}
+        onClick={() => window.dispatchEvent(new CustomEvent("bs-goto-tab", { detail: "assessment" }))}>
+        Go to Assessment to enter grades
+      </button>
+    </section>
   );
 }

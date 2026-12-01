@@ -139,7 +139,7 @@ async function loadClassSources(grade, term) {
     supabase.from("gb_assessments").select("id, subject, kind, assess_type, grading, max_points, assessed_on, created_at")
       .eq("grade", grade).eq("term", term).eq("school_year", SCHOOL_YEAR)
       .order("assessed_on", { ascending: true, nullsFirst: true }).order("created_at", { ascending: true }),
-    supabase.from("gb_subject_comments").select("student_id, subject, comment, term_status").in("student_id", ids).eq("term", term).eq("school_year", SCHOOL_YEAR),
+    supabase.from("gb_subject_comments").select("student_id, subject, comment, term_status, term_level").in("student_id", ids).eq("term", term).eq("school_year", SCHOOL_YEAR),
     supabase.from("gb_skills").select("id, area, name_en, name_fr, sort").eq("active", true).order("sort"),
     supabase.from("gb_skill_ratings").select("student_id, skill_id, rating").in("student_id", ids).eq("term", term).eq("school_year", SCHOOL_YEAR),
     supabase.from("gb_term_notes").select("student_id, note").in("student_id", ids).eq("term", term).eq("school_year", SCHOOL_YEAR),
@@ -199,7 +199,7 @@ function buildContent(stu, grade, term, srcAll, data, keep, leavingOpt) {
   const early = EARLY.includes(grade);
   const subjects = Array.from(new Set([
     ...src.assessments.map((a) => a.subject),
-    ...src.comments.filter((c) => c.student_id === stu.id && (c.comment || c.term_status)).map((c) => c.subject)
+    ...src.comments.filter((c) => c.student_id === stu.id && (c.comment || c.term_status || c.term_level)).map((c) => c.subject)
   ])).sort(subjectOrder);
 
   const core = [], specials = [];
@@ -213,6 +213,9 @@ function buildContent(stu, grade, term, srcAll, data, keep, leavingOpt) {
     const row = { subject, comment: comment || null };
     if (status) {
       row.status = status;
+    } else if (cmRow?.term_level && SPECIALS.includes(subject)) {
+      // Specialists give one observed level for the term (1 Dec 2026), no assessments.
+      row.level = cmRow.term_level;
     } else if (leveled) {
       row.level = list.length ? termLevelFor(stu.id, list, src.marks) : null;
       if (!row.level && list.length) {
@@ -845,6 +848,10 @@ function StaffReportModal({ report, student, data, isAdmin, canEdit, busy, onClo
       {picking && editable && c.kind !== "early-years" && <PhotoPicker report={report} data={data} onSave={onSave} />}
       {editable && c.kind === "early-years" && <EarlyYearsEditor key={`${report.id}:${c.builtAt || ""}`} report={report} data={data} onSave={onSave} />}
 
+      {editable && c.kind !== "early-years" && !leaving && (
+        <HomeroomCommentBox key={report.id} report={report} onSave={onSave} />
+      )}
+
       {isAdmin && report.term === 3 && (
         <div style={{ ...card, background: COLORS.surface2 }}>
           <label style={{ fontSize: 13, color: COLORS.muted }} htmlFor="trc-principal">Principal's comment (end of year, optional)</label>
@@ -859,6 +866,36 @@ function StaffReportModal({ report, student, data, isAdmin, canEdit, busy, onClo
         Built from the Gradebook {c.builtAt ? `on ${longDate(c.builtAt, "en")}` : ""}. Marks, levels and comments are changed in Assessment, then refreshed here.
       </p>
     </Modal>
+  );
+}
+
+// Homeroom comment, written straight on the report card (1 Dec 2026). It is the same
+// text as Assessment > ATL · SEL · Life skills > General comment (gb_term_notes),
+// so both places stay in step and a refresh from the Gradebook keeps it.
+function HomeroomCommentBox({ report, onSave }) {
+  const saved = report.content?.homeroomNote || "";
+  const [text, setText] = useState(saved);
+  const [msg, setMsg] = useState("");
+  const save = async () => {
+    const v = text.trim();
+    if (v === saved) return;
+    setMsg("Saving…");
+    const { error: e } = await supabase.from("gb_term_notes").upsert(
+      { student_id: report.student_id, school_year: report.school_year || SCHOOL_YEAR, term: report.term, note: v || null },
+      { onConflict: "student_id,school_year,term" }
+    );
+    if (e) { setMsg(`Not saved: ${e.message}`); return; }
+    const ok = await onSave({ homeroomNote: v || null });
+    setMsg(ok === false ? "Not saved on the report card. Please try again." : "Saved");
+  };
+  return (
+    <div style={{ ...card, background: COLORS.surface2 }}>
+      <label style={{ fontSize: 14, fontWeight: 600 }} htmlFor="trc-homeroom">Homeroom teacher's comment</label>
+      <p style={{ margin: "4px 0 8px", fontSize: 13, color: COLORS.muted }}>How the child is doing overall this term, and one clear next step. It saves when you leave the box.</p>
+      <textarea id="trc-homeroom" rows={4} value={text} onChange={(e) => { setText(e.target.value); setMsg(""); }} onBlur={save}
+        style={{ ...input, resize: "vertical", lineHeight: 1.5 }} />
+      {msg && <p style={{ margin: "6px 0 0", fontSize: 12, color: /Not saved/.test(msg) ? COLORS.bad : COLORS.muted }}>{msg}</p>}
+    </div>
   );
 }
 

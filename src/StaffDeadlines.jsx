@@ -200,6 +200,12 @@ function MyDeadlines({ profile, events, onNavigate }) {
               <div style={small}>{shortDay(d.due_date)} · <strong style={{ color: u.tone.fg }}>{u.text}</strong></div>
               {d.note && <div style={{ ...small, marginTop: 2 }}>{d.note}</div>}
             </div>
+            {onNavigate && /report card|grades|comment/i.test(`${d.title} ${d.note || ""}`) && !(Array.isArray(profile?.subjects) && profile.subjects.length) && (
+              <button type="button" onClick={() => onNavigate("reportcards")}
+                style={{ ...ghostBtn, color: COLORS.brand, borderColor: COLORS.brand, minHeight: 44 }}>
+                Open report cards
+              </button>
+            )}
             <button type="button" onClick={() => toggle(d.id)} disabled={busy === d.id}
               style={{ ...primaryBtn, minHeight: 44, opacity: busy === d.id ? 0.6 : 1 }}>
               {busy === d.id ? "Saving…" : "Mark as done"}

@@ -48,6 +48,7 @@ const translations = {
   "nav.timetable": { en: "Timetable", fr: "Emploi du temps" },
   "nav.standards": { en: "Standards", fr: "Standards" },
   "nav.reports": { en: "Reports", fr: "Bulletins" },
+  "nav.reportCards": { en: "Report cards", fr: "Bulletins scolaires" },
   "nav.behavior": { en: "Behavior", fr: "Comportement" },
   "nav.resources": { en: "Resources", fr: "Ressources" },
   "nav.accreditation": { en: "Accreditation", fr: "Accréditation" },
