@@ -48,7 +48,7 @@
           z-index: 2;
         }
         .bsf-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-        .bsf-topbar-logo { height: 40px; width: auto; display: block; object-fit: contain; flex-shrink: 0; }
+        .bsf-topbar-logo { height: 34px; width: auto; display: block; object-fit: contain; flex-shrink: 0; }
         .bsf-wordmark { font-family: 'Fraunces', serif; font-weight: 500; font-size: 18px; color: var(--teal); white-space: nowrap; }
         .bsf-slogan { font-size: 11px; color: var(--gold-dark); margin-top: 1px; }
         .bsf-topbar-actions { display: flex; align-items: center; gap: 6px; }

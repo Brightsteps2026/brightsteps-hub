@@ -549,7 +549,7 @@ function Logo({ url }) {
         src={url}
         alt="School logo"
         style={{
-          height: 64, width: "auto", margin: "0 auto 18px",
+          height: 56, width: "auto", margin: "0 auto 16px",
           objectFit: "contain", display: "block"
         }}
       />
