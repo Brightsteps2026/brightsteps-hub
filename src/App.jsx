@@ -177,7 +177,14 @@ function BrightStepsHubInner() {
   if (!loaded) {
     return (
       <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, background: "#FBF7F3", fontFamily: "'Work Sans', system-ui, sans-serif" }}>
-        <img src={schoolLogo} alt="" style={{ width: 160, maxWidth: "45vw", height: "auto" }} />
+        <style>{`@keyframes bshLogoIn { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+          @keyframes bshDots { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }`}</style>
+        <img src="/logo-mark-wide.png?v=3" alt="BrightSteps International School" style={{ height: 72, width: "auto", animation: "bshLogoIn .5s ease-out both" }} />
+        <div aria-hidden="true" style={{ display: "flex", gap: 6, marginTop: 4 }}>
+          {["#2E86C9", "#801524", "#E0A526"].map((c, i) => (
+            <span key={c} style={{ width: 7, height: 7, borderRadius: "50%", background: c, animation: `bshDots 1.2s ${i * 0.2}s infinite ease-in-out` }} />
+          ))}
+        </div>
         <p style={{ color: "#5F6B6D", fontSize: 15, margin: 0 }}>{t("top.loading")}</p>
       </div>
     );
