@@ -7,25 +7,25 @@ export const isEarlyYears = (grade) => EY_GRADES.includes(grade);
 
 // Development areas.
 const AREAS_PREN = [
-  { id: "psed", en: "Feeling safe and making friends", fr: "Se sentir en sécurité et se faire des amis", core: true },
-  { id: "comm", en: "Talking and listening", fr: "Parler et écouter", core: true },
-  { id: "gross", en: "Moving my body (gross motor)", fr: "Bouger mon corps (motricité globale)", core: true },
-  { id: "fine", en: "My hands and fingers (fine motor)", fr: "Mes mains et mes doigts (motricité fine)", core: true },
-  { id: "lit", en: "Early words and books", fr: "Premiers mots et livres" },
-  { id: "math", en: "Early numbers", fr: "Premiers nombres" },
-  { id: "world", en: "Discovering the world", fr: "Découvrir le monde" },
-  { id: "create", en: "Creativity", fr: "Créativité" }
+  { id: "psed", en: "Feeling safe and making friends", fr: "Se sentir en sécurité et se faire des amis", core: true, canEn: "I can separate calmly, feel safe and play alongside other children.", canFr: "Je me sépare calmement, je me sens en sécurité et je joue à côté des autres enfants." },
+  { id: "comm", en: "Talking and listening", fr: "Parler et écouter", core: true, canEn: "I can listen, follow simple instructions and use words to share my needs.", canFr: "J'écoute, je suis des consignes simples et j'utilise des mots pour exprimer mes besoins." },
+  { id: "gross", en: "Moving my body (gross motor)", fr: "Bouger mon corps (motricité globale)", core: true, canEn: "I can run, climb, jump and move my body with growing control.", canFr: "Je cours, je grimpe, je saute et je contrôle de mieux en mieux mon corps." },
+  { id: "fine", en: "My hands and fingers (fine motor)", fr: "Mes mains et mes doigts (motricité fine)", core: true, canEn: "I can hold a crayon, turn pages, build with blocks and use my fingers with care.", canFr: "Je tiens un crayon, je tourne les pages, je construis avec des cubes et j'utilise mes doigts avec soin." },
+  { id: "lit", en: "Early words and books", fr: "Premiers mots et livres", canEn: "I can enjoy books and songs, and join in with familiar words and rhymes.", canFr: "J'aime les livres et les chansons, et je reprends des mots et comptines familiers." },
+  { id: "math", en: "Early numbers", fr: "Premiers nombres", canEn: "I can notice numbers, count a few objects and compare big and small.", canFr: "Je remarque les nombres, je compte quelques objets et je compare grand et petit." },
+  { id: "world", en: "Discovering the world", fr: "Découvrir le monde", canEn: "I can explore, ask questions and show curiosity about the world around me.", canFr: "J'explore, je pose des questions et je suis curieux(se) du monde qui m'entoure." },
+  { id: "create", en: "Creativity", fr: "Créativité", canEn: "I can use colors, sounds and pretend play to express my ideas.", canFr: "J'utilise les couleurs, les sons et le jeu d'imitation pour exprimer mes idées." }
 ];
 
 const AREAS_PREK_KG = [
-  { id: "psed", en: "Personal, social and emotional", fr: "Développement personnel, social et émotionnel" },
-  { id: "comm", en: "Communication and language", fr: "Communication et langage" },
-  { id: "gross", en: "Physical development: gross motor", fr: "Développement physique : motricité globale" },
-  { id: "fine", en: "Physical development: fine motor", fr: "Développement physique : motricité fine" },
-  { id: "lit", en: "Early literacy", fr: "Premiers apprentissages en lecture et écriture" },
-  { id: "math", en: "Early math", fr: "Premiers apprentissages en mathématiques" },
-  { id: "world", en: "Understanding the world", fr: "Comprendre le monde" },
-  { id: "create", en: "Creative expression", fr: "Expression créative" }
+  { id: "psed", en: "Personal, social and emotional", fr: "Développement personnel, social et émotionnel", canEn: "I can follow routines, share, take turns and talk about my feelings.", canFr: "Je suis les routines, je partage, j'attends mon tour et je parle de mes émotions." },
+  { id: "comm", en: "Communication and language", fr: "Communication et langage", canEn: "I can listen with attention, answer questions and speak in full sentences.", canFr: "J'écoute avec attention, je réponds aux questions et je parle en phrases complètes." },
+  { id: "gross", en: "Physical development: gross motor", fr: "Développement physique : motricité globale", canEn: "I can balance, jump, throw and catch, and move safely in space.", canFr: "Je garde l'équilibre, je saute, je lance et j'attrape, et je me déplace en sécurité." },
+  { id: "fine", en: "Physical development: fine motor", fr: "Développement physique : motricité fine", canEn: "I can hold a pencil correctly, cut with scissors and form letters and shapes.", canFr: "Je tiens correctement mon crayon, je découpe aux ciseaux et je trace lettres et formes." },
+  { id: "lit", en: "Early literacy", fr: "Premiers apprentissages en lecture et écriture", canEn: "I can recognize letters and sounds, enjoy stories and begin to read and write.", canFr: "Je reconnais les lettres et les sons, j'aime les histoires et je commence à lire et à écrire." },
+  { id: "math", en: "Early math", fr: "Premiers apprentissages en mathématiques", canEn: "I can count, recognize numbers, sort and describe shapes and patterns.", canFr: "Je compte, je reconnais les nombres, je trie et je décris formes et suites." },
+  { id: "world", en: "Understanding the world", fr: "Comprendre le monde", canEn: "I can investigate, ask questions and share what I find out.", canFr: "J'enquête, je pose des questions et je partage ce que je découvre." },
+  { id: "create", en: "Creative expression", fr: "Expression créative", canEn: "I can make art, music and role play to share my ideas.", canFr: "Je crée par l'art, la musique et le jeu de rôle pour partager mes idées." }
 ];
 
 // Enrichment (Pre-Nursery) and specialist subjects (PreK, Kindergarten).
@@ -67,6 +67,13 @@ export const EY_LEVELS = [
 ];
 
 export const MAX_AREA_PHOTOS = 2;
+
+// Short report (Myri, 2 Dec 2026): Term 1 of 2026-2027 only. Teachers click a
+// level for each area and subject (Pre-N too) and write one short note with the
+// AI starter draft. No photos, no paragraph per area. Later terms: full report.
+export function eyShortFormat(schoolYear, term) {
+  return schoolYear === "2026-2027" && Number(term) === 1;
+}
 
 export function eyAreas(grade) {
   return grade === "Pre-N" ? AREAS_PREN : AREAS_PREK_KG;

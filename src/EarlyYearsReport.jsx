@@ -3,7 +3,7 @@ import { supabase } from "./lib/supabaseClient";
 import { getAttachmentUrl } from "./lib/attachments";
 import { gradeLabel } from "./lib/format";
 import { COLORS, chip, chipOn, ghostBtn, input } from "./ui/tokens";
-import { eyAreas, eyEnrichment, PLAY_WAYS, CARE, EY_LEVELS, MAX_AREA_PHOTOS } from "./data/earlyYears";
+import { eyAreas, eyEnrichment, eyShortFormat, PLAY_WAYS, CARE, EY_LEVELS, MAX_AREA_PHOTOS } from "./data/earlyYears";
 
 // Early-years term report (Pre-Nursery, PreK, Kindergarten).
 //   EarlyYearsDocument: the report itself, on screen and on A4.
@@ -31,7 +31,9 @@ const T = {
     next: "What's next for me", home: "How you can help at home", note: "A note from my teacher",
     sigTeacher: "Teacher", sigPrincipal: "Principal", sigParent: "Parent or guardian",
     attendance: (a) => `Attendance: ${a.present + a.late} days present, ${a.absent} absent`,
-    footer: "BrightSteps International School · Inquiry-based learning"
+    footer: "BrightSteps International School · Inquiry-based learning",
+    introShort: (n) => `A snapshot of ${n}'s first term: where ${n} is in each area of development, and a note from the teacher.`,
+    areasTitle: "Areas of development"
   },
   fr: {
     reportPreN: "Mes premiers pas", report: "Bulletin du parcours d'apprentissage",
@@ -47,7 +49,9 @@ const T = {
     next: "Mes prochaines étapes", home: "Comment m'aider à la maison", note: "Un mot de mon enseignant(e)",
     sigTeacher: "Enseignant(e)", sigPrincipal: "Directrice", sigParent: "Parent ou tuteur",
     attendance: (a) => `Assiduité : ${a.present + a.late} jours de présence, ${a.absent} absence(s)`,
-    footer: "BrightSteps International School · Apprentissage par investigation"
+    footer: "BrightSteps International School · Apprentissage par investigation",
+    introShort: (n) => `Un aperçu du premier trimestre de ${n} : où en est votre enfant dans chaque domaine de développement, et un mot de l'enseignant(e).`,
+    areasTitle: "Domaines de développement"
   }
 };
 
@@ -163,6 +167,40 @@ export function periodText(p, lang) {
   return `${first} – ${b.toLocaleDateString(loc, { day: "numeric", month: "long", year: "numeric" })}`;
 }
 
+function Letterhead({ report, lang, logoUrl, urls, intro }) {
+  const w = T[lang] || T.en;
+  const c = report.content || {};
+  const grade = report.grade;
+  const preN = grade === "Pre-N";
+  const name = c.student?.name || "";
+  const year = (report.school_year || "").replace("-", "–");
+  return (
+                <div className="bs-ey-keep" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+            <img src={logoUrl} alt="BrightSteps International School" style={{ width: 92, height: 92, objectFit: "contain" }} />
+            <div style={{ textAlign: "right" }}>
+              <div className="bs-ey-label">{preN ? w.reportPreN : w.report}</div>
+              <div style={{ fontFamily: serif, fontSize: 15, marginTop: 3 }}>{c.leaving ? w.progress(year) : w.term(report.term, year)}</div>
+              {c.leaving && c.period?.start && c.period?.end && <div style={{ fontSize: 11, color: "#5A4447", marginTop: 2 }}>{periodText(c.period, lang)}</div>}
+              <div style={{ fontSize: 11, color: "#5A4447", marginTop: 2 }}>{w.place}</div>
+            </div>
+          </div>
+          <TriLine />
+          <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
+            {c.student?.photoPath && <div style={{ width: 96, height: 96, borderRadius: "50%", overflow: "hidden", background: "#F5E4E6", flexShrink: 0, boxShadow: `0 0 0 4px #fff, 0 0 0 5px ${COLORS.line}` }}>
+              {urls[c.student?.photoPath] && <img src={urls[c.student.photoPath]} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
+            </div>}
+            <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 5 }}>
+              <h2 style={{ fontFamily: serif, fontSize: 30, fontWeight: 500, lineHeight: 1.05, color: COLORS.brand }}>{name}</h2>
+              <p style={{ fontSize: 13, color: "#3D2A2D" }}>{gradeLabel(grade, lang)}{c.homeroom ? ` · ${preN ? w.teacher : w.homeroom}: ${c.homeroom}` : ""}</p>
+              <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: 14, lineHeight: 1.5, color: "#5A4447" }}>{intro(firstName(name))}</p>
+              {c.attendance && <p style={{ fontSize: 11, color: COLORS.muted }}>{w.attendance(c.attendance)}</p>}
+            </div>
+          </div>
+        </div>
+  );
+}
+
 export function EarlyYearsDocument({ report, lang, logoUrl }) {
   const w = T[lang] || T.en;
   const c = report.content || {};
@@ -191,35 +229,92 @@ export function EarlyYearsDocument({ report, lang, logoUrl }) {
   const skillAreas = ["atl", "sel", "life"].filter((a) => (c.skills || []).some((k) => k.area === a));
   let n = 0;
 
+  if (eyShortFormat(report.school_year, report.term)) {
+    const rowsAreas = areas.filter((a) => ey.areas?.[a.id]?.level);
+    const rowsEnrich = enrich.filter((e) => ey.enrich?.[e.id]?.level);
+    const row = (key, num, title, sub, level) => (
+      <div key={key} className="bs-ey-keep" style={{ display: "grid", gridTemplateColumns: num ? "30px minmax(0, 1fr) auto" : "minmax(0, 1fr) auto", gap: "0 12px", alignItems: "center", padding: "10px 0", borderTop: `1px solid ${COLORS.line}` }}>
+        {num && <div style={{ fontFamily: serif, fontSize: 18, color: "#C9A9AE", lineHeight: 1 }}>{num}</div>}
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontFamily: serif, fontWeight: 500, fontSize: 16 }}>{title}</div>
+          {sub && <div style={{ fontSize: 12, lineHeight: 1.45, color: "#5A4447", marginTop: 2 }}>{sub}</div>}
+        </div>
+        <LevelMark level={level} lang={lang} />
+      </div>
+    );
+    return (
+      <div className="bs-ey">
+        <style>{DOC_CSS}</style>
+        <div className="bs-ey-paper" style={{ border: `1px solid ${COLORS.line}`, borderRadius: 6, padding: "26px 28px 22px", background: "#fff", display: "flex", flexDirection: "column", gap: 18 }}>
+          <Letterhead report={report} lang={lang} logoUrl={logoUrl} urls={urls} intro={w.introShort} />
+
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", padding: "9px 14px", background: COLORS.bg, borderRadius: 10, fontSize: 11, color: "#3D2A2D" }}>
+            <span>{w.key}</span>
+            <span style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>{EY_LEVELS.map((l) => <LevelMark key={l.id} level={l.id} lang={lang} />)}</span>
+          </div>
+
+          {rowsAreas.length > 0 && (
+            <section>
+              <h3 className="bs-ey-h" style={{ marginBottom: 4 }}>{w.areasTitle}</h3>
+              {rowsAreas.map((a, i) => row(a.id, String(i + 1).padStart(2, "0"), L(a), lang === "fr" ? a.canFr : a.canEn, ey.areas[a.id].level))}
+            </section>
+          )}
+
+          {rowsEnrich.length > 0 && (
+            <section className="bs-ey-keep">
+              <h3 className="bs-ey-h" style={{ marginBottom: 4 }}>{preN ? w.enrichment : w.specials}</h3>
+              <div className="bs-ey-grid2" style={{ gap: "0 22px" }}>
+                {rowsEnrich.map((e) => row(e.id, null, L(e), null, ey.enrich[e.id].level))}
+              </div>
+            </section>
+          )}
+
+          {!preN && skillAreas.length > 0 && (
+            <section className="bs-ey-keep" style={{ display: "flex", flexDirection: "column", gap: 10, paddingTop: 12, borderTop: `1px solid ${COLORS.line}` }}>
+              <h3 className="bs-ey-h">{w.skills}</h3>
+              <div className="bs-ey-grid3">
+                {skillAreas.map((a) => (
+                  <div key={a} style={{ background: COLORS.bg, borderRadius: 10, padding: "11px 13px", display: "flex", flexDirection: "column", gap: 6 }}>
+                    <div className="bs-ey-label">{w.skillAreas[a]}</div>
+                    {c.skills.filter((k) => k.area === a).map((k) => (
+                      <div key={`${a}:${k.en}`} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 12, lineHeight: 1.35 }}>
+                        <span>{lang === "fr" ? k.fr : k.en}</span>
+                        <span style={{ fontWeight: 600, color: "#5A4447", whiteSpace: "nowrap" }}>{w.ratings[k.rating]}</span>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {(ey.note || "").trim() && (
+            <section className="bs-ey-keep" style={{ background: COLORS.tint, borderRadius: 12, padding: "14px 16px" }}>
+              <h3 className="bs-ey-h" style={{ fontSize: 17, marginBottom: 6 }}>{w.note}</h3>
+              <p className="bs-ey-text">{ey.note}</p>
+            </section>
+          )}
+
+          <div className="bs-ey-keep" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 18, marginTop: 14, fontSize: 11, color: "#5A4447" }}>
+            <div><div style={{ borderBottom: `1px solid ${COLORS.ink}`, height: 28 }} />{c.homeroom ? `${c.homeroom} · ` : ""}{w.sigTeacher}</div>
+            <div><div style={{ borderBottom: `1px solid ${COLORS.ink}`, height: 28 }} />{w.sigPrincipal}</div>
+            <div><div style={{ borderBottom: `1px solid ${COLORS.ink}`, height: 28 }} />{w.sigParent}</div>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+            <TriLine h={3} />
+            <div style={{ fontSize: 10, color: COLORS.muted }}>{w.footer}</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="bs-ey">
       <style>{DOC_CSS}</style>
       <div className="bs-ey-paper" style={{ border: `1px solid ${COLORS.line}`, borderRadius: 6, padding: "26px 28px 22px", background: "#fff", display: "flex", flexDirection: "column", gap: 18 }}>
 
-        {/* Letterhead */}
-        <div className="bs-ey-keep" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
-            <img src={logoUrl} alt="BrightSteps International School" style={{ width: 92, height: 92, objectFit: "contain" }} />
-            <div style={{ textAlign: "right" }}>
-              <div className="bs-ey-label">{preN ? w.reportPreN : w.report}</div>
-              <div style={{ fontFamily: serif, fontSize: 15, marginTop: 3 }}>{c.leaving ? w.progress(year) : w.term(report.term, year)}</div>
-              {c.leaving && c.period?.start && c.period?.end && <div style={{ fontSize: 11, color: "#5A4447", marginTop: 2 }}>{periodText(c.period, lang)}</div>}
-              <div style={{ fontSize: 11, color: "#5A4447", marginTop: 2 }}>{w.place}</div>
-            </div>
-          </div>
-          <TriLine />
-          <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
-            <div style={{ width: 96, height: 96, borderRadius: "50%", overflow: "hidden", background: "#F5E4E6", flexShrink: 0, boxShadow: `0 0 0 4px #fff, 0 0 0 5px ${COLORS.line}` }}>
-              {urls[c.student?.photoPath] && <img src={urls[c.student.photoPath]} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
-            </div>
-            <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 5 }}>
-              <h2 style={{ fontFamily: serif, fontSize: 30, fontWeight: 500, lineHeight: 1.05, color: COLORS.brand }}>{name}</h2>
-              <p style={{ fontSize: 13, color: "#3D2A2D" }}>{gradeLabel(grade, lang)}{c.homeroom ? ` · ${preN ? w.teacher : w.homeroom}: ${c.homeroom}` : ""}</p>
-              <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: 14, lineHeight: 1.5, color: "#5A4447" }}>{w.intro(firstName(name))}</p>
-              {c.attendance && <p style={{ fontSize: 11, color: COLORS.muted }}>{w.attendance(c.attendance)}</p>}
-            </div>
-          </div>
-        </div>
+        <Letterhead report={report} lang={lang} logoUrl={logoUrl} urls={urls} intro={w.intro} />
 
         {preN && (ey.settling || "").trim() && (
           <section className="bs-ey-keep" style={{ background: COLORS.bg, borderRadius: 12, padding: "14px 16px" }}>
@@ -469,6 +564,44 @@ export function EarlyYearsEditor({ report, data, onSave }) {
   }, [obs, data?.portfolio, report.hub_student_id, report.content?.period]); // eslint-disable-line react-hooks/exhaustive-deps
   const urls = usePhotoUrls([...options.map((o) => o.path)]);
 
+  const short = eyShortFormat(report.school_year, report.term);
+  const [aiText, setAiText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [draftErr, setDraftErr] = useState("");
+  useEffect(() => { setAiText(""); setDraftErr(""); }, [report.id]);
+
+  // AI starter draft for the teacher's note, from the levels on this report.
+  // No name goes to the AI: the child is "STUDENT" and the first name is put back after.
+  async function draft() {
+    if (busy) return;
+    if ((ey.note || "").trim() && !window.confirm("Replace what is in the box with a new starter draft? Your words will be used as notes for it.")) return;
+    const first = firstName(report.content?.student?.name) || "Your child";
+    const lv = (id) => { const l = EY_LEVELS.concat(EY_STATUS).find((x) => x.id === id); return l ? l.en : null; };
+    const facts = [];
+    eyAreas(grade).forEach((a) => { const l = lv(part("areas", a.id).level); if (l) facts.push(`${a.en} (${a.canEn.replace(/^I can /, "can ")}): ${l}`); });
+    eyEnrichment(grade).forEach((e) => { const l = lv(part("enrich", e.id).level); if (l) facts.push(`${e.en}: ${l}`); });
+    const rated = (report.content?.skills || []).filter((k) => k.rating);
+    if (rated.length) {
+      facts.push("Approaches to learning, social-emotional and life skills:");
+      rated.forEach((k) => facts.push(`- ${k.en}: ${k.rating}`));
+    }
+    if (!facts.length) { setDraftErr("Click the levels first: the draft is based on them."); return; }
+    setBusy(true); setDraftErr("");
+    try {
+      const notes = (ey.note || "").split(first).join("STUDENT");
+      const { data: res, error } = await supabase.functions.invoke("suggest-comment", {
+        body: { kind: "general", grade, term: report.term, subject: null, facts: `Levels this term (Beginning, Growing, Secure):\n${facts.join("\n")}`, current: notes }
+      });
+      if (error || res?.error || !res?.draft) throw new Error(res?.error || error?.message || "No draft came back.");
+      const text = res.draft.replace(/STUDENT/g, first);
+      setAiText(text);
+      setLocal({ ...ey, note: text });
+    } catch (e) {
+      setDraftErr("Couldn't make a draft. " + (e?.message || ""));
+    }
+    setBusy(false);
+  }
+
   const save = (next) => { setEy(next); onSave({ ey: next }); };
   const setLocal = (next) => setEy(next);
   const part = (group, id) => (ey[group] || {})[id] || {};
@@ -514,6 +647,76 @@ export function EarlyYearsEditor({ report, data, onSave }) {
       </div>
     );
   };
+
+  if (short) {
+    const levelChips = (group, a) => {
+      const x = part(group, a.id);
+      return (
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          {EY_LEVELS.concat(EY_STATUS).map((l) => (
+            <button key={l.id} type="button" onClick={() => save(withPart(group, a.id, { level: x.level === l.id ? null : l.id }))} style={x.level === l.id ? chipOn : chip}>{l.en}</button>
+          ))}
+        </div>
+      );
+    };
+    const areaRow = (a, group, sub) => {
+      const mine = obs.filter((o) => o.area === a.id);
+      return (
+        <div key={a.id} style={box}>
+          <span style={lab}>{a.en}</span>
+          {sub && <p style={hint}>{sub}</p>}
+          {mine.length > 0 && (
+            <details style={{ marginBottom: 8, background: COLORS.bg, borderRadius: 10, padding: "8px 10px" }}>
+              <summary style={{ cursor: "pointer", fontSize: 13, fontWeight: 600, color: "#5A4447" }}>{mine.length} observation{mine.length > 1 ? "s" : ""} this term</summary>
+              {mine.map((o) => <p key={o.id} style={{ margin: "6px 0 0", fontSize: 13, lineHeight: 1.45 }}><span style={{ color: COLORS.muted }}>{o.observed_on} · </span>{o.note || "(photo)"}</p>)}
+            </details>
+          )}
+          {levelChips(group, a)}
+        </div>
+      );
+    };
+    const missing = eyAreas(grade).filter((a) => !part("areas", a.id).level).length;
+    const unchangedDraft = aiText && (ey.note || "").trim() === aiText.trim();
+    return (
+      <div style={{ background: COLORS.surface2, borderRadius: 14, padding: 14, marginBottom: 14 }}>
+        <p style={{ margin: "0 0 4px", fontSize: 16, fontWeight: 600 }}>Term 1 short report</p>
+        <p style={hint}>
+          Click a level for each area: Beginning, Growing or Secure (or NYA / IE). It saves straight away.
+          The only writing is the short note at the end: use "Suggest a starter draft", then make it personal.
+        </p>
+
+        <p style={{ margin: "14px 0 8px", fontSize: 13, fontWeight: 600, color: COLORS.muted, textTransform: "uppercase", letterSpacing: ".06em" }}>
+          Areas of development{missing ? ` · ${missing} still to do` : " · done"}
+        </p>
+        {eyAreas(grade).map((a) => areaRow(a, "areas", a.canEn))}
+
+        <p style={{ margin: "14px 0 8px", fontSize: 13, fontWeight: 600, color: COLORS.muted, textTransform: "uppercase", letterSpacing: ".06em" }}>{preN ? "Enrichment" : "Specialist subjects"}</p>
+        <p style={hint}>Levels given by specialist teachers appear here automatically when you refresh. Leave a subject empty if the child doesn't take it.</p>
+        {eyEnrichment(grade).map((e) => areaRow(e, "enrich", null))}
+
+        {!preN && <p style={hint}>Approaches to learning, SEL and Life skills come from the ratings in Assessment.</p>}
+
+        <div style={box}>
+          <span style={lab}>A note from the teacher</span>
+          <p style={hint}>2 to 3 sentences: one strength and one next step. Click a level for every area first, so the draft is based on them.</p>
+          <textarea rows={4} value={ey.note || ""} onChange={(e) => setLocal({ ...ey, note: e.target.value })}
+            onBlur={() => { if (!unchangedDraft) { setAiText(""); save(ey); } }} style={ta(4)} />
+          {unchangedDraft && (
+            <p style={{ margin: "6px 0 0", fontSize: 12, color: COLORS.warn }}>
+              Not saved yet: read the starter draft and change it so it sounds like this child (add one thing you noticed). It saves when you click outside the box.
+            </p>
+          )}
+          <div style={{ marginTop: 6, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={draft} disabled={busy}
+              style={{ background: "none", border: "none", padding: 0, color: COLORS.brand, fontSize: 13, cursor: busy ? "default" : "pointer", fontFamily: "inherit" }}>
+              {busy ? "Writing a draft…" : "Suggest a starter draft"}
+            </button>
+            {draftErr && <span style={{ fontSize: 12, color: COLORS.bad }}>{draftErr}</span>}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div style={{ background: COLORS.surface2, borderRadius: 14, padding: 14, marginBottom: 14 }}>
