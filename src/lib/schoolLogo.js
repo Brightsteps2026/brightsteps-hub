@@ -24,8 +24,12 @@ const listeners = new Set();
 let loading = null;
 
 // Show the logo in the browser tab and on the phone's home-screen shortcut.
+// The browser and phone icons are fixed files (the B·I·S blocks), which read
+// better at small sizes than the full logo, so they are not changed here.
+// eslint-disable-next-line no-unused-vars
 function applyIcons(url) {
-  if (!url || typeof document === "undefined") return;
+  return;
+  // eslint-disable-next-line no-unreachable
   ["icon", "apple-touch-icon"].forEach((rel) => {
     let link = document.querySelector(`link[rel="${rel}"]`);
     if (!link) {
