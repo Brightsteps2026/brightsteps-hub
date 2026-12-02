@@ -66,11 +66,11 @@ function AppraisalsOffice({ canEdit }) {
   async function load() {
     setError("");
     const [n, a] = await Promise.all([
-      supabase.rpc("pd_staff_names"),
+      supabase.rpc("appraisal_people"),
       supabase.from("staff_appraisals").select("*").eq("school_year", SCHOOL_YEAR).eq("period", period)
     ]);
     if (n.error || a.error) setError((n.error || a.error).message);
-    setPeople((n.data || []).filter((p) => p.role === "teacher" || p.role === "learning_assistant"));
+    setPeople(n.data || []); // Specialists marked appraisal_exempt are left out (Myri, 2 Dec 2026)
     setRows(a.data || []);
     setLoading(false);
   }
