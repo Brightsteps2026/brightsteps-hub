@@ -9,6 +9,8 @@ import BusTab, { useBusAccess, BusLiveBanner } from "./BusTab";
 import IncidentsTab, { IncidentsIcon } from "./IncidentsTab";
 import LeaveTab, { LeaveIcon } from "./LeaveTab";
 import StaffFilesTab, { StaffFilesIcon } from "./StaffFilesTab";
+import ProfessionalDevelopmentTab, { PdIcon } from "./ProfessionalDevelopment";
+import AppraisalsTab, { AppraisalsIcon } from "./Appraisals";
 import WeeklyUpdatesTab from "./WeeklyUpdates";
 import DailyLogTab, { staffDailyGrades } from "./DailyReport";
 import MeetingsTab, { meetingGrades } from "./Meetings";
@@ -95,15 +97,15 @@ function BrightStepsHubInner() {
       };
   const myLinkedStudent = isStudent ? data.students.find((s) => (profile.student_ids || [])[0] === s.id) : null;
   const isUpperStudent = !!myLinkedStudent && GRADES.indexOf(myLinkedStudent.grade) >= GRADES.indexOf("Grade 3");
-  const PARENT_HIDDEN_TABS = ["reportcards", "daily", "conferences", "standards", "weekly", "checkin", "leave", "classes", "staff", "admissions", "behavior", "accreditation", "planning", "gradebook"]; // timetable shown to families from 24 Oct 2026 (Myri approved)
+  const PARENT_HIDDEN_TABS = ["pd", "appraisals", "reportcards", "daily", "conferences", "standards", "weekly", "checkin", "leave", "classes", "staff", "admissions", "behavior", "accreditation", "planning", "gradebook"]; // timetable shown to families from 24 Oct 2026 (Myri approved)
   const ADMIN_ONLY_TABS = ["accreditation","staff","admissions"];
   // A learning assistant supports specific grades day to day; they don't need
   // enrollment, staffing, or school-wide admin tools, just the classroom-facing ones.
-  const LEARNING_ASSISTANT_ALLOWED_TABS = ["reportcards", "messages", "bus", "daily", "conferences", "weekly", "checkin", "leave", "gradebook", "dashboard", "students", "canteen", "attendance", "portfolio", "assessment", "classes", "calendar", "timetable", "standards", "assignments", "updates", "resources"];
+  const LEARNING_ASSISTANT_ALLOWED_TABS = ["pd", "reportcards", "messages", "bus", "daily", "conferences", "weekly", "checkin", "leave", "gradebook", "dashboard", "students", "canteen", "attendance", "portfolio", "assessment", "classes", "calendar", "timetable", "standards", "assignments", "updates", "resources"];
   // An accountant only ever needs billing, nothing about students' academic
   // records, behavior, or staff information.
-  const ACCOUNTANT_ALLOWED_TABS = ["dashboard", "checkin", "leave", "stafffiles", "bus", "fees"]; // Billing tab removed 4 Nov 2026 (Myri)
-  const RESTRICTED_TEACHER_TABS = ["reportcards", "messages", "bus", "daily", "conferences", "weekly", "checkin", "leave", "stafffiles", "dashboard", "students", "canteen", "attendance", "portfolio", "assessment", "planning", "assignments", "timetable", "standards", "reports", "calendar", "incidents", "updates", "resources"];
+  const ACCOUNTANT_ALLOWED_TABS = ["dashboard", "checkin", "leave", "stafffiles", "pd", "appraisals", "bus", "fees"]; // Billing tab removed 4 Nov 2026 (Myri)
+  const RESTRICTED_TEACHER_TABS = ["pd", "reportcards", "messages", "bus", "daily", "conferences", "weekly", "checkin", "leave", "stafffiles", "dashboard", "students", "canteen", "attendance", "portfolio", "assessment", "planning", "assignments", "timetable", "standards", "reports", "calendar", "incidents", "updates", "resources"];
   // Set per teacher by the admin in the database (profiles.limited_access).
   const isRestrictedTeacher = profile?.role === "teacher" && profile?.limited_access === true;
   // Specialist teachers (swimming, PE, music...) don't write weekly updates (Myri, 4 Nov 2026).
@@ -154,6 +156,8 @@ function BrightStepsHubInner() {
     if (tab === "standards") setTab("assessment");
     if (tab === "reportcards" && (isAccountant || isStudent || hasOnlySubjects)) setTab("dashboard");
     if (tab === "stafffiles" && !isAdmin && !isAccountant) setTab("dashboard");
+    if (tab === "appraisals" && !isAdmin && !isAccountant) setTab("dashboard");
+    if (tab === "pd" && (isParent || isStudent)) setTab("dashboard");
     if (tab === "fees" && !canSeeFees) setTab("dashboard");
     if (tab === "bus" && !canSeeBus) setTab("dashboard");
   }, [isParent, isAdmin, isLearningAssistant, isAccountant, isStudent, tab, profile, canSeeFees, canSeeBus, allSuspended]);
@@ -203,6 +207,9 @@ function BrightStepsHubInner() {
     { id: "leave", label: "Leave requests", navKey: "nav.leave", icon: LeaveIcon, category: "hr" },
     // Staff files (Myri, 20 Nov 2026): Director and HR only. Staff must not see or know about them.
     { id: "stafffiles", label: "Staff files", navKey: "nav.staffFiles", icon: StaffFilesIcon, category: "hr", hidden: !(isAdmin || isAccountant) },
+    // Professional development (Myri, 2 Dec 2026): all staff. Appraisals: admins and the accountant only.
+    { id: "pd", label: "Professional development", navKey: "nav.pd", icon: PdIcon, category: "hr", hidden: isParent || isStudent },
+    { id: "appraisals", label: "Appraisals", navKey: "nav.appraisals", icon: AppraisalsIcon, category: "hr", hidden: !(isAdmin || isAccountant) },
     { id: "attendance", label: "Attendance", navKey: "nav.attendance", icon: CheckSquare, category: "core" },
     { id: "portfolio", label: "Portfolio", navKey: "nav.portfolio", icon: BookOpen, category: "core" },
     { id: "gradebook", label: "Gradebook", navKey: "nav.gradebook", icon: Percent, category: "classroom" },
@@ -373,6 +380,8 @@ function BrightStepsHubInner() {
       {tab === "incidents" && <IncidentsTab profile={profile} />}
       {tab === "leave" && <LeaveTab profile={profile} />}
       {tab === "stafffiles" && (isAdmin || isAccountant) && <StaffFilesTab profile={profile} />}
+      {tab === "pd" && !isParent && !isStudent && <ProfessionalDevelopmentTab profile={profile} />}
+      {tab === "appraisals" && (isAdmin || isAccountant) && <AppraisalsTab profile={profile} />}
       {tab === "weekly" && !isParent && !isStudent && !isSpecialist && <WeeklyUpdatesTab profile={profile} data={data} />}
       {tab === "daily" && staffDailyGrades(profile).length > 0 && <DailyLogTab profile={profile} />}
       {tab === "conferences" && meetingGrades(profile).length > 0 && <MeetingsTab profile={profile} />}

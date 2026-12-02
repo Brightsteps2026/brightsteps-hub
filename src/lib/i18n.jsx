@@ -43,6 +43,8 @@ const translations = {
   "nav.incidents": { en: "Incidents", fr: "Incidents" },
   "nav.leave": { en: "Leave requests", fr: "Demandes de congé" },
   "nav.staffFiles": { en: "Staff files", fr: "Dossiers du personnel" },
+  "nav.pd": { en: "Professional development", fr: "Développement professionnel" },
+  "nav.appraisals": { en: "Appraisals", fr: "Évaluations du personnel" },
   "nav.admissions": { en: "Admissions", fr: "Admissions" },
   "nav.assignments": { en: "Assignments", fr: "Devoirs" },
   "nav.timetable": { en: "Timetable", fr: "Emploi du temps" },
