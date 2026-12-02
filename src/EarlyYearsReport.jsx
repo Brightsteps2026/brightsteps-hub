@@ -33,7 +33,8 @@ const T = {
     attendance: (a) => `Attendance: ${a.present + a.late} days present, ${a.absent} absent`,
     footer: "BrightSteps International School · Inquiry-based learning",
     introShort: (n) => `A snapshot of ${n}'s first term: where ${n} is in each area of development, and a note from the teacher.`,
-    areasTitle: "Areas of development"
+    areasTitle: "Areas of development",
+    moments: "Moments from my term"
   },
   fr: {
     reportPreN: "Mes premiers pas", report: "Bulletin du parcours d'apprentissage",
@@ -51,7 +52,8 @@ const T = {
     attendance: (a) => `Assiduité : ${a.present + a.late} jours de présence, ${a.absent} absence(s)`,
     footer: "BrightSteps International School · Apprentissage par investigation",
     introShort: (n) => `Un aperçu du premier trimestre de ${n} : où en est votre enfant dans chaque domaine de développement, et un mot de l'enseignant(e).`,
-    areasTitle: "Domaines de développement"
+    areasTitle: "Domaines de développement",
+    moments: "Moments de mon trimestre"
   }
 };
 
@@ -216,7 +218,8 @@ export function EarlyYearsDocument({ report, lang, logoUrl }) {
   const allPhotos = [
     c.student?.photoPath,
     ...Object.values(ey.areas || {}).flatMap((a) => (a.photos || []).map((p) => p.path)),
-    ...Object.values(ey.enrich || {}).flatMap((a) => (a.photos || []).map((p) => p.path))
+    ...Object.values(ey.enrich || {}).flatMap((a) => (a.photos || []).map((p) => p.path)),
+    ...(ey.moments || []).map((p) => p.path)
   ];
   const urls = usePhotoUrls(allPhotos);
 
@@ -265,6 +268,15 @@ export function EarlyYearsDocument({ report, lang, logoUrl }) {
               <h3 className="bs-ey-h" style={{ marginBottom: 4 }}>{preN ? w.enrichment : w.specials}</h3>
               <div className="bs-ey-grid2" style={{ gap: "0 22px" }}>
                 {rowsEnrich.map((e) => row(e.id, null, L(e), null, ey.enrich[e.id].level))}
+              </div>
+            </section>
+          )}
+
+          {(ey.moments || []).length > 0 && (
+            <section className="bs-ey-keep" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <h3 className="bs-ey-h">{w.moments}</h3>
+              <div className={ey.moments.length === 1 ? undefined : ey.moments.length === 2 ? "bs-ey-grid2" : "bs-ey-grid3"} style={ey.moments.length === 1 ? { maxWidth: 320 } : undefined}>
+                {ey.moments.map((p) => (urls[p.path] ? <img key={p.path} className="bs-ey-ph" src={urls[p.path]} alt="" /> : <div key={p.path} className="bs-ey-ph" />))}
               </div>
             </section>
           )}
@@ -485,13 +497,13 @@ function portfolioPhotos(data, hubId, period) {
   return out;
 }
 
-function PhotoChooser({ areaId, options, chosen, urls, onChange }) {
+function PhotoChooser({ areaId, options, chosen, urls, onChange, max = MAX_AREA_PHOTOS, noCaption = false }) {
   const [open, setOpen] = useState(false);
   const tagged = options.filter((o) => o.area === areaId);
   const others = options.filter((o) => o.area !== areaId);
   const toggle = (o) => {
     const on = chosen.some((p) => p.path === o.path);
-    if (!on && chosen.length >= MAX_AREA_PHOTOS) return;
+    if (!on && chosen.length >= max) return;
     onChange(on ? chosen.filter((p) => p.path !== o.path) : [...chosen, { path: o.path, caption: o.caption }]);
   };
   const grid = (list) => (
@@ -514,15 +526,16 @@ function PhotoChooser({ areaId, options, chosen, urls, onChange }) {
           <div style={{ width: 52, height: 40, borderRadius: 6, overflow: "hidden", background: COLORS.neutralBg, flexShrink: 0 }}>
             {urls[p.path] && <img src={urls[p.path]} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
           </div>
-          <input aria-label="Photo caption" value={p.caption || ""} placeholder="Caption"
+          {!noCaption && <input aria-label="Photo caption" value={p.caption || ""} placeholder="Caption"
             onChange={(e) => onChange(chosen.map((x, j) => (j === i ? { ...x, caption: e.target.value } : x)), true)}
             onBlur={() => onChange(chosen)}
-            style={{ ...input, minHeight: 36, padding: "6px 10px", fontSize: 13 }} />
+            style={{ ...input, minHeight: 36, padding: "6px 10px", fontSize: 13 }} />}
+          {noCaption && <span style={{ flex: 1 }} />}
           <button type="button" onClick={() => onChange(chosen.filter((x) => x.path !== p.path))} style={{ ...ghostBtn, minHeight: 36, padding: "6px 10px" }}>Remove</button>
         </div>
       ))}
       <button type="button" onClick={() => setOpen((o) => !o)} style={{ ...ghostBtn, minHeight: 36, padding: "6px 12px", fontSize: 13 }}>
-        {open ? "Done" : `Choose photos (${chosen.length}/${MAX_AREA_PHOTOS})`}
+        {open ? "Done" : `Choose photos (${chosen.length}/${max})`}
       </button>
       {open && (
         <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 8 }}>
@@ -682,7 +695,7 @@ export function EarlyYearsEditor({ report, data, onSave }) {
         <p style={{ margin: "0 0 4px", fontSize: 16, fontWeight: 600 }}>Term 1 short report</p>
         <p style={hint}>
           Click a level for each area: Beginning, Growing or Secure (or NYA / IE). It saves straight away.
-          The only writing is the short note at the end: use "Suggest a starter draft", then make it personal.
+          Then pick 1 to 3 photos. The only writing is the short note at the end: use "Suggest a starter draft", then make it personal.
         </p>
 
         <p style={{ margin: "14px 0 8px", fontSize: 13, fontWeight: 600, color: COLORS.muted, textTransform: "uppercase", letterSpacing: ".06em" }}>
@@ -695,6 +708,14 @@ export function EarlyYearsEditor({ report, data, onSave }) {
         {eyEnrichment(grade).map((e) => areaRow(e, "enrich", null))}
 
         {!preN && <p style={hint}>Approaches to learning, SEL and Life skills come from the ratings in Assessment.</p>}
+
+        <div style={box}>
+          <span style={lab}>Moments from my term · photos</span>
+          <p style={hint}>Pick at least 1 photo, up to 3, from this child's portfolio and observations. No captions needed. Avoid photos where other children's faces can be recognized.</p>
+          {(ey.moments || []).length === 0 && <p style={{ margin: "0 0 4px", fontSize: 12, color: COLORS.warn }}>No photo chosen yet.</p>}
+          <PhotoChooser areaId="__moments__" options={options} chosen={ey.moments || []} urls={urls} max={3} noCaption
+            onChange={(photos) => save({ ...ey, moments: photos })} />
+        </div>
 
         <div style={box}>
           <span style={lab}>A note from the teacher</span>
