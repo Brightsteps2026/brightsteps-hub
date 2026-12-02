@@ -337,7 +337,7 @@ export default function LoginGate({ children }) {
               FR
             </button>
           </div>
-          <Logo url="/logo-mark.png?v=2" />
+          <Logo url="/logo-mark-wide.png?v=3" />
           <h1 style={styles.title}>{lt.title}</h1>
           <p style={styles.subtitle}>{lt.subtitle}</p>
 
@@ -451,7 +451,7 @@ export default function LoginGate({ children }) {
       <div style={styles.centerScreen}>
         <BrandStyles />
         <div style={styles.card}>
-          <Logo url="/logo-mark.png?v=2" />
+          <Logo url="/logo-mark-wide.png?v=3" />
           <h1 style={styles.title}>BrightSteps Hub</h1>
           <p style={{ color: "#801524", marginTop: 16, fontFamily: "'Work Sans', sans-serif", fontSize: 14 }}>{lt[profileError] || profileError}</p>
           <button onClick={handleSignOut} style={{ ...styles.button, marginTop: 20 }} className="bsh-btn">
@@ -476,7 +476,7 @@ export default function LoginGate({ children }) {
       <div style={styles.centerScreen}>
         <BrandStyles />
         <div style={styles.card}>
-          <Logo url="/logo-mark.png?v=2" />
+          <Logo url="/logo-mark-wide.png?v=3" />
           <h1 style={styles.title}>{recovery ? lt.resetTitle : lt.welcome}</h1>
           <p style={styles.subtitle}>
             {recovery ? lt.resetHelp : lt.choosePassword}
@@ -549,9 +549,8 @@ function Logo({ url }) {
         src={url}
         alt="School logo"
         style={{
-          width: 56, height: 56, borderRadius: 14, margin: "0 auto 16px",
-          objectFit: "contain", display: "block",
-          boxShadow: "0 6px 16px rgba(128, 21, 36, 0.2)"
+          height: 64, width: "auto", margin: "0 auto 18px",
+          objectFit: "contain", display: "block"
         }}
       />
     );
