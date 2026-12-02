@@ -13,8 +13,8 @@ self.addEventListener("push", (event) => {
       const busAlert = String(data.url || "").includes("alert=bus");
       return {
         body: data.body || "",
-        icon: "/icon-192.png",
-        badge: "/icon-192.png",
+        icon: "/icon-192-2026.png",
+        badge: "/icon-192-2026.png",
         // Family bus notices (?t=...): the updated "Mila and Madim..." notice replaces the first one
         tag: busAlert ? "bus-" + Date.now() : (String(data.url || "").match(/[?&]t=([a-f0-9]+)/) || [])[1] || data.tag,
         renotify: busAlert || /[?&]t=/.test(String(data.url || "")),
