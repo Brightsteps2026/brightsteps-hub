@@ -272,7 +272,8 @@ function BrightStepsHubInner() {
 
       <div className="bsf-topbar">
         <div className="bsf-brand">
-          <img src={schoolLogo} alt="School logo" className="bsf-topbar-logo" />
+          {/* Small spot: the B·I·S blocks only, so the logo stays readable (Myri, 2 Dec 2026). */}
+          <img src="/logo-mark.png?v=2" alt="School logo" className="bsf-topbar-logo" />
           <div>
             <span className="bsf-wordmark">BrightSteps Hub</span>
             {branding.slogan && <div className="bsf-slogan">{branding.slogan}</div>}

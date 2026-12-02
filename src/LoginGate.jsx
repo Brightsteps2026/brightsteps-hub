@@ -337,7 +337,7 @@ export default function LoginGate({ children }) {
               FR
             </button>
           </div>
-          <Logo url={logoUrl} />
+          <Logo url="/logo-mark.png?v=2" />
           <h1 style={styles.title}>{lt.title}</h1>
           <p style={styles.subtitle}>{lt.subtitle}</p>
 
@@ -451,7 +451,7 @@ export default function LoginGate({ children }) {
       <div style={styles.centerScreen}>
         <BrandStyles />
         <div style={styles.card}>
-          <Logo url={logoUrl} />
+          <Logo url="/logo-mark.png?v=2" />
           <h1 style={styles.title}>BrightSteps Hub</h1>
           <p style={{ color: "#801524", marginTop: 16, fontFamily: "'Work Sans', sans-serif", fontSize: 14 }}>{lt[profileError] || profileError}</p>
           <button onClick={handleSignOut} style={{ ...styles.button, marginTop: 20 }} className="bsh-btn">
@@ -476,7 +476,7 @@ export default function LoginGate({ children }) {
       <div style={styles.centerScreen}>
         <BrandStyles />
         <div style={styles.card}>
-          <Logo url={logoUrl} />
+          <Logo url="/logo-mark.png?v=2" />
           <h1 style={styles.title}>{recovery ? lt.resetTitle : lt.welcome}</h1>
           <p style={styles.subtitle}>
             {recovery ? lt.resetHelp : lt.choosePassword}
