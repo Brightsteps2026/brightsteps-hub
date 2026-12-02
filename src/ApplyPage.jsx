@@ -1,11 +1,18 @@
 import { useEffect, useState } from "react";
-import { Check, CalendarDays, FileText, UploadCloud, ArrowLeft, ArrowRight, GraduationCap } from "lucide-react";
+import { Check, UploadCloud, ArrowLeft, ArrowRight } from "lucide-react";
+import "@fontsource/cormorant-garamond/latin-500.css";
+import "@fontsource/cormorant-garamond/latin-600.css";
+import "@fontsource/cormorant-garamond/latin-500-italic.css";
+import "@fontsource/inter/latin-400.css";
+import "@fontsource/inter/latin-500.css";
+import "@fontsource/inter/latin-600.css";
 import { supabase } from "./lib/supabaseClient";
 import { uploadAttachment } from "./lib/attachments";
 
 // Public admissions page (no login): hub.bischoolci.org/apply
-// Redesigned 20 Nov 2026 to match the school website (maroon, Fraunces headings).
-// Step by step: Child · Family · Documents · Review. One language at a time (EN/FR switch).
+// 2 Dec 2026: restyled to match the 2027–2028 printed Registration Form
+// (white page, Cormorant Garamond titles, Inter text, numbered sections, underline fields, square boxes).
+// Step by step: Student · Parents · Documents · Review. One language at a time (EN/FR switch).
 // ?lang=fr|en sets the language, ?visit=1 opens on visit booking, ?offer=<token> shows an offer.
 
 const GRADES = ["Pre-N", "PreK", "Kindergarten", "Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6", "Grade 7", "Grade 8"];
@@ -19,31 +26,33 @@ const SOURCES = {
 };
 const SOURCE_VALUES = ["Friend or family", "Facebook / Instagram", "Website", "Google", "School sign", "Real estate partner", "Event", "Other"];
 const DOCS = ["birth", "report", "photo", "vaccination"];
+const ADDRESS = "Mockeyville, Grand-Bassam · admissions@bischoolci.org · +225 07 101 101 33";
 
 const T = {
   en: {
-    admissions: (y) => `Admissions ${y}`,
-    heroTitle: "Begin your journey with us",
-    heroText: "Thank you for considering BrightSteps. The application takes about ten minutes, and you can send your child's documents from your phone.",
+    admissions: (y) => `Admissions · ${y}`,
+    titleApply: "Application Form", titleVisit: "School Visit", titleOffer: "Offer of a Place",
+    intro: "It takes about ten minutes. You can send your child's documents from your phone.",
+    introVisit: "Choose a time, and come and see the school with your child.",
     closed: "Online applications are closed for the moment. Please contact the school.",
-    applyCard: ["Apply online", "Send your child's application and documents."],
-    visitCard: ["Book a school visit", "Tour the campus and meet our team first."],
-    stepsApply: ["Your child", "Your family", "Documents", "Review"],
+    applyCard: ["Apply for a place", "Send your child's application and documents."],
+    visitCard: ["Book a school visit", "See the campus and meet our team first."],
+    stepsApply: ["The student", "Parents or guardians", "Documents", "Review"],
     stepsVisit: ["Visit time", "Your details", "Review"],
-    childLead: "Tell us about your child and the class they will join next school year.",
+    childLead: "Tell us about your child and the class they will join.",
     familyLead: "We will use these details to contact you about the next steps.",
-    first: "First name", last: "Last name", dob: "Date of birth", gender: "Gender", girl: "Girl", boy: "Boy", select: "Select",
-    nationality: "Nationality", grade: "Class for the next school year", current: "Current school", languages: "Languages spoken at home",
-    needs: "Anything we should know to support your child well?", needsHint: "Health, allergies or learning needs. This stays confidential.",
-    parent: "Main parent or guardian", name: "Full name", relationship: "Relationship to the child", email: "Email address", phone: "Phone (WhatsApp)",
-    parent2: "Second parent or guardian", optional: "optional", address: "Home address or neighbourhood",
-    knowYou: "Getting to know you", how: "How did you hear about BrightSteps?", referred: "Referred by a BrightSteps family?", message: "Message to our Admissions team",
-    docsTitle: "Supporting documents", docsText: "A clear photo taken with your phone is fine. Missing a document? You can bring it to your visit.",
-    docLabels: { birth: "Birth certificate", report: "Latest report card", photo: "Recent photo of your child", vaccination: "Vaccination record" },
+    first: "First name(s)", last: "Surname", dob: "Date of birth", gender: "Sex", girl: "F", boy: "M", select: "Select",
+    nationality: "Nationality", grade: "Grade entering", current: "Current school", languages: "Languages spoken at home",
+    needs: "Anything about your child's health or learning we should know", needsHint: "This stays confidential.",
+    parent: "Parent / Guardian 1", name: "Full name", relationship: "Relationship", email: "Email", phone: "Phone / WhatsApp",
+    parent2: "Parent / Guardian 2", optional: "optional", address: "Home address",
+    knowYou: "Getting to know you", how: "How did you hear about BrightSteps?", referred: "Referred by a BrightSteps family", message: "Message to our Admissions team",
+    docsTitle: "Documents", docsText: "A clear photo taken with your phone is fine. Missing a document? You can bring it to your visit.",
+    docLabels: { birth: "Birth certificate", report: "Latest school report", photo: "Recent photo of your child", vaccination: "Vaccination record" },
     upload: "Tap to upload · PDF or photo",
-    slot: "Choose a time for your visit", visitHint: "A visit lasts about 45 minutes. Your child is welcome to come with you.",
+    slot: "Visit time", visitHint: "A visit lasts about 45 minutes. Your child is welcome to come with you.",
     noSlots: "No visit times are open right now. Send your details and our Admissions team will call you to arrange a visit.",
-    child: "Your child", review: "Review your application", reviewLead: "Please check everything before sending. You can edit any section.", edit: "Edit",
+    child: "The student", review: "Review", reviewLead: "Please check everything before sending. You can edit any section.", edit: "Edit",
     callYou: "We will call you to arrange a time",
     consent: "I confirm that this information is correct, and I agree that BrightSteps keeps it to process this application.",
     back: "Back", next: "Continue", send: "Submit application", sendVisit: "Book my visit", sending: "Sending…",
@@ -52,36 +61,36 @@ const T = {
     doneWait: "This class is currently full, so your child has been placed on our waiting list. We will contact you as soon as a place becomes available.",
     ref: "Your reference", emailSent: "A confirmation has been sent to your email address.",
     nextTitle: "What happens next", nextSteps: ["Our Admissions team reviews your application", "You visit the school and meet our team", "You receive your offer by email"],
-    contact: "Questions? WhatsApp +225 07 10 11 01 33", privacy: "Your information is used only to process your application.", privacyLink: "Privacy Policy",
-    offerEyebrow: "Offer of a place",
+    privacyLink: "Privacy Policy", website: "bischoolci.org",
     offerTitle: (c) => `A place for ${c}`, offerBody: (c, g, y) => `We are delighted to offer ${c} a place in ${g} for the ${y} school year.`,
     offerExpires: (d) => `Please reply by ${d}.`, fee: (f) => `Registration fee: ${f}.`, sign: "Type your full name to sign",
     accept: "Accept the place", decline: "Decline the offer", offerAccepted: "You have accepted the place. We will contact you about the registration fee and next steps.",
     offerDeclined: "Thank you for letting us know. We wish your family all the best.", offerGone: "This offer is no longer open. Please contact the school."
   },
   fr: {
-    admissions: (y) => `Inscriptions ${y}`,
-    heroTitle: "Commencez l'aventure avec nous",
-    heroText: "Merci de l'intérêt que vous portez à BrightSteps. La demande prend une dizaine de minutes, et vous pouvez envoyer les documents depuis votre téléphone.",
+    admissions: (y) => `Admissions · ${y}`,
+    titleApply: "Demande d'admission", titleVisit: "Visite de l'école", titleOffer: "Offre de place",
+    intro: "Comptez environ dix minutes. Vous pouvez envoyer les documents de votre enfant depuis votre téléphone.",
+    introVisit: "Choisissez un horaire et venez découvrir l'école avec votre enfant.",
     closed: "Les inscriptions en ligne sont fermées pour le moment. Merci de contacter l'école.",
-    applyCard: ["Inscription en ligne", "Envoyez la demande et les documents de votre enfant."],
-    visitCard: ["Réserver une visite", "Visitez le campus et rencontrez notre équipe d'abord."],
-    stepsApply: ["Votre enfant", "Votre famille", "Documents", "Vérification"],
+    applyCard: ["Demander une place", "Envoyez la demande et les documents de votre enfant."],
+    visitCard: ["Réserver une visite", "Découvrez le campus et rencontrez notre équipe d'abord."],
+    stepsApply: ["L'élève", "Parents ou tuteurs", "Documents", "Vérification"],
     stepsVisit: ["Horaire", "Vos coordonnées", "Vérification"],
-    childLead: "Présentez-nous votre enfant et la classe qu'il rejoindra l'année prochaine.",
+    childLead: "Présentez-nous votre enfant et la classe qu'il rejoindra.",
     familyLead: "Ces informations nous permettront de vous contacter pour la suite.",
-    first: "Prénom", last: "Nom", dob: "Date de naissance", gender: "Sexe", girl: "Fille", boy: "Garçon", select: "Choisir",
-    nationality: "Nationalité", grade: "Classe pour l'année prochaine", current: "École actuelle", languages: "Langues parlées à la maison",
-    needs: "Quelque chose à savoir pour bien accompagner votre enfant ?", needsHint: "Santé, allergies ou besoins d'apprentissage. Ces informations restent confidentielles.",
-    parent: "Parent ou tuteur principal", name: "Nom complet", relationship: "Lien avec l'enfant", email: "Adresse e-mail", phone: "Téléphone (WhatsApp)",
-    parent2: "Second parent ou tuteur", optional: "facultatif", address: "Adresse ou quartier",
-    knowYou: "Pour mieux vous connaître", how: "Comment avez-vous connu BrightSteps ?", referred: "Recommandés par une famille BrightSteps ?", message: "Message à notre équipe des admissions",
-    docsTitle: "Pièces justificatives", docsText: "Une photo nette prise avec votre téléphone suffit. Un document manque ? Vous pourrez l'apporter lors de votre visite.",
+    first: "Prénom(s)", last: "Nom", dob: "Date de naissance", gender: "Sexe", girl: "F", boy: "M", select: "Choisir",
+    nationality: "Nationalité", grade: "Classe d'entrée", current: "École actuelle", languages: "Langues parlées à la maison",
+    needs: "Santé ou apprentissage : ce que nous devons savoir sur votre enfant", needsHint: "Ces informations restent confidentielles.",
+    parent: "Parent / Tuteur 1", name: "Nom et prénoms", relationship: "Lien avec l'enfant", email: "E-mail", phone: "Téléphone / WhatsApp",
+    parent2: "Parent / Tuteur 2", optional: "facultatif", address: "Adresse du domicile",
+    knowYou: "Pour mieux vous connaître", how: "Comment avez-vous connu BrightSteps ?", referred: "Recommandés par une famille BrightSteps", message: "Message à notre équipe des admissions",
+    docsTitle: "Documents", docsText: "Une photo nette prise avec votre téléphone suffit. Un document manque ? Vous pourrez l'apporter lors de votre visite.",
     docLabels: { birth: "Extrait d'acte de naissance", report: "Dernier bulletin", photo: "Photo récente de l'enfant", vaccination: "Carnet de vaccination" },
     upload: "Touchez pour ajouter · PDF ou photo",
-    slot: "Choisissez l'horaire de votre visite", visitHint: "La visite dure environ 45 minutes. Votre enfant est le bienvenu.",
+    slot: "Horaire de la visite", visitHint: "La visite dure environ 45 minutes. Votre enfant est le bienvenu.",
     noSlots: "Aucun horaire n'est ouvert pour le moment. Envoyez vos coordonnées et notre équipe vous appellera pour organiser une visite.",
-    child: "Votre enfant", review: "Vérifiez votre demande", reviewLead: "Merci de tout vérifier avant l'envoi. Vous pouvez modifier chaque partie.", edit: "Modifier",
+    child: "L'élève", review: "Vérification", reviewLead: "Merci de tout vérifier avant l'envoi. Vous pouvez modifier chaque partie.", edit: "Modifier",
     callYou: "Nous vous appellerons pour fixer un horaire",
     consent: "Je confirme que ces informations sont exactes et j'accepte que BrightSteps les conserve pour traiter cette demande.",
     back: "Retour", next: "Continuer", send: "Envoyer la demande", sendVisit: "Réserver ma visite", sending: "Envoi…",
@@ -90,8 +99,7 @@ const T = {
     doneWait: "Cette classe est actuellement complète : votre enfant est inscrit sur notre liste d'attente. Nous vous contacterons dès qu'une place se libère.",
     ref: "Votre référence", emailSent: "Une confirmation a été envoyée à votre adresse e-mail.",
     nextTitle: "Les prochaines étapes", nextSteps: ["Notre équipe étudie votre demande", "Vous visitez l'école et rencontrez notre équipe", "Vous recevez votre offre par e-mail"],
-    contact: "Des questions ? WhatsApp +225 07 10 11 01 33", privacy: "Vos informations servent uniquement au traitement de votre demande.", privacyLink: "Politique de confidentialité",
-    offerEyebrow: "Offre de place",
+    privacyLink: "Politique de confidentialité", website: "bischoolci.org",
     offerTitle: (c) => `Une place pour ${c}`, offerBody: (c, g, y) => `Nous avons le plaisir d'offrir à ${c} une place en ${g} pour l'année scolaire ${y}.`,
     offerExpires: (d) => `Merci de répondre avant le ${d}.`, fee: (f) => `Frais d'inscription : ${f}.`, sign: "Tapez votre nom complet pour signer",
     accept: "Accepter la place", decline: "Refuser l'offre", offerAccepted: "Vous avez accepté la place. Nous vous contacterons pour les frais d'inscription et les prochaines étapes.",
@@ -99,112 +107,127 @@ const T = {
   }
 };
 
-const M = "#5C1220";
+// Same palette and type as the printed Registration Form 2027–2028.
+const M = "#5C1220";      // maroon
+const INK = "#1E1B1C";    // text and strong rules
+const GREY = "#6B6366";   // labels, secondary text
+const LINE = "#B9B1B4";   // field underline
+const SOFT = "#DDD6D8";   // light rules
+const TINT = "#F6F3F4";   // panels
+const SERIF = "'Cormorant Garamond', Georgia, serif";
+const SANS = "'Inter', system-ui, sans-serif";
+
 const CSS = `
-.ap { min-height: 100vh; background: #F7F4F1; color: #1B1B2F; font-family: 'Work Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.ap { min-height: 100vh; background: ${TINT}; color: ${INK}; font-family: ${SANS}; font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; padding: 0 0 48px; font-variant-numeric: lining-nums; }
 .ap * { box-sizing: border-box; }
-.ap-band { background: ${M}; color: #fff; padding: 18px 20px 84px; }
-.ap-top { max-width: 760px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.ap-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; }
-.ap-brand img { width: 46px; height: 46px; background: #fff; border-radius: 50%; padding: 5px; object-fit: contain; }
-.ap-brand b { display: block; font-family: 'Fraunces', Georgia, serif; font-weight: 500; font-size: 20px; line-height: 1.1; }
-.ap-brand small { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
-.ap-lang { display: flex; border: 1px solid rgba(255,255,255,.45); border-radius: 2px; overflow: hidden; }
-.ap-lang button { background: transparent; color: #fff; border: 0; padding: 8px 12px; font: 600 12px 'Work Sans', sans-serif; cursor: pointer; letter-spacing: .08em; }
-.ap-lang button.on { background: #fff; color: ${M}; }
-.ap-hero { max-width: 760px; margin: 44px auto 0; }
-.ap-eyebrow { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; opacity: .82; margin: 0 0 12px; }
-.ap-hero h1 { font-family: 'Fraunces', Georgia, serif; font-weight: 500; font-size: clamp(32px, 6vw, 48px); line-height: 1.06; margin: 0 0 14px; letter-spacing: -.01em; }
-.ap-hero p { margin: 0; max-width: 560px; font-size: 16px; line-height: 1.65; opacity: .9; }
-.ap-main { max-width: 760px; margin: -52px auto 0; padding: 0 16px 56px; }
-.ap-card { background: #fff; border: 1px solid rgba(27,27,47,.08); border-radius: 4px; box-shadow: 0 24px 48px -28px rgba(42,7,14,.4); padding: 36px; }
-@media (max-width: 600px) { .ap-card { padding: 24px 18px; } .ap-band { padding-bottom: 72px; } .ap-hero { margin-top: 32px; } }
-.ap-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 30px; }
-@media (max-width: 560px) { .ap-choices { grid-template-columns: 1fr; } }
-.ap-choice { text-align: left; border: 1px solid rgba(27,27,47,.14); background: #fff; border-radius: 4px; padding: 18px; cursor: pointer; display: flex; gap: 14px; align-items: flex-start; font: inherit; color: inherit; transition: border-color .15s, box-shadow .15s, background .15s; }
-.ap-choice:hover { border-color: ${M}; }
-.ap-choice.on { border-color: ${M}; box-shadow: inset 0 0 0 1px ${M}; background: #FBF6F6; }
-.ap-choice svg { color: ${M}; flex-shrink: 0; margin-top: 1px; }
-.ap-choice b { display: block; font-weight: 600; font-size: 15px; margin-bottom: 3px; }
-.ap-choice span { font-size: 13px; color: #4A4A5C; line-height: 1.45; }
-.ap-steps { display: flex; gap: 8px; margin: 0 0 30px; padding: 0; list-style: none; }
-.ap-steps li { flex: 1; font-size: 12px; color: #9A9AA8; letter-spacing: .02em; }
-.ap-steps li::before { content: ""; display: block; height: 3px; background: #EEE8E5; border-radius: 2px; margin-bottom: 9px; transition: background .2s; }
-.ap-steps li.done::before, .ap-steps li.on::before { background: ${M}; }
-.ap-steps li.on { color: ${M}; font-weight: 600; }
-.ap-steps li.done { color: #4A4A5C; }
-@media (max-width: 480px) { .ap-steps li span { display: none; } .ap-steps li.on span { display: inline; white-space: nowrap; } }
-.ap h2 { font-family: 'Fraunces', Georgia, serif; font-weight: 500; font-size: 27px; margin: 0 0 8px; letter-spacing: -.005em; }
-.ap .lead { margin: 0 0 26px; color: #4A4A5C; font-size: 15px; line-height: 1.6; }
-.ap h3 { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: ${M}; margin: 32px 0 14px; font-weight: 600; padding-bottom: 10px; border-bottom: 1px solid rgba(27,27,47,.08); }
-.ap h3 i { text-transform: none; letter-spacing: 0; color: #9A9AA8; font-weight: 400; font-style: normal; }
-.ap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; }
-@media (max-width: 560px) { .ap-grid { grid-template-columns: 1fr; } }
-.ap-f { display: flex; flex-direction: column; gap: 7px; }
+.ap-bar { max-width: 860px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.ap-bar a { color: ${GREY}; font-size: 13px; text-decoration: none; letter-spacing: .02em; }
+.ap-bar a:hover { color: ${M}; }
+.ap-lang { display: flex; gap: 2px; }
+.ap-lang button { background: transparent; border: 0; border-bottom: 1px solid transparent; color: ${GREY}; padding: 4px 8px; font: 500 12px ${SANS}; letter-spacing: .18em; cursor: pointer; }
+.ap-lang button.on { color: ${M}; border-bottom-color: ${M}; }
+.ap-paper { max-width: 860px; margin: 0 auto; background: #fff; border: 1px solid ${SOFT}; padding: 56px 64px 34px; }
+@media (max-width: 640px) { .ap-paper { padding: 32px 20px 26px; border-left: 0; border-right: 0; } }
+.ap-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid ${INK}; }
+.ap-head img { height: 64px; width: auto; display: block; }
+.ap-head-r { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; text-align: right; }
+.ap-eyebrow { font-size: 12px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: ${M}; }
+.ap-head h1 { margin: 0; font: 600 clamp(28px, 5vw, 38px)/1 ${SERIF}; color: ${INK}; }
+@media (max-width: 480px) { .ap-head { flex-direction: column; align-items: flex-start; } .ap-head-r { align-items: flex-start; text-align: left; } .ap-head img { height: 52px; } }
+.ap-intro { margin: 14px 0 30px; font: italic 500 18px/1.4 ${SERIF}; color: ${GREY}; }
+.ap-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; margin-bottom: 34px; }
+@media (max-width: 560px) { .ap-choices { grid-template-columns: 1fr; gap: 14px; } }
+.ap-choice { text-align: left; border: 0; border-bottom: 1px solid ${SOFT}; background: transparent; padding: 4px 0 14px; cursor: pointer; display: flex; gap: 12px; align-items: flex-start; font: inherit; color: inherit; }
+.ap-choice b { display: block; font: 600 19px/1.2 ${SERIF}; margin-bottom: 3px; color: ${INK}; }
+.ap-choice span.t { font-size: 13px; color: ${GREY}; line-height: 1.45; }
+.ap-choice.on { border-bottom-color: ${M}; }
+.ap-choice.on b { color: ${M}; }
+.ap-box { width: 14px; height: 14px; border: 1px solid ${INK}; flex: none; display: inline-flex; align-items: center; justify-content: center; margin-top: 4px; background: #fff; }
+.ap-box.on { background: ${M}; border-color: ${M}; color: #fff; }
+.ap-steps { display: flex; gap: 18px; margin: 0 0 30px; padding: 0; list-style: none; flex-wrap: wrap; }
+.ap-steps li { font-size: 12px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: ${LINE}; display: flex; align-items: baseline; gap: 6px; }
+.ap-steps li b { font: 600 15px ${SERIF}; letter-spacing: .05em; }
+.ap-steps li.done { color: ${GREY}; }
+.ap-steps li.on { color: ${M}; }
+@media (max-width: 560px) { .ap-steps li:not(.on) span { display: none; } }
+.ap-sec { display: flex; align-items: baseline; gap: 14px; border-bottom: 1px solid ${INK}; padding-bottom: 8px; margin: 0 0 10px; }
+.ap-sec span { font: 600 18px ${SERIF}; color: ${M}; letter-spacing: .05em; }
+.ap-sec h2 { margin: 0; font: 600 26px/1.1 ${SERIF}; color: ${INK}; }
+.ap .lead { margin: 0 0 24px; color: ${GREY}; font-size: 14px; line-height: 1.6; }
+.ap h3 { font: 600 18px ${SERIF}; color: ${M}; margin: 28px 0 12px; }
+.ap h3 i { font: 400 12px ${SANS}; letter-spacing: .1em; text-transform: uppercase; color: ${GREY}; font-style: normal; margin-left: 6px; }
+.ap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px; }
+.ap-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+@media (max-width: 640px) { .ap-grid, .ap-grid.three { grid-template-columns: 1fr; } }
+.ap-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+@media (max-width: 640px) { .ap-cols { grid-template-columns: 1fr; } }
+.ap-cols .ap-grid { grid-template-columns: 1fr; }
+.ap-f { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .ap-f.full { grid-column: 1 / -1; }
-.ap-f label { font-size: 13px; font-weight: 600; color: #2A2A3C; }
+.ap-f label, .ap-f .lbl { font-size: 12px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: ${GREY}; }
 .ap-f label em { color: ${M}; font-style: normal; }
-.ap-f label i { font-weight: 400; color: #9A9AA8; font-style: normal; }
-.ap-f .hint { font-size: 12px; color: #9A9AA8; }
-.ap input[type=text], .ap input[type=email], .ap input[type=tel], .ap input[type=date], .ap select, .ap textarea {
-  width: 100%; min-height: 50px; padding: 13px 14px; border: 1px solid rgba(27,27,47,.16); border-radius: 3px; background: #FDFCFB;
-  font: 15px 'Work Sans', system-ui, sans-serif; color: #1B1B2F; transition: border-color .15s, box-shadow .15s, background .15s; -webkit-appearance: none; appearance: none; }
-.ap input::placeholder, .ap textarea::placeholder { color: #B3B3BF; }
-.ap select { background-color: #FDFCFB; background-image: linear-gradient(45deg, transparent 50%, ${M} 50%), linear-gradient(135deg, ${M} 50%, transparent 50%);
-  background-position: calc(100% - 20px) 22px, calc(100% - 15px) 22px; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 38px; }
-.ap textarea { min-height: 104px; resize: vertical; line-height: 1.55; }
-.ap input:focus, .ap select:focus, .ap textarea:focus { outline: none; border-color: ${M}; background: #fff; box-shadow: 0 0 0 3px rgba(92,18,32,.10); }
-.ap .bad input, .ap .bad select { border-color: #B23A3A; background: #FFF8F8; }
-.ap-docs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ap-f label i { font-weight: 400; color: ${LINE}; font-style: normal; text-transform: none; letter-spacing: 0; }
+.ap-f .hint { font-size: 12px; color: ${GREY}; font-style: italic; }
+.ap input[type=text], .ap input[type=email], .ap input[type=tel], .ap input[type=date], .ap select {
+  width: 100%; min-height: 40px; padding: 8px 0 6px; border: 0; border-bottom: 1px solid ${LINE}; border-radius: 0; background: transparent;
+  font: 15px ${SANS}; color: ${INK}; transition: border-color .15s; -webkit-appearance: none; appearance: none; }
+.ap textarea { width: 100%; min-height: 96px; padding: 10px 12px; border: 1px solid ${SOFT}; border-radius: 0; background: #fff; font: 15px/1.55 ${SANS}; color: ${INK}; resize: vertical; }
+.ap input::placeholder, .ap textarea::placeholder { color: #C9C2C5; }
+.ap select { background-image: linear-gradient(45deg, transparent 50%, ${INK} 50%), linear-gradient(135deg, ${INK} 50%, transparent 50%);
+  background-position: calc(100% - 10px) 18px, calc(100% - 5px) 18px; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 24px; }
+.ap input:focus, .ap select:focus { outline: none; border-bottom: 1px solid ${M}; box-shadow: 0 1px 0 ${M}; }
+.ap textarea:focus { outline: none; border-color: ${M}; }
+.ap .bad input, .ap .bad select { border-bottom-color: #B23A3A; box-shadow: 0 1px 0 #B23A3A; }
+.ap .bad label { color: #B23A3A; }
+.ap-ticks { display: flex; flex-wrap: wrap; gap: 6px 26px; padding: 9px 0 6px; border-bottom: 1px solid transparent; }
+.ap-tick { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; padding: 0; font: 15px ${SANS}; color: ${INK}; cursor: pointer; }
+.ap-tick .ap-box { margin-top: 0; }
+.ap-docs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 28px; }
 @media (max-width: 560px) { .ap-docs { grid-template-columns: 1fr; } }
-.ap-doc { border: 1px dashed rgba(27,27,47,.24); border-radius: 4px; padding: 18px; display: flex; align-items: center; gap: 14px; cursor: pointer; transition: border-color .15s, background .15s; }
-.ap-doc:hover { border-color: ${M}; background: #FBF6F6; }
-.ap-doc.has { border-style: solid; border-color: #2F7A5C; background: #F3F9F6; }
-.ap-doc .ic { width: 40px; height: 40px; border-radius: 50%; background: #F5ECEC; color: ${M}; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.ap-doc.has .ic { background: #2F7A5C; color: #fff; }
-.ap-doc b { display: block; font-size: 14px; font-weight: 600; }
-.ap-doc small { display: block; font-size: 12px; color: #9A9AA8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 230px; margin-top: 2px; }
-.ap-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ap-doc { border-bottom: 1px solid ${LINE}; padding: 12px 0; display: flex; align-items: center; gap: 14px; cursor: pointer; }
+.ap-doc:hover b { color: ${M}; }
+.ap-doc .ic { width: 34px; height: 34px; border: 1px solid ${INK}; color: ${INK}; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ap-doc.has .ic { background: ${M}; border-color: ${M}; color: #fff; }
+.ap-doc b { display: block; font: 600 17px/1.2 ${SERIF}; }
+.ap-doc small { display: block; font-size: 12px; color: ${GREY}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; margin-top: 2px; }
+.ap-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
 @media (max-width: 560px) { .ap-slots { grid-template-columns: 1fr; } }
-.ap-slot { border: 1px solid rgba(27,27,47,.14); border-radius: 4px; padding: 16px 18px; background: #fff; text-align: left; cursor: pointer; font: inherit; color: inherit; display: flex; gap: 12px; align-items: center; transition: border-color .15s; }
-.ap-slot:hover { border-color: ${M}; }
-.ap-slot.on { border-color: ${M}; box-shadow: inset 0 0 0 1px ${M}; background: #FBF6F6; }
-.ap-slot svg { color: ${M}; flex-shrink: 0; }
-.ap-slot b { display: block; font-size: 15px; font-weight: 600; }
+.ap-slot { border: 0; border-bottom: 1px solid ${SOFT}; padding: 14px 0; background: transparent; text-align: left; cursor: pointer; font: inherit; color: inherit; display: flex; gap: 12px; align-items: flex-start; }
+.ap-slot b { display: block; font: 600 18px/1.2 ${SERIF}; }
 .ap-slot b::first-letter { text-transform: uppercase; }
-.ap-slot span { font-size: 13px; color: #4A4A5C; }
-.ap-review { border: 1px solid rgba(27,27,47,.10); border-radius: 4px; margin-bottom: 14px; overflow: hidden; }
-.ap-review-h { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; background: #FAF7F5; border-bottom: 1px solid rgba(27,27,47,.07); }
-.ap-review-h b { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: ${M}; }
-.ap-review-h button { background: none; border: 0; color: ${M}; font: 600 13px 'Work Sans', sans-serif; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-.ap-review dl { margin: 0; padding: 12px 18px; display: grid; grid-template-columns: 190px 1fr; gap: 8px 14px; font-size: 14px; }
+.ap-slot span.t { font-size: 13px; color: ${GREY}; }
+.ap-slot.on { border-bottom-color: ${M}; }
+.ap-slot.on b { color: ${M}; }
+.ap-review { margin-bottom: 18px; }
+.ap-review-h { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: ${TINT}; }
+.ap-review-h b { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: ${M}; }
+.ap-review-h button { background: none; border: 0; color: ${M}; font: 500 13px ${SANS}; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.ap-review dl { margin: 0; padding: 12px 16px 4px; display: grid; grid-template-columns: 200px 1fr; gap: 8px 16px; font-size: 14px; }
 @media (max-width: 560px) { .ap-review dl { grid-template-columns: 1fr; gap: 2px; } .ap-review dd { margin-bottom: 8px; } }
-.ap-review dt { color: #8A8A99; }
+.ap-review dt { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: ${GREY}; padding-top: 2px; }
 .ap-review dd { margin: 0; white-space: pre-wrap; }
-.ap-consent { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.55; margin: 20px 0 4px; cursor: pointer; color: #2A2A3C; }
-.ap-consent input { width: 20px; height: 20px; margin-top: 1px; accent-color: ${M}; flex-shrink: 0; }
+.ap-consent { display: flex; gap: 12px; align-items: flex-start; margin: 24px 0 4px; cursor: pointer; font: italic 500 17px/1.4 ${SERIF}; color: ${INK}; background: none; border: 0; padding: 0; text-align: left; }
 .ap-err { color: #B23A3A; font-size: 14px; margin: 16px 0 0; }
-.ap-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 34px; padding-top: 24px; border-top: 1px solid rgba(27,27,47,.08); }
-.ap-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 28px; border-radius: 2px; border: 1px solid ${M}; background: ${M}; color: #fff; font: 600 15px 'Work Sans', sans-serif; cursor: pointer; transition: background .15s; letter-spacing: .01em; }
+.ap-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 36px; }
+.ap-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 28px; border-radius: 0; border: 1px solid ${M}; background: ${M}; color: #fff; font: 600 12px ${SANS}; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; transition: background .15s; }
 .ap-btn:hover { background: #3A0A14; }
 .ap-btn:disabled { opacity: .6; cursor: default; }
-.ap-btn.ghost { background: transparent; color: ${M}; border-color: transparent; padding: 0 4px; }
-.ap-btn.ghost:hover { background: transparent; text-decoration: underline; text-underline-offset: 3px; }
+.ap-btn.ghost { background: transparent; color: ${GREY}; border-color: transparent; padding: 0 2px; }
+.ap-btn.ghost:hover { color: ${M}; }
+.ap-btn.line { background: transparent; color: ${M}; }
+.ap-btn.line:hover { background: ${TINT}; }
 @media (max-width: 480px) { .ap-nav .ap-btn:not(.ghost) { flex: 1; } }
-.ap-done { text-align: center; padding: 10px 0 0; }
-.ap-done .tick { width: 68px; height: 68px; border-radius: 50%; background: ${M}; color: #fff; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 18px; }
-.ap-done .refbox { display: inline-block; margin: 18px 0 4px; padding: 14px 26px; border: 1px solid rgba(27,27,47,.12); border-radius: 3px; background: #FAF7F5; }
-.ap-done .refbox small { display: block; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #8A8A99; margin-bottom: 2px; }
-.ap-done .refbox b { font-family: 'Fraunces', Georgia, serif; font-size: 28px; letter-spacing: .14em; color: ${M}; font-weight: 500; }
-.ap-done .nt { font-family: 'Fraunces', Georgia, serif; font-size: 20px; margin: 30px 0 4px; }
-.ap-next { text-align: left; margin: 0 auto; max-width: 440px; padding: 0; list-style: none; counter-reset: s; }
-.ap-next li { counter-increment: s; display: flex; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(27,27,47,.08); font-size: 15px; }
-.ap-next li::before { content: counter(s, decimal-leading-zero); font-family: 'Fraunces', Georgia, serif; color: ${M}; font-size: 16px; width: 26px; }
-.ap-foot { text-align: center; font-size: 13px; color: #8A8A99; margin-top: 24px; line-height: 1.8; }
+.ap-done { padding: 6px 0 0; }
+.ap-done .refbox { display: inline-flex; flex-direction: column; gap: 4px; margin: 22px 0 6px; padding: 14px 22px; background: ${TINT}; }
+.ap-done .refbox small { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: ${M}; }
+.ap-done .refbox b { font: 600 30px ${SERIF}; letter-spacing: .12em; color: ${INK}; }
+.ap-next { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+.ap-next li { counter-increment: s; display: flex; gap: 14px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid ${SOFT}; font-size: 15px; }
+.ap-next li::before { content: counter(s, decimal-leading-zero); font: 600 18px ${SERIF}; color: ${M}; width: 26px; }
+.ap-note { background: ${TINT}; padding: 14px 16px; font-size: 14px; color: ${INK}; margin: 0 0 18px; line-height: 1.55; }
+.ap-loading { color: ${GREY}; margin: 0; }
+.ap-foot { margin-top: 44px; display: flex; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; font-size: 12px; color: ${GREY}; border-top: 1px solid ${SOFT}; padding-top: 10px; }
 .ap-foot a { color: ${M}; }
-.ap-note { background: #FAF7F5; border-left: 3px solid ${M}; padding: 14px 16px; font-size: 14px; color: #4A4A5C; margin: 0 0 18px; line-height: 1.55; }
-.ap-offer-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: ${M}; margin: 0 0 10px; font-weight: 600; }
-.ap-loading { color: #8A8A99; margin: 0; }
 `;
 
 const fmtSlot = (iso, lang) => {
@@ -217,46 +240,46 @@ const fmtSlot = (iso, lang) => {
 };
 const gradeLabel = (g, lang) => (g ? GRADE_LABEL[lang][g] || g : "");
 const fmtDob = (d, lang) => (d ? new Date(d + "T12:00:00").toLocaleDateString(lang === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long", year: "numeric" }) : "");
+const yearLabel = (y) => String(y || "").replace("-", "–");
+const Box = ({ on }) => <span className={`ap-box${on ? " on" : ""}`}>{on && <Check size={10} strokeWidth={3} />}</span>;
 
 export default function ApplyPage() {
   const params = new URLSearchParams(window.location.search);
   const [lang, setLang] = useState(params.get("lang") === "en" ? "en" : params.get("lang") === "fr" ? "fr" : (navigator.language || "").startsWith("fr") ? "fr" : "en");
   const [year, setYear] = useState("2027-2028");
+  const [kind, setKind] = useState(params.get("visit") ? "visit" : "application");
   const t = T[lang];
   const offer = params.get("offer");
+  const title = offer ? t.titleOffer : kind === "visit" ? t.titleVisit : t.titleApply;
   useEffect(() => {
-    document.title = `${t.admissions(year)} · BrightSteps International School`;
+    document.title = `${title} ${yearLabel(year)} · BrightSteps International School`;
     document.documentElement.lang = lang;
-  }, [lang, year]);
+  }, [lang, year, title]);
   const site = lang === "fr" ? "https://www.bischoolci.org/index-fr.html" : "https://www.bischoolci.org";
   return (
     <div className="ap">
       <style>{CSS}</style>
-      <div className="ap-band">
-        <div className="ap-top">
-          <a className="ap-brand" href={site}>
-            <img src="/logo.png" alt="" />
-            <span><b>BrightSteps</b><small>International School</small></span>
-          </a>
-          <div className="ap-lang" role="group" aria-label="Language">
-            <button className={lang === "en" ? "on" : ""} onClick={() => setLang("en")}>EN</button>
-            <button className={lang === "fr" ? "on" : ""} onClick={() => setLang("fr")}>FR</button>
-          </div>
-        </div>
-        <div className="ap-hero">
-          <p className="ap-eyebrow">{t.admissions(year)}</p>
-          <h1>{t.heroTitle}</h1>
-          <p>{t.heroText}</p>
+      <div className="ap-bar">
+        <a href={site}>← {t.website}</a>
+        <div className="ap-lang" role="group" aria-label="Language">
+          <button className={lang === "en" ? "on" : ""} onClick={() => setLang("en")}>EN</button>
+          <button className={lang === "fr" ? "on" : ""} onClick={() => setLang("fr")}>FR</button>
         </div>
       </div>
-      <main className="ap-main">
-        <div className="ap-card">
-          {offer ? <Offer token={offer} t={t} lang={lang} /> : <ApplyFlow t={t} lang={lang} onYear={setYear} />}
-        </div>
-        <p className="ap-foot">
-          {t.contact}<br />
-          {t.privacy} <a href={lang === "fr" ? "https://www.bischoolci.org/privacy-policy-fr.html" : "https://www.bischoolci.org/privacy-policy.html"}>{t.privacyLink}</a>
-        </p>
+      <main className="ap-paper">
+        <header className="ap-head">
+          <img src="/brand-logo-tight.png" alt="BrightSteps International School" />
+          <div className="ap-head-r">
+            <span className="ap-eyebrow">{t.admissions(yearLabel(year))}</span>
+            <h1>{title}</h1>
+          </div>
+        </header>
+        {!offer && <p className="ap-intro">{kind === "visit" ? t.introVisit : t.intro}</p>}
+        {offer ? <div style={{ marginTop: 30 }}><Offer token={offer} t={t} lang={lang} /></div> : <ApplyFlow t={t} lang={lang} onYear={setYear} kind={kind} setKind={setKind} />}
+        <footer className="ap-foot">
+          <span>{ADDRESS}</span>
+          <a href={lang === "fr" ? "https://www.bischoolci.org/privacy-policy-fr.html" : "https://www.bischoolci.org/privacy-policy.html"}>{t.privacyLink}</a>
+        </footer>
       </main>
     </div>
   );
@@ -272,9 +295,12 @@ function Field({ label, req, opt, hint, full, bad, children, t }) {
   );
 }
 
-function ApplyFlow({ t, lang, onYear }) {
+function Section({ n, title }) {
+  return <div className="ap-sec"><span>{String(n).padStart(2, "0")}</span><h2>{title}</h2></div>;
+}
+
+function ApplyFlow({ t, lang, onYear, kind, setKind }) {
   const [info, setInfo] = useState(null);
-  const [kind, setKind] = useState(new URLSearchParams(window.location.search).get("visit") ? "visit" : "application");
   const [step, setStep] = useState(0);
   const [f, setF] = useState({});
   const [files, setFiles] = useState({});
@@ -301,11 +327,10 @@ function ApplyFlow({ t, lang, onYear }) {
   if (done) {
     return (
       <div className="ap-done">
-        <span className="tick"><Check size={34} /></span>
-        <h2>{t.doneTitle}</h2>
-        <p className="lead" style={{ margin: "0 auto", maxWidth: 470 }}>{done.stage === "waitlist" ? t.doneWait : kind === "visit" ? t.doneVisit : t.doneApply} {t.emailSent}</p>
+        <Section n={"✓"} title={t.doneTitle} />
+        <p className="lead" style={{ marginBottom: 0 }}>{done.stage === "waitlist" ? t.doneWait : kind === "visit" ? t.doneVisit : t.doneApply} {t.emailSent}</p>
         <div className="refbox"><small>{t.ref}</small><b>{done.ref}</b></div>
-        <p className="nt">{t.nextTitle}</p>
+        <h3>{t.nextTitle}</h3>
         <ol className="ap-next">{t.nextSteps.map((s) => <li key={s}>{s}</li>)}</ol>
       </div>
     );
@@ -367,21 +392,23 @@ function ApplyFlow({ t, lang, onYear }) {
     </select>
   );
   const slotObj = info.slots.find((s) => s.id === f.visit_slot_id);
+  const n = step + 1;
 
   let body = null;
   if (kind === "visit" && step === 0) {
     body = (
       <>
-        <h2>{t.slot}</h2>
+        <Section n={n} title={t.slot} />
         <p className="lead">{t.visitHint}</p>
         {info.slots.length === 0 && <p className="ap-note">{t.noSlots}</p>}
         <div className="ap-slots">
           {info.slots.map((s) => {
             const x = fmtSlot(s.starts_at, lang);
+            const on = f.visit_slot_id === s.id;
             return (
-              <button key={s.id} className={`ap-slot${f.visit_slot_id === s.id ? " on" : ""}`} onClick={() => setF({ ...f, visit_slot_id: s.id })}>
-                <CalendarDays size={20} />
-                <span><b>{x.day}</b>{x.time}{s.kind === "open_day" ? (lang === "fr" ? " · Portes ouvertes" : " · Open day") : ""}</span>
+              <button key={s.id} className={`ap-slot${on ? " on" : ""}`} onClick={() => setF({ ...f, visit_slot_id: s.id })}>
+                <Box on={on} />
+                <span><b>{x.day}</b><span className="t">{x.time}{s.kind === "open_day" ? (lang === "fr" ? " · Portes ouvertes" : " · Open morning") : ""}</span></span>
               </button>
             );
           })}
@@ -391,29 +418,47 @@ function ApplyFlow({ t, lang, onYear }) {
   } else if (kind === "application" && step === 0) {
     body = (
       <>
-        <h2>{t.stepsApply[0]}</h2>
+        <Section n={n} title={t.stepsApply[0]} />
         <p className="lead">{t.childLead}</p>
         <div className="ap-grid">
-          <Field t={t} label={t.first} req bad={bad("child_first_name")}>{txt("child_first_name", "text", { autoComplete: "off" })}</Field>
           <Field t={t} label={t.last} req bad={bad("child_last_name")}>{txt("child_last_name", "text", { autoComplete: "off" })}</Field>
+          <Field t={t} label={t.first} req bad={bad("child_first_name")}>{txt("child_first_name", "text", { autoComplete: "off" })}</Field>
+        </div>
+        <div className="ap-grid three" style={{ marginTop: 22 }}>
           <Field t={t} label={t.dob} req bad={bad("child_dob")}>{txt("child_dob", "date")}</Field>
-          <Field t={t} label={t.gender}>
-            <select value={f.child_gender || ""} onChange={set("child_gender")}>
-              <option value="">{t.select}</option><option value="Female">{t.girl}</option><option value="Male">{t.boy}</option>
-            </select>
-          </Field>
-          <Field t={t} label={t.grade} req bad={bad("grade")} full>{gradeSelect}</Field>
+          <div className="ap-f">
+            <span className="lbl">{t.gender}</span>
+            <div className="ap-ticks">
+              {[["Female", t.girl], ["Male", t.boy]].map(([v, l]) => (
+                <button key={v} type="button" className="ap-tick" onClick={() => setF({ ...f, child_gender: f.child_gender === v ? "" : v })}><Box on={f.child_gender === v} />{l}</button>
+              ))}
+            </div>
+          </div>
           <Field t={t} label={t.nationality}>{txt("child_nationality")}</Field>
-          <Field t={t} label={t.languages}>{txt("languages")}</Field>
-          <Field t={t} label={t.current} full>{txt("current_school")}</Field>
+        </div>
+        <div className="ap-grid" style={{ marginTop: 22 }}>
+          <Field t={t} label={t.grade} req bad={bad("grade")}>{gradeSelect}</Field>
+          <Field t={t} label={t.current}>{txt("current_school")}</Field>
+          <Field t={t} label={t.languages} full>{txt("languages")}</Field>
           <Field t={t} label={t.needs} opt hint={t.needsHint} full><textarea value={f.learning_needs || ""} onChange={set("learning_needs")} /></Field>
         </div>
       </>
     );
   } else if (step === 1) {
+    const parent1 = (
+      <div>
+        <h3>{t.parent}</h3>
+        <div className="ap-grid">
+          <Field t={t} label={t.name} req bad={bad("parent1_name")}>{txt("parent1_name", "text", { autoComplete: "name" })}</Field>
+          <Field t={t} label={t.relationship}>{txt("parent1_relationship", "text", { placeholder: lang === "fr" ? "Mère, père, tuteur…" : "Mother, father, guardian…" })}</Field>
+          <Field t={t} label={t.phone} req bad={bad("parent1_phone")}>{txt("parent1_phone", "tel", { autoComplete: "tel", placeholder: "+225" })}</Field>
+          <Field t={t} label={t.email} req bad={bad("parent1_email")}>{txt("parent1_email", "email", { autoComplete: "email" })}</Field>
+        </div>
+      </div>
+    );
     body = (
       <>
-        <h2>{steps[1]}</h2>
+        <Section n={n} title={steps[1]} />
         <p className="lead">{t.familyLead}</p>
         {kind === "visit" && (
           <>
@@ -424,25 +469,25 @@ function ApplyFlow({ t, lang, onYear }) {
             </div>
           </>
         )}
-        <h3>{t.parent}</h3>
-        <div className="ap-grid">
-          <Field t={t} label={t.name} req bad={bad("parent1_name")}>{txt("parent1_name", "text", { autoComplete: "name" })}</Field>
-          <Field t={t} label={t.relationship}>{txt("parent1_relationship", "text", { placeholder: lang === "fr" ? "Mère, père, tuteur…" : "Mother, father, guardian…" })}</Field>
-          <Field t={t} label={t.email} req bad={bad("parent1_email")}>{txt("parent1_email", "email", { autoComplete: "email" })}</Field>
-          <Field t={t} label={t.phone} req bad={bad("parent1_phone")}>{txt("parent1_phone", "tel", { autoComplete: "tel", placeholder: "+225" })}</Field>
-        </div>
-        {kind === "application" && (
+        {kind === "application" ? (
           <>
-            <h3>{t.parent2} <i>({t.optional})</i></h3>
-            <div className="ap-grid">
-              <Field t={t} label={t.name}>{txt("parent2_name")}</Field>
-              <Field t={t} label={t.relationship}>{txt("parent2_relationship")}</Field>
-              <Field t={t} label={t.email}>{txt("parent2_email", "email")}</Field>
-              <Field t={t} label={t.phone}>{txt("parent2_phone", "tel", { placeholder: "+225" })}</Field>
+            <div className="ap-cols">
+              {parent1}
+              <div>
+                <h3>{t.parent2}<i>{t.optional}</i></h3>
+                <div className="ap-grid">
+                  <Field t={t} label={t.name}>{txt("parent2_name")}</Field>
+                  <Field t={t} label={t.relationship}>{txt("parent2_relationship")}</Field>
+                  <Field t={t} label={t.phone}>{txt("parent2_phone", "tel", { placeholder: "+225" })}</Field>
+                  <Field t={t} label={t.email}>{txt("parent2_email", "email")}</Field>
+                </div>
+              </div>
+            </div>
+            <div className="ap-grid" style={{ marginTop: 22 }}>
               <Field t={t} label={t.address} full>{txt("home_address")}</Field>
             </div>
           </>
-        )}
+        ) : parent1}
         <h3>{t.knowYou}</h3>
         <div className="ap-grid">
           <Field t={t} label={t.how}>
@@ -460,12 +505,12 @@ function ApplyFlow({ t, lang, onYear }) {
   } else if (kind === "application" && step === 2) {
     body = (
       <>
-        <h2>{t.docsTitle}</h2>
+        <Section n={n} title={t.docsTitle} />
         <p className="lead">{t.docsText}</p>
         <div className="ap-docs">
           {DOCS.map((k) => (
             <label key={k} className={`ap-doc${files[k] ? " has" : ""}`}>
-              <span className="ic">{files[k] ? <Check size={18} /> : <UploadCloud size={18} />}</span>
+              <span className="ic">{files[k] ? <Check size={16} /> : <UploadCloud size={16} />}</span>
               <span style={{ minWidth: 0 }}>
                 <b>{t.docLabels[k]}</b>
                 <small>{files[k] ? files[k].name : t.upload}</small>
@@ -486,7 +531,7 @@ function ApplyFlow({ t, lang, onYear }) {
     const slotText = slotObj ? `${fmtSlot(slotObj.starts_at, lang).day}, ${fmtSlot(slotObj.starts_at, lang).time}` : t.callYou;
     body = (
       <>
-        <h2>{t.review}</h2>
+        <Section n={n} title={t.review} />
         <p className="lead">{t.reviewLead}</p>
         {kind === "visit" && sec(t.stepsVisit[0], 0, [[t.stepsVisit[0], slotText]])}
         {sec(t.child, kind === "visit" ? 1 : 0, [
@@ -496,12 +541,12 @@ function ApplyFlow({ t, lang, onYear }) {
           [t.current, f.current_school],
           [t.languages, f.languages]
         ])}
-        {sec(t.parent, 1, [
+        {sec(kind === "visit" ? t.parent : t.stepsApply[1], 1, [
           [t.name, f.parent1_name], [t.email, f.parent1_email], [t.phone, f.parent1_phone],
           [t.parent2, [f.parent2_name, f.parent2_phone].filter(Boolean).join(" · ")], [t.address, f.home_address]
         ])}
         {kind === "application" && sec(t.docsTitle, 2, DOCS.map((k) => [t.docLabels[k], files[k] ? files[k].name : "—"]))}
-        <label className="ap-consent"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /><span>{t.consent}</span></label>
+        <button type="button" className="ap-consent" onClick={() => setConsent(!consent)} aria-pressed={consent}><Box on={consent} /><span>{t.consent}</span></button>
       </>
     );
   }
@@ -511,15 +556,15 @@ function ApplyFlow({ t, lang, onYear }) {
       {step === 0 && (
         <div className="ap-choices">
           <button className={`ap-choice${kind === "application" ? " on" : ""}`} onClick={() => choose("application")}>
-            <GraduationCap size={22} /><div><b>{t.applyCard[0]}</b><span>{t.applyCard[1]}</span></div>
+            <Box on={kind === "application"} /><div><b>{t.applyCard[0]}</b><span className="t">{t.applyCard[1]}</span></div>
           </button>
           <button className={`ap-choice${kind === "visit" ? " on" : ""}`} onClick={() => choose("visit")}>
-            <CalendarDays size={22} /><div><b>{t.visitCard[0]}</b><span>{t.visitCard[1]}</span></div>
+            <Box on={kind === "visit"} /><div><b>{t.visitCard[0]}</b><span className="t">{t.visitCard[1]}</span></div>
           </button>
         </div>
       )}
       <ol className="ap-steps">
-        {steps.map((s, i) => <li key={s} className={i === step ? "on" : i < step ? "done" : ""}><span>{i + 1}. {s}</span></li>)}
+        {steps.map((s, i) => <li key={s} className={i === step ? "on" : i < step ? "done" : ""}><b>{String(i + 1).padStart(2, "0")}</b><span>{s}</span></li>)}
       </ol>
       {body}
       {err && <p className="ap-err">{err}</p>}
@@ -543,9 +588,8 @@ function Offer({ token, t, lang }) {
   if (result) {
     return (
       <div className="ap-done">
-        <span className="tick"><Check size={34} /></span>
-        <h2>{t.doneTitle}</h2>
-        <p className="lead" style={{ margin: "0 auto", maxWidth: 470 }}>{result === "accepted" ? t.offerAccepted : t.offerDeclined}</p>
+        <Section n={"✓"} title={t.doneTitle} />
+        <p className="lead">{result === "accepted" ? t.offerAccepted : t.offerDeclined}</p>
       </div>
     );
   }
@@ -560,8 +604,7 @@ function Offer({ token, t, lang }) {
   const exp = o.expires ? new Date(o.expires + "T12:00:00").toLocaleDateString(lang === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
   return (
     <>
-      <p className="ap-offer-eyebrow"><FileText size={14} /> {t.offerEyebrow}</p>
-      <h2>{t.offerTitle(o.child)}</h2>
+      <Section n={1} title={t.offerTitle(o.child)} />
       <p className="lead">{t.offerBody(o.child, gradeLabel(o.grade, lang), o.school_year)} {exp && t.offerExpires(exp)}</p>
       {o.fee && <p className="ap-note">{t.fee(o.fee)}</p>}
       <div className="ap-f"><label>{t.sign}<em> *</em></label><input type="text" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></div>
