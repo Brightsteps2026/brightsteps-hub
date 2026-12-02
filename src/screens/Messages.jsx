@@ -259,7 +259,7 @@ function StudentMessages({ student, initialThread = null }) {
         </div>
       )}
       {isParentUser && thread !== "family" && (
-        <div style={{ background: "#FCFAF4", border: "1px solid var(--line)", borderRadius: 10, padding: "10px 12px", marginBottom: 10, fontSize: 13, lineHeight: 1.5, color: "var(--ink)" }}>
+        <div style={{ background: "#F6F6F8", border: "1px solid var(--line)", borderRadius: 10, padding: "10px 12px", marginBottom: 10, fontSize: 13, lineHeight: 1.5, color: "var(--ink)" }}>
           {thread === "director" ? (
             <>
               <strong>{fr ? "Privé : seule la Directrice, Ms Myriam, voit ce message. Les enseignants ne le voient pas." : "Private: only the Director, Ms Myriam, sees this message. Teachers don't see it."}</strong>
@@ -434,7 +434,7 @@ function PhoneNotifications({ fr }) {
     setBusy(false);
   };
 
-  const box = { background: "#FCFAF4", border: "1px solid var(--line)", borderRadius: 10, padding: "10px 12px", marginBottom: 10, fontSize: 13, lineHeight: 1.5, color: "var(--ink)" };
+  const box = { background: "#F6F6F8", border: "1px solid var(--line)", borderRadius: 10, padding: "10px 12px", marginBottom: 10, fontSize: 13, lineHeight: 1.5, color: "var(--ink)" };
   if (status === "ios-home-screen") {
     return (
       <div style={box}>

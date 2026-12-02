@@ -145,7 +145,7 @@ function InboxTab({ data, profile }) {
         </div>
 
         {picking && (
-          <div style={{ background: "#FCFAF4", border: "1px solid var(--line)", borderRadius: 10, padding: 12, marginBottom: 12 }}>
+          <div style={{ background: "#F6F6F8", border: "1px solid var(--line)", borderRadius: 10, padding: 12, marginBottom: 12 }}>
             <p style={{ margin: "0 0 8px", fontSize: 14, fontWeight: 600 }}>Write to the parents of…</p>
             <select
               defaultValue=""

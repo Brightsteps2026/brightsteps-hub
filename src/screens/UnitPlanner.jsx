@@ -214,7 +214,7 @@ function ChangeSummary({ requests, isAdmin, middle, feedback, onAdd, onUpdate, o
           : isAdmin ? `${open.length} still to fix.` : `${open.length} to fix. Open each section, make the change, then mark it fixed.`}
       </p>
       {!isAdmin && feedback && (
-        <div style={{ ...reqBox, background: "#FCFAF4" }}>
+        <div style={{ ...reqBox, background: "#F6F6F8" }}>
           <strong style={{ fontSize: 12, color: "#801524" }}>General feedback</strong>
           <p style={{ margin: "4px 0 0", fontSize: 14, whiteSpace: "pre-wrap" }}>{feedback}</p>
         </div>
@@ -231,7 +231,7 @@ function ChangeSummary({ requests, isAdmin, middle, feedback, onAdd, onUpdate, o
         <ChangeItem key={r.id} r={r} isAdmin={isAdmin} onUpdate={(p) => onUpdate(r.id, p)} onRemove={() => onRemove(r.id)} onGoTo={() => onGoTo(r.section)} />
       ))}
       {isAdmin && (
-        <div style={{ marginTop: 12, borderTop: "1px solid #EAD7DA", paddingTop: 12 }}>
+        <div style={{ marginTop: 12, borderTop: "1px solid #E8E4E6", paddingTop: 12 }}>
           <Field label="Where does the change need to be made?">
             <select value={section} onChange={(e) => setSection(e.target.value)}>
               <option value={GENERAL}>Whole unit (general)</option>
@@ -256,8 +256,8 @@ function ChangeSummary({ requests, isAdmin, middle, feedback, onAdd, onUpdate, o
 const hint = { margin: "-6px 0 12px", fontSize: 12, color: "#5F6B6D", fontWeight: 400 };
 const stageHead = { display: "flex", alignItems: "center", gap: 12, margin: "4px 0 16px" };
 const stageNum = { width: 34, height: 34, borderRadius: "50%", background: "#801524", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 600, flex: "none" };
-const phaseBox = { border: "1px solid #EAD7DA", borderRadius: 12, padding: 12, background: "#FCFAF4", marginBottom: 12 };
-const legacyBox = { border: "1px dashed #EAD7DA", borderRadius: 12, padding: 12, marginTop: 8, fontSize: 13, color: "#3B4A4C" };
+const phaseBox = { border: "1px solid #E8E4E6", borderRadius: 12, padding: 12, background: "#F6F6F8", marginBottom: 12 };
+const legacyBox = { border: "1px dashed #E8E4E6", borderRadius: 12, padding: 12, marginTop: 8, fontSize: 13, color: "#3B4A4C" };
 
 // A labelled group for chips (a <label> around buttons would make taps misfire).
 function Group({ label, children }) {
@@ -362,7 +362,7 @@ function StandardsPicker({ grades, selected, oldList, onChange }) {
               </select>
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search code or words" aria-label="Search standards" />
             </div>
-            <div style={{ maxHeight: 300, overflowY: "auto", border: "1px solid #EAD7DA", borderRadius: 10, marginTop: 8 }}>
+            <div style={{ maxHeight: 300, overflowY: "auto", border: "1px solid #E8E4E6", borderRadius: 10, marginTop: 8 }}>
               {shown.length === 0 && <p className="bsf-empty" style={{ padding: 10 }}>No standards match.</p>}
               {shown.map((s) => (
                 <label key={s.id} style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "8px 10px", borderBottom: "1px solid #F3E9EB", cursor: "pointer", background: isOn(s) ? "#F5E4E6" : "transparent", fontSize: 13 }}>
@@ -498,7 +498,7 @@ export default function UnitPlanner({ plan, data, onSave, onClose, initialStage 
       <nav aria-label="Planning stages" style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 8, margin: "16px 0" }}>
         {STAGES.map((s, i) => (
           <button key={s} type="button" onClick={() => setStage(i)}
-            style={{ minHeight: 44, borderRadius: 12, border: i === stage ? "1px solid #801524" : "1px solid #EAD7DA", background: i === stage ? "#801524" : "#fff", color: i === stage ? "#fff" : "#3B4A4C", fontFamily: "inherit", fontSize: 14, fontWeight: 600, cursor: "pointer", padding: "8px 6px" }}>
+            style={{ minHeight: 44, borderRadius: 12, border: i === stage ? "1px solid #801524" : "1px solid #E8E4E6", background: i === stage ? "#801524" : "#fff", color: i === stage ? "#fff" : "#3B4A4C", fontFamily: "inherit", fontSize: 14, fontWeight: 600, cursor: "pointer", padding: "8px 6px" }}>
             {i + 1} · {s}{openByStage[i] > 0 && <span style={{ ...badge, background: i === stage ? "#fff" : "#801524", color: i === stage ? "#801524" : "#fff" }} aria-label={`${openByStage[i]} changes to fix`}>{openByStage[i]}</span>}
           </button>
         ))}

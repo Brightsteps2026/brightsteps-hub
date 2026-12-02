@@ -8,11 +8,11 @@ export const COLORS = {
   text2: "#3B4A4C",
   muted: "#5F6B6D", // readable grey for secondary text
   faint: "#6B7578", // small labels, hints
-  bg: "#FBF7F3",
+  bg: "#FFFFFF",
   surface: "#FFFFFF",
-  surface2: "#FCFAF4", // input background
+  surface2: "#F6F6F8", // input background
   tint: "#F5E4E6",
-  line: "#EAD7DA",
+  line: "#E8E4E6",
   accent: "#8A6A2E",
   ok: "#2F7A5C",
   okBg: "#E6F2EC",

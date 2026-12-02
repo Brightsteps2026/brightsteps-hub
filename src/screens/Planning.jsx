@@ -313,7 +313,7 @@ function PlanningTab({ data, persist, profile }) {
               {unsorted.map((d) => {
                 const picks = sortPicks[d.id] || [];
                 return (
-                  <div key={d.id} style={{ borderTop: "1px solid #EAD7DA", padding: "12px 0" }}>
+                  <div key={d.id} style={{ borderTop: "1px solid #E8E4E6", padding: "12px 0" }}>
                     <span className="bsf-tag">{d.subject}</span>
                     <strong style={{ display: "block", margin: "4px 0 8px" }}>{d.title}</strong>
                     <div className="bsf-chiprow">

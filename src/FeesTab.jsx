@@ -13,7 +13,7 @@ const RED = "#8E2626", RED_BG = "#FCE8E8";
 const GREEN = "#22604A", GREEN_BG = "#E6F2EC";
 const GOLD = "#6B4A00", GOLD_BG = "#F6E7C9";
 const GREY = "#5E5456", GREY_BG = "#F4EFEF";
-const MUTED = "#6B5457", LINE = "#EAD7DA", BURGUNDY = "#801524";
+const MUTED = "#6B5457", LINE = "#E8E4E6", BURGUNDY = "#801524";
 
 const T = {
   title: { en: "School fees", fr: "Frais de scolarité" },
@@ -650,7 +650,7 @@ function OfficeFees({ readOnly = false }) {
       </p>
 
       {preview && (
-        <div role="dialog" aria-modal="true" style={{ position: "fixed", inset: 0, background: "#FBF7F3", zIndex: 50, overflowY: "auto" }}>
+        <div role="dialog" aria-modal="true" style={{ position: "fixed", inset: 0, background: "#FFFFFF", zIndex: 50, overflowY: "auto" }}>
           <div style={{ position: "sticky", top: 0, zIndex: 1, background: BURGUNDY, color: "#FFFFFF", padding: "10px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
             <span style={{ fontSize: 14 }}>
               <Eye size={15} style={{ verticalAlign: "-2px", marginRight: 6 }} />
@@ -769,13 +769,13 @@ function FamilyOffice({ fam, onClose, onChanged, onRecord, onPreview, readOnly =
     setIssuing(null); load(); onChanged();
   }
 
-  const input = { padding: 10, border: `1px solid ${LINE}`, borderRadius: 8, fontSize: 14, background: "#FCFAF4", fontFamily: "inherit", minHeight: 44, boxSizing: "border-box" };
+  const input = { padding: 10, border: `1px solid ${LINE}`, borderRadius: 8, fontSize: 14, background: "#F6F6F8", fontFamily: "inherit", minHeight: 44, boxSizing: "border-box" };
   const [label, bg, fg] = STANDING[st.standing] || [st.standing, GREY_BG, GREY];
   const regLeft = Number(st.registration_due) - Number(st.registration_paid);
 
   return (
     <div role="dialog" aria-modal="true" style={{ position: "fixed", inset: 0, background: "rgba(36,16,18,0.45)", display: "flex", justifyContent: "flex-end", zIndex: 55 }} onClick={onClose}>
-      <div style={{ background: "#FBF7F3", width: "100%", maxWidth: 560, height: "100%", overflowY: "auto", padding: 18, boxSizing: "border-box" }} onClick={(e) => e.stopPropagation()}>
+      <div style={{ background: "#FFFFFF", width: "100%", maxWidth: 560, height: "100%", overflowY: "auto", padding: 18, boxSizing: "border-box" }} onClick={(e) => e.stopPropagation()}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
           <h2 style={{ margin: 0, fontSize: 24 }}>{st.family_name}</h2>
           <button onClick={onClose} aria-label="Close" style={{ background: "none", border: "none", cursor: "pointer", minWidth: 44, minHeight: 44 }}><X size={20} /></button>
@@ -873,7 +873,7 @@ function RecordPayment({ families, preset = "", onClose, onSaved }) {
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const num = (v) => Math.max(0, parseInt(String(v).replace(/\s/g, ""), 10) || 0);
   const total = num(f.registration) + num(f.tuition) + num(f.uniform) + num(f.canteen) + num(f.other);
-  const input = { width: "100%", boxSizing: "border-box", padding: "10px", border: `1px solid ${LINE}`, borderRadius: 8, fontSize: 14, background: "#FCFAF4", fontFamily: "inherit", minHeight: 44 };
+  const input = { width: "100%", boxSizing: "border-box", padding: "10px", border: `1px solid ${LINE}`, borderRadius: 8, fontSize: 14, background: "#F6F6F8", fontFamily: "inherit", minHeight: 44 };
   const lab = { display: "flex", flexDirection: "column", gap: 4, fontSize: 13, color: MUTED };
 
   async function save() {

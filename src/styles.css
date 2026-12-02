@@ -3,11 +3,12 @@
           --ink: #241012;
           --teal: #801524;
           --teal-light: #A02E3B;
-          --sand: #FBF7F3;
+          --sand: #FFFFFF;
+          --soft: #F6F6F8; /* light grey boxes inside white cards (Dec 2026: white Hub) */
           --sand-deep: #F5E4E6;
           --gold: #C9A227;
           --gold-dark: #8A6A2E;
-          --line: #EAD7DA;
+          --line: #E8E4E6;
           --white: #FFFFFF;
           --shadow-sm: 0 1px 3px rgba(36, 16, 18, 0.06), 0 1px 2px rgba(36, 16, 18, 0.04);
           --shadow-md: 0 8px 24px rgba(36, 16, 18, 0.10), 0 2px 6px rgba(36, 16, 18, 0.06);
@@ -206,7 +207,7 @@
         .bsf-tag-alert { background: #FCE8E8; color: #B23A3A; margin-top: 4px; }
         .bsf-checkboxrow { display: flex; align-items: center; gap: 8px; font-size: 13.5px; cursor: pointer; }
         .bsf-signaturepad {
-          width: 100%; height: 140px; background: #FCFAF4; border: 1.5px dashed var(--line);
+          width: 100%; height: 140px; background: #F6F6F8; border: 1.5px dashed var(--line);
           border-radius: 12px; touch-action: none; cursor: crosshair;
         }
         .bsf-group-label {
@@ -229,7 +230,7 @@
         .bsf-textlink:hover { color: var(--teal-light); }
 
         /* Preview of a post, exactly as families will see it, before publishing */
-        .bsf-preview { margin: 4px 0 14px; border: 1.5px dashed var(--gold); border-radius: 12px; background: var(--sand); padding: 12px; }
+        .bsf-preview { margin: 4px 0 14px; border: 1.5px dashed var(--gold); border-radius: 12px; background: var(--soft); padding: 12px; }
         .bsf-preview-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
         .bsf-preview-label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; color: var(--gold-dark); margin: 0; }
         .bsf-preview-card { background: var(--white); border: 0.5px solid var(--line); border-radius: 10px; padding: 12px 14px; box-shadow: var(--shadow-sm); }
@@ -354,7 +355,7 @@
           padding: 9px 10px;
           border: 1px solid var(--line);
           border-radius: 8px;
-          background: #FCFAF4;
+          background: #F6F6F8;
           color: var(--ink);
         }
         .bsf-field textarea { resize: vertical; }
@@ -448,7 +449,7 @@
         .bsf-viewswitch button { border: none; background: transparent; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--teal); padding: 6px 16px; border-radius: 100px; cursor: pointer; }
         .bsf-viewswitch button.active { background: var(--white); box-shadow: var(--shadow-sm); }
         .bsf-range-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-        .bsf-range-stats div { background: var(--sand); border: 0.5px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+        .bsf-range-stats div { background: var(--soft); border: 0.5px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
         .bsf-range-stats strong { font-family: 'Fraunces', serif; font-size: 26px; font-weight: 600; color: var(--teal); line-height: 1.1; }
         .bsf-range-stats small { font-size: 14px; color: var(--teal-light); font-weight: 500; }
         .bsf-range-stats span { font-size: 12px; color: #6B7578; line-height: 1.35; }
@@ -518,7 +519,7 @@
         .bsf-divider { border: none; border-top: 1px solid var(--line); margin: 16px 0; }
         .bsf-subheading { font-family: 'Fraunces', serif; font-size: 15px; font-weight: 600; margin: 0 0 8px; }
         .bsf-comments { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
-        .bsf-comment { background: #FCFAF4; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+        .bsf-comment { background: #F6F6F8; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
         .bsf-comment p { margin: 4px 0 6px; font-size: 13px; }
 
         .bsf-msg-header { margin-bottom: 10px; }
@@ -564,7 +565,7 @@
         .bsf-chatrow.mine .bsf-chatremove { color: rgba(255,255,255,0.8); }
         .bsf-chatinputbar {
           display: flex; align-items: flex-end; gap: 8px;
-          background: #FCFAF4; border: 1px solid var(--line); border-radius: 22px;
+          background: #F6F6F8; border: 1px solid var(--line); border-radius: 22px;
           padding: 6px 6px 6px 14px; margin-bottom: 16px;
         }
         .bsf-chatinputbar textarea {
@@ -604,7 +605,7 @@
           border-top: 1px dashed var(--line);
         }
         .bsf-rubric-form { display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
-        .bsf-rubric-form-row { background: #FCFAF4; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+        .bsf-rubric-form-row { background: #F6F6F8; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
         .bsf-rubric-form-label { font-size: 13px; font-weight: 600; margin: 0 0 8px; color: var(--ink); }
         .bsf-mission { font-style: italic; color: var(--teal-light); margin: 10px 0 0; font-size: 14px; }
 
@@ -655,7 +656,7 @@
           padding: 9px 10px;
           border: 1px solid var(--line);
           border-radius: 8px;
-          background: #FCFAF4;
+          background: #F6F6F8;
         }
         .bsf-colorinput { width: 60px; height: 36px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
         .bsf-logo-preview { width: 64px; height: 64px; object-fit: contain; border-radius: 10px; border: 1px solid var(--line); margin: -4px 0 12px; background: var(--white); }
@@ -769,7 +770,7 @@
         .fg-cardhead span { font-size: 13px; }
         .fg-gap { margin-top: 14px; }
         .fg-empty { margin-top: 18px; border-radius: 22px; background: var(--white); border: 1px solid var(--line); padding: 24px 22px; box-shadow: var(--shadow-md); display: flex; flex-direction: column; align-items: center; text-align: center; }
-        .bsf-card .fg-empty { box-shadow: none; background: var(--sand); }
+        .bsf-card .fg-empty { box-shadow: none; background: var(--soft); }
         .fg-empty-icon { width: 64px; height: 64px; border-radius: 50%; background: var(--sand-deep); display: flex; align-items: center; justify-content: center; }
         .fg-empty h3 { margin: 16px 0 6px; font-family: 'Fraunces', serif; font-size: 22px; font-weight: 600; }
         .fg-empty p { margin: 0; font-size: 14.5px; line-height: 1.5; color: #6E4A50; max-width: 420px; }
@@ -779,7 +780,7 @@
         .fg-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
         @media (min-width: 768px) { .fg-full .fg-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
         .fg-tile { background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px; text-align: left; min-width: 0; }
-        .bsf-card .fg-tile { background: var(--sand); }
+        .bsf-card .fg-tile { background: var(--soft); }
         .fg-tile i { width: 10px; height: 10px; border-radius: 50%; }
         .fg-tile-btn { font: inherit; color: inherit; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
         .fg-tile-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
@@ -801,9 +802,9 @@
         .fg-badge { flex-shrink: 0; min-width: 86px; text-align: center; padding: 8px 10px; border-radius: 12px; display: flex; flex-direction: column; gap: 1px; }
         .fg-badge strong { font-size: 15px; }
         .fg-badge span { font-size: 12px; font-weight: 600; }
-        .fg-note { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--sand); font-size: 14px; line-height: 1.45; white-space: pre-line; }
+        .fg-note { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--soft); font-size: 14px; line-height: 1.45; white-space: pre-line; }
         .fg-panel { margin-top: 24px; background: var(--white); border: 1px solid var(--line); border-radius: 20px; padding: 16px 18px; }
-        .bsf-card .fg-panel { background: var(--sand); border: none; }
+        .bsf-card .fg-panel { background: var(--soft); border: none; }
         .fg-panel-text { margin: 0 0 16px; font-size: 13.5px; line-height: 1.45; color: #6E4A50; }
         .fg-panel-label { margin: 0 0 12px; font-size: 14px; font-weight: 600; }
         .fg-scale { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }

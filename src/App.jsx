@@ -176,7 +176,7 @@ function BrightStepsHubInner() {
   // an empty dashboard that looks like everything is missing.
   if (!loaded) {
     return (
-      <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, background: "#FBF7F3", fontFamily: "'Work Sans', system-ui, sans-serif" }}>
+      <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, background: "#FFFFFF", fontFamily: "'Work Sans', system-ui, sans-serif" }}>
         <style>{`@keyframes bshLogoIn { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
           @keyframes bshDots { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }`}</style>
         <img src="/logo-mark-wide.png?v=3" alt="BrightSteps International School" style={{ height: 72, width: "auto", animation: "bshLogoIn .5s ease-out both" }} />

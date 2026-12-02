@@ -577,7 +577,7 @@ function MarkPanel({ a, gb, student, row, canEdit, onBack, onSaved }) {
       </p>
 
       {row?.answer && (
-        <div className="bsf-card" style={{ background: "#FBF7F3", whiteSpace: "pre-wrap" }}>{row.answer}</div>
+        <div className="bsf-card" style={{ background: "#F6F6F8", whiteSpace: "pre-wrap" }}>{row.answer}</div>
       )}
       <p className="bsf-group-label">{a.hand_in ? "Student's files" : "Photo of the work"}</p>
       <AttachmentField folder="assignments" files={files} onChange={setFiles} readOnly={!canEdit || (a.hand_in && !row?.added_by_staff && !!row)} />
@@ -688,7 +688,7 @@ function FamilyAssignment({ a, child, sub, isStudent, L, language, onClose, onCh
         <>
           <p className="bsf-group-label">{isStudent ? "My work" : L("Work", "Travail")}</p>
           {(a.hand_in || sub) && <div style={{ marginBottom: 8 }}>{st && <StatusText st={st} L={L} />}</div>}
-          {sub?.answer && <div className="bsf-card" style={{ background: "#FBF7F3", whiteSpace: "pre-wrap" }}>{sub.answer}</div>}
+          {sub?.answer && <div className="bsf-card" style={{ background: "#F6F6F8", whiteSpace: "pre-wrap" }}>{sub.answer}</div>}
           {(sub?.files || []).length > 0 && <AttachmentField folder="assignments" files={sub.files} onChange={() => {}} readOnly />}
           {!sub && !a.hand_in && <p className="bsf-muted">{L("This work is done in class. The teacher will add it here.", "Ce travail se fait en classe. L'enseignant(e) l'ajoutera ici.")}</p>}
         </>

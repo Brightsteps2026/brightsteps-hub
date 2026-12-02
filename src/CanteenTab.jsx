@@ -987,9 +987,9 @@ function printReceipt(p, student) {
       body{font-family:Arial,sans-serif;color:#241012;font-size:14px;max-width:380px;margin:28px auto;padding:0 16px}
       h1{font-family:Georgia,serif;font-size:19px;color:#801524;margin:0}
       .sub{margin:2px 0 12px;font-size:13px}.muted{color:#7A5A5E}
-      table{width:100%;border-collapse:collapse;border-top:1px solid #EAD7DA}
+      table{width:100%;border-collapse:collapse;border-top:1px solid #E8E4E6}
       td{padding:5px 0;text-align:right}td.k{text-align:left;color:#7A5A5E}
-      tr.t td{border-top:1px solid #EAD7DA;padding-top:9px;font-weight:bold;color:#241012}
+      tr.t td{border-top:1px solid #E8E4E6;padding-top:9px;font-weight:bold;color:#241012}
     </style></head><body>
     <h1>BrightSteps International School</h1>
     <p class="sub">Canteen receipt / Reçu de cantine · <span class="muted">${no}</span></p>
@@ -1020,7 +1020,7 @@ function printReceipt(p, student) {
   frame.title = "Receipt";
   Object.assign(frame.style, { border: "0", width: "100%", height: "380px", flex: "1 1 auto" });
   const bar = document.createElement("div");
-  Object.assign(bar.style, { display: "flex", gap: "8px", padding: "12px 16px", borderTop: "1px solid #EAD7DA" });
+  Object.assign(bar.style, { display: "flex", gap: "8px", padding: "12px 16px", borderTop: "1px solid #E8E4E6" });
   const mkBtn = (label, primary) => {
     const b = document.createElement("button");
     b.textContent = label;

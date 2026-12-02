@@ -170,9 +170,9 @@ function SignaturePad({ onChange }) {
           fontSize: 22,
           padding: "14px 12px",
           width: "100%",
-          border: "1px solid #EAD7DA",
+          border: "1px solid #E8E4E6",
           borderRadius: 12,
-          background: "#FCFAF4",
+          background: "#F6F6F8",
           color: "#241012"
         }}
       />
