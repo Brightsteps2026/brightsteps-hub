@@ -302,7 +302,7 @@ function SimulationCard() {
   if (!st) return null;
   const on = !!st.quiet_until;
   return (
-    <div style={{ ...card, ...(on ? { background: "#FBF3E4", borderColor: "#E8D2A6" } : {}) }}>
+    <div style={{ ...card, ...(on ? { background: "#FDF1D6", borderColor: "#F2D58E" } : {}) }}>
       <p style={{ margin: "0 0 4px", fontWeight: 600 }}>Practice run</p>
       {on ? (
         <>

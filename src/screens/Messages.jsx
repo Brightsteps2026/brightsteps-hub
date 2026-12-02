@@ -401,7 +401,7 @@ function AbsenceNotices({ profile, studentId }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 14 }}>
       {notices.map((n) => (
-        <div key={n.id} style={{ background: "#FBF3E4", border: "1px solid #E8D2A6", borderRadius: 12, padding: "12px 14px" }}>
+        <div key={n.id} style={{ background: "#FDF1D6", border: "1px solid #F2D58E", borderRadius: 12, padding: "12px 14px" }}>
           <p style={{ margin: 0, fontWeight: 600, fontSize: 14, color: "#6B4A12" }}>{fr && n.title_fr ? n.title_fr : n.title}</p>
           <p style={{ margin: "4px 0 0", fontSize: 13, lineHeight: 1.5, color: "#6B4A12" }}>{fr && n.body_fr ? n.body_fr : n.body}</p>
           <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 8 }}>

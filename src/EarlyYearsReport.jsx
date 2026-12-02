@@ -14,7 +14,7 @@ import { eyAreas, eyEnrichment, PLAY_WAYS, CARE, EY_LEVELS, MAX_AREA_PHOTOS } fr
 
 const serif = "'Fraunces', serif";
 const TRI = ["#2E86C9", "#801524", "#F2A31B"]; // the three blocks of the school logo
-const GOLD = "#8A6A2E";
+const GOLD = "#946200";
 
 const T = {
   en: {

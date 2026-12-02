@@ -15,7 +15,7 @@ import { eyObservationAreas, eyEnrichment, EY_LEVELS, EY_TO_PORTFOLIO_TAG } from
 // which families see.
 
 const SCHOOL_YEAR = "2026-2027";
-const GOLD = "#8A6A2E";
+const GOLD = "#946200";
 const card = { ...cardToken, marginBottom: 14 };
 const serif = "'Fraunces', serif";
 const todayISO = () => new Date().toISOString().slice(0, 10);

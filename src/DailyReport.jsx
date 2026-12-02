@@ -65,10 +65,10 @@ const ACTIVITIES = [
   { id: "story", en: "Story time", fr: "Histoire", tone: { bg: "#F7E6E8", fg: "#801524" } },
   { id: "outdoor", en: "Outdoor play", fr: "Jeux dehors", tone: { bg: "#E4EFE7", fg: "#2F6040" } },
   { id: "music", en: "Songs and music", fr: "Chansons et musique", tone: { bg: "#F1E6F2", fg: "#6B3A6E" } },
-  { id: "art", en: "Art", fr: "Arts plastiques", tone: { bg: "#F6EED9", fg: "#7A5B16" } },
-  { id: "numbers", en: "Numbers", fr: "Nombres", tone: { bg: "#E7ECF5", fg: "#2F4A7F" } },
-  { id: "sensory", en: "Sensory play", fr: "Jeux sensoriels", tone: { bg: "#E4EDF7", fg: "#2F5E8A" } },
-  { id: "french", en: "French", fr: "Français", tone: { bg: "#F6EED9", fg: "#7A5B16" } },
+  { id: "art", en: "Art", fr: "Arts plastiques", tone: { bg: "#FDF1D6", fg: "#946200" } },
+  { id: "numbers", en: "Numbers", fr: "Nombres", tone: { bg: "#E6F1FA", fg: "#1F6FAF" } },
+  { id: "sensory", en: "Sensory play", fr: "Jeux sensoriels", tone: { bg: "#E6F1FA", fg: "#1F6FAF" } },
+  { id: "french", en: "French", fr: "Français", tone: { bg: "#FDF1D6", fg: "#946200" } },
   { id: "pe", en: "Movement", fr: "Motricité", tone: { bg: "#E4EFE7", fg: "#2F6040" } }
 ];
 const NOTE_KINDS = [

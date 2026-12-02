@@ -7,7 +7,7 @@ import { StudentThumb } from "../ui/common";
 // between two dates, for staff. Weekends and Hub calendar holidays/breaks are
 // never counted. Late counts as attended (the child was in school).
 
-const COLOR = { present: "#2F7A5C", late: "#8A6420", absent: "#B5473B", none: "#D9CBCD" };
+const COLOR = { present: "#2F7A5C", late: "#946200", absent: "#B5473B", none: "#D9CBCD" };
 const LOW_RATE = 90; // below this a student is flagged
 
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

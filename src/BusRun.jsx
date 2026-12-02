@@ -432,7 +432,7 @@ export default function BusRun({ standalone = false, helper = false, onSignOut }
       )}
 
       {run?.parents_quiet_until && (
-        <p style={{ ...card, background: "#FBF3E4", borderColor: "#E8D2A6", fontSize: 15, fontWeight: 600, margin: "0 0 10px" }}>
+        <p style={{ ...card, background: "#FDF1D6", borderColor: "#F2D58E", fontSize: 15, fontWeight: 600, margin: "0 0 10px" }}>
           {L.sim(hm(run.parents_quiet_until))}
         </p>
       )}

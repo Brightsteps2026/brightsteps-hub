@@ -14,7 +14,7 @@ const EXCUSE_REASONS = ["Sick", "Medical appointment", "Family reason", "Other"]
 
 const STATUS_LABEL = { present: "Present", absent: "Absent", late: "Late", excused: "Excused" };
 
-const STATUS_COLOR = { present: "#2F7A5C", absent: "#B5473B", late: "#8A6420", excused: "#6B5BA6" };
+const STATUS_COLOR = { present: "#2F7A5C", absent: "#B5473B", late: "#946200", excused: "#6B5BA6" };
 
 // School rule (Nov 2026): class starts at 8:00, register taken by 8:20 (was 8:10; Myri changed it 4 Nov).
 // A child who arrives after 8:00 is Late (never left Absent once they are here).

@@ -134,7 +134,7 @@ function AssignmentsTab({ data, profile }) {
       todo: { en: "To do", fr: "À faire", bg: "#F3EEE8", fg: "#6B5A4E", icon: Clock },
       missing: { en: "Not handed in", fr: "Non rendu", bg: "#FBE9E7", fg: "#B23A2B", icon: AlertCircle },
       handed_in: { en: "Handed in", fr: "Rendu", bg: "#E6F2EA", fg: "#2E7D4F", icon: CheckCircle2 },
-      late: { en: "Handed in late", fr: "Rendu en retard", bg: "#FFF3DC", fg: "#9A6400", icon: Clock },
+      late: { en: "Handed in late", fr: "Rendu en retard", bg: "#FDF1D6", fg: "#946200", icon: Clock },
       returned: { en: "Marked", fr: "Corrigé", bg: "#EDE7F6", fg: "#5B3C99", icon: CheckCircle2 }
     }[st];
     const Icon = map.icon;
@@ -498,7 +498,7 @@ function StaffAssignment({ a, canEdit, onClose, onEdit, onChanged }) {
               todo: a.hand_in ? "Not yet" : "Add work", missing: a.hand_in ? "Missing" : "Add work",
               handed_in: "To mark", late: "Late · to mark", returned: `Returned${markText(r, "en") ? ` · ${markText(r, "en")}` : ""}`
             }[st];
-            const color = { todo: "#6B5A4E", missing: "#B23A2B", handed_in: "#2E7D4F", late: "#9A6400", returned: "#5B3C99" }[st];
+            const color = { todo: "#6B5A4E", missing: "#B23A2B", handed_in: "#2E7D4F", late: "#946200", returned: "#5B3C99" }[st];
             return (
               <div key={s.id} className="bsf-row bsf-clickable" style={{ padding: "10px 0", borderBottom: "1px solid #F0E8E2", display: "flex", justifyContent: "space-between", gap: 10 }} onClick={() => setSelected(s.id)}>
                 <span>{s.full_name}{a.grades.length > 1 ? <span className="bsf-muted"> · {s.grade}</span> : null}</span>

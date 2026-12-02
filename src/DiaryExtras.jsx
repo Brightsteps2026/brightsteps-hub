@@ -282,7 +282,7 @@ export function FamilyMorningNote({ student, lang = "en" }) {
 // ---------- learning stories ----------
 
 const areaLabel = (id, lang = "en") => (AREAS.find((a) => a.id === id) || {})[lang] || id;
-const AREA_TONES = ["#F7E6E8:#801524", "#E7ECF5:#2F4A7F", "#E4EFE7:#2F6040", "#F6EED9:#7A5B16", "#F1E6F2:#6B3A6E", "#E4EDF7:#2F5E8A"];
+const AREA_TONES = ["#F7E6E8:#801524", "#E6F1FA:#1F6FAF", "#E4EFE7:#2F6040", "#FDF1D6:#946200", "#F1E6F2:#6B3A6E", "#E6F1FA:#1F6FAF"];
 const toneFor = (id) => { const i = Math.max(0, AREAS.findIndex((a) => a.id === id)) % AREA_TONES.length; const [bg, fg] = AREA_TONES[i].split(":"); return { bg, fg }; };
 
 export function StaffStories({ grade, students, profile }) {

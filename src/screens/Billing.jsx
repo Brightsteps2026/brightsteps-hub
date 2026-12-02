@@ -155,7 +155,7 @@ function BillingTab({ data, persist }) {
               ) : (
                 <div className="bsf-invoicelines">
                   {feeItems.map((item) => {
-                    const statusColor = item.status === "Paid in full" ? "#2F7A5C" : item.status === "Waived" ? "#6B5B95" : item.status === "Partially paid" ? "#8A6420" : item.status === "No fee set" ? "#6B7578" : "#B23A3A";
+                    const statusColor = item.status === "Paid in full" ? "#2F7A5C" : item.status === "Waived" ? "#6B5B95" : item.status === "Partially paid" ? "#946200" : item.status === "No fee set" ? "#6B7578" : "#B23A3A";
                     const CatIcon = feeCategoryIcon(item.category);
                     return (
                       <div key={item.category} className="bsf-invoiceline">

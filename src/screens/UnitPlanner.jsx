@@ -39,8 +39,8 @@ const MIDDLE_GRADES = ["Grade 6", "Grade 7", "Grade 8"];
 const OBSERVATION_GRADES = ["Pre-N", "PreK", "Kindergarten", "Grade 1", "Grade 2"];
 
 export const STATUS = {
-  draft: { label: "Draft", bg: "#FBF0DC", fg: "#8A6420" },
-  submitted: { label: "Submitted for review", bg: "#E4EDF7", fg: "#2F5E8A" },
+  draft: { label: "Draft", bg: "#FDF1D6", fg: "#946200" },
+  submitted: { label: "Submitted for review", bg: "#E6F1FA", fg: "#1F6FAF" },
   approved: { label: "Approved", bg: "#E6F2EC", fg: "#2F7A5C" },
   changes: { label: "Changes requested", bg: "#F5E4E6", fg: "#801524" }
 };
@@ -614,7 +614,7 @@ export default function UnitPlanner({ plan, data, onSave, onClose, initialStage 
           </Group>
           <p style={hint}>Written in student language and shared with the class at the start of the unit.</p>
           {pin("successCriteria")}
-          <div style={{ background: "#E4EDF7", color: "#2F5E8A", borderRadius: 12, padding: "10px 14px", fontSize: 13, marginBottom: 12 }}>
+          <div style={{ background: "#E6F1FA", color: "#1F6FAF", borderRadius: 12, padding: "10px 14px", fontSize: 13, marginBottom: 12 }}>
             {(u.grades || []).length === 0
               ? "Gradebook: choose grades in Stage 1."
               : observation
@@ -654,7 +654,7 @@ export default function UnitPlanner({ plan, data, onSave, onClose, initialStage 
           <Group label="Student questions (wonder wall)">
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               {(u.studentQuestions || []).map((q, i) => (
-                <span key={i} style={{ background: "#FBF0DC", color: "#6B4A12", borderRadius: 10, padding: "6px 6px 6px 12px", fontSize: 13, display: "inline-flex", alignItems: "center", gap: 4 }}>
+                <span key={i} style={{ background: "#FDF1D6", color: "#6B4A12", borderRadius: 10, padding: "6px 6px 6px 12px", fontSize: 13, display: "inline-flex", alignItems: "center", gap: 4 }}>
                   {q}
                   <button type="button" className="bsf-iconbtn" style={{ width: 28, height: 28 }} aria-label="Remove question"
                     onClick={() => set("studentQuestions", u.studentQuestions.filter((_, j) => j !== i))}><X size={14} /></button>

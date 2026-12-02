@@ -29,7 +29,7 @@ const PLAN_TEMPLATE = {
 
 let ASSESS_LEVELS = ["Emerging", "Developing", "Proficient", "Confident"];
 
-const LEVEL_PALETTE = ["#B5473B", "#8A6420", "#2F6B7A", "#2F7A5C", "#6E4E9E", "#3A6EA5"];
+const LEVEL_PALETTE = ["#B5473B", "#946200", "#2F6B7A", "#2F7A5C", "#6E4E9E", "#3A6EA5"];
 
 const getLevelColor = (level) => {
   const idx = ASSESS_LEVELS.indexOf(level);
@@ -63,7 +63,7 @@ const DEFAULT_SETTINGS = {
 
 const EVENT_TYPES = ["Academic", "Holiday", "Staff", "Event", "Meeting"];
 
-const EVENT_TYPE_COLOR = { Academic: "#2F6B7A", Holiday: "#8A6420", Staff: "#6E4E9E", Event: "#2F7A5C", Meeting: "#B5473B" };
+const EVENT_TYPE_COLOR = { Academic: "#1F6FAF", Holiday: "#946200", Staff: "#6E4E9E", Event: "#2F7A5C", Meeting: "#B5473B" };
 
 // A calendar event is staff only when it is marked so, or (older events with no
 // setting) when its type is "Staff". Parents and students never see these; the
@@ -75,7 +75,7 @@ const isStaffOnlyEvent = (e) => e?.audience === "staff" || (!e?.audience && e?.t
 const ADMISSION_STAGES = ["Inquiry", "Tour Scheduled", "Application Submitted", "Enrolled", "Declined"];
 
 const ADMISSION_STAGE_COLOR = {
-  "Inquiry": "#8A6420",
+  "Inquiry": "#946200",
   "Tour Scheduled": "#2F6B7A",
   "Application Submitted": "#6E4E9E",
   "Enrolled": "#2F7A5C",
@@ -142,7 +142,7 @@ const letterFromScore = (score) => {
 const LETTER_GRADE_COLOR = {
   "A+": "#2F7A5C", "A": "#2F7A5C",
   "B+": "#2F6B7A", "B": "#2F6B7A",
-  "C+": "#8A6420", "C": "#8A6420",
+  "C+": "#946200", "C": "#946200",
   "D": "#B5473B"
 };
 
@@ -155,7 +155,7 @@ const PARENT_RESOURCE_CATEGORIES = ["Policies", "Forms & Templates", "Parent Res
 
 const ACCRED_STATUSES = ["Not Started", "In Progress", "Met"];
 
-const ACCRED_STATUS_COLOR = { "Not Started": "#6B7578", "In Progress": "#8A6420", "Met": "#2F7A5C" };
+const ACCRED_STATUS_COLOR = { "Not Started": "#6B7578", "In Progress": "#946200", "Met": "#2F7A5C" };
 
 const DEFAULT_MILESTONES = [
   "Study the accreditation standards and practices",

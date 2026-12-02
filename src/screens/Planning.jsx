@@ -206,10 +206,10 @@ function PlanningTab({ data, persist, profile }) {
           </div>
 
           {isAdmin && unsorted.length > 0 && (
-            <section className="bsf-card" style={{ background: "#FBF0DC", borderColor: "#EBD3A4" }}>
+            <section className="bsf-card" style={{ background: "#FDF1D6", borderColor: "#EBD3A4" }}>
               <div className="bsf-row-head" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
                 <div>
-                  <strong style={{ color: "#8A6420" }}>To sort · {unsorted.length} document{unsorted.length === 1 ? "" : "s"}</strong>
+                  <strong style={{ color: "#946200" }}>To sort · {unsorted.length} document{unsorted.length === 1 ? "" : "s"}</strong>
                   <p className="bsf-muted" style={{ margin: "2px 0 0" }}>Older documents with no grade yet. Give each one its grade(s).</p>
                 </div>
                 <button className="bsf-btn" onClick={() => setShowSort(true)}>Sort now</button>

@@ -13,15 +13,15 @@ export const COLORS = {
   surface2: "#F6F6F8", // input background
   tint: "#F5E4E6",
   line: "#E8E4E6",
-  accent: "#8A6A2E",
+  accent: "#946200",
   ok: "#2F7A5C",
   okBg: "#E6F2EC",
-  warn: "#8A6420",
-  warnBg: "#FBF0DC",
+  warn: "#946200",
+  warnBg: "#FDF1D6",
   bad: "#B23A3A",
   badBg: "#FCE8E8",
-  info: "#2F5E8A",
-  infoBg: "#E4EDF7",
+  info: "#1F6FAF",
+  infoBg: "#E6F1FA",
   neutralBg: "#F1EFEF"
 };
 

@@ -169,7 +169,7 @@ function TeacherView({ profile }) {
       <EmergencyPlansCard profile={profile} />
 
       {covers.length > 0 && (
-        <div style={{ ...card, background: "#FBF3E4", borderColor: "#E8D2A6" }}>
+        <div style={{ ...card, background: "#FDF1D6", borderColor: "#F2D58E" }}>
           <p style={{ margin: "0 0 8px", fontSize: 15, fontWeight: 600 }}>You're covering</p>
           {covers.map((c) => (
             <div key={c.id} style={{ padding: "6px 0", fontSize: 14 }}>

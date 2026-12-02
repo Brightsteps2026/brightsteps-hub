@@ -13,13 +13,13 @@ const SUBJECTS = ["English Language Arts", "Math", "French", "Unit of Inquiry", 
 const EARLY = ["Pre-N", "PreK", "Kindergarten", "Grade 1", "Grade 2"];
 const LEVEL = {
   emerging: { label: "Emerging", bg: "#FBE9E7", fg: "#B23A2B" },
-  developing: { label: "Developing", bg: "#FFF3DC", fg: "#9A6400" },
+  developing: { label: "Developing", bg: "#FDF1D6", fg: "#946200" },
   meeting: { label: "Meeting", bg: "#E6F2EA", fg: "#2E7D4F" },
   exceeding: { label: "Exceeding", bg: "#EDE7F6", fg: "#5B3C99" }
 };
 function pctColor(p) {
   if (p >= 80) return { bg: "#E6F2EA", fg: "#2E7D4F" };
-  if (p >= 60) return { bg: "#FFF3DC", fg: "#9A6400" };
+  if (p >= 60) return { bg: "#FDF1D6", fg: "#946200" };
   return { bg: "#FBE9E7", fg: "#B23A2B" };
 }
 

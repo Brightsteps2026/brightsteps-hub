@@ -63,14 +63,14 @@ const WORDS = {
 };
 
 const SUBJECT_COLOR = {
-  "English Language Arts": "#801524", "Math": "#2F4A7F", "French": "#7A5B16",
+  "English Language Arts": "#801524", "Math": "#1F6FAF", "French": "#946200",
   "Unit of Inquiry": "#2F6040", "Science": "#2F6040", "Humanities": "#2F6040",
 };
-const subjectColor = (s) => SUBJECT_COLOR[s] || (SPECIALS.includes(s) ? "#6B3A6E" : "#8A6A2E");
+const subjectColor = (s) => SUBJECT_COLOR[s] || (SPECIALS.includes(s) ? "#6B3A6E" : "#946200");
 
 const LEVEL_TONE = {
-  emerging: { bg: "#F1E9EA", fg: "#5A3A40" }, developing: { bg: "#FBF0D6", fg: "#7A5B16" },
-  meeting: { bg: "#E3F1E8", fg: "#2F6040" }, exceeding: { bg: "#E7ECF5", fg: "#2F4A7F" },
+  emerging: { bg: "#F1E9EA", fg: "#5A3A40" }, developing: { bg: "#FBF0D6", fg: "#946200" },
+  meeting: { bg: "#E3F1E8", fg: "#2F6040" }, exceeding: { bg: "#E6F1FA", fg: "#1F6FAF" },
 };
 const NEUTRAL = { bg: "#F1E9EA", fg: "#5A3A40" };
 const letterTone = (l) => (!l ? NEUTRAL : l[0] === "A" ? LEVEL_TONE.exceeding : l[0] === "B" ? LEVEL_TONE.meeting : l[0] === "C" ? LEVEL_TONE.developing : { bg: "#F8E4E4", fg: "#8A2A2A" });

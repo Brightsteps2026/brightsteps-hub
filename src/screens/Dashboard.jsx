@@ -604,7 +604,7 @@ const saveLunchMenu = async () => {
         {lunchMenu.weekOf && <p className="bsf-muted" style={{ marginBottom: 8 }}>{language === "fr" ? "Semaine du" : "Week of"} {lunchWeekLabel(lunchMenu.weekOf, language)}</p>}
         {hasLunchMenu && LUNCH_DAYS.map((day) => (
           <div key={day} style={{ display: "grid", gridTemplateColumns: "56px 1fr", gap: 8, padding: "8px 10px", borderRadius: 8, background: day === todayLunchName ? "#eaf1fb" : "transparent" }}>
-            <p style={{ fontWeight: 500, fontSize: 13, margin: 0, color: day === todayLunchName ? "#185fa5" : "#4A5658" }}>
+            <p style={{ fontWeight: 500, fontSize: 13, margin: 0, color: day === todayLunchName ? "#1F6FAF" : "#4A5658" }}>
               {LUNCH_DAY_LABELS[language]?.[day] || day}
               {day === todayLunchName && <><br /><span style={{ fontWeight: 400, fontSize: 11 }}>{t("common.today")}</span></>}
             </p>
