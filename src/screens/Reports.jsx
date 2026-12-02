@@ -5,6 +5,7 @@ import { GRADES, ASSESS_LEVELS, getLevelColor, DEFAULT_SETTINGS, LETTER_GRADE_ME
 import { uid, todayStr, formatDateLong, gradeLabel, tLabel, attendanceCountsForRange, isWeekendStr } from "../lib/format";
 import { Field, Modal } from "../ui/common";
 import { TermReportsFamily } from "../TermReports";
+import { schoolLogoNow } from "../lib/schoolLogo";
 
 function ReportViewModal({ report, data, onClose, onRemove }) {
   const { t, language } = useLanguage();
@@ -39,7 +40,7 @@ function ReportViewModal({ report, data, onClose, onRemove }) {
       <div className={(kind === "student" || kind === "transcript") ? "bsf-printable" : ""}>
         {(kind === "student" || kind === "transcript") && (
           <div className="bsf-letterhead">
-            {settings.branding.logoUrl && <img src={settings.branding.logoUrl} alt="" className="bsf-letterhead-logo" />}
+            <img src={schoolLogoNow()} alt="" className="bsf-letterhead-logo" />
             <h2>BrightSteps International School</h2>
             <p className="bsf-muted">{kind === "student" ? t("reports.progressReport") : t("reports.academicTranscript")}</p>
             <table className="bsf-letterhead-table">

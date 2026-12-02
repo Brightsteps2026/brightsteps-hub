@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useSchoolLogo } from "./lib/schoolLogo";
 import { LayoutDashboard, Users, BookOpen, ClipboardList, Megaphone, CheckSquare, ClipboardCheck, Settings as SettingsIcon, Calendar as CalendarIcon, UserCheck, Menu as MenuIcon, UserPlus, FileText, FileCheck, Percent, Briefcase, FolderOpen, Award, LogOut, Utensils, Bus, Banknote, NotebookPen, Clock3, Target, Baby, Handshake, MessageSquare, ScrollText } from "lucide-react";
 import { useAuth } from "./LoginGate";
 import { LanguageProvider, useLanguage } from "./lib/i18n";
@@ -59,6 +60,7 @@ function BrightStepsHubInner() {
   const { profile, signOut } = useAuth();
   const { data, persist: rawPersist, loaded, saving, loadError, saveError, retrySave } = useSchoolData();
   const { t, language, canSwitch, setLanguage } = useLanguage();
+  const schoolLogo = useSchoolLogo();
   const [tab, setTab] = useState("dashboard");
   const [showSettings, setShowSettings] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
@@ -175,7 +177,7 @@ function BrightStepsHubInner() {
   if (!loaded) {
     return (
       <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, background: "#FBF7F3", fontFamily: "'Work Sans', system-ui, sans-serif" }}>
-        <img src="/logo.png" alt="" style={{ width: 160, maxWidth: "45vw", height: "auto" }} />
+        <img src={schoolLogo} alt="" style={{ width: 160, maxWidth: "45vw", height: "auto" }} />
         <p style={{ color: "#5F6B6D", fontSize: 15, margin: 0 }}>{t("top.loading")}</p>
       </div>
     );
@@ -270,7 +272,7 @@ function BrightStepsHubInner() {
 
       <div className="bsf-topbar">
         <div className="bsf-brand">
-          {branding.logoUrl && <img src={branding.logoUrl} alt="School logo" className="bsf-topbar-logo" />}
+          <img src={schoolLogo} alt="School logo" className="bsf-topbar-logo" />
           <div>
             <span className="bsf-wordmark">BrightSteps Hub</span>
             {branding.slogan && <div className="bsf-slogan">{branding.slogan}</div>}

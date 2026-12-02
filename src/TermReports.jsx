@@ -10,6 +10,7 @@ import { SCHOOL_YEAR, EARLY, SUBJECTS, SPECIALS, COMMENT_GRADES, termFor, termLe
 import { isEarlyYears } from "./data/earlyYears";
 import { EarlyYearsDocument, EarlyYearsEditor, earlyYearsDefaults, periodText } from "./EarlyYearsReport";
 import { LeavingLetter, LeavingLetterEditor, letterDefaults } from "./LeavingLetter";
+import { schoolLogoNow } from "./lib/schoolLogo";
 
 // Term report cards, built from the Gradebook (gb_* tables) and saved in
 // term_reports (see supabase/term-reports.sql).
@@ -21,8 +22,9 @@ import { LeavingLetter, LeavingLetterEditor, letterDefaults } from "./LeavingLet
 const ALL_GRADES = ["Pre-N", "PreK", "Kindergarten", "Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6", "Grade 7", "Grade 8"];
 const PRINCIPAL = "Myriam Aoussou";
 const MAX_HIGHLIGHTS = 3;
-// The school logo always appears, even if no logo was set in Settings.
-const logoOf = (data) => data?.settings?.branding?.logoUrl || "/logo.png";
+// The school logo uploaded in Settings (same for staff and families).
+// eslint-disable-next-line no-unused-vars
+const logoOf = (data) => schoolLogoNow();
 
 const card = { ...cardToken, marginBottom: 14 };
 const serif = "'Fraunces', serif";
@@ -343,7 +345,7 @@ function ResultCell({ row, w }) {
 }
 
 function TermReportDocument({ report, lang, logoUrl }) {
-  if (report?.content?.kind === "early-years") return <><style>{PRINT_CSS}</style><EarlyYearsDocument report={report} lang={lang} logoUrl={logoUrl || "/logo.png"} /></>;
+  if (report?.content?.kind === "early-years") return <><style>{PRINT_CSS}</style><EarlyYearsDocument report={report} lang={lang} logoUrl={logoUrl || schoolLogoNow()} /></>;
   return <StandardReportDocument report={report} lang={lang} logoUrl={logoUrl} />;
 }
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Check, UploadCloud, ArrowLeft, ArrowRight } from "lucide-react";
+import { useSchoolLogo } from "./lib/schoolLogo";
 import "@fontsource/cormorant-garamond/latin-500.css";
 import "@fontsource/cormorant-garamond/latin-600.css";
 import "@fontsource/cormorant-garamond/latin-500-italic.css";
@@ -268,7 +269,7 @@ export default function ApplyPage() {
       </div>
       <main className="ap-paper">
         <header className="ap-head">
-          <img src="/brand-logo-tight.png" alt="BrightSteps International School" />
+          <SchoolLogoImg />
           <div className="ap-head-r">
             <span className="ap-eyebrow">{t.admissions(yearLabel(year))}</span>
             <h1>{title}</h1>
@@ -615,4 +616,10 @@ function Offer({ token, t, lang }) {
       </div>
     </>
   );
+}
+
+// The school logo uploaded in Settings.
+function SchoolLogoImg() {
+  const url = useSchoolLogo();
+  return <img src={url} alt="BrightSteps International School" />;
 }

@@ -10,6 +10,7 @@ import { supabase } from "./lib/supabaseClient";
 import { getAttachmentUrl } from "./lib/attachments";
 import { COLORS, chip, chipOn, primaryBtn, ghostBtn, pill } from "./ui/tokens";
 import BusMap from "./BusMap";
+import { useSchoolLogo } from "./lib/schoolLogo";
 import { minsToTime } from "./BusTab";
 
 const T = {
@@ -420,7 +421,7 @@ export default function BusRun({ standalone = false, helper = false, onSignOut }
     <div style={{ padding: standalone ? "14px 14px 40px" : 0, maxWidth: 720, margin: "0 auto", fontFamily: "'Work Sans', system-ui, sans-serif", color: COLORS.ink }}>
       {standalone && (
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
-          <img src="/logo.png" alt="" style={{ width: 34, height: 34, objectFit: "contain" }} />
+          <SchoolLogoImg style={{ width: 34, height: 34, objectFit: "contain" }} />
           <strong style={{ fontSize: 17, color: COLORS.brand }}>{L.title}</strong>
           <span style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
             <button style={lang === "fr" ? chipOn : chip} onClick={() => switchLang("fr")}>FR</button>
@@ -609,4 +610,10 @@ export default function BusRun({ standalone = false, helper = false, onSignOut }
       )}
     </div>
   );
+}
+
+// The school logo uploaded in Settings.
+function SchoolLogoImg({ style }) {
+  const url = useSchoolLogo();
+  return <img src={url} alt="" style={style} />;
 }

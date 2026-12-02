@@ -8,6 +8,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "./lib/supabaseClient";
+import { schoolLogoNow } from "./lib/schoolLogo";
 import { Modal, Field } from "./ui/common";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -41,7 +42,7 @@ async function marksOf(legacyId) {
 }
 
 // Prints a one-page student record (hidden frame, no pop-up). `withdrawn` = { date, note } or null.
-export async function printStudentRecord({ student, attendance, withdrawn = null, logoUrl = "/logo.png" }) {
+export async function printStudentRecord({ student, attendance, withdrawn = null, logoUrl = schoolLogoNow() }) {
   const s = student || {};
   const marks = await marksOf(s.id);
   const days = Object.keys(attendance || {}).sort();

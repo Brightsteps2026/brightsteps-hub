@@ -5,10 +5,11 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { schoolLogoNow } from "./lib/schoolLogo";
 
 const BRAND = "#801524";
 
-const BUS_ICON = L.divIcon({
+const busIcon = () => L.divIcon({
   className: "bis-bus-marker",
   iconSize: [64, 58],
   iconAnchor: [32, 29],
@@ -19,7 +20,7 @@ const BUS_ICON = L.divIcon({
         <rect x="6" y="7" width="9" height="8" rx="1.5" fill="#DDEFF8"/>
         <rect x="43" y="7" width="9" height="8" rx="1.5" fill="#DDEFF8"/>
         <circle cx="29" cy="15" r="10.5" fill="#FFFFFF" stroke="${BRAND}" stroke-width="1.5"/>
-        <image href="/logo.png" x="20" y="6" width="18" height="18" preserveAspectRatio="xMidYMid meet"/>
+        <image href="${schoolLogoNow()}" x="20" y="6" width="18" height="18" preserveAspectRatio="xMidYMid meet"/>
         <rect x="2" y="24" width="54" height="3" fill="${BRAND}"/>
         <circle cx="14" cy="31" r="5" fill="#2B2B2B" stroke="#FFFFFF" stroke-width="1.5"/>
         <circle cx="44" cy="31" r="5" fill="#2B2B2B" stroke="#FFFFFF" stroke-width="1.5"/>
@@ -66,7 +67,7 @@ export default function BusMap({ bus, path = [], homes = [], height = 260 }) {
     if (bus?.lat != null && bus?.lng != null) {
       const to = L.latLng(bus.lat, bus.lng);
       if (!busMarker.current) {
-        busMarker.current = L.marker(to, { icon: BUS_ICON, zIndexOffset: 1000, keyboard: false })
+        busMarker.current = L.marker(to, { icon: busIcon(), zIndexOffset: 1000, keyboard: false })
           .bindTooltip("BrightSteps school bus", { direction: "top", offset: [0, -24] }).addTo(map.current);
       } else {
         // Glide from the current spot to the new one over about 2 seconds

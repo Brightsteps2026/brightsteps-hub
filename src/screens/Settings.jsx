@@ -3,6 +3,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { useAuth } from "../LoginGate";
 import { useLanguage } from "../lib/i18n";
 import { supabase } from "../lib/supabaseClient";
+import { setSchoolLogo } from "../lib/schoolLogo";
 import { CORE_GRADES, DEFAULT_SETTINGS } from "../data/constants";
 import { COUNTRIES } from "../data/countries";
 import { Field, Modal } from "../ui/common";
@@ -153,6 +154,7 @@ function SettingsModal({ data, persist, onClose }) {
     // The logo needs to be visible on the login screen, before anyone signs
     // in. Rather than exposing the whole shared dataset to do that, it lives
     // in its own small, separate row that only ever holds this one thing.
+    if (patch.logoUrl !== undefined) setSchoolLogo(patch.logoUrl);
     if (patch.logoUrl !== undefined && window.storage) {
       window.storage.set("brightsteps-hub-logo", patch.logoUrl || "", true).catch(() => {
         alert("The logo for the login screen could not be saved. Please try again.");

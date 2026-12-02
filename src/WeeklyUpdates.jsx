@@ -11,6 +11,7 @@ import { supabase } from "./lib/supabaseClient";
 import { COLORS, TONES, card as cardToken, chip, chipOn, primaryBtn, ghostBtn, input, pill } from "./ui/tokens";
 import { GRADES as ALL_GRADES, isStaffOnlyEvent } from "./data/constants";
 import { DAILY_GRADES } from "./DailyReport";
+import { schoolLogoNow } from "./lib/schoolLogo";
 
 // Pre-N families get the daily report instead of weekly updates (Myri, 30 Oct 2026).
 const GRADES = ALL_GRADES.filter((g) => !DAILY_GRADES.includes(g));
@@ -1017,7 +1018,7 @@ export function printWeeklyUpdate({ row, notes, name, teacher, lang = "en" }) {
   .sline div { flex: 1; border-top: 1px solid #241012; padding-top: 3px; font-size: 9.5pt; color: #6B5A4E; }
   .noteline { border-bottom: 1px solid #C9BDB6; height: 22px; }
 </style></head><body>
-<header><img src="${window.location.origin}/logo.png" alt=""><div><div class="school">${esc(p.school)}</div><p class="muted">${esc(t.week(weekRange(row.week_start, l)))}</p></div></header>
+<header><img src="${schoolLogoNow()}" alt=""><div><div class="school">${esc(p.school)}</div><p class="muted">${esc(t.week(weekRange(row.week_start, l)))}</p></div></header>
 <h1>${esc(t.whose(name))}</h1>
 ${teacher ? `<p class="muted">${esc(t.from(teacher))}</p>` : ""}
 <p class="note">${esc(l === "fr" && row.note_fr ? row.note_fr : row.note_en)}</p>
