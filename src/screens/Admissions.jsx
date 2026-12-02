@@ -344,6 +344,9 @@ function Reenrol({ settings, reload }) {
       <div style={{ ...card, ...row, justifyContent: "space-between" }}>
         <div>
           <p style={{ margin: 0, fontWeight: 600 }}>{settings.reenrol_open ? "Re-enrollment is open" : "Re-enrollment is closed"}</p>
+          {!settings.reenrol_open && settings.reenrol_opens_on && !settings.reenrol_opened_at && (
+            <p style={small}>Opens by itself on {new Date(settings.reenrol_opens_on + "T12:00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })} at 8:00 and notifies parents{settings.reenrol_deadline ? ` · answers by ${new Date(settings.reenrol_deadline + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}` : ""} · reminders go to families who have not answered, halfway and 3 days before.</p>
+          )}
           <p style={small}>{answered} of {rows.length} students answered · {n("returning")} returning · {n("unsure")} unsure · {n("leaving")} leaving</p>
         </div>
         <span style={row}>
