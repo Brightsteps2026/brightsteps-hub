@@ -6,7 +6,7 @@ import { useLanguage } from "./lib/i18n";
 import { gradeLabel } from "./lib/format";
 import { Modal } from "./ui/common";
 import { COLORS, FONT, TONES, card as cardToken, chip, chipOn, primaryBtn, ghostBtn, input, pill } from "./ui/tokens";
-import { SCHOOL_YEAR, EARLY, SUBJECTS, SPECIALS, COMMENT_GRADES, termFor, termLevelFor, termNoLevelFor } from "./SchoolGradebook";
+import { SCHOOL_YEAR, EARLY, SUBJECTS, SPECIALS, COMMENT_GRADES, STRANDS, termFor, termLevelFor, termNoLevelFor } from "./SchoolGradebook";
 import { isEarlyYears } from "./data/earlyYears";
 import { EarlyYearsDocument, EarlyYearsEditor, earlyYearsDefaults, periodText } from "./EarlyYearsReport";
 import { LeavingLetter, LeavingLetterEditor, letterDefaults } from "./LeavingLetter";
@@ -141,7 +141,7 @@ async function loadClassSources(grade, term) {
     supabase.from("gb_assessments").select("id, subject, kind, assess_type, grading, max_points, assessed_on, created_at")
       .eq("grade", grade).eq("term", term).eq("school_year", SCHOOL_YEAR)
       .order("assessed_on", { ascending: true, nullsFirst: true }).order("created_at", { ascending: true }),
-    supabase.from("gb_subject_comments").select("student_id, subject, comment, term_status, term_level").in("student_id", ids).eq("term", term).eq("school_year", SCHOOL_YEAR),
+    supabase.from("gb_subject_comments").select("student_id, subject, comment, term_status, term_level, strand_levels").in("student_id", ids).eq("term", term).eq("school_year", SCHOOL_YEAR),
     supabase.from("gb_skills").select("id, area, name_en, name_fr, sort").eq("active", true).order("sort"),
     supabase.from("gb_skill_ratings").select("student_id, skill_id, rating").in("student_id", ids).eq("term", term).eq("school_year", SCHOOL_YEAR),
     supabase.from("gb_term_notes").select("student_id, note").in("student_id", ids).eq("term", term).eq("school_year", SCHOOL_YEAR),
@@ -218,6 +218,9 @@ function buildContent(stu, grade, term, srcAll, data, keep, leavingOpt) {
     } else if (cmRow?.term_level && SPECIALS.includes(subject)) {
       // Specialists give one observed level for the term (1 Dec 2026), no assessments.
       row.level = cmRow.term_level;
+      // Two strands per specialist subject (3 Dec 2026).
+      const st = STRANDS[subject];
+      if (st && cmRow.strand_levels) row.strands = st.filter((x) => cmRow.strand_levels[x.id]).map((x) => ({ en: x.en, fr: x.fr, level: cmRow.strand_levels[x.id] }));
     } else if (leveled) {
       row.level = list.length ? termLevelFor(stu.id, list, src.marks) : null;
       if (!row.level && list.length) {
@@ -246,7 +249,12 @@ function buildContent(stu, grade, term, srcAll, data, keep, leavingOpt) {
         ey: earlyYearsDefaults(grade, keep?.ey,
           (subject) => src.comments.find((c) => c.student_id === stu.id && c.subject === subject)?.comment || "",
           homeroomNote,
-          (subject) => { const r = src.comments.find((c) => c.student_id === stu.id && c.subject === subject); return r?.term_status || r?.term_level || null; })
+          (subject) => { const r = src.comments.find((c) => c.student_id === stu.id && c.subject === subject); return r?.term_status || r?.term_level || null; },
+          (subject) => {
+            const r = src.comments.find((c) => c.student_id === stu.id && c.subject === subject);
+            const st = STRANDS[subject];
+            return st && r?.strand_levels && !r.term_status ? st.filter((x) => r.strand_levels[x.id]).map((x) => ({ en: x.en, fr: x.fr, level: r.strand_levels[x.id] })) : null;
+          })
       }
     : {};
   return {
@@ -428,6 +436,11 @@ function StandardReportDocument({ report, lang, logoUrl }) {
               <div key={r.subject} className="bs-trc-row">
                 <div>
                   <div style={{ fontFamily: serif, fontSize: 15, fontWeight: 500 }}>{subjectName(r.subject, lang)}</div>
+                  {(r.strands || []).map((x) => (
+                    <p key={x.en} style={{ margin: "2px 0 0", fontSize: 12, color: COLORS.text2 }}>
+                      {lang === "fr" ? x.fr : x.en}: <strong style={{ fontWeight: 600 }}>{w.levels[x.level] || x.level}</strong>
+                    </p>
+                  ))}
                   {r.comment && <p style={{ margin: "3px 0 0", fontSize: 13, color: COLORS.text2, lineHeight: 1.5 }}>{r.comment}</p>}
                 </div>
                 <ResultCell row={r} w={w} />

@@ -85,6 +85,38 @@ const NO_LEVELS = [
 const levelOf = (id) => LEVELS.find((l) => l.id === id) || NO_LEVELS.find((l) => l.id === id);
 const isNoLevel = (id) => id === "nya" || id === "ie";
 
+// Specialist subjects (Myri, 3 Dec 2026): two strands, the same from Pre-N to Grade 7.
+// The specialist gives one level per strand per term; nothing to write.
+const STRANDS = {
+  "Music": [
+    { id: "1", en: "Singing and playing", fr: "Chanter et jouer" },
+    { id: "2", en: "Rhythm and listening", fr: "Rythme et écoute" }
+  ],
+  "Physical Education": [
+    { id: "1", en: "Movement skills", fr: "Habiletés motrices" },
+    { id: "2", en: "Teamwork and fair play", fr: "Esprit d'équipe et fair-play" }
+  ],
+  "Swimming": [
+    { id: "1", en: "Water confidence and safety", fr: "Aisance aquatique et sécurité" },
+    { id: "2", en: "Swimming skills", fr: "Techniques de nage" }
+  ],
+  "Art": [
+    { id: "1", en: "Materials and techniques", fr: "Matériaux et techniques" },
+    { id: "2", en: "Creativity and ideas", fr: "Créativité et idées" }
+  ],
+  "Technology": [
+    { id: "1", en: "Using devices and tools", fr: "Utiliser les outils numériques" },
+    { id: "2", en: "Creating and problem solving", fr: "Créer et résoudre des problèmes" }
+  ]
+};
+const strandsFor = (subject) => STRANDS[subject] || null;
+// The subject's overall level from its two strands: the average, rounded up.
+function overallFromStrands(scaleIds, levels) {
+  const idx = Object.values(levels || {}).map((v) => scaleIds.indexOf(v)).filter((i) => i >= 0);
+  if (!idx.length || idx.length < 2) return null;
+  return scaleIds[Math.ceil(idx.reduce((a, b) => a + b, 0) / idx.length)];
+}
+
 function shortDate(d) {
   if (!d) return "";
   return new Date(d + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
@@ -306,7 +338,7 @@ function SpecialistTermResults({ grades, editGrades, subjects }) {
       const ids = (st.data || []).map((x) => x.id);
       const map = {};
       if (ids.length) {
-        const cm = await supabase.from("gb_subject_comments").select("student_id, comment, term_status, term_level")
+        const cm = await supabase.from("gb_subject_comments").select("student_id, comment, term_status, term_level, strand_levels")
           .in("student_id", ids).eq("subject", subject).eq("term", term).eq("school_year", SCHOOL_YEAR);
         if (cm.error) { if (alive) { setError(cm.error.message); setLoading(false); } return; }
         (cm.data || []).forEach((r) => { map[r.student_id] = r; });
@@ -328,9 +360,15 @@ function SpecialistTermResults({ grades, editGrades, subjects }) {
   }
 
   // Picking a level clears NYA/IE, and the other way round. Tapping the chosen level again clears it.
-  const pick = (studentId, id) => {
+  // With two strands, each strand gets its level; the overall level follows from both.
+  const pick = (studentId, id, strandId = null) => {
     const r = rows[studentId] || {};
-    if (id === "nya" || id === "ie") return save(studentId, r.term_status === id ? { term_status: null } : { term_status: id, term_level: null });
+    if (id === "nya" || id === "ie") return save(studentId, r.term_status === id ? { term_status: null } : { term_status: id, term_level: null, strand_levels: null });
+    if (strandId && strands) {
+      const cur = { ...(r.strand_levels || {}) };
+      if (cur[strandId] === id) delete cur[strandId]; else cur[strandId] = id;
+      return save(studentId, { strand_levels: cur, term_level: overallFromStrands(scale.map((l) => l.id), cur), term_status: null });
+    }
     return save(studentId, r.term_level === id ? { term_level: null } : { term_level: id, term_status: null });
   };
 
@@ -341,10 +379,11 @@ function SpecialistTermResults({ grades, editGrades, subjects }) {
     setDrafts((d) => { const n = { ...d }; delete n[studentId]; return n; });
   };
 
-  const done = students.filter((s) => rows[s.id]?.term_level || rows[s.id]?.term_status).length;
   // Pre-N to KG report cards use Beginning / Growing / Secure; Grade 1–7 use E / D / M / Ex.
   const eyScale = EY_GRADES.includes(grade);
   const scale = eyScale ? EY_SCALE : LEVELS;
+  const strands = strandsFor(subject);
+  const done = students.filter((s) => rows[s.id]?.term_level || rows[s.id]?.term_status).length;
 
   return (
     <div style={card}>
@@ -360,7 +399,9 @@ function SpecialistTermResults({ grades, editGrades, subjects }) {
         {!loading && !error && <span style={{ fontSize: 13, color: done === students.length && students.length ? COLORS.ok : COLORS.muted }}>{done} of {students.length} done</span>}
       </div>
       <p style={{ margin: "0 0 12px", fontSize: 13, color: COLORS.muted }}>
-        Tap one level for each child, from what you have observed this term. It saves straight away and goes on the report card.
+        {strands
+          ? `Tap one level for each of the two strands (${strands.map((x) => x.en).join(" · ")}), from what you have observed this term. Nothing to write. It saves straight away and goes on the report card.`
+          : "Tap one level for each child, from what you have observed this term. It saves straight away and goes on the report card."}
         {" "}{eyScale ? "B = Beginning · G = Growing · S = Secure." : "E = Emerging · D = Developing · M = Meeting · Ex = Exceeding."}
         {" "}NYA = joined too recently · IE = missed too much this term.
       </p>
@@ -370,26 +411,47 @@ function SpecialistTermResults({ grades, editGrades, subjects }) {
         : students.length === 0 ? <p style={{ margin: 0, fontSize: 14, color: COLORS.muted }}>No students in {grade}.</p>
         : students.map((s) => {
           const r = rows[s.id] || {};
-          const chosen = r.term_status || r.term_level || null;
+          const status = r.term_status || null;
+          const btn = (l, on, onClick) => (
+            <button key={l.id} type="button" title={l.label} disabled={!canEdit} onClick={onClick}
+              style={{ minWidth: 40, minHeight: 36, padding: "4px 8px", borderRadius: 8, fontFamily: "inherit", fontSize: 13, fontWeight: 700,
+                cursor: canEdit ? "pointer" : "default",
+                border: `1.5px solid ${on ? l.tone.fg : COLORS.line}`,
+                background: on ? l.tone.bg : "#fff", color: on ? l.tone.fg : COLORS.muted }}>
+              {l.short}
+            </button>
+          );
+          if (!strands) {
+            const chosen = status || r.term_level || null;
+            return (
+              <div key={s.id} style={{ borderTop: `1px solid ${COLORS.line}`, padding: "10px 0" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                  <span style={{ fontSize: 14, fontWeight: 600 }}>{s.full_name}</span>
+                  <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                    {[...scale, ...NO_LEVELS].map((l) => btn(l, chosen === l.id, () => pick(s.id, l.id)))}
+                  </span>
+                </div>
+              </div>
+            );
+          }
+          const sl = r.strand_levels || {};
+          const complete = status || strands.every((x) => sl[x.id]);
           return (
             <div key={s.id} style={{ borderTop: `1px solid ${COLORS.line}`, padding: "10px 0" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                <span style={{ fontSize: 14, fontWeight: 600 }}>{s.full_name}</span>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 6 }}>
+                <span style={{ fontSize: 14, fontWeight: 600 }}>{s.full_name}{complete && <span style={{ color: COLORS.ok, fontWeight: 600, fontSize: 12 }}> · done</span>}</span>
                 <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                  {[...scale, ...NO_LEVELS].map((l) => {
-                    const on = chosen === l.id;
-                    return (
-                      <button key={l.id} type="button" title={l.label} disabled={!canEdit} onClick={() => pick(s.id, l.id)}
-                        style={{ minWidth: 40, minHeight: 36, padding: "4px 8px", borderRadius: 8, fontFamily: "inherit", fontSize: 13, fontWeight: 700,
-                          cursor: canEdit ? "pointer" : "default",
-                          border: `1.5px solid ${on ? l.tone.fg : COLORS.line}`,
-                          background: on ? l.tone.bg : "#fff", color: on ? l.tone.fg : COLORS.muted }}>
-                        {l.short}
-                      </button>
-                    );
-                  })}
+                  {NO_LEVELS.map((l) => btn(l, status === l.id, () => pick(s.id, l.id)))}
                 </span>
               </div>
+              {!status && strands.map((x) => (
+                <div key={x.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", padding: "4px 0 4px 10px" }}>
+                  <span style={{ fontSize: 13, color: COLORS.text2 }}>{x.en}</span>
+                  <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                    {scale.map((l) => btn(l, sl[x.id] === l.id, () => pick(s.id, l.id, x.id)))}
+                  </span>
+                </div>
+              ))}
             </div>
           );
         })}
@@ -1535,4 +1597,21 @@ function SkillsGradebook({ grades, editGrades }) {
 }
 
 // Shared with the term report cards (TermReports.jsx).
-export { SCHOOL_YEAR, EARLY, SUBJECTS, SPECIALS, COMMENT_GRADES, termFor, termLevelFor, termNoLevelFor };
+// Report cards tile for specialist teachers (Myri, 3 Dec 2026): straight to their levels page.
+export function SpecialistReportLevels({ profile }) {
+  const subjects = Array.isArray(profile?.subjects) ? profile.subjects : [];
+  const assigned = listOf(profile?.grades_assigned);
+  const grades = [...EY_GRADES, ...EARLY.filter((g) => !EY_GRADES.includes(g)), ...UPPER].filter((g, i, a) => assigned.includes(g) && a.indexOf(g) === i);
+  if (!subjects.length) return null;
+  return (
+    <div style={{ padding: "16px 16px 90px", color: COLORS.ink }}>
+      <h2 style={{ margin: "0 0 4px", fontSize: 18, fontWeight: 600 }}>Report card levels</h2>
+      <p style={{ margin: "0 0 12px", fontSize: 13, color: COLORS.muted }}>Choose the class and the term, then tap the levels. Ms Myriam puts them on the report cards.</p>
+      {grades.length === 0
+        ? <div style={card}>No class is assigned to your account yet. Please ask the school office to add your grades.</div>
+        : <SpecialistTermResults grades={grades} editGrades={profile?.role === "teacher" ? grades : []} subjects={subjects} />}
+    </div>
+  );
+}
+
+export { SCHOOL_YEAR, EARLY, SUBJECTS, SPECIALS, COMMENT_GRADES, STRANDS, termFor, termLevelFor, termNoLevelFor };

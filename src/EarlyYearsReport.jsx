@@ -75,7 +75,7 @@ function usePhotoUrls(paths) {
 
 // Fills what the teacher has not written yet from the Gradebook: specialist
 // comments (written appreciations) and the homeroom term note.
-export function earlyYearsDefaults(grade, prev, subjectComment, homeroomNote, subjectLevel = () => null) {
+export function earlyYearsDefaults(grade, prev, subjectComment, homeroomNote, subjectLevel = () => null, subjectStrands = () => null) {
   const ey = JSON.parse(JSON.stringify(prev || {}));
   ey.areas = ey.areas || {};
   ey.enrich = ey.enrich || {};
@@ -86,6 +86,9 @@ export function earlyYearsDefaults(grade, prev, subjectComment, homeroomNote, su
     // Specialists give one level per term on their page (1 Dec 2026); it always wins on refresh.
     const lv = subjectLevel(e.subject);
     if (lv) ey.enrich[e.id] = { ...(ey.enrich[e.id] || {}), level: lv };
+    // Two strands per specialist subject (3 Dec 2026).
+    const st = subjectStrands(e.subject);
+    if (st && st.length) ey.enrich[e.id] = { ...(ey.enrich[e.id] || {}), strands: st };
   });
   if (!ey.note && homeroomNote) ey.note = homeroomNote;
   return ey;
@@ -415,6 +418,12 @@ export function EarlyYearsDocument({ report, lang, logoUrl }) {
                       <span style={{ fontFamily: serif, fontSize: 16, fontWeight: 500 }}>{L(e)}</span>
                       {x.level ? <LevelMark level={x.level} lang={lang} /> : x.teacher && <span style={{ fontSize: 11, color: "#5A4447" }}>{x.teacher}</span>}
                     </div>
+                    {(x.strands || []).map((sx) => (
+                      <div key={sx.en} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 12, lineHeight: 1.35 }}>
+                        <span>{lang === "fr" ? sx.fr : sx.en}</span>
+                        <LevelMark level={sx.level} lang={lang} />
+                      </div>
+                    ))}
                     {(x.text || "").trim() && <p className="bs-ey-text" style={{ fontSize: 12.5 }}>{x.text}</p>}
                   </div>
                 );

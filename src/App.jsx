@@ -15,7 +15,7 @@ import WeeklyUpdatesTab from "./WeeklyUpdates";
 import DailyLogTab, { staffDailyGrades } from "./DailyReport";
 import MeetingsTab, { meetingGrades } from "./Meetings";
 import StaffCheckinTab, { CheckinIcon, CheckinBanner } from "./StaffCheckinTab";
-import SchoolGradebook from "./SchoolGradebook";
+import SchoolGradebook, { SpecialistReportLevels } from "./SchoolGradebook";
 import { FamilyGradesTab } from "./FamilyGrades";
 import { TermReportsStaff } from "./TermReports";
 import { GRADES, DEFAULT_SETTINGS, ACTIVITY_AREA_LABELS } from "./data/constants";
@@ -154,7 +154,7 @@ function BrightStepsHubInner() {
     if (tab === "daily" && staffDailyGrades(profile).length === 0) setTab("dashboard");
     if (tab === "conferences" && meetingGrades(profile).length === 0) setTab("dashboard");
     if (tab === "standards") setTab("assessment");
-    if (tab === "reportcards" && (isAccountant || isStudent || hasOnlySubjects)) setTab("dashboard");
+    if (tab === "reportcards" && (isAccountant || isStudent)) setTab("dashboard");
     if (tab === "stafffiles" && !isAdmin && !isAccountant) setTab("dashboard");
     if (tab === "appraisals" && !isAdmin && !isAccountant) setTab("dashboard");
     if (tab === "pd" && (isParent || isStudent)) setTab("dashboard");
@@ -222,8 +222,8 @@ function BrightStepsHubInner() {
     { id: "admissions", label: "Admissions", navKey: "nav.admissions", icon: UserPlus, category: "office" },
     { id: "assessment", label: "Assessment", navKey: "nav.assessment", icon: ClipboardCheck, category: "classroom" },
     // Report cards get their own tile (1 Dec 2026) so homeroom teachers find them quickly.
-    // Specialists give their term results inside Assessment instead.
-    { id: "reportcards", label: "Report cards", navKey: "nav.reportCards", icon: ScrollText, category: "classroom", hidden: isParent || isStudent || isAccountant || hasOnlySubjects },
+    // Specialists (music, PE, swimming, art) get the same tile, leading straight to their levels page (Myri, 3 Dec 2026).
+    { id: "reportcards", label: "Report cards", navKey: "nav.reportCards", icon: ScrollText, category: "classroom", hidden: isParent || isStudent || isAccountant },
     { id: "weekly", label: "Weekly updates", navKey: "nav.weekly", icon: NotebookPen, category: "classroom" },
     // Pre-N daily log: only for the admin and staff of a class that uses it.
     { id: "conferences", label: "Conferences", navKey: "nav.conferences", icon: Handshake, category: "classroom", hidden: meetingGrades(profile).length === 0 },
@@ -365,6 +365,7 @@ function BrightStepsHubInner() {
       {tab === "assessment" && (isParent || isStudent
         ? <FamilyGradesTab data={data} profile={profile} />
         : <SchoolGradebook profile={profile} data={data} persist={persist} />)}
+      {tab === "reportcards" && hasOnlySubjects && <SpecialistReportLevels profile={profile} />}
       {tab === "reportcards" && !isParent && !isStudent && !isAccountant && !hasOnlySubjects && (
         <div style={{ padding: "16px 16px 90px", maxWidth: 960, margin: "0 auto" }}>
           <ReportCardSteps />
