@@ -131,10 +131,29 @@ const EY_STATUS = [
   { id: "ie", en: "Insufficient evidence", fr: "Preuves insuffisantes" }
 ];
 
+// Specialist subjects use the whole-school scale on every report card (Myri, 4 Dec 2026).
+const SPEC_LEVELS = [
+  { id: "emerging", en: "Emerging", fr: "Émergent" },
+  { id: "developing", en: "Developing", fr: "En développement" },
+  { id: "meeting", en: "Meeting", fr: "Atteint" },
+  { id: "exceeding", en: "Exceeding", fr: "Dépassé" }
+];
+const SPEC_FILL = ["transparent", `linear-gradient(90deg, ${GOLD} 50%, transparent 50%)`, GOLD, GOLD];
+
 function LevelMark({ level, lang }) {
   const st = EY_STATUS.find((x) => x.id === level);
   if (st) {
     return <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: COLORS.muted, whiteSpace: "nowrap" }}>{lang === "fr" ? st.fr : st.en}</span>;
+  }
+  const sp = SPEC_LEVELS.find((x) => x.id === level);
+  if (sp) {
+    const i = SPEC_LEVELS.indexOf(sp);
+    return (
+      <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: GOLD, whiteSpace: "nowrap" }}>
+        <span aria-hidden="true" style={{ display: "inline-block", width: 9, height: 9, borderRadius: "50%", border: `1.5px solid ${GOLD}`, background: SPEC_FILL[i], boxShadow: i === 3 ? `0 0 0 2px #fff, 0 0 0 3.5px ${GOLD}` : "none" }} />
+        {lang === "fr" ? sp.fr : sp.en}
+      </span>
+    );
   }
   const l = EY_LEVELS.find((x) => x.id === level);
   if (!l) return null;
@@ -145,6 +164,14 @@ function LevelMark({ level, lang }) {
       <span aria-hidden="true" style={{ display: "inline-block", width: 9, height: 9, borderRadius: "50%", border: `1.5px solid ${GOLD}`, background: fill }} />
       {lang === "fr" ? l.fr : l.en}
     </span>
+  );
+}
+
+function SpecKey({ lang }) {
+  return (
+    <div style={{ display: "flex", gap: 14, flexWrap: "wrap", margin: "2px 0 6px" }}>
+      {SPEC_LEVELS.map((l) => <LevelMark key={l.id} level={l.id} lang={lang} />)}
+    </div>
   );
 }
 
@@ -269,6 +296,7 @@ export function EarlyYearsDocument({ report, lang, logoUrl }) {
           {rowsEnrich.length > 0 && (
             <section className="bs-ey-keep">
               <h3 className="bs-ey-h" style={{ marginBottom: 4 }}>{preN ? w.enrichment : w.specials}</h3>
+              <SpecKey lang={lang} />
               <div className="bs-ey-grid2" style={{ gap: "0 22px" }}>
                 {rowsEnrich.map((e) => row(e.id, null, L(e), null, ey.enrich[e.id].level))}
               </div>
@@ -408,6 +436,7 @@ export function EarlyYearsDocument({ report, lang, logoUrl }) {
         {enrichShown.length > 0 && (
           <section style={{ display: "flex", flexDirection: "column", gap: 12, paddingTop: 12, borderTop: `1px solid ${COLORS.line}` }}>
             <h3 className="bs-ey-h">{preN ? w.enrichment : w.specials}</h3>
+            <SpecKey lang={lang} />
             <div className="bs-ey-grid2" style={{ gap: "16px 18px" }}>
               {enrichShown.map((e) => {
                 const x = ey.enrich[e.id];
@@ -598,7 +627,7 @@ export function EarlyYearsEditor({ report, data, onSave }) {
     if (busy) return;
     if ((ey.note || "").trim() && !window.confirm("Replace what is in the box with a new starter draft? Your words will be used as notes for it.")) return;
     const first = firstName(report.content?.student?.name) || "Your child";
-    const lv = (id) => { const l = EY_LEVELS.concat(EY_STATUS).find((x) => x.id === id); return l ? l.en : null; };
+    const lv = (id) => { const l = EY_LEVELS.concat(EY_STATUS, SPEC_LEVELS).find((x) => x.id === id); return l ? l.en : null; };
     const facts = [];
     eyAreas(grade).forEach((a) => { const l = lv(part("areas", a.id).level); if (l) facts.push(`${a.en} (${a.canEn.replace(/^I can /, "can ")}): ${l}`); });
     eyEnrichment(grade).forEach((e) => { const l = lv(part("enrich", e.id).level); if (l) facts.push(`${e.en}: ${l}`); });

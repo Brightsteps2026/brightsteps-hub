@@ -409,9 +409,10 @@ function SpecialistTermResults({ grades, editGrades, subjects, overview = false 
     setDrafts((d) => { const n = { ...d }; delete n[studentId]; return n; });
   };
 
-  // Pre-N to KG report cards use Beginning / Growing / Secure; Grade 1–7 use E / D / M / Ex.
-  const eyScale = EY_GRADES.includes(grade);
-  const scale = eyScale ? EY_SCALE : LEVELS;
+  // Specialist subjects use Emerging / Developing / Meeting / Exceeding in every
+  // class, Pre-N to Grade 7 (Myri, 4 Dec 2026; was Beginning / Growing / Secure for Pre-N–KG).
+  const eyScale = false;
+  const scale = LEVELS;
   const strands = strandsFor(subject);
   const done = students.filter((s) => rows[s.id]?.term_level || rows[s.id]?.term_status).length;
 
