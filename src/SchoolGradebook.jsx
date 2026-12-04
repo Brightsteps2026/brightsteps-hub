@@ -335,10 +335,10 @@ const EY_SCALE = [
 // Specialists, all grades: one observed level per child for the term, plus an
 // optional short comment. Saved in gb_subject_comments (term_level); the report
 // card uses it directly. Nothing to set up, no assessments (1 Dec 2026).
-function SpecialistTermResults({ grades, editGrades, subjects, overview = false }) {
+function SpecialistTermResults({ grades, editGrades, subjects, overview = false, compact = false, startTerm = 1 }) {
   const [grade, setGrade] = useState(grades[0]);
   const [subject, setSubject] = useState(subjects[0]);
-  const [term, setTerm] = useState(1);
+  const [term, setTerm] = useState(startTerm);
   const [students, setStudents] = useState([]);
   const [rows, setRows] = useState({});
   const [drafts, setDrafts] = useState({});
@@ -429,22 +429,22 @@ function SpecialistTermResults({ grades, editGrades, subjects, overview = false 
 
   return (
     <div style={card}>
-      <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginBottom: 10 }}>
+      {!compact && <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginBottom: 10 }}>
         {grades.filter((g) => !overview || !Object.keys(progress).length || progress[g]).map((g) => (
           <button key={g} onClick={() => setGrade(g)} style={grade === g ? chipOn : chip}>
             {g}{overview && progress[g] ? ` · ${progress[g].done}/${progress[g].total}` : ""}
           </button>
         ))}
-      </div>
+      </div>}
       {overview && (
         <p style={{ margin: "0 0 10px", fontSize: 13, color: COLORS.muted }}>
           All specialist subjects, every class. The numbers show how many children already have a level. You can add or change any level here.
         </p>
       )}
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 }}>
+      {!compact && <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 }}>
         {[1, 2, 3].map((t) => <button key={t} onClick={() => setTerm(t)} style={term === t ? chipOn : chip}>Term {t}</button>)}
         {subjects.length > 1 && subjects.map((sj) => <button key={sj} onClick={() => setSubject(sj)} style={subject === sj ? chipOn : chip}>{sj}</button>)}
-      </div>
+      </div>}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10, flexWrap: "wrap", marginBottom: 4 }}>
         <p style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>{grade} · {subject} · Term {term}</p>
         {!loading && !error && <span style={{ fontSize: 13, color: done === students.length && students.length ? COLORS.ok : COLORS.muted }}>{done} of {students.length} done</span>}
@@ -926,7 +926,7 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
             </div>
           </div>
         </div>
-        {!appreciationOnly && (
+        {!appreciationOnly && !isSpecial && (
           <div style={{ display: "flex", gap: 6, marginTop: 12 }}>
             <button onClick={() => setView("marks")} style={view === "marks" ? chipOn : chip}>{early ? "Levels" : "Marks"}</button>
             <button onClick={() => setView("comments")} style={view === "comments" ? chipOn : chip}>Report comments</button>
@@ -939,7 +939,10 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
         )}
       </div>
 
-      {commentMode ? (
+      {isSpecial ? (
+        // Specialist subjects (4 Dec 2026, Myri): one overall level per child, no assessments.
+        <SpecialistTermResults key={`${grade}:${subject}:${term}`} grades={[grade]} editGrades={editGrades} subjects={[subject]} compact startTerm={term} />
+      ) : commentMode ? (
         <SubjectComments grade={grade} subject={subject} term={term} canEdit={canEdit} oneLine={!appreciationOnly} />
       ) : (<>
       {early ? (
