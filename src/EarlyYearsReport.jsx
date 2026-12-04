@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "./lib/supabaseClient";
+import { useAutosaveValue } from "./lib/autosave";
+import SaveState from "./ui/SaveState";
 import { getAttachmentUrl } from "./lib/attachments";
 import { gradeLabel } from "./lib/format";
 import { COLORS, chip, chipOn, ghostBtn, input } from "./ui/tokens";
@@ -82,7 +84,8 @@ export function earlyYearsDefaults(grade, prev, subjectComment, homeroomNote, su
   eyEnrichment(grade).forEach((e) => {
     const cur = ey.enrich[e.id] || {};
     const fromGb = (subjectComment(e.subject) || "").trim();
-    if (!cur.text && fromGb) ey.enrich[e.id] = { ...cur, text: fromGb };
+    // The specialist's comment in Assessment is the one that counts: it always wins on refresh (4 Dec 2026).
+    if (fromGb) ey.enrich[e.id] = { ...cur, text: fromGb };
     // Specialists give one level per term on their page (1 Dec 2026); it always wins on refresh.
     const lv = subjectLevel(e.subject);
     if (lv) ey.enrich[e.id] = { ...(ey.enrich[e.id] || {}), level: lv };
@@ -653,8 +656,20 @@ export function EarlyYearsEditor({ report, data, onSave }) {
     setBusy(false);
   }
 
-  const save = (next) => { setEy(next); onSave({ ey: next }); };
+  // Everything typed saves by itself about a second after you stop (4 Dec 2026),
+  // except an AI starter draft nobody has changed yet.
+  const lastSaved = useRef(JSON.stringify(report.content?.ey || {}));
+  useEffect(() => { lastSaved.current = JSON.stringify(report.content?.ey || {}); }, [report.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [saveState, setSaveState] = useState(null);
+  const save = (next) => {
+    setEy(next);
+    lastSaved.current = JSON.stringify(next);
+    setSaveState("saving");
+    Promise.resolve(onSave({ ey: next })).then((ok) => setSaveState(ok === false ? "error" : "saved"));
+  };
   const setLocal = (next) => setEy(next);
+  const aiUnchanged = !!aiText && (ey.note || "").trim() === aiText.trim();
+  useAutosaveValue(ey, JSON.stringify(ey) !== lastSaved.current && !aiUnchanged, () => save(ey));
   const part = (group, id) => (ey[group] || {})[id] || {};
   const withPart = (group, id, patch) => ({ ...ey, [group]: { ...(ey[group] || {}), [id]: { ...part(group, id), ...patch } } });
   const textArea = (value, onChange, onBlur, rows, placeholder) => (
@@ -702,9 +717,11 @@ export function EarlyYearsEditor({ report, data, onSave }) {
   if (short) {
     const levelChips = (group, a) => {
       const x = part(group, a.id);
+      // Specialist subjects: Emerging / Developing / Meeting / Exceeding, like every class (4 Dec 2026).
+      const scale = group === "enrich" ? SPEC_LEVELS : EY_LEVELS;
       return (
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-          {EY_LEVELS.concat(EY_STATUS).map((l) => (
+          {scale.concat(EY_STATUS).map((l) => (
             <button key={l.id} type="button" onClick={() => save(withPart(group, a.id, { level: x.level === l.id ? null : l.id }))} style={x.level === l.id ? chipOn : chip}>{l.en}</button>
           ))}
         </div>
@@ -730,7 +747,10 @@ export function EarlyYearsEditor({ report, data, onSave }) {
     const unchangedDraft = aiText && (ey.note || "").trim() === aiText.trim();
     return (
       <div style={{ background: COLORS.surface2, borderRadius: 14, padding: 14, marginBottom: 14 }}>
-        <p style={{ margin: "0 0 4px", fontSize: 16, fontWeight: 600 }}>Term 1 short report</p>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
+          <p style={{ margin: "0 0 4px", fontSize: 16, fontWeight: 600 }}>Term 1 short report</p>
+          <SaveState state={saveState} />
+        </div>
         <p style={hint}>
           Click a level for each area: Beginning, Growing or Secure (or NYA / IE). It saves straight away.
           Then pick 1 to 3 photos. The only writing is the short note at the end: use "Suggest a starter draft", then make it personal.
@@ -760,9 +780,10 @@ export function EarlyYearsEditor({ report, data, onSave }) {
           <p style={hint}>2 to 3 sentences: one strength and one next step. Click a level for every area first, so the draft is based on them.</p>
           <textarea rows={4} value={ey.note || ""} onChange={(e) => setLocal({ ...ey, note: e.target.value })}
             onBlur={() => { if (!unchangedDraft) { setAiText(""); save(ey); } }} style={ta(4)} />
+          {!unchangedDraft && <SaveState state={saveState} />}
           {unchangedDraft && (
             <p style={{ margin: "6px 0 0", fontSize: 12, color: COLORS.warn }}>
-              Not saved yet: read the starter draft and change it so it sounds like this child (add one thing you noticed). It saves when you click outside the box.
+              Not saved yet: read the starter draft and change it so it sounds like this child (add one thing you noticed). It saves by itself as soon as you change it.
             </p>
           )}
           <div style={{ marginTop: 6, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>

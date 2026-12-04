@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "./lib/supabaseClient";
+import { useAutosaveMap } from "./lib/autosave";
+import SaveState from "./ui/SaveState";
 import { COLORS, FONT, TONES, card as cardToken, chip, chipOn, primaryBtn, ghostBtn, input, label, pill } from "./ui/tokens";
 import { AssessmentTab } from "./screens/Assessment";
 import EarlyYearsAssessment from "./EarlyYearsAssessment";
@@ -1278,6 +1280,7 @@ function SuggestDraft({ kind, grade, term, subject, student, current, onDraft })
 // Pre-N, PreK and Kindergarten specials: one written appreciation per child,
 // per subject and term (no levels).
 function SubjectComments({ grade, subject, term, canEdit, oneLine = false }) {
+  const [saving, setSaving] = useState({});
   const [students, setStudents] = useState([]);
   const [comments, setComments] = useState({});
   const [statuses, setStatuses] = useState({});
@@ -1314,22 +1317,26 @@ function SubjectComments({ grade, subject, term, canEdit, oneLine = false }) {
     return () => { alive = false; };
   }, [grade, subject, term]);
 
-  async function save(studentId) {
+  // keepTyping: an automatic save while the box is still in use (the text stays as typed).
+  async function save(studentId, keepTyping = false) {
     if (!(studentId in drafts)) return;
     const text = drafts[studentId].trim();
     if (text === (comments[studentId] || "")) {
-      setDrafts((d) => { const n = { ...d }; delete n[studentId]; return n; });
+      if (!keepTyping) setDrafts((d) => { const n = { ...d }; delete n[studentId]; return n; });
       return;
     }
+    setSaving((m) => ({ ...m, [studentId]: "saving" }));
     const { error: err } = await supabase.from("gb_subject_comments").upsert(
       { student_id: studentId, school_year: SCHOOL_YEAR, term, subject, comment: text || null },
       { onConflict: "student_id,school_year,term,subject" }
     );
-    if (err) { setStatus(`Not saved: ${err.message}`); return; }
+    if (err) { setStatus(`Not saved: ${err.message}`); setSaving((m) => ({ ...m, [studentId]: "error" })); return; }
     setComments((c) => ({ ...c, [studentId]: text }));
-    setDrafts((d) => { const n = { ...d }; delete n[studentId]; return n; });
+    if (!keepTyping) setDrafts((d) => { const n = { ...d }; delete n[studentId]; return n; });
+    setSaving((m) => ({ ...m, [studentId]: "saved" }));
     setStatus("");
   }
+  useAutosaveMap(canEdit ? drafts : {}, save);
 
   // NYA / IE: shown on the report card instead of the grade or level.
   async function saveStatus(studentId, value) {
@@ -1353,8 +1360,8 @@ function SubjectComments({ grade, subject, term, canEdit, oneLine = false }) {
       </div>
       <p style={{ margin: "0 0 12px", fontSize: 13, color: COLORS.muted }}>
         {oneLine
-          ? "One sentence per child for the report card: what they do well in this subject, or what comes next. It saves when you leave the box. For a child who joined too recently, choose NYA (Not yet assessed); for one who missed too much this term, choose IE (Insufficient evidence). The report card then shows NYA or IE instead of a grade."
-          : "2–3 sentences per child: what they enjoy, a skill they have shown, and one thing to work on next. It saves when you leave the box."}
+          ? "One sentence per child for the report card: what they do well in this subject, or what comes next. It saves by itself as you type. For a child who joined too recently, choose NYA (Not yet assessed); for one who missed too much this term, choose IE (Insufficient evidence). The report card then shows NYA or IE instead of a grade."
+          : "2–3 sentences per child: what they enjoy, a skill they have shown, and one thing to work on next. It saves by itself as you type."}
       </p>
       {status && <p style={{ margin: "0 0 10px", fontSize: 13, color: COLORS.bad }}>{status}</p>}
       {loading ? (
@@ -1392,9 +1399,10 @@ function SubjectComments({ grade, subject, term, canEdit, oneLine = false }) {
                   style={{ ...input, resize: "vertical", lineHeight: 1.5 }}
                 />
               ) : null}
+              {canEdit && <SaveState state={saving[s.id]} />}
               {canEdit && (
                 <>
-                  {aiDrafts[s.id] && s.id in drafts && <p style={{ margin: "4px 0 0", fontSize: 12, color: COLORS.warn }}>Starter draft: read it, change what you need, then click outside the box to save it.</p>}
+                  {aiDrafts[s.id] && s.id in drafts && <p style={{ margin: "4px 0 0", fontSize: 12, color: COLORS.warn }}>Starter draft: read it, change what you need, it saves by itself as you type.</p>}
                   <SuggestDraft kind={oneLine ? "line" : "appreciation"} grade={grade} term={term} subject={subject} student={s} current={value}
                     onDraft={(text) => { setDrafts((d) => ({ ...d, [s.id]: text })); setAiDrafts((a) => ({ ...a, [s.id]: true })); }} />
                 </>
@@ -1426,6 +1434,7 @@ const AREAS = [
 ];
 
 function SkillsGradebook({ grades, editGrades }) {
+  const [saving, setSaving] = useState({});
   const [grade, setGrade] = useState(grades[0]);
   const [term, setTerm] = useState(1);
   const [area, setArea] = useState("atl");
@@ -1483,21 +1492,24 @@ function SkillsGradebook({ grades, editGrades }) {
     setStatus("");
   }
 
-  async function saveNote(studentId) {
+  async function saveNote(studentId, keepTyping = false) {
     if (!(studentId in drafts)) return;
     const text = drafts[studentId].trim();
     if (text === (notes[studentId] || "")) {
-      setDrafts((d) => { const n = { ...d }; delete n[studentId]; return n; });
+      if (!keepTyping) setDrafts((d) => { const n = { ...d }; delete n[studentId]; return n; });
       return;
     }
+    setSaving((m) => ({ ...m, [studentId]: "saving" }));
     const { error: err } = await supabase.from("gb_term_notes").upsert(
       { student_id: studentId, school_year: SCHOOL_YEAR, term, note: text || null },
       { onConflict: "student_id,school_year,term" });
-    if (err) { setStatus(`Not saved: ${err.message}`); return; }
+    if (err) { setStatus(`Not saved: ${err.message}`); setSaving((m) => ({ ...m, [studentId]: "error" })); return; }
     setNotes((c) => ({ ...c, [studentId]: text }));
-    setDrafts((d) => { const n = { ...d }; delete n[studentId]; return n; });
+    if (!keepTyping) setDrafts((d) => { const n = { ...d }; delete n[studentId]; return n; });
+    setSaving((m) => ({ ...m, [studentId]: "saved" }));
     setStatus("");
   }
+  useAutosaveMap(canEdit ? drafts : {}, saveNote);
 
   const totalCells = students.length * areaSkills.length;
   const doneCells = students.reduce((n, s) => n + areaSkills.filter((k) => ratings[`${s.id}:${k.id}`]).length, 0);
@@ -1550,7 +1562,7 @@ function SkillsGradebook({ grades, editGrades }) {
         ) : area === "comment" ? (
           <>
             <p style={{ margin: "0 0 12px", fontSize: 13, color: COLORS.muted }}>
-              The general comment for the report card: how the child is doing overall this term and one next step. It saves when you leave the box.
+              The general comment for the report card: how the child is doing overall this term and one next step. It saves by itself as you type.
             </p>
             {students.map((s) => {
               const value = s.id in drafts ? drafts[s.id] : notes[s.id] || "";
@@ -1567,9 +1579,10 @@ function SkillsGradebook({ grades, editGrades }) {
                       style={{ ...input, resize: "vertical", lineHeight: 1.5 }}
                     />
                   ) : null}
+                  {canEdit && <SaveState state={saving[s.id]} />}
                   {canEdit && (
                     <>
-                      {aiDrafts[s.id] && s.id in drafts && <p style={{ margin: "4px 0 0", fontSize: 12, color: COLORS.warn }}>Starter draft: read it, change what you need, then click outside the box to save it.</p>}
+                      {aiDrafts[s.id] && s.id in drafts && <p style={{ margin: "4px 0 0", fontSize: 12, color: COLORS.warn }}>Starter draft: read it, change what you need, it saves by itself as you type.</p>}
                       <SuggestDraft kind="general" grade={grade} term={term} subject={null} student={s} current={value}
                         onDraft={(text) => { setDrafts((d) => ({ ...d, [s.id]: text })); setAiDrafts((a) => ({ ...a, [s.id]: true })); }} />
                     </>

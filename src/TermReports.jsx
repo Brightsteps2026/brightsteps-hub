@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { supabase } from "./lib/supabaseClient";
+import { useAutosaveValue } from "./lib/autosave";
 import { getAttachmentUrl } from "./lib/attachments";
 import { useLanguage } from "./lib/i18n";
 import { gradeLabel } from "./lib/format";
@@ -683,11 +684,20 @@ function TermReportsStaff({ profile, data }) {
     setBusy(false);
   };
 
-  const saveContent = async (report, patch) => {
-    const { error: e } = await supabase.from("term_reports").update({ content: { ...report.content, ...patch } }).eq("id", report.id);
-    if (e) { setError(e.message); return false; }
-    await load();
-    return true;
+  // Saves one at a time, each merged into the latest saved copy of the report card,
+  // so two boxes saved close together never overwrite each other (4 Dec 2026).
+  const saveQueue = useRef(Promise.resolve(true));
+  const saveContent = (report, patch) => {
+    const run = async () => {
+      const cur = await supabase.from("term_reports").select("content").eq("id", report.id).single();
+      if (cur.error) { setError(cur.error.message); return false; }
+      const { error: e } = await supabase.from("term_reports").update({ content: { ...(cur.data?.content || report.content), ...patch } }).eq("id", report.id);
+      if (e) { setError(e.message); return false; }
+      await load();
+      return true;
+    };
+    saveQueue.current = saveQueue.current.then(run, run);
+    return saveQueue.current;
   };
 
   if (!viewGrades.length) return null;
@@ -834,6 +844,8 @@ function StaffReportModal({ report, student, data, isAdmin, canEdit, busy, onClo
   const letter = leaving ? letterDefaults(report, hub, data?.settings) : null;
 
   useEffect(() => { setPrincipal(report.content?.principalComment || ""); }, [report.id, report.content?.principalComment]);
+  useAutosaveValue(principal, report.term === 3 && (principal || "").trim() !== (report.content?.principalComment || ""),
+    () => onSave({ principalComment: principal.trim() || null }));
 
   return (
     <Modal title={`${c.student?.name || student?.full_name || "Report card"} · ${leaving ? "Progress report" : `Term ${report.term}`}`} onClose={onClose}>
@@ -891,25 +903,27 @@ function StaffReportModal({ report, student, data, isAdmin, canEdit, busy, onClo
 // text as Assessment > ATL · SEL · Life skills > General comment (gb_term_notes),
 // so both places stay in step and a refresh from the Gradebook keeps it.
 function HomeroomCommentBox({ report, onSave }) {
-  const saved = report.content?.homeroomNote || "";
+  const [saved, setSaved] = useState(report.content?.homeroomNote || "");
   const [text, setText] = useState(saved);
   const [msg, setMsg] = useState("");
   const save = async () => {
     const v = text.trim();
     if (v === saved) return;
+    setSaved(v);
     setMsg("Saving…");
     const { error: e } = await supabase.from("gb_term_notes").upsert(
       { student_id: report.student_id, school_year: report.school_year || SCHOOL_YEAR, term: report.term, note: v || null },
       { onConflict: "student_id,school_year,term" }
     );
-    if (e) { setMsg(`Not saved: ${e.message}`); return; }
+    if (e) { setSaved(""); setMsg(`Not saved: ${e.message}`); return; }
     const ok = await onSave({ homeroomNote: v || null });
     setMsg(ok === false ? "Not saved on the report card. Please try again." : "Saved");
   };
+  useAutosaveValue(text, text.trim() !== saved, save);
   return (
     <div style={{ ...card, background: COLORS.surface2 }}>
       <label style={{ fontSize: 14, fontWeight: 600 }} htmlFor="trc-homeroom">Homeroom teacher's comment</label>
-      <p style={{ margin: "4px 0 8px", fontSize: 13, color: COLORS.muted }}>How the child is doing overall this term, and one clear next step. It saves when you leave the box.</p>
+      <p style={{ margin: "4px 0 8px", fontSize: 13, color: COLORS.muted }}>How the child is doing overall this term, and one clear next step. It saves by itself as you type.</p>
       <textarea id="trc-homeroom" rows={4} value={text} onChange={(e) => { setText(e.target.value); setMsg(""); }} onBlur={save}
         style={{ ...input, resize: "vertical", lineHeight: 1.5 }} />
       {msg && <p style={{ margin: "6px 0 0", fontSize: 12, color: /Not saved/.test(msg) ? COLORS.bad : COLORS.muted }}>{msg}</p>}
