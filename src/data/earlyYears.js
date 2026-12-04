@@ -42,8 +42,9 @@ const SPECIALS_PREK_KG = [
   { id: "music", subject: "Music", en: "Music", fr: "Musique" },
   { id: "art", subject: "Art", en: "Art", fr: "Arts plastiques" },
   { id: "pe", subject: "Physical Education", en: "Physical Education", fr: "Éducation physique" },
-  { id: "swim", subject: "Swimming", en: "Swimming", fr: "Natation" },
-  { id: "tech", subject: "Technology", en: "Technology", fr: "Technologie" }
+  { id: "swim", subject: "Swimming", en: "Swimming", fr: "Natation" }
+  // Technology removed from report cards for now (Myri, 4 Dec 2026):
+  // { id: "tech", subject: "Technology", en: "Technology", fr: "Technologie" }
 ];
 
 // Pre-Nursery only.

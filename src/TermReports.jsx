@@ -109,6 +109,8 @@ const SUBJECT_NAMES = {
   Swimming: { en: "Swimming", fr: "Natation" },
   Technology: { en: "Technology", fr: "Technologie" }
 };
+// Not on report cards for now (Myri, 4 Dec 2026).
+const HIDDEN_ON_REPORT = ["Technology"];
 const subjectName = (s, lang) => SUBJECT_NAMES[s]?.[lang] || s;
 
 const RATING_ORDER = ["rarely", "sometimes", "usually", "consistently"];
@@ -202,7 +204,7 @@ function buildContent(stu, grade, term, srcAll, data, keep, leavingOpt) {
   const subjects = Array.from(new Set([
     ...src.assessments.map((a) => a.subject),
     ...src.comments.filter((c) => c.student_id === stu.id && (c.comment || c.term_status || c.term_level)).map((c) => c.subject)
-  ])).sort(subjectOrder);
+  ])).filter((sj) => !HIDDEN_ON_REPORT.includes(sj)).sort(subjectOrder);
 
   const core = [], specials = [];
   subjects.forEach((subject) => {
