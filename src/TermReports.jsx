@@ -223,7 +223,8 @@ function buildContent(stu, grade, term, srcAll, data, keep, leavingOpt) {
       // Specialists give one observed level for the term (1 Dec 2026), no assessments.
       row.level = cmRow.term_level;
       // Two strands per specialist subject (3 Dec 2026).
-      const st = STRANDS[subject];
+      // One overall level only (4 Dec 2026): strands are no longer shown.
+      const st = null && STRANDS[subject];
       if (st && cmRow.strand_levels) row.strands = st.filter((x) => cmRow.strand_levels[x.id]).map((x) => ({ en: x.en, fr: x.fr, level: cmRow.strand_levels[x.id] }));
     } else if (leveled) {
       row.level = list.length ? termLevelFor(stu.id, list, src.marks) : null;
@@ -256,7 +257,7 @@ function buildContent(stu, grade, term, srcAll, data, keep, leavingOpt) {
           (subject) => { const r = src.comments.find((c) => c.student_id === stu.id && c.subject === subject); return r?.term_status || r?.term_level || null; },
           (subject) => {
             const r = src.comments.find((c) => c.student_id === stu.id && c.subject === subject);
-            const st = STRANDS[subject];
+            const st = null && STRANDS[subject];
             return st && r?.strand_levels && !r.term_status ? st.filter((x) => r.strand_levels[x.id]).map((x) => ({ en: x.en, fr: x.fr, level: r.strand_levels[x.id] })) : null;
           })
       }
@@ -440,7 +441,7 @@ function StandardReportDocument({ report, lang, logoUrl }) {
               <div key={r.subject} className="bs-trc-row">
                 <div>
                   <div style={{ fontFamily: serif, fontSize: 15, fontWeight: 500 }}>{subjectName(r.subject, lang)}</div>
-                  {(r.strands || []).map((x) => (
+                  {/* one overall level only (4 Dec 2026) */ [].map((x) => (
                     <p key={x.en} style={{ margin: "2px 0 0", fontSize: 12, color: COLORS.text2 }}>
                       {lang === "fr" ? x.fr : x.en}: <strong style={{ fontWeight: 600 }}>{w.levels[x.level] || x.level}</strong>
                     </p>

@@ -89,9 +89,8 @@ export function earlyYearsDefaults(grade, prev, subjectComment, homeroomNote, su
     // Specialists give one level per term on their page (1 Dec 2026); it always wins on refresh.
     const lv = subjectLevel(e.subject);
     if (lv) ey.enrich[e.id] = { ...(ey.enrich[e.id] || {}), level: lv };
-    // Two strands per specialist subject (3 Dec 2026).
-    const st = subjectStrands(e.subject);
-    if (st && st.length) ey.enrich[e.id] = { ...(ey.enrich[e.id] || {}), strands: st };
+    // One overall level only (4 Dec 2026): strands are no longer kept on the report.
+    if (ey.enrich[e.id]?.strands) { const { strands, ...rest } = ey.enrich[e.id]; ey.enrich[e.id] = rest; }
   });
   if (!ey.note && homeroomNote) ey.note = homeroomNote;
   return ey;
@@ -452,7 +451,7 @@ export function EarlyYearsDocument({ report, lang, logoUrl }) {
                       <span style={{ fontFamily: serif, fontSize: 16, fontWeight: 500 }}>{L(e)}</span>
                       {x.level ? <LevelMark level={x.level} lang={lang} /> : x.teacher && <span style={{ fontSize: 11, color: "#5A4447" }}>{x.teacher}</span>}
                     </div>
-                    {(x.strands || []).map((sx) => (
+                    {/* one overall level only (4 Dec 2026) */ [].map((sx) => (
                       <div key={sx.en} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 12, lineHeight: 1.35 }}>
                         <span>{lang === "fr" ? sx.fr : sx.en}</span>
                         <LevelMark level={sx.level} lang={lang} />

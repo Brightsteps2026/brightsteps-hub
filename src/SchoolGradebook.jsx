@@ -115,7 +115,10 @@ const STRANDS = {
     { id: "2", en: "Creating and problem solving", fr: "Créer et résoudre des problèmes" }
   ]
 };
-const strandsFor = (subject) => STRANDS[subject] || null;
+// 4 Dec 2026 (Myri): specialists give ONE overall level per child per term, no strands,
+// no quizzes. STRANDS is kept only so older saved data can still be read.
+const SPECIAL_STRANDS_ON = false;
+const strandsFor = (subject) => (SPECIAL_STRANDS_ON ? STRANDS[subject] || null : null);
 // The subject's overall level from its two strands: the average, rounded up.
 function overallFromStrands(scaleIds, levels) {
   const idx = Object.values(levels || {}).map((v) => scaleIds.indexOf(v)).filter((i) => i >= 0);
@@ -407,7 +410,7 @@ function SpecialistTermResults({ grades, editGrades, subjects, overview = false 
       if (cur[strandId] === id) delete cur[strandId]; else cur[strandId] = id;
       return save(studentId, { strand_levels: cur, term_level: overallFromStrands(scale.map((l) => l.id), cur), term_status: null });
     }
-    return save(studentId, r.term_level === id ? { term_level: null } : { term_level: id, term_status: null });
+    return save(studentId, r.term_level === id ? { term_level: null, strand_levels: null } : { term_level: id, term_status: null, strand_levels: null });
   };
 
   const saveComment = async (studentId) => {
@@ -449,7 +452,7 @@ function SpecialistTermResults({ grades, editGrades, subjects, overview = false 
       <p style={{ margin: "0 0 12px", fontSize: 13, color: COLORS.muted }}>
         {strands
           ? `Tap one level for each of the two strands (${strands.map((x) => x.en).join(" · ")}), from what you have observed this term. Nothing to write. It saves straight away and goes on the report card.`
-          : "Tap one level for each child, from what you have observed this term. It saves straight away and goes on the report card."}
+          : "Tap one overall level for each child, from what you have observed this term. No quizzes or tests, nothing to write. It saves straight away and goes on the report card."}
         {" "}{eyScale ? "B = Beginning · G = Growing · S = Secure." : "E = Emerging · D = Developing · M = Meeting · Ex = Exceeding."}
         {" "}NYA = joined too recently · IE = missed too much this term.
       </p>
