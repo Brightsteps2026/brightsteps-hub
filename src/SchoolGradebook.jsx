@@ -28,6 +28,9 @@ const SUBJECTS = ["English Language Arts", "Math", "French", "Unit of Inquiry", 
 // (no levels) in Pre-N, PreK and Kindergarten.
 const SPECIALS = ["Art", "Music", "Physical Education", "Swimming", "Technology"];
 const COMMENT_GRADES = ["Pre-N", "PreK", "Kindergarten"];
+// Admin view of the specialists' report-card levels (Myri, 4 Dec 2026): see every
+// class and add or change levels herself.
+const ADMIN_SPECIALS = ["Physical Education", "Swimming", "Art", "Music"];
 
 const card = { ...cardToken, marginBottom: 14 };
 const secondaryBtn = ghostBtn;
@@ -238,6 +241,7 @@ export default function SchoolGradebook({ profile, data, persist }) {
     myEY.length > 0 && { id: "ey", label: "Early years · Pre-N–KG" },
     myEarly.length > 0 && { id: "early", label: "Levels · Grade 1–2" },
     myUpper.length > 0 && { id: "academic", label: "Gradebook · Grade 3–7" },
+    isAdmin && { id: "adminspecial", label: "Specialist subjects" },
     myAll.length > 0 && { id: "standards", label: "Standards" },
     myAll.length > 0 && { id: "skills", label: "ATL · SEL · Life skills" },
     myAll.length > 0 && { id: "reports", label: "Report cards" },
@@ -264,6 +268,9 @@ export default function SchoolGradebook({ profile, data, persist }) {
       {section === "early" && myEarly.length > 0 && <ClassGradebook key="early" grades={myEarly} editGrades={editGrades} early onlySubjects={onlySubjects} />}
       {section === "specialterm" && onlySubjects && mySpecialGrades.length > 0 && (
         <SpecialistTermResults grades={mySpecialGrades} editGrades={editGrades} subjects={onlySubjects} />
+      )}
+      {section === "adminspecial" && isAdmin && (
+        <SpecialistTermResults grades={mySpecialGrades} editGrades={editGrades} subjects={ADMIN_SPECIALS} overview />
       )}
       {section === "eyspecial" && onlySubjects && myEY.length > 0 && <EYSpecialistComments grades={myEY} editGrades={editGrades} subjects={onlySubjects} />}
       {!onlySubjects && section === "standards" && myAll.length > 0 && <TermStandardsSection grades={myAll} editGrades={editGrades} />}
@@ -317,7 +324,7 @@ const EY_SCALE = [
 // Specialists, all grades: one observed level per child for the term, plus an
 // optional short comment. Saved in gb_subject_comments (term_level); the report
 // card uses it directly. Nothing to set up, no assessments (1 Dec 2026).
-function SpecialistTermResults({ grades, editGrades, subjects }) {
+function SpecialistTermResults({ grades, editGrades, subjects, overview = false }) {
   const [grade, setGrade] = useState(grades[0]);
   const [subject, setSubject] = useState(subjects[0]);
   const [term, setTerm] = useState(1);
@@ -328,6 +335,8 @@ function SpecialistTermResults({ grades, editGrades, subjects }) {
   const [error, setError] = useState("");
   const [msg, setMsg] = useState("");
   const canEdit = editGrades.includes(grade);
+  // Admin overview: how many children have a level in each class, for this subject and term.
+  const [progress, setProgress] = useState({});
 
   useEffect(() => {
     let alive = true;
@@ -347,6 +356,27 @@ function SpecialistTermResults({ grades, editGrades, subjects }) {
     })();
     return () => { alive = false; };
   }, [grade, subject, term]);
+
+  useEffect(() => {
+    if (!overview) return;
+    let alive = true;
+    (async () => {
+      const st = await supabase.from("students").select("id, grade").is("withdrawn_on", null).in("grade", grades);
+      if (st.error) return;
+      const cm = await supabase.from("gb_subject_comments").select("student_id, term_level, term_status")
+        .eq("subject", subject).eq("term", term).eq("school_year", SCHOOL_YEAR);
+      if (cm.error) return;
+      const doneIds = new Set((cm.data || []).filter((r) => r.term_level || r.term_status).map((r) => r.student_id));
+      const p = {};
+      (st.data || []).forEach((x) => {
+        p[x.grade] = p[x.grade] || { done: 0, total: 0 };
+        p[x.grade].total += 1;
+        if (doneIds.has(x.id)) p[x.grade].done += 1;
+      });
+      if (alive) setProgress(p);
+    })();
+    return () => { alive = false; };
+  }, [overview, subject, term, rows]);
 
   async function save(studentId, patch) {
     const { error: err } = await supabase.from("gb_subject_comments").upsert(
@@ -388,8 +418,17 @@ function SpecialistTermResults({ grades, editGrades, subjects }) {
   return (
     <div style={card}>
       <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginBottom: 10 }}>
-        {grades.map((g) => <button key={g} onClick={() => setGrade(g)} style={grade === g ? chipOn : chip}>{g}</button>)}
+        {grades.filter((g) => !overview || !Object.keys(progress).length || progress[g]).map((g) => (
+          <button key={g} onClick={() => setGrade(g)} style={grade === g ? chipOn : chip}>
+            {g}{overview && progress[g] ? ` · ${progress[g].done}/${progress[g].total}` : ""}
+          </button>
+        ))}
       </div>
+      {overview && (
+        <p style={{ margin: "0 0 10px", fontSize: 13, color: COLORS.muted }}>
+          All specialist subjects, every class. The numbers show how many children already have a level. You can add or change any level here.
+        </p>
+      )}
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 }}>
         {[1, 2, 3].map((t) => <button key={t} onClick={() => setTerm(t)} style={term === t ? chipOn : chip}>Term {t}</button>)}
         {subjects.length > 1 && subjects.map((sj) => <button key={sj} onClick={() => setSubject(sj)} style={subject === sj ? chipOn : chip}>{sj}</button>)}
