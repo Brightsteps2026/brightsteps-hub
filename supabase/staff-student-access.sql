@@ -81,3 +81,19 @@ on conflict do nothing;
 -- Check: one row, Elizabeth Ezeh · Matteo Iwan Aneye · PreK
 select p.full_name, s.full_name, s.grade from public.staff_student_access a
 join public.profiles p on p.id = a.user_id join public.students s on s.id = a.student_id;
+
+-- 4 Dec 2026 (applied): Matteo stays in PreK, Ms Elizabeth is his homeroom teacher (named on his report card).
+-- The specialists (Coach Malik, Mr Flavien, Coach Maiga, Mr Rene) give his levels under PreK as usual.
+update public.students set home_teacher_id = (select id from public.profiles where email = 'elizabeth.ezeh@bischoolci.org')
+where full_name = 'Matteo Iwan Aneye';
+-- Homeroom names on report cards also work for children given one by one.
+create or replace function public.term_report_homerooms(p_grade text)
+returns table(student_id uuid, teacher_name text)
+language sql stable security definer set search_path = public as $function$
+  select st.id, p.full_name
+  from public.students st
+  left join public.profiles p on p.id = st.home_teacher_id
+  where st.grade = p_grade
+    and (public.hub_my_role() in ('admin', 'viewer') or p_grade = any(public.gb_view_grades())
+         or st.id = any(public.gb_extra_students()))
+$function$;
