@@ -8,6 +8,7 @@ import EarlyYearsAssessment from "./EarlyYearsAssessment";
 import { TermReportsStaff } from "./TermReports";
 import { EY_GRADES, eyEnrichment } from "./data/earlyYears";
 import { TermStandardsSection, useAssessmentStandards, StandardsChecklist } from "./TermStandards";
+import { useExtraChildren, ExtraChildrenContext, useScopeStudents } from "./lib/extraChildren";
 
 // Staff screen, English only.
 // Gradebook backed by the gb_* tables (see gradebook-setup.sql and
@@ -218,7 +219,10 @@ export default function SchoolGradebook({ profile, data, persist }) {
   const assigned = listOf(profile?.grades_assigned);
   const assistantOf = listOf(profile?.assistant_grades);
 
-  const editGrades = isAdmin ? ALL_GRADES : role === "teacher" ? assigned.filter((g) => !assistantOf.includes(g)) : [];
+  // A teacher can also be given single children from another class (4 Dec 2026).
+  const extra = useExtraChildren(profile);
+  const ownEdit = isAdmin ? ALL_GRADES : role === "teacher" ? assigned.filter((g) => !assistantOf.includes(g)) : [];
+  const editGrades = Array.from(new Set([...ownEdit, ...(isAdmin ? [] : extra.grades)]));
   const viewGrades = isAdmin || role === "viewer"
     ? ALL_GRADES
     : Array.from(new Set([...editGrades, ...assistantOf, ...(role === "learning_assistant" ? assigned : [])]));
@@ -252,6 +256,7 @@ export default function SchoolGradebook({ profile, data, persist }) {
   const [section, setSection] = useState(sections[0]?.id || "skills");
 
   return (
+    <ExtraChildrenContext.Provider value={{ extra, own: ownEdit }}>
     <div style={{ padding: "16px 16px 90px", color: COLORS.ink }}>
       <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginBottom: 14 }}>
         {sections.map((s) => (
@@ -283,6 +288,7 @@ export default function SchoolGradebook({ profile, data, persist }) {
         </div>
       )}
     </div>
+    </ExtraChildrenContext.Provider>
   );
 }
 
@@ -1280,6 +1286,7 @@ function SuggestDraft({ kind, grade, term, subject, student, current, onDraft })
 // Pre-N, PreK and Kindergarten specials: one written appreciation per child,
 // per subject and term (no levels).
 function SubjectComments({ grade, subject, term, canEdit, oneLine = false }) {
+  const scope = useScopeStudents();
   const [saving, setSaving] = useState({});
   const [students, setStudents] = useState([]);
   const [comments, setComments] = useState({});
@@ -1296,6 +1303,7 @@ function SubjectComments({ grade, subject, term, canEdit, oneLine = false }) {
       setLoading(true); setError(""); setStatus(""); setDrafts({}); setAiDrafts({});
       const st = await supabase.from("students").select("id, full_name").is("withdrawn_on", null).eq("grade", grade).order("full_name");
       if (st.error) { if (alive) { setError(st.error.message); setLoading(false); } return; }
+      st.data = scope(st.data || [], grade);
       const ids = (st.data || []).map((x) => x.id);
       let c = {}, stt = {};
       if (ids.length) {
@@ -1434,6 +1442,7 @@ const AREAS = [
 ];
 
 function SkillsGradebook({ grades, editGrades }) {
+  const scope = useScopeStudents();
   const [saving, setSaving] = useState({});
   const [grade, setGrade] = useState(grades[0]);
   const [term, setTerm] = useState(1);
@@ -1460,6 +1469,7 @@ function SkillsGradebook({ grades, editGrades }) {
       setLoading(true); setError(""); setStatus(""); setDrafts({}); setAiDrafts({});
       const st = await supabase.from("students").select("id, full_name").is("withdrawn_on", null).eq("grade", grade).order("full_name");
       if (st.error) { if (alive) { setError(st.error.message); setLoading(false); } return; }
+      st.data = scope(st.data || [], grade);
       const ids = (st.data || []).map((x) => x.id);
       const r = {}, n = {};
       if (ids.length) {

@@ -3,6 +3,7 @@ import { supabase } from "./lib/supabaseClient";
 import { getAttachmentUrl } from "./lib/attachments";
 import { uid } from "./lib/format";
 import AttachmentField from "./AttachmentField";
+import { useScopeStudents } from "./lib/extraChildren";
 import { COLORS, card as cardToken, chip, chipOn, primaryBtn, ghostBtn, input, pill } from "./ui/tokens";
 import { eyObservationAreas, eyEnrichment, EY_LEVELS, EY_TO_PORTFOLIO_TAG } from "./data/earlyYears";
 
@@ -62,6 +63,7 @@ export default function EarlyYearsAssessment({ grades, editGrades, profile, data
   const [adding, setAdding] = useState(null); // { studentIds, area }
   const [editing, setEditing] = useState(null); // an observation being changed
   const [focus, setFocus] = useState(null);   // { studentId, area }
+  const scope = useScopeStudents();
 
   const preN = grade === "Pre-N";
   const areas = eyObservationAreas(grade);
@@ -84,8 +86,9 @@ export default function EarlyYearsAssessment({ grades, editGrades, profile, data
       setLoading(false);
       return;
     }
-    setStudents(st.data || []);
-    setObs(ob.data || []);
+    const kids = scope(st.data || [], grade);
+    setStudents(kids);
+    setObs((ob.data || []).filter((o) => kids.some((k) => k.id === o.student_id)));
     setLoading(false);
   }
   useEffect(() => { load(); setFocus(null); setAdding(null); setEditing(null); setStatus(""); }, [grade, term]); // eslint-disable-line react-hooks/exhaustive-deps

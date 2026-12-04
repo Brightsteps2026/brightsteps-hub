@@ -12,6 +12,7 @@ import { isEarlyYears } from "./data/earlyYears";
 import { EarlyYearsDocument, EarlyYearsEditor, earlyYearsDefaults, periodText } from "./EarlyYearsReport";
 import { LeavingLetter, LeavingLetterEditor, letterDefaults } from "./LeavingLetter";
 import { schoolLogoNow } from "./lib/schoolLogo";
+import { useExtraChildren, limitToExtra } from "./lib/extraChildren";
 
 // Term report cards, built from the Gradebook (gb_* tables) and saved in
 // term_reports (see supabase/term-reports.sql).
@@ -571,12 +572,16 @@ function TermReportsStaff({ profile, data }) {
   const isAdmin = role === "admin";
   const assigned = Array.isArray(profile?.grades_assigned) ? profile.grades_assigned : [];
   const assistantOf = Array.isArray(profile?.assistant_grades) ? profile.assistant_grades : [];
-  const editGrades = isAdmin ? ALL_GRADES : role === "teacher" ? assigned.filter((g) => !assistantOf.includes(g)) : [];
+  // Single children from another class (staff_student_access, 4 Dec 2026).
+  const extra = useExtraChildren(profile);
+  const ownEdit = isAdmin ? ALL_GRADES : role === "teacher" ? assigned.filter((g) => !assistantOf.includes(g)) : [];
+  const editGrades = Array.from(new Set([...ownEdit, ...(isAdmin ? [] : extra.grades)]));
   const viewGrades = isAdmin || role === "viewer"
     ? ALL_GRADES
     : ALL_GRADES.filter((g) => editGrades.includes(g) || assistantOf.includes(g) || (role === "learning_assistant" && assigned.includes(g)));
 
   const [grade, setGrade] = useState(viewGrades[0] || "");
+  useEffect(() => { if (!grade && viewGrades[0]) setGrade(viewGrades[0]); }, [viewGrades.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
   const [term, setTerm] = useState(1);
   const [students, setStudents] = useState([]);
   const [reports, setReports] = useState({});
@@ -603,13 +608,14 @@ function TermReportsStaff({ profile, data }) {
       setLoading(false);
       return;
     }
-    setStudents(st.data || []);
+    const kids = limitToExtra(st.data || [], grade, extra, ownEdit);
+    setStudents(kids);
     const map = {};
-    (tr.data || []).forEach((r) => { map[r.student_id] = r; });
+    (tr.data || []).filter((r) => kids.some((k) => k.id === r.student_id)).forEach((r) => { map[r.student_id] = r; });
     setReports(map);
     setLoading(false);
   };
-  useEffect(() => { load(); setStatus(""); setOpenId(null); setLeavingForm(null); }, [grade, term]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); setStatus(""); setOpenId(null); setLeavingForm(null); }, [grade, term, extra.grades.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Make or refresh drafts. Published report cards are never touched here.
   // leaving: undefined = keep as is; { date } = make a leaving progress report; null = back to a normal term report.
@@ -617,7 +623,7 @@ function TermReportsStaff({ profile, data }) {
     setBusy(true); setStatus(""); setError("");
     try {
       const src = await loadClassSources(grade, term);
-      const targets = src.students.filter((s) => (onlyStudentId ? s.id === onlyStudentId : !s.withdrawn_on));
+      const targets = limitToExtra(src.students, grade, extra, ownEdit).filter((s) => (onlyStudentId ? s.id === onlyStudentId : !s.withdrawn_on));
       // Read the saved report cards again, so text a teacher just saved is kept.
       const fresh = await supabase.from("term_reports").select("id, student_id, status, content")
         .eq("grade", grade).eq("term", term).eq("school_year", SCHOOL_YEAR);
