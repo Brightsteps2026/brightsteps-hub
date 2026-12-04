@@ -836,8 +836,12 @@ function StaffReportModal({ report, student, data, isAdmin, canEdit, busy, onClo
   const [lang, setLang] = useState("en");
   const [principal, setPrincipal] = useState(report.content?.principalComment || "");
   const [picking, setPicking] = useState(false);
+  // "See the report card": hides the writing boxes so staff see the draft exactly as families will (4 Dec 2026).
+  const [view, setView] = useState("write");
+  useEffect(() => { setView("write"); }, [report.id]);
   const published = report.status === "published";
-  const editable = canEdit && (!published || isAdmin);
+  const canWrite = canEdit && (!published || isAdmin);
+  const editable = canWrite && view === "write";
   const c = report.content || {};
   const leaving = !!c.leaving;
   const hub = (data?.students || []).find((s) => s.id === report.hub_student_id);
@@ -856,6 +860,18 @@ function StaffReportModal({ report, student, data, isAdmin, canEdit, busy, onClo
         <button style={lang === "en" ? chipOn : chip} onClick={() => setLang("en")}>English</button>
         <button style={lang === "fr" ? chipOn : chip} onClick={() => setLang("fr")}>Français</button>
       </div>
+
+      {canWrite && (
+        <div className="bsf-noprint" style={{ display: "flex", gap: 6, marginBottom: 12, padding: 4, background: COLORS.surface2, borderRadius: 999, width: "fit-content" }}>
+          <button style={view === "write" ? chipOn : chip} onClick={() => setView("write")}>Write</button>
+          <button style={view === "preview" ? chipOn : chip} onClick={() => { setView("preview"); setPicking(false); }}>See the report card</button>
+        </div>
+      )}
+      {canWrite && view === "preview" && (
+        <p className="bsf-noprint" style={{ margin: "0 0 12px", fontSize: 13, color: COLORS.muted }}>
+          This is the report card as families will see it{published ? "" : " once it is published"}. Tap "Write" to make changes.
+        </p>
+      )}
 
       <div className="bsf-noprint" style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}>
         {editable && !published && <button style={ghostBtn} disabled={busy} onClick={onRefresh}>Refresh from Gradebook</button>}

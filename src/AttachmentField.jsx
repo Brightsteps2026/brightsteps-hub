@@ -15,7 +15,7 @@ function AudioPlayer({ path }) {
 // Reusable file attachment control. Pass in the current list of attachments
 // and a folder name (e.g. "portfolio", "assignments") and it handles
 // uploading, listing, opening, and removing files.
-export default function AttachmentField({ folder, files, onChange, readOnly = false }) {
+export default function AttachmentField({ folder, files, onChange, readOnly = false, keepOnRemove = false }) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
 
@@ -53,7 +53,8 @@ export default function AttachmentField({ folder, files, onChange, readOnly = fa
   };
 
   const removeFile = async (path) => {
-    await deleteAttachment(path);
+    // keepOnRemove: the file may still be used elsewhere (e.g. a portfolio copy), so only take it off this list.
+    if (!keepOnRemove) await deleteAttachment(path);
     onChange((files || []).filter((f) => f.path !== path));
   };
 

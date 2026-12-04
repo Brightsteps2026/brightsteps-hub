@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "./lib/supabaseClient";
 import { useAutosaveValue } from "./lib/autosave";
 import SaveState from "./ui/SaveState";
-import { getAttachmentUrl } from "./lib/attachments";
+import { getAttachmentUrl, uploadAttachment, shrinkImage } from "./lib/attachments";
 import { gradeLabel } from "./lib/format";
 import { COLORS, chip, chipOn, ghostBtn, input } from "./ui/tokens";
 import { eyAreas, eyEnrichment, eyShortFormat, PLAY_WAYS, CARE, EY_LEVELS, MAX_AREA_PHOTOS } from "./data/earlyYears";
@@ -540,8 +540,29 @@ function portfolioPhotos(data, hubId, period) {
   return out;
 }
 
-function PhotoChooser({ areaId, options, chosen, urls, onChange, max = MAX_AREA_PHOTOS, noCaption = false }) {
+function PhotoChooser({ areaId, options, chosen, urls, onChange, onUploaded, max = MAX_AREA_PHOTOS, noCaption = false }) {
   const [open, setOpen] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [upErr, setUpErr] = useState("");
+  const fileRef = useRef(null);
+  // A new photo straight from the phone or computer (4 Dec 2026, Myri).
+  async function upload(e) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!(file.type || "").startsWith("image/")) { setUpErr("Please choose a photo."); return; }
+    if (chosen.length >= max) { setUpErr(`Up to ${max} photos here. Remove one first.`); return; }
+    setUploading(true); setUpErr("");
+    try {
+      const meta = await uploadAttachment(await shrinkImage(file, 1600), "portfolio");
+      const photo = { path: meta.path, caption: "", area: areaId };
+      if (onUploaded) onUploaded(photo);
+      onChange([...chosen, { path: photo.path, caption: "" }]);
+    } catch {
+      setUpErr("Upload failed. Please check your connection and try again.");
+    }
+    setUploading(false);
+  }
   const tagged = options.filter((o) => o.area === areaId);
   const others = options.filter((o) => o.area !== areaId);
   const toggle = (o) => {
@@ -580,9 +601,15 @@ function PhotoChooser({ areaId, options, chosen, urls, onChange, max = MAX_AREA_
       <button type="button" onClick={() => setOpen((o) => !o)} style={{ ...ghostBtn, minHeight: 36, padding: "6px 12px", fontSize: 13 }}>
         {open ? "Done" : `Choose photos (${chosen.length}/${max})`}
       </button>
+      <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading || chosen.length >= max}
+        style={{ ...ghostBtn, minHeight: 36, padding: "6px 12px", fontSize: 13, marginLeft: 6 }}>
+        {uploading ? "Uploading…" : "+ Add a new photo"}
+      </button>
+      <input ref={fileRef} type="file" accept="image/*" onChange={upload} style={{ display: "none" }} />
+      {upErr && <p style={{ margin: "6px 0 0", fontSize: 12, color: COLORS.bad }}>{upErr}</p>}
       {open && (
         <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 8 }}>
-          {options.length === 0 && <p style={{ margin: 0, fontSize: 13, color: COLORS.muted }}>No portfolio photos for this child this term yet. Add them in Portfolio.</p>}
+          {options.length === 0 && <p style={{ margin: 0, fontSize: 13, color: COLORS.muted }}>No portfolio photos for this child this term yet. Use "+ Add a new photo".</p>}
           {tagged.length > 0 && <><p style={{ margin: 0, fontSize: 12, color: COLORS.muted }}>Tagged for this area</p>{grid(tagged)}</>}
           {others.length > 0 && <><p style={{ margin: 0, fontSize: 12, color: COLORS.muted }}>{tagged.length ? "Other photos this term" : "Photos this term"}</p>{grid(others)}</>}
         </div>
@@ -613,12 +640,21 @@ export function EarlyYearsEditor({ report, data, onSave }) {
     return () => { alive = false; };
   }, [report.student_id, report.term, report.school_year]);
 
+  // Photos uploaded straight on the report card, plus the ones already on it.
+  const [uploaded, setUploaded] = useState([]);
+  useEffect(() => { setUploaded([]); }, [report.id]);
   const options = useMemo(() => {
     const fromObs = obs.filter((o) => o.photo?.path).map((o) => ({ path: o.photo.path, caption: (o.note || "").slice(0, 90), area: o.area }));
     const seen = new Set(fromObs.map((o) => o.path));
-    return [...fromObs, ...portfolioPhotos(data, report.hub_student_id, report.content?.period).filter((p) => !seen.has(p.path))];
-  }, [obs, data?.portfolio, report.hub_student_id, report.content?.period]); // eslint-disable-line react-hooks/exhaustive-deps
-  const urls = usePhotoUrls([...options.map((o) => o.path)]);
+    return [...uploaded, ...fromObs.filter((p) => !uploaded.some((u) => u.path === p.path)), ...portfolioPhotos(data, report.hub_student_id, report.content?.period).filter((p) => !seen.has(p.path) && !uploaded.some((u) => u.path === p.path))];
+  }, [obs, uploaded, data?.portfolio, report.hub_student_id, report.content?.period]); // eslint-disable-line react-hooks/exhaustive-deps
+  const onChosen = [
+    ...Object.values(ey.areas || {}).flatMap((a) => a.photos || []),
+    ...Object.values(ey.enrich || {}).flatMap((a) => a.photos || []),
+    ...(ey.moments || [])
+  ].map((p) => p.path);
+  const urls = usePhotoUrls([...options.map((o) => o.path), ...onChosen]);
+  const addUploaded = (p) => setUploaded((list) => [p, ...list]);
 
   const short = eyShortFormat(report.school_year, report.term);
   const [aiText, setAiText] = useState("");
@@ -720,7 +756,7 @@ export function EarlyYearsEditor({ report, data, onSave }) {
             style={{ ...input, marginBottom: 8, minHeight: 38, fontSize: 14 }} />
         )}
         {textArea(x.text, (v) => setLocal(withPart(group, a.id, { text: v })), () => save(ey), 3, "What did you notice this term?")}
-        <PhotoChooser areaId={a.id} options={options} chosen={x.photos || []} urls={urls}
+        <PhotoChooser areaId={a.id} options={options} chosen={x.photos || []} urls={urls} onUploaded={addUploaded}
           onChange={(photos, typing) => (typing ? setLocal(withPart(group, a.id, { photos })) : save(withPart(group, a.id, { photos })))} />
       </div>
     );
@@ -786,7 +822,7 @@ export function EarlyYearsEditor({ report, data, onSave }) {
           <span style={lab}>Moments from my term · photos</span>
           <p style={hint}>Pick at least 1 photo, up to 3, from this child's portfolio and observations. No captions needed. Avoid photos where other children's faces can be recognized.</p>
           {(ey.moments || []).length === 0 && <p style={{ margin: "0 0 4px", fontSize: 12, color: COLORS.warn }}>No photo chosen yet.</p>}
-          <PhotoChooser areaId="__moments__" options={options} chosen={ey.moments || []} urls={urls} max={3} noCaption
+          <PhotoChooser areaId="__moments__" options={options} chosen={ey.moments || []} urls={urls} max={3} noCaption onUploaded={addUploaded}
             onChange={(photos) => save({ ...ey, moments: photos })} />
         </div>
 

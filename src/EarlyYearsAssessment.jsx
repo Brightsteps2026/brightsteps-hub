@@ -60,6 +60,7 @@ export default function EarlyYearsAssessment({ grades, editGrades, profile, data
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [adding, setAdding] = useState(null); // { studentIds, area }
+  const [editing, setEditing] = useState(null); // an observation being changed
   const [focus, setFocus] = useState(null);   // { studentId, area }
 
   const preN = grade === "Pre-N";
@@ -87,7 +88,7 @@ export default function EarlyYearsAssessment({ grades, editGrades, profile, data
     setObs(ob.data || []);
     setLoading(false);
   }
-  useEffect(() => { load(); setFocus(null); setAdding(null); setStatus(""); }, [grade, term]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); setFocus(null); setAdding(null); setEditing(null); setStatus(""); }, [grade, term]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const byCell = useMemo(() => {
     const m = {};
@@ -145,6 +146,23 @@ export default function EarlyYearsAssessment({ grades, editGrades, profile, data
     if (e) { setStatus(`Not deleted: ${e.message}`); return; }
     if (o.portfolio_entry_id && persist && data) await persist({ ...data, portfolio: (data.portfolio || []).filter((p) => p.id !== o.portfolio_entry_id) });
     setObs((list) => list.filter((x) => x.id !== o.id));
+  }
+
+  // An edited observation that is shared also updates its portfolio copy.
+  async function afterEdit(o) {
+    setEditing(null);
+    setObs((list) => list.map((x) => (x.id === o.id ? o : x)));
+    if (o.shared && o.portfolio_entry_id && persist && data) {
+      const ok = await persist({
+        ...data,
+        portfolio: (data.portfolio || []).map((p) => (p.id === o.portfolio_entry_id
+          ? { ...p, note: o.note || "", files: o.photo ? [o.photo] : [], eyArea: o.area, tag: EY_TO_PORTFOLIO_TAG[o.area] || p.tag, date: o.observed_on || p.date }
+          : p))
+      });
+      setStatus(ok === false ? "Observation saved, but the portfolio copy could not be updated. Try again." : "Observation saved. The portfolio copy is updated too.");
+      return;
+    }
+    setStatus("Observation saved.");
   }
 
   const nameOf = (sid) => students.find((s) => s.id === sid)?.full_name || "";
@@ -214,6 +232,16 @@ export default function EarlyYearsAssessment({ grades, editGrades, profile, data
         />
       )}
 
+      {editing && (
+        <ObservationForm
+          key={editing.id}
+          grade={grade} term={term} students={students} areas={areas} preset={{ studentIds: [editing.student_id], area: editing.area }} canShare={false}
+          profile={profile} existing={editing}
+          onCancel={() => setEditing(null)}
+          onSaved={(rows) => afterEdit(rows[0])}
+        />
+      )}
+
       {tab === "overview" && (
         <div style={card}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
@@ -277,14 +305,14 @@ export default function EarlyYearsAssessment({ grades, editGrades, profile, data
             </div>
           </div>
           <ObsList list={byCell[`${focus.studentId}:${focus.area}`] || []} urls={photoUrls} preN={preN} profile={profile} canEdit={canEdit} canShare={canShare}
-            showChild={false} showArea={false} areaName={areaName} nameOf={nameOf} onShare={setShared} onDelete={removeObs} />
+            showChild={false} showArea={false} areaName={areaName} nameOf={nameOf} onShare={setShared} onDelete={removeObs} onEdit={(o) => { setAdding(null); setEditing(o); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
         </div>
       )}
 
       {tab === "list" && (
         <div style={card}>
           <ObsList list={obs} urls={photoUrls} preN={preN} profile={profile} canEdit={canEdit} canShare={canShare}
-            showChild showArea areaName={areaName} nameOf={nameOf} onShare={setShared} onDelete={removeObs} />
+            showChild showArea areaName={areaName} nameOf={nameOf} onShare={setShared} onDelete={removeObs} onEdit={(o) => { setAdding(null); setEditing(o); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
         </div>
       )}
 
@@ -295,7 +323,7 @@ export default function EarlyYearsAssessment({ grades, editGrades, profile, data
   );
 }
 
-function ObsList({ list, urls, preN, profile, canEdit, canShare, showChild, showArea, areaName, nameOf, onShare, onDelete }) {
+function ObsList({ list, urls, preN, profile, canEdit, canShare, showChild, showArea, areaName, nameOf, onShare, onDelete, onEdit }) {
   if (!list.length) return <p style={{ margin: 0, fontSize: 14, color: COLORS.muted }}>No observations yet.</p>;
   return list.map((o) => {
     const mine = o.created_by && o.created_by === profile?.id;
@@ -320,6 +348,7 @@ function ObsList({ list, urls, preN, profile, canEdit, canShare, showChild, show
                 {o.shared ? "Stop sharing" : "Share in portfolio"}
               </button>
             )}
+            {(canEdit || mine) && <button onClick={() => onEdit(o)} style={{ ...ghostBtn, minHeight: 34, padding: "5px 10px", fontSize: 12 }}>Edit</button>}
             {(canEdit || mine) && <button onClick={() => onDelete(o)} style={{ ...ghostBtn, minHeight: 34, padding: "5px 10px", fontSize: 12, color: COLORS.bad }}>Delete</button>}
           </div>
         </div>
@@ -328,14 +357,14 @@ function ObsList({ list, urls, preN, profile, canEdit, canShare, showChild, show
   });
 }
 
-function ObservationForm({ grade, term, students, areas, preset, canShare, profile, onCancel, onSaved }) {
+function ObservationForm({ grade, term, students, areas, preset, canShare, profile, onCancel, onSaved, existing = null }) {
   const preN = grade === "Pre-N";
   const [kids, setKids] = useState(preset.studentIds || []);
   const [area, setArea] = useState(preset.area || "");
-  const [note, setNote] = useState("");
-  const [level, setLevel] = useState(null);
-  const [files, setFiles] = useState([]);
-  const [date, setDate] = useState(todayISO());
+  const [note, setNote] = useState(existing?.note || "");
+  const [level, setLevel] = useState(existing?.level || null);
+  const [files, setFiles] = useState(existing?.photo?.path ? [existing.photo] : []);
+  const [date, setDate] = useState(existing?.observed_on || todayISO());
   const [share, setShare] = useState(false);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState("");
@@ -348,6 +377,19 @@ function ObservationForm({ grade, term, students, areas, preset, canShare, profi
     if (!area) { setErr("Choose the area."); return; }
     if (!note.trim() && !photo) { setErr("Write what you saw or add a photo."); return; }
     setSaving(true); setErr("");
+    if (existing) {
+      // Edit: same child, everything else can change.
+      const { data: saved, error } = await supabase.from("ey_observations").update({
+        area, note: note.trim() || null, level: preN ? null : level,
+        photo: photo ? { path: photo.path, name: photo.name, type: photo.type } : null,
+        observed_on: date || existing.observed_on
+      }).eq("id", existing.id).select("*");
+      setSaving(false);
+      if (error) { setErr(`Not saved: ${error.message}`); return; }
+      if (!saved?.length) { setErr("Not saved: you can only change observations for your own class or that you wrote."); return; }
+      onSaved(saved, false);
+      return;
+    }
     const who = profile?.display_name || profile?.full_name || null;
     const rows = kids.map((sid) => ({
       school_year: SCHOOL_YEAR, term, grade, student_id: sid, area,
@@ -363,13 +405,17 @@ function ObservationForm({ grade, term, students, areas, preset, canShare, profi
   const label = { display: "block", fontSize: 13, fontWeight: 600, margin: "14px 0 6px" };
   return (
     <div style={card}>
-      <h3 style={{ margin: 0, fontFamily: serif, fontWeight: 500, fontSize: 20, color: COLORS.brand }}>Add an observation</h3>
-      <p style={{ margin: "4px 0 0", fontSize: 13, color: COLORS.muted }}>{grade} · Term {term}</p>
+      <h3 style={{ margin: 0, fontFamily: serif, fontWeight: 500, fontSize: 20, color: COLORS.brand }}>{existing ? "Edit observation" : "Add an observation"}</h3>
+      <p style={{ margin: "4px 0 0", fontSize: 13, color: COLORS.muted }}>{grade} · Term {term}{existing ? ` · ${students.find((s) => s.id === existing.student_id)?.full_name || ""}` : ""}</p>
 
-      <span style={label}>Children <span style={{ fontWeight: 400, color: COLORS.muted }}>(pick more than one for a group moment)</span></span>
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-        {students.map((s) => <button key={s.id} type="button" onClick={() => toggleKid(s.id)} style={kids.includes(s.id) ? chipOn : chip}>{s.full_name}</button>)}
-      </div>
+      {!existing && (
+        <>
+          <span style={label}>Children <span style={{ fontWeight: 400, color: COLORS.muted }}>(pick more than one for a group moment)</span></span>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            {students.map((s) => <button key={s.id} type="button" onClick={() => toggleKid(s.id)} style={kids.includes(s.id) ? chipOn : chip}>{s.full_name}</button>)}
+          </div>
+        </>
+      )}
 
       <span style={label}>Area</span>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
@@ -380,8 +426,8 @@ function ObservationForm({ grade, term, students, areas, preset, canShare, profi
       <textarea id="ey-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What the child did or said, in a sentence or two."
         style={{ ...input, resize: "vertical", lineHeight: 1.5 }} />
 
-      <span style={label}>Photo (optional)</span>
-      <AttachmentField folder="portfolio" files={files} onChange={setFiles} />
+      <span style={label}>Photo (optional) <span style={{ fontWeight: 400, color: COLORS.muted }}>· take one with the phone or choose a file</span></span>
+      <AttachmentField folder="portfolio" files={files} onChange={setFiles} keepOnRemove={!!existing} />
 
       {!preN && (
         <>
@@ -404,7 +450,7 @@ function ObservationForm({ grade, term, students, areas, preset, canShare, profi
 
       {err && <p style={{ margin: "10px 0 0", fontSize: 13, color: COLORS.bad }}>{err}</p>}
       <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
-        <button style={primaryBtn} disabled={saving} onClick={save}>{saving ? "Saving…" : "Save observation"}</button>
+        <button style={primaryBtn} disabled={saving} onClick={save}>{saving ? "Saving…" : existing ? "Save changes" : "Save observation"}</button>
         <button style={ghostBtn} onClick={onCancel}>Cancel</button>
       </div>
     </div>
