@@ -266,14 +266,16 @@ export function EarlyYearsDocument({ report, lang, logoUrl }) {
   let n = 0;
 
   if (eyShortFormat(report.school_year, report.term)) {
-    const rowsAreas = areas.filter((a) => ey.areas?.[a.id]?.level);
-    const rowsEnrich = enrich.filter((e) => ey.enrich?.[e.id]?.level);
-    const row = (key, num, title, sub, level) => (
+    const filled = (x) => x && (x.level || (x.text || "").trim());
+    const rowsAreas = areas.filter((a) => filled(ey.areas?.[a.id]));
+    const rowsEnrich = enrich.filter((e) => filled(ey.enrich?.[e.id]));
+    const row = (key, num, title, sub, level, text) => (
       <div key={key} className="bs-ey-keep" style={{ display: "grid", gridTemplateColumns: num ? "30px minmax(0, 1fr) auto" : "minmax(0, 1fr) auto", gap: "0 12px", alignItems: "center", padding: "10px 0", borderTop: `1px solid ${COLORS.line}` }}>
         {num && <div style={{ fontFamily: serif, fontSize: 18, color: "#C9A9AE", lineHeight: 1 }}>{num}</div>}
         <div style={{ minWidth: 0 }}>
           <div style={{ fontFamily: serif, fontWeight: 500, fontSize: 16 }}>{title}</div>
           {sub && <div style={{ fontSize: 12, lineHeight: 1.45, color: "#5A4447", marginTop: 2 }}>{sub}</div>}
+          {(text || "").trim() && <div style={{ fontSize: 12.5, lineHeight: 1.5, color: COLORS.ink, marginTop: 4 }}>{text}</div>}
         </div>
         <LevelMark level={level} lang={lang} />
       </div>
@@ -292,7 +294,7 @@ export function EarlyYearsDocument({ report, lang, logoUrl }) {
           {rowsAreas.length > 0 && (
             <section>
               <h3 className="bs-ey-h" style={{ marginBottom: 4 }}>{w.areasTitle}</h3>
-              {rowsAreas.map((a, i) => row(a.id, String(i + 1).padStart(2, "0"), L(a), lang === "fr" ? a.canFr : a.canEn, ey.areas[a.id].level))}
+              {rowsAreas.map((a, i) => row(a.id, String(i + 1).padStart(2, "0"), L(a), lang === "fr" ? a.canFr : a.canEn, ey.areas[a.id].level, ey.areas[a.id].text))}
             </section>
           )}
 
@@ -301,7 +303,7 @@ export function EarlyYearsDocument({ report, lang, logoUrl }) {
               <h3 className="bs-ey-h" style={{ marginBottom: 4 }}>{preN ? w.enrichment : w.specials}</h3>
               <SpecKey lang={lang} />
               <div className="bs-ey-grid2" style={{ gap: "0 22px" }}>
-                {rowsEnrich.map((e) => row(e.id, null, L(e), null, ey.enrich[e.id].level))}
+                {rowsEnrich.map((e) => row(e.id, null, L(e), null, ey.enrich[e.id].level, ey.enrich[e.id].text))}
               </div>
             </section>
           )}
@@ -662,14 +664,24 @@ export function EarlyYearsEditor({ report, data, onSave }) {
   useEffect(() => { lastSaved.current = JSON.stringify(report.content?.ey || {}); }, [report.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const [saveState, setSaveState] = useState(null);
   const save = (next) => {
+    const before = JSON.parse(lastSaved.current || "{}");
+    eyEnrichment(grade).forEach((e) => {
+      const was = ((before.enrich || {})[e.id] || {}).text || "";
+      const now = ((next.enrich || {})[e.id] || {}).text || "";
+      if (now.trim() !== was.trim()) {
+        supabase.from("gb_subject_comments").upsert(
+          { student_id: report.student_id, school_year: report.school_year, term: report.term, subject: e.subject, comment: now.trim() || null },
+          { onConflict: "student_id,school_year,term,subject" }
+        ).then(() => {});
+      }
+    });
     setEy(next);
     lastSaved.current = JSON.stringify(next);
     setSaveState("saving");
     Promise.resolve(onSave({ ey: next })).then((ok) => setSaveState(ok === false ? "error" : "saved"));
   };
   const setLocal = (next) => setEy(next);
-  const aiUnchanged = !!aiText && (ey.note || "").trim() === aiText.trim();
-  useAutosaveValue(ey, JSON.stringify(ey) !== lastSaved.current && !aiUnchanged, () => save(ey));
+  useAutosaveValue(ey, JSON.stringify(ey) !== lastSaved.current, () => save(ey));
   const part = (group, id) => (ey[group] || {})[id] || {};
   const withPart = (group, id, patch) => ({ ...ey, [group]: { ...(ey[group] || {}), [id]: { ...part(group, id), ...patch } } });
   const textArea = (value, onChange, onBlur, rows, placeholder) => (
@@ -740,6 +752,9 @@ export function EarlyYearsEditor({ report, data, onSave }) {
             </details>
           )}
           {levelChips(group, a)}
+          <div style={{ marginTop: 8 }}>
+            {textArea(part(group, a.id).text, (v) => setLocal(withPart(group, a.id, { text: v })), () => save(ey), 2, "Comment (optional)")}
+          </div>
         </div>
       );
     };
@@ -752,8 +767,8 @@ export function EarlyYearsEditor({ report, data, onSave }) {
           <SaveState state={saveState} />
         </div>
         <p style={hint}>
-          Click a level for each area: Beginning, Growing or Secure (or NYA / IE). It saves straight away.
-          Then pick 1 to 3 photos. The only writing is the short note at the end: use "Suggest a starter draft", then make it personal.
+          Click a level for each area: Beginning, Growing or Secure (or NYA / IE). You can add a short comment under any area or subject (optional).
+          Then pick 1 to 3 photos and write the short note at the end. Everything saves by itself as you go.
         </p>
 
         <p style={{ margin: "14px 0 8px", fontSize: 13, fontWeight: 600, color: COLORS.muted, textTransform: "uppercase", letterSpacing: ".06em" }}>
@@ -779,11 +794,11 @@ export function EarlyYearsEditor({ report, data, onSave }) {
           <span style={lab}>A note from the teacher</span>
           <p style={hint}>2 to 3 sentences: one strength and one next step. Click a level for every area first, so the draft is based on them.</p>
           <textarea rows={4} value={ey.note || ""} onChange={(e) => setLocal({ ...ey, note: e.target.value })}
-            onBlur={() => { if (!unchangedDraft) { setAiText(""); save(ey); } }} style={ta(4)} />
-          {!unchangedDraft && <SaveState state={saveState} />}
+            onBlur={() => save(ey)} style={ta(4)} />
+          <SaveState state={saveState} />
           {unchangedDraft && (
             <p style={{ margin: "6px 0 0", fontSize: 12, color: COLORS.warn }}>
-              Not saved yet: read the starter draft and change it so it sounds like this child (add one thing you noticed). It saves by itself as soon as you change it.
+              Starter draft (saved): read it and change it so it sounds like this child.
             </p>
           )}
           <div style={{ marginTop: 6, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
