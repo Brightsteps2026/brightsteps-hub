@@ -9,6 +9,7 @@
 //
 // Unit planning ("unit"): drafts one stage of a unit plan from the unit's title,
 // grades and what the teacher has already written. No student data is sent.
+// Unit rubric ("rubric"): a rubric from the summative task and success criteria.
 //
 // Deploy in Supabase > Edge Functions with the name suggest-comment.
 // Keep "Verify JWT" ON. Uses the ANTHROPIC_API_KEY secret (the same one as the
@@ -254,6 +255,46 @@ async function unitDraft(body: Record<string, unknown>) {
   }
 }
 
+// Unit rubric: turns the unit's summative task and success criteria into a rubric with
+// one row per criterion and one short descriptor per level. No student data is sent.
+async function unitRubric(body: Record<string, unknown>) {
+  try {
+    const u = (body.unit || {}) as Record<string, unknown>;
+    const grades = (Array.isArray(u.grades) ? u.grades : []).map(String).slice(0, 11);
+    const title = cleanText(u.title, 200);
+    const task = cleanText(u.assessmentSummative, 2000);
+    const criteria = (Array.isArray(u.successCriteria) ? u.successCriteria : []).map((x) => cleanText(x, 300)).filter(Boolean).slice(0, 8);
+    const levels = (Array.isArray(body.levels) ? body.levels : []).map((x) => cleanText(x, 30)).filter(Boolean).slice(0, 6);
+    if (!title || !grades.length) return { error: "Give the unit a title and choose its grades first (Stage 1)." };
+    if (!task && !criteria.length) return { error: "Write the summative task or at least one success criterion first." };
+    if (levels.length < 2) return { error: "No levels to use." };
+    const early = grades.every((g) => ["Pre-N", "PreK", "Kindergarten"].includes(g));
+    const standards = (Array.isArray(body.standards) ? body.standards : []).slice(0, 12)
+      .map((s: Record<string, unknown>) => `${cleanText(s.code, 40)}: ${cleanText(s.description, 200)}`);
+    const prompt = [
+      `You are an experienced teacher at BrightSteps International School (Côte d'Ivoire, English-language, inquiry-based) writing an assessment rubric for a unit for ${grades.join(", ")}.`,
+      early ? "Very young children: the rubric describes what an adult observes during play and activities, in plain words." : "Many students are still learning English: descriptors assess the learning, not the quality of English, unless the criterion is about language.",
+      `Unit: ${title}`,
+      task ? `Summative task: ${task}` : "",
+      criteria.length ? `Success criteria (one rubric row each, keep their meaning):\n- ${criteria.join("\n- ")}` : "Write 4 success criteria as 'I can…' statements first, then one row for each.",
+      standards.length ? `Standards addressed:\n${standards.join("\n")}` : "",
+      `Levels, from lowest to highest: ${levels.join(", ")}.`,
+      `For each row write one descriptor per level (max 25 words each): observable, specific to this task, each level clearly different from the next, written positively (what the student DOES, even at the lowest level; no "fails to", no "does not"). The level "${levels[levels.length - 2]}" is the expected standard for the grade.`,
+      "Rules: American English spelling; 'students', never 'learners'; never mention the IB; no emojis.",
+      `Reply with JSON only: {"rows": [{"criterion": "I can…", "descriptors": [${levels.map((l) => `"${l} descriptor"`).join(", ")}]}]}`,
+    ].filter((x) => x !== "").join("\n");
+    const out = parseJson(await askClaude(prompt, 2500));
+    const rows = (Array.isArray(out.rows) ? out.rows : []).slice(0, 8).map((r: Record<string, unknown>) => ({
+      criterion: cleanText(r.criterion, 300),
+      descriptors: (Array.isArray(r.descriptors) ? r.descriptors : []).map((d) => cleanText(d, 400)).slice(0, levels.length),
+    })).filter((r: { criterion: string; descriptors: string[] }) => r.criterion && r.descriptors.length === levels.length);
+    if (!rows.length) return { error: "The AI did not return a usable rubric. Please try again." };
+    return { rubric: { levels, rows } };
+  } catch (e) {
+    return { error: String((e as Error)?.message || e) };
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
 
@@ -272,6 +313,10 @@ Deno.serve(async (req) => {
     if (kind === "unit") {
       if (!["admin", "teacher"].includes(me?.role)) return json({ error: "Only teachers can use this" }, 403);
       return json(await unitDraft(body));
+    }
+    if (kind === "rubric") {
+      if (!["admin", "teacher"].includes(me?.role)) return json({ error: "Only teachers can use this" }, 403);
+      return json(await unitRubric(body));
     }
     if (!KINDS[kind]) return json({ error: "Unknown comment type" }, 400);
 

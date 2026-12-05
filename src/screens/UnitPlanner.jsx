@@ -7,6 +7,7 @@ import { uid } from "../lib/format";
 import { Field } from "../ui/common";
 import { supabase } from "../lib/supabaseClient";
 import UnitAiDraft from "./UnitAiDraft";
+import UnitRubric from "./UnitRubric";
 
 // Unit planner (staff screen, English only).
 // Four stages: Understand, Assess, Inquire, Reflect.
@@ -91,6 +92,7 @@ const SECTIONS = [
   ["debatableQuestions", "Debatable questions", 0, "middle"],
   ["assessmentSummative", "Summative task", 1, "all"],
   ["successCriteria", "Success criteria", 1, "all"],
+  ["rubric", "Rubric", 1, "all"],
   ["standardIds", "Standards addressed", 1, "all"],
   ["atlSkills", "ATL focus", 1, "all"],
   ["selFocus", "SEL focus", 1, "all"],
@@ -382,7 +384,7 @@ function StandardsPicker({ grades, selected, oldList, onChange }) {
   );
 }
 
-export default function UnitPlanner({ plan, data, onSave, onClose, initialStage = 0, readOnly = false, gradeOptions = GRADES }) {
+export default function UnitPlanner({ plan, data, onSave, onClose, initialStage = 0, readOnly = false, gradeOptions = GRADES, onAddRubric }) {
   const { profile } = useAuth();
   const isAdmin = profile?.role === "admin";
   const [u, setU] = useState(() => {
@@ -623,6 +625,9 @@ export default function UnitPlanner({ plan, data, onSave, onClose, initialStage 
           </Group>
           <p style={hint}>Written in student language and shared with the class at the start of the unit.</p>
           {pin("successCriteria")}
+          <UnitRubric unit={u} observation={observation} readOnly={readOnly} apply={apply}
+            onAddToLibrary={onAddRubric ? (r) => onAddRubric(u, r) : null} />
+          {pin("rubric")}
           <div style={{ background: "#E6F1FA", color: "#1F6FAF", borderRadius: 12, padding: "10px 14px", fontSize: 13, marginBottom: 12 }}>
             {(u.grades || []).length === 0
               ? "Gradebook: choose grades in Stage 1."

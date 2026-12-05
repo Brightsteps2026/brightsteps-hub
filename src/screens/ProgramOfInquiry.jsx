@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { supabase } from "../lib/supabaseClient";
 import { GRADES, THEMES } from "../data/constants";
 import { STATUS, GLOBAL_CONTEXTS, isMiddleUnit, planSubjects } from "./UnitPlanner";
 
@@ -98,6 +99,83 @@ function Grid({ title, sub, rows, columns, colOf, units, canCreate, onOpen, onNe
   );
 }
 
+// Standards coverage: for one grade, which standards in the Standards library are
+// picked in at least one unit of the chosen school year, and which are not yet.
+function Coverage({ units, grades, year }) {
+  const [lib, setLib] = useState(null);
+  const [grade, setGrade] = useState(grades[0] || "");
+  const [showCovered, setShowCovered] = useState(false);
+  useEffect(() => {
+    let live = true;
+    supabase.from("gb_standards").select("id, legacy_id, code, subject, grade, description, sort")
+      .order("subject").order("sort").order("code")
+      .then(({ data, error }) => { if (live) setLib(error ? [] : data || []); });
+    return () => { live = false; };
+  }, []);
+  useEffect(() => { if (!grades.includes(grade)) setGrade(grades[0] || ""); }, [grades, grade]);
+  if (lib === null) return <section className="bsf-card"><p className="bsf-muted">Loading standards…</p></section>;
+
+  const gradeUnits = units.filter((p) => (p.grades || []).includes(grade));
+  const unitsFor = (st) => gradeUnits.filter((p) => (p.standardIds || []).some((x) => x === st.id || (st.legacy_id && x === st.legacy_id)));
+  const mine = lib.filter((st) => st.grade === grade);
+  const subjects = [...new Set(mine.map((st) => st.subject || "Other"))];
+  const total = mine.length;
+  const covered = mine.filter((st) => unitsFor(st).length > 0).length;
+  const withStandards = gradeUnits.filter((p) => (p.standardIds || []).length > 0).length;
+
+  return (
+    <section className="bsf-card">
+      <h2 style={{ margin: "0 0 2px" }}>Standards coverage</h2>
+      <p className="bsf-muted" style={{ margin: "0 0 10px", fontSize: 13 }}>
+        Standards from the Standards library that at least one {year} unit says it teaches (Stage 2 of the planner).
+      </p>
+      <div className="bsf-chiprow">
+        {grades.map((g) => <button key={g} type="button" className={`bsf-chip ${grade === g ? "active" : ""}`} onClick={() => setGrade(g)}>{g}</button>)}
+      </div>
+      {total === 0 ? <p className="bsf-empty">No standards in the library for {grade} yet.</p> : (
+        <>
+          <p style={{ fontSize: 14, margin: "10px 0" }}>
+            <strong>{covered} of {total}</strong> {grade} standards are planned in a unit.{" "}
+            <span className="bsf-muted">{withStandards} of {gradeUnits.length} unit{gradeUnits.length === 1 ? "" : "s"} for {grade} list their standards.</span>
+          </p>
+          {subjects.map((sub) => {
+            const list = mine.filter((st) => (st.subject || "Other") === sub);
+            const done = list.filter((st) => unitsFor(st).length > 0);
+            const gaps = list.filter((st) => unitsFor(st).length === 0);
+            const pct = list.length ? Math.round((done.length / list.length) * 100) : 0;
+            return (
+              <div key={sub} style={{ marginTop: 12 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, marginBottom: 4 }}>
+                  <strong>{sub}</strong><span className="bsf-muted">{done.length} of {list.length}</span>
+                </div>
+                <div style={{ background: "#EEE9EA", borderRadius: 999, height: 8, overflow: "hidden" }}>
+                  <div style={{ width: `${pct}%`, background: pct === 100 ? "#2F7A5C" : "#946200", height: "100%" }} />
+                </div>
+                {gaps.length > 0 && (
+                  <div style={{ marginTop: 6 }}>
+                    <span style={{ fontSize: 12, color: "#801524", fontWeight: 600 }}>Not in any unit yet</span>
+                    {gaps.map((st) => (
+                      <p key={st.id} style={{ margin: "4px 0", fontSize: 13 }}><strong>{st.code || "—"}</strong> {st.description}</p>
+                    ))}
+                  </div>
+                )}
+                {showCovered && done.map((st) => (
+                  <p key={st.id} style={{ margin: "4px 0", fontSize: 13, color: "#2F7A5C" }}>
+                    <strong>{st.code || "—"}</strong> {st.description} <span className="bsf-muted">· {unitsFor(st).map((p) => (p.title || "").trim()).join("; ")}</span>
+                  </p>
+                ))}
+              </div>
+            );
+          })}
+          <button type="button" className="bsf-textbtn" style={{ marginTop: 10 }} onClick={() => setShowCovered(!showCovered)}>
+            {showCovered ? "Hide" : "Show"} the standards already planned, with their units
+          </button>
+        </>
+      )}
+    </section>
+  );
+}
+
 export default function ProgramOfInquiry({ plans, students, canCreate, onOpen, onNew }) {
   const current = thisYear();
   const years = useMemo(() => {
@@ -165,6 +243,7 @@ export default function ProgramOfInquiry({ plans, students, canCreate, onOpen, o
           canCreate={canCreate} onOpen={onOpen} onNew={onNew} newField="globalContext" />
       )}
       {primaryRows.length + middleRows.length === 0 && <p className="bsf-empty">No units planned for {year} yet.</p>}
+      {shownGrades.length > 0 && <Coverage units={units} grades={shownGrades} year={year} />}
     </>
   );
 }

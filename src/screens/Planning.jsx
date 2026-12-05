@@ -170,6 +170,20 @@ function PlanningTab({ data, persist, profile }) {
     if (editing === "new") setEditing(plan.id);
   };
 
+  // Copy a unit's rubric to the Assessment rubric library (criteria become its items).
+  // One library entry per unit: adding again replaces it.
+  const addRubricToLibrary = (unit, rubric) => {
+    const id = `unit-${unit.id || "new"}`;
+    const entry = {
+      id, name: `${(unit.title || "Unit").trim()} (${(unit.grades || []).join(", ")})`,
+      subject: (unit.subjects || []).join(", "),
+      items: (rubric.rows || []).map((r) => r.criterion).filter(Boolean),
+      levels: rubric.levels, descriptors: (rubric.rows || []).map((r) => r.descriptors), fromUnit: unit.id || ""
+    };
+    const rest = (data.rubrics || []).filter((r) => r.id !== id);
+    persist({ ...data, rubrics: [...rest, entry] });
+  };
+
   const removePlan = (id) => {
     if (!canEditUnit(data.plans.find((p) => p.id === id), profile)) return;
     if (!window.confirm("Delete this unit plan?")) return;
@@ -185,6 +199,7 @@ function PlanningTab({ data, persist, profile }) {
         onClose={() => { setEditing(null); setPrefill(null); }}
         readOnly={!canEditUnit(editingPlan, profile)}
         gradeOptions={isAdmin ? GRADES : unitGradesOf(profile)}
+        onAddRubric={addRubricToLibrary}
       />
     );
   }
