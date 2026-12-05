@@ -14,7 +14,8 @@ import { Modal } from "./ui/common";
 import { StaffFamilyNotes, FamilyMorningNote, StaffStories, FamilyStories, StaffPosts, FamilyPosts, StaffFeedback, FamilyFeedback } from "./DiaryExtras";
 
 // Classes that use the daily report. Add "PreK" here later if wanted.
-export const DAILY_GRADES = ["Pre-N"];
+import { DAILY_GRADES, staffDailyGrades } from "./lib/access";
+export { DAILY_GRADES, staffDailyGrades } from "./lib/access";
 
 const card = { ...cardToken, marginBottom: 14 };
 const h2 = { margin: 0, fontSize: 17, fontWeight: 600 };
@@ -171,13 +172,6 @@ function PhotoImg({ path, style, alt = "" }) {
 // STAFF: Daily log
 // ======================================================================================
 
-export function staffDailyGrades(profile) {
-  if (!profile) return [];
-  if (profile.role === "admin") return DAILY_GRADES;
-  if (!["teacher", "learning_assistant"].includes(profile.role)) return [];
-  const mine = [...listOf(profile.grades_assigned), ...listOf(profile.assigned_grades), ...listOf(profile.assistant_grades), ...listOf(profile.diary_grades)];
-  return DAILY_GRADES.filter((g) => mine.includes(g));
-}
 
 // Sending to families: the class teacher and the admin only. Assistants (e.g. Aichata)
 // and diary-only helpers fill it in but do not send (Myri, 3 Nov 2026).

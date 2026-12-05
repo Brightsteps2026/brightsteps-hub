@@ -1,52 +1,59 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { useSchoolLogo } from "./lib/schoolLogo";
-import { LayoutDashboard, Users, BookOpen, ClipboardList, Megaphone, CheckSquare, ClipboardCheck, Settings as SettingsIcon, Calendar as CalendarIcon, UserCheck, Menu as MenuIcon, UserPlus, FileText, FileCheck, Percent, Briefcase, FolderOpen, Award, LogOut, Utensils, Bus, Banknote, NotebookPen, Clock3, Target, Baby, Handshake, MessageSquare, ScrollText, Gauge } from "lucide-react";
+import { LayoutDashboard, Users, BookOpen, ClipboardList, Megaphone, CheckSquare, ClipboardCheck, Settings as SettingsIcon, Calendar as CalendarIcon, UserCheck, Menu as MenuIcon, UserPlus, FileText, FileCheck, Percent, Briefcase, FolderOpen, Award, LogOut, Utensils, Bus, Banknote, NotebookPen, Clock3, Target, Baby, Handshake, MessageSquare, ScrollText, Gauge, HeartPulse as IncidentsIcon, CalendarOff as LeaveIcon, FolderLock as StaffFilesIcon, GraduationCap as PdIcon, ClipboardSignature as AppraisalsIcon, MapPin as CheckinIcon } from "lucide-react";
 import { useAuth } from "./LoginGate";
+import { useFeesAccess, useBusAccess, staffDailyGrades, meetingGrades } from "./lib/access";
 import { LanguageProvider, useLanguage } from "./lib/i18n";
-import CanteenTab from "./CanteenTab";
-import FeesTab, { useFeesAccess } from "./FeesTab";
-import BusTab, { useBusAccess, BusLiveBanner } from "./BusTab";
-import IncidentsTab, { IncidentsIcon } from "./IncidentsTab";
-import LeaveTab, { LeaveIcon } from "./LeaveTab";
-import StaffFilesTab, { StaffFilesIcon } from "./StaffFilesTab";
-import ProfessionalDevelopmentTab, { PdIcon } from "./ProfessionalDevelopment";
-import Leadership from "./screens/Leadership";
-import AppraisalsTab, { AppraisalsIcon } from "./Appraisals";
-import WeeklyUpdatesTab from "./WeeklyUpdates";
-import DailyLogTab, { staffDailyGrades } from "./DailyReport";
-import MeetingsTab, { meetingGrades } from "./Meetings";
-import StaffCheckinTab, { CheckinIcon, CheckinBanner } from "./StaffCheckinTab";
-import SchoolGradebook, { SpecialistReportLevels } from "./SchoolGradebook";
-import { FamilyGradesTab } from "./FamilyGrades";
-import { TermReportsStaff } from "./TermReports";
 import { GRADES, DEFAULT_SETTINGS, ACTIVITY_AREA_LABELS } from "./data/constants";
 import { useSchoolData } from "./data/useSchoolData";
 import { uid } from "./lib/format";
 import { Modal, TabErrorBoundary } from "./ui/common";
 import { Dashboard } from "./screens/Dashboard";
-import { ParentStudentView } from "./screens/ParentStudentView";
 import { StudentMessages, useUnreadNoticeCount, useUnreadThreads, NotificationBell } from "./screens/Messages";
 import { resyncPush } from "./lib/push";
-import { StudentsTab } from "./screens/Students";
-import { InboxTab, ParentMessagesTab } from "./screens/Inbox";
-import { ClassesTab } from "./screens/Classes";
-import { PortfolioTab } from "./screens/Portfolio";
-import { PlanningTab } from "./screens/Planning";
-import { UpdatesTab } from "./screens/Updates";
 import { AttendanceTab } from "./screens/Attendance";
-import { CalendarTab } from "./screens/Calendar";
-import { AdmissionsTab } from "./screens/Admissions";
-import { AssignmentsTab } from "./screens/Assignments";
-import { TimetableTab } from "./screens/Timetable";
-import { StandardsTab } from "./screens/Standards";
-import { ReportsTab } from "./screens/Reports";
-import { BehaviorTab } from "./screens/Behavior";
-import { GradebookTab } from "./screens/Gradebook";
-import { StaffTab } from "./screens/Staff";
-import { ResourcesTab } from "./screens/Resources";
-import { AccreditationTab } from "./screens/Accreditation";
-import { SettingsModal } from "./screens/Settings";
 import { pending } from "./data/pending";
+// Screens load the first time they are opened (Dec 2026 audit: the app was one 1.8 MB download).
+const lazyNamed = (load, name) => lazy(() => load().then((m) => ({ default: m[name] })));
+const FeesTab = lazy(() => import("./FeesTab"));
+const BusTab = lazy(() => import("./BusTab"));
+const BusLiveBanner = lazyNamed(() => import("./BusTab"), "BusLiveBanner");
+const IncidentsTab = lazy(() => import("./IncidentsTab"));
+const LeaveTab = lazy(() => import("./LeaveTab"));
+const StaffFilesTab = lazy(() => import("./StaffFilesTab"));
+const ProfessionalDevelopmentTab = lazy(() => import("./ProfessionalDevelopment"));
+const AppraisalsTab = lazy(() => import("./Appraisals"));
+const DailyLogTab = lazy(() => import("./DailyReport"));
+const MeetingsTab = lazy(() => import("./Meetings"));
+const StaffCheckinTab = lazy(() => import("./StaffCheckinTab"));
+const CheckinBanner = lazyNamed(() => import("./StaffCheckinTab"), "CheckinBanner");
+const SchoolGradebook = lazy(() => import("./SchoolGradebook"));
+const SpecialistReportLevels = lazyNamed(() => import("./SchoolGradebook"), "SpecialistReportLevels");
+const StudentsTab = lazyNamed(() => import("./screens/Students"), "StudentsTab");
+const InboxTab = lazyNamed(() => import("./screens/Inbox"), "InboxTab");
+const ParentMessagesTab = lazyNamed(() => import("./screens/Inbox"), "ParentMessagesTab");
+const ClassesTab = lazyNamed(() => import("./screens/Classes"), "ClassesTab");
+const PortfolioTab = lazyNamed(() => import("./screens/Portfolio"), "PortfolioTab");
+const PlanningTab = lazyNamed(() => import("./screens/Planning"), "PlanningTab");
+const UpdatesTab = lazyNamed(() => import("./screens/Updates"), "UpdatesTab");
+const CalendarTab = lazyNamed(() => import("./screens/Calendar"), "CalendarTab");
+const AdmissionsTab = lazyNamed(() => import("./screens/Admissions"), "AdmissionsTab");
+const AssignmentsTab = lazyNamed(() => import("./screens/Assignments"), "AssignmentsTab");
+const TimetableTab = lazyNamed(() => import("./screens/Timetable"), "TimetableTab");
+const StandardsTab = lazyNamed(() => import("./screens/Standards"), "StandardsTab");
+const ReportsTab = lazyNamed(() => import("./screens/Reports"), "ReportsTab");
+const BehaviorTab = lazyNamed(() => import("./screens/Behavior"), "BehaviorTab");
+const GradebookTab = lazyNamed(() => import("./screens/Gradebook"), "GradebookTab");
+const StaffTab = lazyNamed(() => import("./screens/Staff"), "StaffTab");
+const ResourcesTab = lazyNamed(() => import("./screens/Resources"), "ResourcesTab");
+const AccreditationTab = lazyNamed(() => import("./screens/Accreditation"), "AccreditationTab");
+const SettingsModal = lazyNamed(() => import("./screens/Settings"), "SettingsModal");
+const ParentStudentView = lazyNamed(() => import("./screens/ParentStudentView"), "ParentStudentView");
+const FamilyGradesTab = lazyNamed(() => import("./FamilyGrades"), "FamilyGradesTab");
+const TermReportsStaff = lazyNamed(() => import("./TermReports"), "TermReportsStaff");
+const Leadership = lazy(() => import("./screens/Leadership"));
+const WeeklyUpdatesTab = lazy(() => import("./WeeklyUpdates"));
+const CanteenTab = lazy(() => import("./CanteenTab"));
 // The Hub's styles live in styles.css; they are added on the page below, in the same place as before.
 import appStyles from "./styles.css?raw";
 
@@ -360,9 +367,10 @@ function BrightStepsHubInner() {
       </div>
 
       <TabErrorBoundary key={tab} language={language}>
+      <Suspense fallback={<p className="bsf-muted" style={{ padding: 24 }}>Loading…</p>}>
       {suspendedKids.length > 0 && <FeeSuspendedBanner kids={suspendedKids} language={language} canSeeFees={canSeeFees} onFees={() => goTo("fees")} />}
-      {isParent && busAccess.family && tab !== "bus" && !allSuspended && <BusLiveBanner onOpen={() => goTo("bus")} style={{ padding: "12px 16px 0", maxWidth: 960, marginLeft: "auto", marginRight: "auto" }} />}
-      {tab === "dashboard" && !isParent && !isStudent && <CheckinBanner profile={profile} onOpen={() => goTo("checkin")} />}
+      {isParent && busAccess.family && tab !== "bus" && !allSuspended && <Suspense fallback={null}><BusLiveBanner onOpen={() => goTo("bus")} style={{ padding: "12px 16px 0", maxWidth: 960, marginLeft: "auto", marginRight: "auto" }} /></Suspense>}
+      {tab === "dashboard" && !isParent && !isStudent && <Suspense fallback={null}><CheckinBanner profile={profile} onOpen={() => goTo("checkin")} /></Suspense>}
       {tab === "leadership" && isAdmin && <Leadership onNavigate={goTo} />}
       {tab === "dashboard" && <Dashboard data={data} profile={profile} persist={persist} onNavigate={goTo} />}
       {tab === "students" && (isParent ? <ParentStudentView data={data} persist={persist} profile={profile} /> : <StudentsTab data={data} persist={persist} profile={profile} />)}
@@ -417,9 +425,10 @@ function BrightStepsHubInner() {
       {tab === "resources" && <ResourcesTab data={data} persist={persist} profile={profile} />}
       {tab === "accreditation" && (isAdmin || isViewer) && <AccreditationTab data={data} persist={persist} />}
       {tab === "updates" && <UpdatesTab data={data} persist={persist} />}
+      </Suspense>
       </TabErrorBoundary>
 
-      {showSettings && <SettingsModal data={data} persist={persist} onClose={() => setShowSettings(false)} />}
+      {showSettings && <Suspense fallback={null}><SettingsModal data={data} persist={persist} onClose={() => setShowSettings(false)} /></Suspense>}
 
       {showMenu && (
         <Modal title={t("nav.allSections")} onClose={() => setShowMenu(false)}>

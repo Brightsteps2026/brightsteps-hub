@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { supabase } from "./lib/supabaseClient";
 import { useLanguage } from "./lib/i18n";
 import { COLORS, card as cardToken, chip, chipOn, primaryBtn, ghostBtn, input, pill } from "./ui/tokens";
 import BusRun from "./BusRun";
-import BusMap from "./BusMap";
+const BusMap = lazy(() => import("./BusMap")); // Leaflet loads only when a map is shown
+export { useBusAccess } from "./lib/access";
+import { minsToTime } from "./lib/busTime";
 
 // School Bus Service (Myriam, 6 Nov 2026).
 // The school runs the bus itself: payments go to Myriam, receipts are emailed
@@ -153,42 +155,12 @@ function mapUrl(r) {
   return null;
 }
 // Minutes after midnight -> "6:25". round5: nearest 5 minutes (for families: "around 6:25").
-export function minsToTime(m, round5 = false) {
-  if (m == null) return "";
-  const v = round5 ? Math.round(m / 5) * 5 : m;
-  return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}`;
-}
+export { minsToTime } from "./lib/busTime";
 // A home counts as saved only with exact coordinates: short Google Maps links (maps.app.goo.gl) cannot be read by the Hub,
 // and the bus alerts (5 minutes away, drop-off check) need the exact spot (Myri, 9 Nov 2026).
 const hasHome = (r) => !!(r && r.home_lat != null && r.home_lng != null);
 
 // Who sees the School bus menu item: the admin, and parents with a child switched ON.
-export function useBusAccess(profile) {
-  const [access, setAccess] = useState({ office: false, family: false });
-  useEffect(() => {
-    let live = true;
-    // A staff member the admin allowed to mark children at school (profiles.bus_helper).
-    if (profile?.id && profile.bus_helper && ["teacher", "learning_assistant", "accountant"].includes(profile.role)) {
-      setAccess({ office: false, family: false, helper: true });
-      return;
-    }
-    if (!profile?.id || !["admin", "parent"].includes(profile.role)) {
-      setAccess({ office: false, family: false });
-      return;
-    }
-    if (profile.role === "admin") {
-      setAccess({ office: true, family: false });
-      return;
-    }
-    (async () => {
-      // The database only returns this parent's own children who are switched on.
-      const { count, error } = await supabase.from("bus_riders").select("student_id", { count: "exact", head: true });
-      if (live) setAccess({ office: false, family: !error && (count || 0) > 0 });
-    })();
-    return () => { live = false; };
-  }, [profile?.id, profile?.role, profile?.bus_helper]);
-  return access;
-}
 
 // Time the bus spends at each stop (Myri, 19 Nov 2026): arrived, children on (or off), left.
 // Shown once the trip has ended. Database: public.bus_stop_times(date, trip), admin and viewer only.
@@ -1071,7 +1043,7 @@ function TodayTrips({ info, home, tr, locale }) {
 
         {x.live && !x.off_at && (
           <div style={{ marginTop: 10 }}>
-            {x.bus ? <BusMap bus={x.bus} path={x.path || []} homes={homes} height={340} /> : null}
+            {x.bus ? <Suspense fallback={<div style={{ height: 340 }} />}><BusMap bus={x.bus} path={x.path || []} homes={homes} height={340} /></Suspense> : null}
             {lostMin != null && (
               <p style={{ ...pill("warn"), display: "block", whiteSpace: "normal", padding: "8px 12px", fontSize: 13, margin: "8px 0 0" }}>{tr("noSignal")(lostMin)}</p>
             )}

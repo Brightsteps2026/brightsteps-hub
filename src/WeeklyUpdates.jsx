@@ -10,7 +10,7 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "./lib/supabaseClient";
 import { COLORS, TONES, card as cardToken, chip, chipOn, primaryBtn, ghostBtn, input, pill } from "./ui/tokens";
 import { GRADES as ALL_GRADES, isStaffOnlyEvent } from "./data/constants";
-import { DAILY_GRADES } from "./DailyReport";
+import { DAILY_GRADES } from "./lib/access";
 import { schoolLogoNow } from "./lib/schoolLogo";
 
 // Pre-N families get the daily report instead of weekly updates (Myri, 30 Oct 2026).

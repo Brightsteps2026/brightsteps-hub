@@ -5,13 +5,13 @@
 // Children whose parents said "not taking the bus" are shown apart, with no buttons.
 // Own EN/FR switch (the driver may be French-speaking); opens in French.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "./lib/supabaseClient";
 import { getAttachmentUrl } from "./lib/attachments";
 import { COLORS, chip, chipOn, primaryBtn, ghostBtn, pill } from "./ui/tokens";
-import BusMap from "./BusMap";
+const BusMap = lazy(() => import("./BusMap")); // Leaflet loads only when a map is shown
 import { useSchoolLogo } from "./lib/schoolLogo";
-import { minsToTime } from "./BusTab";
+import { minsToTime } from "./lib/busTime";
 
 const T = {
   en: {
@@ -411,7 +411,7 @@ export default function BusRun({ standalone = false, helper = false, onSignOut }
       <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
         {tile(L.toPick, toPick)}{tile(L.onBoard, onBoard)}{tile(L.dropped, dropped)}
       </div>
-      <BusMap bus={busPos} path={path} homes={homes} height={standalone ? 220 : 280} />
+      <Suspense fallback={<div style={{ height: standalone ? 220 : 280 }} />}><BusMap bus={busPos} path={path} homes={homes} height={standalone ? 220 : 280} /></Suspense>
       {t.last_at && <p style={{ fontSize: 12, color: COLORS.muted, margin: "6px 0 0" }}>{L.liveAt}: {hm(t.last_at)}</p>}
     </div>
   );

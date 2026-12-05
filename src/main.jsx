@@ -9,11 +9,11 @@ import "@fontsource/work-sans/latin-400.css";
 import "@fontsource/work-sans/latin-500.css";
 import "@fontsource/work-sans/latin-600.css";
 import "@fontsource/work-sans/latin-700.css";
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
 import LoginGate from "./LoginGate.jsx";
-import ApplyPage from "./ApplyPage.jsx";
+const ApplyPage = lazy(() => import("./ApplyPage.jsx")); // public page, loads only on /apply
 import { registerServiceWorker } from "./lib/push";
 
 registerServiceWorker();
@@ -23,7 +23,7 @@ const isApply = window.location.pathname.replace(/\/+$/, "") === "/apply";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    {isApply ? <ApplyPage /> : (
+    {isApply ? <Suspense fallback={null}><ApplyPage /></Suspense> : (
       <LoginGate>
         <App />
       </LoginGate>

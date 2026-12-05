@@ -3,6 +3,7 @@ import { Paperclip, X, Loader2, Download } from "lucide-react";
 import { uploadAttachment, getAttachmentUrl, deleteAttachment, formatFileSize, shrinkImage } from "./lib/attachments";
 
 const MAX_SIZE = 50 * 1024 * 1024; // 50MB, matches the Supabase bucket limit
+const BIG_VIDEO = 20 * 1024 * 1024;
 
 // Voice recordings play right on the page instead of downloading.
 function AudioPlayer({ path }) {
@@ -28,6 +29,10 @@ export default function AttachmentField({ folder, files, onChange, readOnly = fa
       setError(`${tooBig.name} is over 50MB and cannot be uploaded.`);
       return;
     }
+    // Big videos are slow and costly for families on mobile data (Dec 2026 audit: 9 portfolio
+    // videos over 30 MB). Ask once; the teacher can still upload.
+    const bigVideo = chosen.find((f) => (f.type || "").startsWith("video/") && f.size > BIG_VIDEO);
+    if (bigVideo && !window.confirm(`${bigVideo.name} is ${formatFileSize(bigVideo.size)}. Families opening it on mobile data will wait a long time. Short clips (under 30 seconds) work best: you can trim the video on your phone first. Upload it anyway?`)) return;
     setUploading(true);
     try {
       const uploaded = [];

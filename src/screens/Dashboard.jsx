@@ -1,11 +1,10 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, lazy, Suspense } from "react";
 import { Users, Calendar as CalendarIcon, Utensils } from "lucide-react";
 import AttachmentField from "../AttachmentField";
 import { useLanguage } from "../lib/i18n";
 import { supabase } from "../lib/supabaseClient";
 import { ReportAbsenceCard } from "../AbsenceReport";
 import StaffDeadlinesCard from "../StaffDeadlines";
-import { WeeklyUpdateCard } from "../WeeklyUpdates";
 import { StaffToSignCard } from "./Resources";
 import { GRADES, DEFAULT_SETTINGS, isStaffOnlyEvent } from "../data/constants";
 import { uid, formatEventWhen, todayStr, lunchWeekLabel, isThisSchoolWeek, useTodayWeekday, formatCurrency, formatDateLong, formatTimestampDate, gradeLabel, tLabel, computeFeeBreakdown, feeCategoryIcon, attendanceCountsForRange } from "../lib/format";
@@ -13,8 +12,11 @@ import { EventRow, Field, Modal, EnrollmentStairs, SignaturePad, StudentThumb } 
 import { LinkedText } from "../ui/LinkedText";
 import EmojiField from "../ui/EmojiField";
 import { pending } from "../data/pending";
-import { FeesDashboardCard } from "../FeesTab";
 import { ReenrolmentCard } from "../Reenrolment";
+
+// Cards from bigger screens load only when shown.
+const WeeklyUpdateCard = lazy(() => import("../WeeklyUpdates").then((m) => ({ default: m.WeeklyUpdateCard })));
+const FeesDashboardCard = lazy(() => import("../FeesTab").then((m) => ({ default: m.FeesDashboardCard })));
 
 function Dashboard({ data, profile, persist, onNavigate }) {
   const { t, language } = useLanguage();
@@ -320,12 +322,12 @@ const saveLunchMenu = async () => {
       })()}
 
       {isParent && myStudents.length > 0 && (
-        <WeeklyUpdateCard students={myStudents} language={language}
-          onOpen={(id) => { pending.scrollToWeekly = true; openChildProfile(id); }} />
+        <Suspense fallback={null}><WeeklyUpdateCard students={myStudents} language={language}
+          onOpen={(id) => { pending.scrollToWeekly = true; openChildProfile(id); }} /></Suspense>
       )}
       {isParent && myStudents.length > 0 && <ReportAbsenceCard students={myStudents} />}
       {isParent && <ReenrolmentCard />}
-      {isParent && <FeesDashboardCard />}
+      {isParent && <Suspense fallback={null}><FeesDashboardCard /></Suspense>}
 
       {!isParent && <StaffToSignCard data={data} profile={profile} onNavigate={onNavigate} />}
       {!isParent && <StaffDeadlinesCard profile={profile} events={data.events} onNavigate={onNavigate} />}

@@ -21,6 +21,7 @@ import { GRADES } from "./data/constants";
 const card = { ...cardToken, marginBottom: 14 };
 const small = { fontSize: 13, color: COLORS.muted };
 const listOf = (v) => (Array.isArray(v) ? v : []);
+export { meetingGrades } from "./lib/access";
 const pad = (n) => String(n).padStart(2, "0");
 const hm = (t) => (t ? String(t).slice(0, 5) : "");
 const addMin = (t, m) => {
@@ -39,13 +40,6 @@ const byDay = (slots) => {
   return Object.entries(out).sort(([a], [b]) => a.localeCompare(b));
 };
 
-export function meetingGrades(profile) {
-  if (!profile) return [];
-  if (profile.role === "admin") return GRADES;
-  if (!["teacher", "learning_assistant"].includes(profile.role)) return [];
-  const mine = [...listOf(profile.grades_assigned), ...listOf(profile.assigned_grades), ...listOf(profile.assistant_grades)];
-  return GRADES.filter((g) => mine.includes(g));
-}
 
 // ======================================================================================
 // STAFF

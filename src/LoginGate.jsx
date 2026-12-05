@@ -1,6 +1,6 @@
-import React, { useState, useEffect, createContext, useContext } from "react";
+import React, { useState, useEffect, createContext, useContext, lazy, Suspense } from "react";
 import { supabase } from "./lib/supabaseClient";
-import BusRun from "./BusRun";
+const BusRun = lazy(() => import("./BusRun")); // only the bus account needs it
 
 const AuthContext = createContext(null);
 export function useAuth() {
@@ -522,7 +522,7 @@ export default function LoginGate({ children }) {
 
   return (
     <AuthContext.Provider value={{ session, profile, signOut: handleSignOut, updateProfileLocal: (patch) => setProfile((p) => (p ? { ...p, ...patch } : p)) }}>
-      {profile.role === "bus" ? <BusRun standalone onSignOut={handleSignOut} /> : children}
+      {profile.role === "bus" ? <Suspense fallback={null}><BusRun standalone onSignOut={handleSignOut} /></Suspense> : children}
     </AuthContext.Provider>
   );
 }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Eye, Lock, X, AlertCircle, CheckCircle2, Star, Receipt } from "lucide-react";
 import { supabase } from "./lib/supabaseClient";
 import { useLanguage } from "./lib/i18n";
+export { useFeesAccess } from "./lib/access";
 
 // School fees (tuition + registration), Nov 2026.
 // Who sees what is decided by the database, not by this screen:
@@ -96,32 +97,6 @@ const row = { display: "flex", justifyContent: "space-between", alignItems: "cen
 
 // ---------------------------------------------------------------------------
 // Who may open the Fees tab. Office = Myriam; family = a parent with a shared account.
-export function useFeesAccess(profile) {
-  const [access, setAccess] = useState({ office: false, family: false });
-  useEffect(() => {
-    let live = true;
-    // Accountant: sees all tuition, read only (Myri, 20 Nov 2026)
-    if (profile?.role === "accountant") {
-      setAccess({ office: true, family: false, readOnly: true });
-      return;
-    }
-    if (!profile?.id || !["admin", "parent"].includes(profile.role)) {
-      setAccess({ office: false, family: false });
-      return;
-    }
-    (async () => {
-      if (profile.role === "admin") {
-        const { data } = await supabase.from("tuition_office").select("user_id").eq("user_id", profile.id).maybeSingle();
-        if (live) setAccess({ office: !!data, family: false });
-      } else {
-        const { count } = await supabase.from("tuition_families").select("id", { count: "exact", head: true });
-        if (live) setAccess({ office: false, family: (count || 0) > 0 });
-      }
-    })();
-    return () => { live = false; };
-  }, [profile?.id, profile?.role]);
-  return access;
-}
 
 export default function FeesTab({ office, readOnly = false }) {
   return office ? <OfficeFees readOnly={readOnly} /> : <ParentFees />;
