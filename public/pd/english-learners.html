@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Supporting students learning in English · BrightSteps staff course</title>
+<link rel="icon" href="/favicon-2026.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1012);--ink:light-dark(#241012,#f6ecee);--mut:light-dark(#5f5355,#c9b9bc);
+--brand:light-dark(#801524,#e07a88);--brandbg:light-dark(#f5e4e6,#3a1a20);--gold:light-dark(#8a5a00,#e9b84a);--goldbg:light-dark(#fdf1d6,#3a2e12);
+--blue:light-dark(#1f6faf,#7fb7e6);--bluebg:light-dark(#e6f1fa,#14283a);--ok:light-dark(#2f7a5c,#7fcfa9);--okbg:light-dark(#e6f2ec,#163026);
+--line:light-dark(#e8e4e6,#3b2a2d);--card:light-dark(#ffffff,#231619);--soft:light-dark(#f7f4f4,#21151a)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:880px;margin:0 auto}
+h1,h2{font-family:Georgia,"Times New Roman",serif;line-height:1.1;text-wrap:balance;margin:0 0 12px}
+h1{font-size:clamp(32px,6vw,48px);color:var(--brand)}
+h2{font-size:clamp(25px,4vw,33px)}
+h3{font-size:18px;margin:26px 0 8px}
+h4{font-size:16px;margin:16px 0 4px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--brand)}
+.back{display:inline-block;margin:0 0 14px;font-weight:600;font-size:14px;text-decoration:none}
+.hero{background:var(--brandbg)}
+.eyebrow{font-size:13px;font-weight:700;color:var(--brand);margin:0 0 8px;letter-spacing:.02em}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.tag{font-size:13px;font-weight:600;padding:5px 11px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:600;padding:7px 11px;border-radius:99px;border:1px solid var(--line)}
+.nav a.done{border-color:var(--ok);color:var(--ok)}
+.nav a:hover,.nav a:focus-visible{border-color:var(--brand);color:var(--brand)}
+.progress{height:4px;background:var(--line)}.progress i{display:block;height:100%;width:0;background:var(--brand);transition:width .3s}
+.mod{border-top:1px solid var(--line)}
+.time{font-size:14px;color:var(--mut);margin:-4px 0 14px}
+.why{background:var(--bluebg);border-radius:14px;padding:14px 16px;margin:16px 0;font-size:15px}
+.why strong{color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card strong{display:block;margin-bottom:4px}
+.card p{margin:0;font-size:15px}
+.say{background:var(--soft);border-left:4px solid var(--brand);border-radius:0 12px 12px 0;padding:11px 14px;margin:10px 0;font-size:15px}
+.say b{color:var(--brand)}
+.do-dont{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.do,.dont{border-radius:14px;padding:12px 16px;font-size:15px}
+.do{background:var(--okbg)}.dont{background:var(--brandbg)}
+.do strong{color:var(--ok)}.dont strong{color:var(--brand)}
+.do ul,.dont ul{margin:6px 0 0;padding-left:18px}
+.try{background:var(--goldbg);border-radius:14px;padding:14px 16px;margin:18px 0}
+.try strong{color:var(--gold)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+ol li,ul li{margin-bottom:6px}
+button{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--brand);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;min-height:44px}
+.btn.ghost{background:var(--card);color:var(--brand);border:1px solid var(--brand)}
+.btn:focus-visible,.opt:focus-visible,.rung:focus-visible,.rate button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.markdone{margin-top:18px}
+.markdone.is-done{background:var(--ok)}
+/* self-check */
+.sc-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.rate{display:flex;gap:4px}
+.rate button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 9px;font-size:13px;cursor:pointer;min-height:40px}
+.rate button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.result{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--soft);display:none}
+.result.show{display:block}
+/* ladder */
+.ladder{display:flex;flex-direction:column;gap:6px;margin:16px 0}
+.rung{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:44px}
+.rung .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;background:var(--brand)}
+.rung .d{display:none;font-size:14.5px;color:var(--mut);margin-top:4px}
+.rung .d em{color:var(--ink);font-style:normal;font-weight:600}
+.rung[aria-expanded=true]{border-color:var(--brand);background:var(--brandbg)}
+.rung[aria-expanded=true] .d{display:block}
+/* scenarios & quiz */
+.q{margin:14px 0}
+.q .stem{margin:0 0 6px;font-weight:600}
+.q .tagline{font-size:12px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.05em;margin:0 0 4px}
+.opt{display:block;width:100%;text-align:left;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin:6px 0;cursor:pointer;min-height:44px}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--brand);background:var(--brandbg)}
+.fb{font-size:14.5px;margin:6px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft);display:none}
+.fb.show{display:block}
+.score{font-weight:700;font-size:18px;color:var(--brand);min-height:1.5em}
+/* praise counter */
+.counter{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.count{border-radius:14px;padding:14px;text-align:center;border:0;cursor:pointer;min-height:110px}
+.count.pos{background:var(--okbg)}.count.neg{background:var(--brandbg)}
+.count b{display:block;font-size:40px;line-height:1.1}
+.count span{font-size:14px;font-weight:600}
+.ratio{font-weight:700}
+/* age tabs */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 13px;font-size:14px;font-weight:600;cursor:pointer;min-height:40px}
+.tabs button[aria-selected=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.panel{display:none}.panel.show{display:block}
+.end{background:var(--brand);color:#fff}
+.end h2,.end h3{color:#fff}.end p,.end li{color:#fbe9ec}
+.end a{color:#fff;font-weight:700}
+.small{font-size:13px;color:var(--mut)}
+.refs li{font-size:14px;color:var(--mut)}
+.print-only{display:none}
+@media(max-width:700px){.grid,.grid3,.do-dont{grid-template-columns:minmax(0,1fr)}.sc-row{grid-template-columns:minmax(0,1fr)}}
+@media print{.panel{display:block!important}.nav,.progress,.btn,.back,.no-print{display:none!important}.print-only{display:block}.band{padding:14px 0}.rung .d,.fb{display:block}body{font-size:12pt}}
+
+#levelout .card p,#frameout li{font-size:15px}
+#frameout{margin:6px 0 10px}
+.tabs+.tabs{margin-top:0}
+</style>
+<script src="/pd/english-learners.js" defer></script>
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap">
+    <a class="back" href="/">‹ Back to the Hub</a>
+    <p class="eyebrow">BrightSteps International School · Professional development · Staff only</p>
+    <h1>Supporting students learning in English</h1>
+    <p>Most of our students learn in English while living their lives in French and other languages. This course shows you how to teach so that every student understands the lesson, talks about it and writes about it, in English, whatever their level.</p>
+    <div class="meta">
+      <span class="tag">About 6 hours with classroom practice</span>
+      <span class="tag">9 modules</span>
+      <span class="tag">12 situations</span>
+      <span class="tag">15-question check</span>
+      <span class="tag">Due 12 March 2027</span>
+    </div>
+  </div>
+</header>
+
+<div class="progress" aria-hidden="true"><i id="bar"></i></div>
+<nav class="nav" aria-label="Course sections" id="nav">
+  <a href="#start">Start</a>
+  <a href="#m1" data-m="m1">1 Our students</a>
+  <a href="#m2" data-m="m2">2 How it works</a>
+  <a href="#m3" data-m="m3">3 Levels</a>
+  <a href="#m4" data-m="m4">4 Input</a>
+  <a href="#m5" data-m="m5">5 Vocabulary</a>
+  <a href="#m6" data-m="m6">6 Talk</a>
+  <a href="#m7" data-m="m7">7 Reading &amp; writing</a>
+  <a href="#m8" data-m="m8">8 Objectives &amp; feedback</a>
+  <a href="#m9" data-m="m9">9 Home languages</a>
+  <a href="#m10" data-m="m10">Situations</a>
+  <a href="#plan">Plan</a>
+  <a href="#quiz">Check</a>
+  <a href="#finish">Finish</a>
+</nav>
+
+<main>
+<section class="band" id="start">
+  <div class="wrap">
+    <h2>Before you start</h2>
+    <p>In most BrightSteps classes, English is not the language students speak at home. That is not a problem to fix: it is the normal situation in international schools around the world, and decades of research tell us what works. The short version: students learn a language by <b>understanding</b> messages in it, <b>using</b> it with others for a real purpose, and getting <b>support that slowly comes away</b> as they grow.</p>
+    <p>The key idea of this course: <b>every teacher is a language teacher.</b> A math lesson, a science experiment and a PE game are also English lessons. When you plan the language as carefully as the content, every student learns more of both.</p>
+    <div class="why"><strong>What this course is built on.</strong> Jim Cummins' research on conversational and academic language; Stephen Krashen, Merrill Swain and Michael Long on how second languages develop; the SIOP Model (Echevarría, Vogt and Short); WIDA's English language development framework; Pauline Gibbons' work on scaffolding; Beck, McKeown and Kucan on vocabulary; Jeff Zwiers on academic conversations; Lyster and Ranta on correcting errors; and Ofelia García on using home languages. The full list is at the end.</div>
+
+    <h3>Self-check: where are you now?</h3>
+    <p>Nobody sees this but you. Your answers point you to the modules that will help you most.</p>
+    <div id="selfcheck"></div>
+    <button class="btn" type="button" id="sc-go">See my results</button>
+    <div class="result" id="sc-result" aria-live="polite"></div>
+
+    <h3>How to work through the course</h3>
+    <ol>
+      <li>Read one or two modules at a time. Each ends with a <b>Try it this week</b> box.</li>
+      <li>Follow the <a href="#plan">3-week classroom plan</a> while you study, with two or three students you choose.</li>
+      <li>Work through the 12 situations and the 15-question check.</li>
+      <li>Answer Ms Myriam's reflection questions on the Hub and mark the course as done.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- MODULE 1 -->
+<section class="band mod" id="m1">
+  <div class="wrap">
+    <h2>Module 1 · Who learns in English at BrightSteps</h2>
+    <p class="time">About 20 minutes</p>
+    <p>Our students do not form one group. Think of the children in your class. You will probably recognize several of these profiles:</p>
+    <div class="grid">
+      <div class="card"><strong>French at home, English at school</strong><p>The largest group. Often fluent in French, sometimes also in a local language. Strong thinkers whose English has not caught up with their ideas yet.</p></div>
+      <div class="card"><strong>Two or three home languages</strong><p>French plus Baoulé, Dioula, Agni, Bété, Arabic or another language. Used to moving between languages, which is a real strength.</p></div>
+      <div class="card"><strong>New to English</strong><p>Joined recently, from a French-language school or from another country. May say very little at first. This is normal.</p></div>
+      <div class="card"><strong>English at home</strong><p>Families from English-speaking countries, or parents who chose English at home. They still need academic English, and they are a great language model in pairs.</p></div>
+    </div>
+    <h3>Look at what students bring, not only what they lack</h3>
+    <p>A child who explains a math problem perfectly in French has <b>understood the math</b>. What they need is the English to show it. Cummins calls this the <b>common underlying proficiency</b>: knowledge and skills learned in one language are available in the other. A student who can read in French already knows what reading is: they do not start from zero in English.</p>
+    <div class="say"><b>Instead of</b> "He has no English", <b>say</b> "He is new to English, and he is a strong reader in French." The second sentence tells you how to teach him.</div>
+    <h3>The silent period</h3>
+    <p>Many children new to a language go through a <b>silent period</b>: weeks or even months when they listen, watch and understand more and more, but say very little. It is a normal stage, not a sign of a learning problem or of shyness. Do not force them to speak in front of the class. Let them answer by pointing, drawing, showing, nodding or with one word, and give them plenty of chances to listen to rich, clear English.</p>
+    <div class="try"><strong>Try it this week.</strong> Choose two students in your class who are learning in English. Find out which languages they speak at home and with whom, and one thing they are good at outside school. Write it in your notes for the reflection.</div>
+    <button class="btn ghost markdone" type="button" data-done="m1">Mark module 1 as read</button>
+  </div>
+</section>
+
+<!-- MODULE 2 -->
+<section class="band mod" id="m2">
+  <div class="wrap">
+    <h2>Module 2 · How a new language is learned</h2>
+    <p class="time">About 25 minutes</p>
+    <h3>Playground English and classroom English</h3>
+    <p>Jim Cummins (1979) noticed that teachers were often surprised when a child who chatted easily in English struggled with lessons. He described two kinds of language:</p>
+    <table>
+      <thead><tr><th></th><th>Conversational language</th><th>Academic language</th></tr></thead>
+      <tbody>
+        <tr><td><b>What it is</b></td><td>Everyday talk: games, friends, "Can I go to the toilet?"</td><td>The language of learning: explain, compare, because, therefore, evaporation, numerator</td></tr>
+        <tr><td><b>Support</b></td><td>Lots of help from context: gestures, objects, faces</td><td>Little help from context, often abstract or in writing</td></tr>
+        <tr><td><b>Time to develop</b></td><td>Usually about 1 to 3 years</td><td>Usually 5 to 7 years, sometimes longer</td></tr>
+      </tbody>
+    </table>
+    <div class="why"><strong>Why this matters.</strong> A student who sounds fluent may still need support with the language of your subject for years. "She speaks English fine, she's just not trying" is often wrong. Plan support for academic language for every student, not only beginners.</div>
+    <h3>Three ingredients</h3>
+    <div class="grid grid3">
+      <div class="card"><strong>Input they can understand</strong><p>Krashen showed that we learn language from messages we understand, a little beyond our current level. If the input is too hard, little is learned.</p></div>
+      <div class="card"><strong>Output: using it</strong><p>Swain showed that students also need to speak and write. Producing language makes them notice what they cannot say yet, and try again.</p></div>
+      <div class="card"><strong>Interaction</strong><p>Long showed that real conversation, with questions, checks and clarifications, makes input understandable and pushes output further.</p></div>
+    </div>
+    <p>Krashen also described an <b>affective filter</b>: anxious, embarrassed students learn less. A classroom where mistakes are normal and nobody laughs is a condition for language learning, not a nice extra.</p>
+    <h3>Five myths to drop</h3>
+    <div class="do-dont">
+      <div class="dont"><strong>Myth</strong><ul>
+        <li>Young children just "pick it up" without help.</li>
+        <li>Speaking French at home slows down English.</li>
+        <li>Students should only speak once they can speak correctly.</li>
+        <li>If a student is quiet, they are not learning.</li>
+        <li>Simplify the content until it is easy.</li>
+      </ul></div>
+      <div class="do"><strong>What the research says</strong><ul>
+        <li>Young children learn fast socially, but still need planned teaching of academic language.</li>
+        <li>A strong home language supports English, especially for reading.</li>
+        <li>Talking with mistakes is how language grows.</li>
+        <li>Listening and understanding come before speaking.</li>
+        <li>Keep the thinking high and make the language accessible.</li>
+      </ul></div>
+    </div>
+    <div class="try"><strong>Try it this week.</strong> In one lesson, count how many minutes you talk and how many minutes students talk to each other in English. Write both numbers down: we come back to them in Module 6.</div>
+    <button class="btn ghost markdone" type="button" data-done="m2">Mark module 2 as read</button>
+  </div>
+</section>
+
+<!-- MODULE 3 -->
+<section class="band mod" id="m3">
+  <div class="wrap">
+    <h2>Module 3 · Know where each student is</h2>
+    <p class="time">About 25 minutes</p>
+    <p>WIDA, a well-known framework for English language development used by schools in many countries, describes six levels of English proficiency. BrightSteps does not test students with WIDA: we use the levels as a <b>lens</b> to describe what a student can do and what helps them next. A student can be at different levels in listening, speaking, reading and writing.</p>
+    <p>Tap a level to see what you might notice, what helps, and the kind of question that student can answer.</p>
+    <div class="tabs" role="tablist" id="leveltabs"></div>
+    <div id="levelout" aria-live="polite"></div>
+    <h3>Ask questions at the right level, about the same content</h3>
+    <p>Every student in the class can think about the same idea. What changes is the language they need to answer.</p>
+    <table>
+      <thead><tr><th>Level</th><th>Question about plants (Grade 2 unit)</th></tr></thead>
+      <tbody>
+        <tr><td>1 Entering</td><td>Show me the roots. (points)</td></tr>
+        <tr><td>2 Emerging</td><td>Does the plant need water or juice? (either/or)</td></tr>
+        <tr><td>3 Developing</td><td>What does a plant need to grow? (short answer)</td></tr>
+        <tr><td>4 Expanding</td><td>How does water get to the leaves?</td></tr>
+        <tr><td>5–6 Bridging, Reaching</td><td>Why do you think the plant in the cupboard turned yellow? What is your evidence?</td></tr>
+      </tbody>
+    </table>
+    <div class="try"><strong>Try it this week.</strong> Place your two focus students on the WIDA levels for speaking and for writing. Write one question at their level for your next lesson, about the same content as the rest of the class.</div>
+    <button class="btn ghost markdone" type="button" data-done="m3">Mark module 3 as read</button>
+  </div>
+</section>
+
+<!-- MODULE 4 -->
+<section class="band mod" id="m4">
+  <div class="wrap">
+    <h2>Module 4 · Make what you say understandable</h2>
+    <p class="time">About 25 minutes</p>
+    <p>This is what the SIOP Model calls <b>comprehensible input</b>. It is the single biggest thing you control. Students cannot learn from a lesson they do not understand.</p>
+    <h3>Your voice</h3>
+    <ul>
+      <li><b>Slower, not louder.</b> Pause between ideas. Speaking louder does not help understanding.</li>
+      <li><b>Shorter sentences.</b> "Take your book. Open it. Page 12." rather than one long sentence.</li>
+      <li><b>The same words for the same thing.</b> If you said "underline" yesterday, don't say "highlight" today.</li>
+      <li><b>Avoid idioms</b> or explain them: "hands down", "a piece of cake", "let's wrap up".</li>
+      <li><b>Repeat and rephrase</b> key ideas in two or three ways.</li>
+    </ul>
+    <h3>Show, don't only tell</h3>
+    <div class="grid">
+      <div class="card"><strong>Real objects</strong><p>A real mango, a real coin, a real measuring cup beat any picture. The market and the beach are full of them.</p></div>
+      <div class="card"><strong>Pictures and gestures</strong><p>Draw quickly on the board. Use the same gesture for the same word every time.</p></div>
+      <div class="card"><strong>Modeling</strong><p>Do the task in front of them before they do it. "Watch me first."</p></div>
+      <div class="card"><strong>Graphic organizers</strong><p>Tables, timelines, Venn diagrams and flow charts show how ideas connect, with fewer words.</p></div>
+    </div>
+    <p>For young children, <b>Total Physical Response</b> (Asher) works well: students respond to instructions with their bodies ("Stand up. Touch your nose. Jump like a frog.") before they need to say anything.</p>
+    <h3>Check understanding properly</h3>
+    <div class="do-dont">
+      <div class="dont"><strong>Don't ask</strong><ul><li>"Do you understand?" Most students say yes, especially those who did not.</li><li>"Any questions?" to the whole class.</li></ul></div>
+      <div class="do"><strong>Do ask</strong><ul><li>"Show me with your fingers: what do you do first?"</li><li>"Tell your partner the first two steps." Then listen to a few pairs.</li><li>"Thumbs up if it's true, down if it's false."</li></ul></div>
+    </div>
+    <div class="say"><b>Instructions that work:</b> say it, show it, write it with a small picture, then ask one student to say it back before everyone starts.</div>
+    <div class="try"><strong>Try it this week.</strong> For one lesson, write your instructions on the board with numbers and a small drawing for each step. Ask a student to repeat them before work begins. Notice how many fewer "What do we do?" questions you get.</div>
+    <button class="btn ghost markdone" type="button" data-done="m4">Mark module 4 as read</button>
+  </div>
+</section>
+
+<!-- MODULE 5 -->
+<section class="band mod" id="m5">
+  <div class="wrap">
+    <h2>Module 5 · Vocabulary that sticks</h2>
+    <p class="time">About 25 minutes</p>
+    <h3>Choose the right words</h3>
+    <p>Beck, McKeown and Kucan sort words into three tiers. You can't teach every new word in a lesson. Choose <b>5 to 8</b> carefully.</p>
+    <div class="grid grid3">
+      <div class="card"><strong>Tier 1: everyday words</strong><p>table, run, happy. Most students know them; beginners may still need them.</p></div>
+      <div class="card"><strong>Tier 2: words used in all subjects</strong><p>compare, describe, because, however, although. Used everywhere, rarely taught. <b>Highest value.</b></p></div>
+      <div class="card"><strong>Tier 3: subject words</strong><p>photosynthesis, denominator, peninsula. Taught in the unit when needed.</p></div>
+    </div>
+    <h3>A routine for a new word (2 minutes)</h3>
+    <ol>
+      <li><b>Say it</b> clearly, and the class repeats it twice.</li>
+      <li><b>Show it</b>: object, picture or gesture.</li>
+      <li><b>Explain it</b> in simple student language, with an example from their life.</li>
+      <li><b>Use it</b>: students say a sentence with it to a partner, using a frame. "I <u>compare</u> ___ and ___."</li>
+      <li><b>Post it</b> on the word wall with a picture, and use it again tomorrow. Students need many meetings with a word before they own it.</li>
+    </ol>
+    <h3>French is a powerful bridge</h3>
+    <p>Thousands of academic English words have a French twin (a <b>cognate</b>): observation, important, energy and énergie, community and communauté. Point them out: "In French you say <i>comparer</i>. In English it's <i>compare</i>." But watch out for <b>false friends</b>, words that look the same and mean something different.</p>
+    <p><b>Sort these words.</b> Is it a true friend (same meaning) or a false friend?</p>
+    <div id="cognates"></div>
+    <p class="score" id="cogscore" aria-live="polite"></p>
+    <div class="try"><strong>Try it this week.</strong> Pick 6 words for your next unit: mostly Tier 2 and Tier 3, and mark the cognates. Teach them with the 5-step routine and put them on a word wall with pictures.</div>
+    <button class="btn ghost markdone" type="button" data-done="m5">Mark module 5 as read</button>
+  </div>
+</section>
+
+<!-- MODULE 6 -->
+<section class="band mod" id="m6">
+  <div class="wrap">
+    <h2>Module 6 · Get every student talking</h2>
+    <p class="time">About 25 minutes</p>
+    <p>If the teacher does most of the talking, the teacher gets most of the English practice. Students need to talk, in English, about the content, many times a day. That talk has to be <b>planned and structured</b>: "Discuss with your group" is too open for most students learning English.</p>
+    <h3>Wait time</h3>
+    <p>Mary Budd Rowe found that teachers usually wait about one second after asking a question. When they waited three seconds or more, students gave longer answers, more students answered, and answers were better. A student thinking in a second language needs that time even more.</p>
+    <div class="say"><b>Try:</b> "Think quietly. Don't put your hand up yet. … Now tell your partner. … Ama, what did your partner say?"</div>
+    <h3>Structures that work</h3>
+    <div class="grid">
+      <div class="card"><strong>Think, pair, share with a frame</strong><p>Think alone, tell a partner using a sentence frame, then a few pairs share. Everyone talks, not one student.</p></div>
+      <div class="card"><strong>Numbered heads</strong><p>Groups of four, numbered 1 to 4. The group agrees on an answer; you call a number; that student answers for the group.</p></div>
+      <div class="card"><strong>Inside-outside circle</strong><p>Two circles facing each other. Answer a question, rotate, answer again. Each repeat is better.</p></div>
+      <div class="card"><strong>Say it again in a full sentence</strong><p>When a student answers with one word, accept it, then ask for the full sentence with the frame.</p></div>
+    </div>
+    <h3>Sentence frames: what they are for</h3>
+    <p>A frame gives students the structure, so their energy goes into the idea. Frames are matched to the <b>language function</b> (what students are doing with language) and to their level. Choose a function and a level:</p>
+    <div class="tabs" role="tablist" id="fntabs"></div>
+    <div class="tabs" role="tablist" id="fnlevels"></div>
+    <div id="frameout" class="card" aria-live="polite"></div>
+    <p class="small">Post the frames for the lesson on the board. Remove them gradually as students use them without looking.</p>
+    <div class="try"><strong>Try it this week.</strong> Plan two structured talk moments in one lesson, each with a sentence frame. Count again how many minutes students talked (Module 2) and compare.</div>
+    <button class="btn ghost markdone" type="button" data-done="m6">Mark module 6 as read</button>
+  </div>
+</section>
+
+<!-- MODULE 7 -->
+<section class="band mod" id="m7">
+  <div class="wrap">
+    <h2>Module 7 · Reading and writing with support</h2>
+    <p class="time">About 25 minutes</p>
+    <h3>Before, during and after reading</h3>
+    <table>
+      <thead><tr><th></th><th>What to do</th></tr></thead>
+      <tbody>
+        <tr><td><b>Before</b></td><td>Build background (a picture, an object, a short video, a question about their life). Pre-teach 3 to 5 key words. Give a purpose: "Read to find out why the fish died."</td></tr>
+        <tr><td><b>During</b></td><td>Read aloud first, or in pairs. Stop to check meaning. Students mark the text: ✓ I understand, ? I'm not sure.</td></tr>
+        <tr><td><b>After</b></td><td>Talk before writing. Use a graphic organizer to sort what they found. Retell to a partner.</td></tr>
+      </tbody>
+    </table>
+    <h3>The teaching and learning cycle for writing</h3>
+    <p>Pauline Gibbons describes four stages. Skipping straight to "Now write" is where many students learning English get lost.</p>
+    <div class="ladder" id="cycle"></div>
+    <h3>Supports for writing, from most to least</h3>
+    <ol>
+      <li>Draw, then label.</li>
+      <li>Fill in a cloze (sentences with gaps), with a word bank.</li>
+      <li>Complete sentence starters.</li>
+      <li>Write with a paragraph frame: "First… Next… Finally…".</li>
+      <li>Write with a model text and a checklist.</li>
+      <li>Write independently with a word wall.</li>
+    </ol>
+    <p>Different students in the same class can use different supports for the <b>same task</b>. That is differentiation, not lowering expectations.</p>
+    <div class="try"><strong>Try it this week.</strong> For your next writing task, add a joint construction stage: write one example together with the class, on the board, before students write their own.</div>
+    <button class="btn ghost markdone" type="button" data-done="m7">Mark module 7 as read</button>
+  </div>
+</section>
+
+<!-- MODULE 8 -->
+<section class="band mod" id="m8">
+  <div class="wrap">
+    <h2>Module 8 · Language objectives, feedback and fair assessment</h2>
+    <p class="time">About 25 minutes</p>
+    <h3>Plan a language objective next to the content objective</h3>
+    <p>This is the heart of the SIOP Model. The content objective says what students will learn; the language objective says what language they will use to show it.</p>
+    <div class="grid">
+      <div class="card"><strong>Content objective</strong><p>Students will identify the stages of the water cycle.</p></div>
+      <div class="card"><strong>Language objective</strong><p>Students will explain the water cycle to a partner using sequence words (first, then, after that, finally).</p></div>
+    </div>
+    <p><b>Build one.</b> Choose the language function and the support, and type the content.</p>
+    <div class="card" id="lobuilder">
+      <label class="small" for="lo-fn">Language function</label><br>
+      <select id="lo-fn" style="font:inherit;padding:8px;border-radius:8px;margin:4px 0 10px;max-width:100%"></select><br>
+      <label class="small" for="lo-content">Content (what they will talk or write about)</label><br>
+      <input id="lo-content" style="font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);width:100%;margin:4px 0 10px" value="how plants make their food">
+      <label class="small" for="lo-sup">Support</label><br>
+      <select id="lo-sup" style="font:inherit;padding:8px;border-radius:8px;margin:4px 0 10px;max-width:100%"></select>
+      <p class="say" id="lo-out" aria-live="polite" style="margin-bottom:0"></p>
+    </div>
+    <p class="small">Write it in student language on the board too: "Today I can explain the water cycle using first, then, finally."</p>
+    <h3>Correcting errors: prompt, don't only recast</h3>
+    <p>Lyster and Ranta (1997) studied how teachers respond to errors. The most common response was a <b>recast</b>: the teacher repeats the sentence correctly. But students often did not notice it. <b>Prompts</b>, which push the student to correct themselves, led to much more self-correction.</p>
+    <table>
+      <thead><tr><th>Student says: "Yesterday I go to the market."</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>Recast</td><td>"Oh, you <u>went</u> to the market." Fine in fast conversation, but often missed.</td></tr>
+        <tr><td>Elicitation</td><td>"Yesterday I…?" (pause, let the student finish)</td></tr>
+        <tr><td>Clue</td><td>"Yesterday: past or present?"</td></tr>
+        <tr><td>Repetition</td><td>"I <i>go</i>?" (rising tone on the error)</td></tr>
+      </tbody>
+    </table>
+    <div class="do-dont">
+      <div class="do"><strong>Do</strong><ul><li>Choose one pattern to focus on in a lesson (for example past tense), not every error.</li><li>Respond to the meaning first: "The market! What did you buy?"</li><li>Correct privately or in pairs when possible.</li></ul></div>
+      <div class="dont"><strong>Don't</strong><ul><li>Interrupt a student every time they make a mistake.</li><li>Correct a shy beginner in front of the class.</li><li>Fill the whole page with red pen.</li></ul></div>
+    </div>
+    <h3>Assess the content, not only the English</h3>
+    <p>In a science or math task, ask yourself: <b>am I grading the science, or the English?</b> Let students show understanding in other ways (a labeled diagram, a demonstration, an oral answer, a word bank) so that limited English does not hide what they know. Record language progress separately, as you already do for ATL skills on the Hub.</p>
+    <div class="try"><strong>Try it this week.</strong> Write a language objective for three lessons and share it with students at the start. In one lesson, use only prompts (no recasts) for one chosen error pattern.</div>
+    <button class="btn ghost markdone" type="button" data-done="m8">Mark module 8 as read</button>
+  </div>
+</section>
+
+<!-- MODULE 9 -->
+<section class="band mod" id="m9">
+  <div class="wrap">
+    <h2>Module 9 · Home languages, families and each age group</h2>
+    <p class="time">About 20 minutes</p>
+    <h3>Use French and home languages as a tool</h3>
+    <p>English is the language of teaching and learning at BrightSteps, and French is taught as a second language. That does not mean other languages are banned from the mind. Ofelia García and colleagues call it <b>translanguaging</b>: students use all their languages to think and make sense, and produce the final work in the target language.</p>
+    <div class="do-dont">
+      <div class="do"><strong>Useful</strong><ul><li>Two students clarify a hard idea in French, then explain it to the class in English.</li><li>A beginner plans in French, then writes in English with a frame.</li><li>Pointing out cognates.</li></ul></div>
+      <div class="dont"><strong>Not useful</strong><ul><li>Translating every sentence of the lesson: students stop listening to the English.</li><li>Group work that happens entirely in French.</li><li>Punishing a child for a word in their home language.</li></ul></div>
+    </div>
+    <h3>What to tell families</h3>
+    <p>Research consistently supports keeping a strong home language. Do <b>not</b> advise families to stop speaking French or their home language with their child. Instead:</p>
+    <ul>
+      <li>"Read with your child every day, in any language you are comfortable in. Talk about the story."</li>
+      <li>"Ask your child to teach you three English words from school this week."</li>
+      <li>"English songs, cartoons and audiobooks help, as a bonus, not a replacement for talking together."</li>
+    </ul>
+    <h3>By age group</h3>
+    <div class="tabs" role="tablist" id="agetabs">
+      <button type="button" role="tab" aria-selected="true" data-p="ey">Pre-N to Kindergarten</button>
+      <button type="button" role="tab" aria-selected="false" data-p="pr">Grades 1 to 5</button>
+      <button type="button" role="tab" aria-selected="false" data-p="ms">Grades 6 to 8 (middle school)</button>
+    </div>
+    <div class="panel show" id="ey">
+      <ul>
+        <li>Songs, rhymes and chants with actions every day: repetition is how young children learn language.</li>
+        <li>Narrate play: "You're putting the red block on top. Up, up, up!"</li>
+        <li>Picture routines (visual timetable, picture labels on shelves).</li>
+        <li>Accept any answer form: pointing, a word, a gesture. Expand it: child says "Car!" → "Yes, a big blue car."</li>
+        <li>Share books with lots of pictures, read the same book many times.</li>
+      </ul>
+    </div>
+    <div class="panel" id="pr">
+      <ul>
+        <li>Sentence frames for every structured talk moment.</li>
+        <li>Word walls with pictures, organized by unit.</li>
+        <li>Partner reading and buddy systems: pair a newer student with a kind, patient partner.</li>
+        <li>Teach Tier 2 words explicitly: compare, explain, because, however.</li>
+        <li>Graphic organizers before writing.</li>
+      </ul>
+    </div>
+    <div class="panel" id="ms">
+      <ul>
+        <li>Academic vocabulary of each subject, taught explicitly with roots (bio-, geo-, -ology).</li>
+        <li>Discussion structures for argument: claim, evidence, reasoning.</li>
+        <li>Model texts for each genre (lab report, argument, analysis), deconstructed together.</li>
+        <li>Respect students' age: support should never feel childish. Frames can be sophisticated.</li>
+        <li>Teach note-taking and summarizing explicitly.</li>
+      </ul>
+    </div>
+    <div class="try"><strong>Try it this week.</strong> In your next weekly update, give families one concrete idea to support English at home that also values their home language.</div>
+    <button class="btn ghost markdone" type="button" data-done="m9">Mark module 9 as read</button>
+  </div>
+</section>
+
+<!-- SITUATIONS -->
+<section class="band mod" id="m10">
+  <div class="wrap">
+    <h2>Twelve real situations</h2>
+    <p class="time">About 25 minutes</p>
+    <p>Choose what you would do. The explanation tells you why.</p>
+    <div id="scenarios"></div>
+    <button class="btn ghost markdone" type="button" data-done="m10">Mark the situations as done</button>
+  </div>
+</section>
+
+<!-- PLAN -->
+<section class="band mod" id="plan" style="background:var(--goldbg)">
+  <div class="wrap">
+    <h2>Your 3-week classroom plan</h2>
+    <p>Choose two or three students learning in English. Follow this plan while you study, and keep short notes on what you tried and what changed for them. You will use your notes for your reflection on the Hub.</p>
+    <table>
+      <thead><tr><th>Week</th><th>Focus</th><th>What to do</th></tr></thead>
+      <tbody>
+        <tr><td><b>1</b></td><td>Know them and be understood</td><td>Find out their languages and strengths. Place them on the levels. Use visual, numbered instructions and check understanding without asking "Do you understand?".</td></tr>
+        <tr><td><b>2</b></td><td>Words and talk</td><td>Teach 6 words a week with the 5-step routine and a word wall. Plan two structured talk moments a day with sentence frames and wait time.</td></tr>
+        <tr><td><b>3</b></td><td>Writing and feedback</td><td>Use a language objective every day. Add joint construction before writing. Use prompts for one error pattern. Compare a piece of writing from week 1 and week 3.</td></tr>
+      </tbody>
+    </table>
+    <p><b>Optional, and very effective:</b> ask a colleague to observe 20 minutes of your class with the checklist below, then swap.</p>
+    <details>
+      <summary style="cursor:pointer;font-weight:600">Peer observation checklist</summary>
+      <ul style="margin-top:10px">
+        <li>A content objective and a language objective were shared with students.</li>
+        <li>The teacher spoke clearly, at a steady pace, with short sentences.</li>
+        <li>Key words were shown with a picture, object or gesture, and posted.</li>
+        <li>Instructions were modeled and checked (not "Do you understand?").</li>
+        <li>The teacher waited at least 3 seconds after questions.</li>
+        <li>Every student talked about the content in English at least twice, with a frame.</li>
+        <li>Questions were adapted to students' levels.</li>
+        <li>Errors were handled kindly, with prompts, focused on one pattern.</li>
+        <li>One thing that worked really well:</li>
+        <li>One thing to try next:</li>
+      </ul>
+    </details>
+    <button class="btn ghost no-print" type="button" id="printbtn" style="margin-top:14px">Print this course</button>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section class="band mod" id="quiz">
+  <div class="wrap">
+    <h2>Check your understanding</h2>
+    <p>15 questions. Aim for 12 or more. Note your score: you will be asked for it on the Hub.</p>
+    <div id="quizbox"></div>
+    <p class="score" id="score" aria-live="polite"></p>
+    <button class="btn ghost" type="button" id="quizreset">Start the check again</button>
+  </div>
+</section>
+
+<!-- FINISH -->
+<section class="band end" id="finish">
+  <div class="wrap">
+    <h2>Finish on the Hub</h2>
+    <ol>
+      <li><a href="/">Open the Hub</a>, then More › Professional development.</li>
+      <li>Open "Supporting students learning in English" and answer Ms Myriam's reflection questions, using your notes from the 3-week plan.</li>
+      <li>Don't use students' names in your answers: colleagues on this course can read them. Say "a Grade 3 student new to English".</li>
+      <li>Press Mark as done.</li>
+    </ol>
+    <h3>Sources</h3>
+    <ul class="refs" style="color:#fbe9ec">
+      <li>Cummins, J. (1979). Cognitive/academic language proficiency, linguistic interdependence, the optimum age question and some other matters. <i>Working Papers on Bilingualism</i>, 19. And Cummins, J. (2008). BICS and CALP: Empirical and theoretical status of the distinction.</li>
+      <li>Krashen, S. (1982). <i>Principles and Practice in Second Language Acquisition</i>.</li>
+      <li>Swain, M. (1985). Communicative competence: some roles of comprehensible input and comprehensible output in its development.</li>
+      <li>Long, M. (1996). The role of the linguistic environment in second language acquisition.</li>
+      <li>Echevarría, J., Vogt, M. &amp; Short, D. <i>Making Content Comprehensible for English Learners: The SIOP Model</i>.</li>
+      <li>WIDA (2020). <i>English Language Development Standards Framework</i>, and the WIDA Can Do Descriptors. University of Wisconsin–Madison.</li>
+      <li>Gibbons, P. (2015). <i>Scaffolding Language, Scaffolding Learning</i> (2nd ed.).</li>
+      <li>Beck, I., McKeown, M. &amp; Kucan, L. (2013). <i>Bringing Words to Life</i> (2nd ed.).</li>
+      <li>Zwiers, J. &amp; Crawford, M. (2011). <i>Academic Conversations</i>.</li>
+      <li>Rowe, M. B. (1986). Wait time: slowing down may be a way of speeding up. <i>Journal of Teacher Education</i>, 37(1).</li>
+      <li>Lyster, R. &amp; Ranta, L. (1997). Corrective feedback and learner uptake. <i>Studies in Second Language Acquisition</i>, 19(1).</li>
+      <li>Asher, J. (1969). The Total Physical Response approach to second language learning. <i>The Modern Language Journal</i>, 53(1).</li>
+      <li>García, O. &amp; Li Wei (2014). <i>Translanguaging: Language, Bilingualism and Education</i>.</li>
+    </ul>
+  </div>
+</section>
+</main>
+</body>
+</html>
