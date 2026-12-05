@@ -1,0 +1,4 @@
+-- Applied 5 Dec 2026 (migration grade8_standards): 24 Grade 8 standards for 2027-2028,
+-- same shape as Grade 7 (6 ELA, 6 Math, 6 French learner track, 6 French francophone track),
+-- confirmed = false so teachers review them. Codes: RL.8.1-3, W.8.1, SL.8.1, L.8.1b;
+-- 8.EE.1, 8.EE.7, 8.EE.8, 8.F.1, 8.G.7, 8.SP.1; FR.8.*; FRL.8.*.
