@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Understanding the PYP framework · BrightSteps staff course</title>
+<link rel="icon" href="/favicon-2026.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1012);--ink:light-dark(#241012,#f6ecee);--mut:light-dark(#5f5355,#c9b9bc);
+--brand:light-dark(#801524,#e07a88);--brandbg:light-dark(#f5e4e6,#3a1a20);--gold:light-dark(#8a5a00,#e9b84a);--goldbg:light-dark(#fdf1d6,#3a2e12);
+--blue:light-dark(#1f6faf,#7fb7e6);--bluebg:light-dark(#e6f1fa,#14283a);--ok:light-dark(#2f7a5c,#7fcfa9);--okbg:light-dark(#e6f2ec,#163026);
+--line:light-dark(#e8e4e6,#3b2a2d);--card:light-dark(#ffffff,#231619);--soft:light-dark(#f7f4f4,#21151a)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:880px;margin:0 auto}
+h1,h2{font-family:Georgia,"Times New Roman",serif;line-height:1.1;text-wrap:balance;margin:0 0 12px}
+h1{font-size:clamp(32px,6vw,48px);color:var(--brand)}
+h2{font-size:clamp(25px,4vw,33px)}
+h3{font-size:18px;margin:26px 0 8px}
+h4{font-size:16px;margin:16px 0 4px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--brand)}
+.back{display:inline-block;margin:0 0 14px;font-weight:600;font-size:14px;text-decoration:none}
+.hero{background:var(--brandbg)}
+.eyebrow{font-size:13px;font-weight:700;color:var(--brand);margin:0 0 8px;letter-spacing:.02em}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.tag{font-size:13px;font-weight:600;padding:5px 11px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:600;padding:7px 11px;border-radius:99px;border:1px solid var(--line)}
+.nav a.done{border-color:var(--ok);color:var(--ok)}
+.nav a:hover,.nav a:focus-visible{border-color:var(--brand);color:var(--brand)}
+.progress{height:4px;background:var(--line)}.progress i{display:block;height:100%;width:0;background:var(--brand);transition:width .3s}
+.mod{border-top:1px solid var(--line)}
+.time{font-size:14px;color:var(--mut);margin:-4px 0 14px}
+.why{background:var(--bluebg);border-radius:14px;padding:14px 16px;margin:16px 0;font-size:15px}
+.why strong{color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card strong{display:block;margin-bottom:4px}
+.card p{margin:0;font-size:15px}
+.say{background:var(--soft);border-left:4px solid var(--brand);border-radius:0 12px 12px 0;padding:11px 14px;margin:10px 0;font-size:15px}
+.say b{color:var(--brand)}
+.do-dont{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.do,.dont{border-radius:14px;padding:12px 16px;font-size:15px}
+.do{background:var(--okbg)}.dont{background:var(--brandbg)}
+.do strong{color:var(--ok)}.dont strong{color:var(--brand)}
+.do ul,.dont ul{margin:6px 0 0;padding-left:18px}
+.try{background:var(--goldbg);border-radius:14px;padding:14px 16px;margin:18px 0}
+.try strong{color:var(--gold)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+ol li,ul li{margin-bottom:6px}
+button{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--brand);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;min-height:44px}
+.btn.ghost{background:var(--card);color:var(--brand);border:1px solid var(--brand)}
+.btn:focus-visible,.opt:focus-visible,.rung:focus-visible,.rate button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.markdone{margin-top:18px}
+.markdone.is-done{background:var(--ok)}
+/* self-check */
+.sc-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.rate{display:flex;gap:4px}
+.rate button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 9px;font-size:13px;cursor:pointer;min-height:40px}
+.rate button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.result{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--soft);display:none}
+.result.show{display:block}
+/* ladder */
+.ladder{display:flex;flex-direction:column;gap:6px;margin:16px 0}
+.rung{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:44px}
+.rung .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;background:var(--brand)}
+.rung .d{display:none;font-size:14.5px;color:var(--mut);margin-top:4px}
+.rung .d em{color:var(--ink);font-style:normal;font-weight:600}
+.rung[aria-expanded=true]{border-color:var(--brand);background:var(--brandbg)}
+.rung[aria-expanded=true] .d{display:block}
+/* scenarios & quiz */
+.q{margin:14px 0}
+.q .stem{margin:0 0 6px;font-weight:600}
+.q .tagline{font-size:12px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.05em;margin:0 0 4px}
+.opt{display:block;width:100%;text-align:left;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin:6px 0;cursor:pointer;min-height:44px}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--brand);background:var(--brandbg)}
+.fb{font-size:14.5px;margin:6px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft);display:none}
+.fb.show{display:block}
+.score{font-weight:700;font-size:18px;color:var(--brand);min-height:1.5em}
+/* praise counter */
+.counter{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.count{border-radius:14px;padding:14px;text-align:center;border:0;cursor:pointer;min-height:110px}
+.count.pos{background:var(--okbg)}.count.neg{background:var(--brandbg)}
+.count b{display:block;font-size:40px;line-height:1.1}
+.count span{font-size:14px;font-weight:600}
+.ratio{font-weight:700}
+/* age tabs */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 13px;font-size:14px;font-weight:600;cursor:pointer;min-height:40px}
+.tabs button[aria-selected=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.panel{display:none}.panel.show{display:block}
+.end{background:var(--brand);color:#fff}
+.end h2,.end h3{color:#fff}.end p,.end li{color:#fbe9ec}
+.end a{color:#fff;font-weight:700}
+.small{font-size:13px;color:var(--mut)}
+.refs li{font-size:14px;color:var(--mut)}
+.print-only{display:none}
+@media(max-width:700px){.grid,.grid3,.do-dont{grid-template-columns:minmax(0,1fr)}.sc-row{grid-template-columns:minmax(0,1fr)}}
+@media print{.panel{display:block!important}.nav,.progress,.btn,.back,.no-print{display:none!important}.print-only{display:block}.band{padding:14px 0}.rung .d,.fb{display:block}body{font-size:12pt}}
+.notice{background:var(--goldbg);border-left:4px solid var(--gold);border-radius:0 14px 14px 0;padding:14px 16px;margin:0 0 20px;font-size:15px}
+.notice strong{color:var(--gold)}
+.lp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0;align-items:start}
+.lp .rung{min-height:52px}
+.lp .rung em{display:block;margin-top:6px}
+@media(max-width:700px){.lp{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script src="/pd/pyp-framework.js" defer></script>
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap">
+    <a class="back" href="/">‹ Back to the Hub</a>
+    <p class="eyebrow">BrightSteps International School · Professional development · Staff only</p>
+    <h1>Understanding the PYP framework</h1>
+    <p>An introduction to the International Baccalaureate's Primary Years Programme (PYP): what it is, how it is built, and how much of it you already do at BrightSteps. Optional, self-paced, at your own speed.</p>
+    <div class="meta">
+      <span class="tag">About 3 hours</span>
+      <span class="tag">9 modules</span>
+      <span class="tag">Concept lens activity</span>
+      <span class="tag">12-question check</span>
+      <span class="tag">Optional</span>
+    </div>
+  </div>
+</header>
+
+<div class="progress" aria-hidden="true"><i id="bar"></i></div>
+<nav class="nav" aria-label="Course sections" id="nav">
+  <a href="#start">Start</a>
+  <a href="#m1" data-m="m1">1 The IB</a>
+  <a href="#m2" data-m="m2">2 Learner profile</a>
+  <a href="#m3" data-m="m3">3 Agency</a>
+  <a href="#m4" data-m="m4">4 Themes</a>
+  <a href="#m5" data-m="m5">5 Concepts</a>
+  <a href="#m6" data-m="m6">6 ATL</a>
+  <a href="#m7" data-m="m7">7 Inquiry</a>
+  <a href="#m8" data-m="m8">8 Exhibition</a>
+  <a href="#m9" data-m="m9">9 Authorization</a>
+  <a href="#quiz">Check</a>
+  <a href="#finish">Finish</a>
+</nav>
+
+<main>
+<section class="band" id="start">
+  <div class="wrap">
+    <div class="notice"><strong>Please read first.</strong> This is BrightSteps' own internal course. It is <b>not</b> official IB training and does not count as IB professional development or certification. BrightSteps is not an IB World School or an IB candidate school. When we talk to families or anyone outside the school, we describe our curriculum as <b>inquiry-based learning</b>, never as the PYP or as IB. This course stays on the staff side of the Hub.</div>
+    <h2>Why this course</h2>
+    <p>Much of what we already do at BrightSteps (units of inquiry, transdisciplinary themes in the Curriculum planner, ATLs in the Assessment tab, student reflection in the portfolio) comes from the same family of ideas as the PYP. This course gives you the full picture and the shared vocabulary, so that you understand <b>why</b> we plan and teach the way we do.</p>
+    <p>The IB updated parts of the PYP in 2025 (new names for some elements and refreshed theme descriptions). This course uses the current names. If you ever see a difference with an official IB document, the IB document is right.</p>
+    <h3>How to work through it</h3>
+    <ol>
+      <li>Read the 9 modules in order. Each ends with a <b>Connect it to your class</b> box.</li>
+      <li>Watch a few lessons of the IB's free <a href="https://ibo.org/professional-development/free-learning/pyp-pd-learning-resources/pyp-playlist/" target="_blank" rel="noopener">PYP Playlist</a>, an official introduction for teachers and parents new to the PYP.</li>
+      <li>Do the concept lens activity and the 12-question check.</li>
+      <li>Answer the reflection questions in Professional development on the Hub.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band mod" id="m1">
+  <div class="wrap">
+    <h2>Module 1 · The IB and the PYP in one page</h2>
+    <p class="time">About 15 minutes</p>
+    <p>The International Baccalaureate (IB) is a non-profit foundation that offers four programmes. Schools that are authorized to teach them are called <b>IB World Schools</b>. Only an authorized school can offer an IB programme.</p>
+    <div class="grid">
+      <div class="card"><strong>Primary Years Programme (PYP)</strong><p>Ages 3 to 12. A transdisciplinary framework built around inquiry.</p></div>
+      <div class="card"><strong>Middle Years Programme (MYP)</strong><p>Ages 11 to 16.</p></div>
+      <div class="card"><strong>Diploma Programme (DP)</strong><p>Ages 16 to 19, ending in external exams.</p></div>
+      <div class="card"><strong>Career-related Programme (CP)</strong><p>Ages 16 to 19, combining academic and career learning.</p></div>
+    </div>
+    <h3>What makes the PYP different</h3>
+    <ul>
+      <li><b>It is a framework, not a textbook.</b> The IB does not give a list of lessons. Each school writes its own <b>programme of inquiry</b> and units, and can use national or local standards (for us: Common Core for math and literacy).</li>
+      <li><b>It is transdisciplinary.</b> Units are organized around big themes that cross subject boundaries, not around subjects.</li>
+      <li><b>It is concept-based.</b> Students build understanding of big ideas that transfer, not only facts.</li>
+      <li><b>Students have agency.</b> They have voice, choice and ownership in their learning.</li>
+      <li><b>It aims at international-mindedness:</b> understanding other people and perspectives, and acting for a better world.</li>
+    </ul>
+    <h3>Where BrightSteps' grades fit</h3>
+    <p>By age, our Pre-Nursery to Grade 5 classes correspond to the PYP years. Grades 6 and 7 correspond to the first MYP years, which is why our Grade 6–7 units use global contexts rather than the six PYP themes.</p>
+    <div class="try"><strong>Connect it to your class.</strong> Look at your current unit in the Curriculum tab. Which theme is it under, and which subjects does it bring together?</div>
+    <button class="btn ghost markdone" type="button" data-done="m1">Mark module 1 as read</button>
+  </div>
+</section>
+
+<section class="band mod" id="m2">
+  <div class="wrap">
+    <h2>Module 2 · The learner profile</h2>
+    <p class="time">About 20 minutes</p>
+    <p>The IB learner profile describes ten attributes that IB schools aim to develop in students, and in the adults around them. Tap each one to see what it can look like in our classes. (The explanations are BrightSteps' own words; the official descriptions are in IB documents.)</p>
+    <div class="lp" id="lp"></div>
+    <h3>Using the profile well</h3>
+    <div class="do-dont">
+      <div class="do"><strong>Do</strong><ul><li>Use the words in daily talk: "That was a real risk-taker moment."</li><li>Ask students to notice attributes in characters, in each other, in themselves.</li><li>Model them yourself: say when you are reflecting or open-minded.</li></ul></div>
+      <div class="dont"><strong>Don't</strong><ul><li>Grade the attributes or rank students by them.</li><li>Turn them into ten posters nobody refers to.</li><li>Label a child ("He's not caring") from one moment.</li></ul></div>
+    </div>
+    <p>At BrightSteps, our <b>ATL, SEL and Life skills</b> are what we actually assess, on the Rarely / Sometimes / Usually / Consistently scale. The learner profile is the shared language and aspiration behind them.</p>
+    <div class="try"><strong>Connect it to your class.</strong> Choose two attributes your class most needs this month. Plan one moment a day where you name them when you see them.</div>
+    <button class="btn ghost markdone" type="button" data-done="m2">Mark module 2 as read</button>
+  </div>
+</section>
+
+<section class="band mod" id="m3">
+  <div class="wrap">
+    <h2>Module 3 · The learner, learning and teaching, the learning community</h2>
+    <p class="time">About 20 minutes</p>
+    <p>The PYP framework is organized in three parts. Everything else in this course sits inside one of them.</p>
+    <div class="grid grid3">
+      <div class="card"><strong>The learner</strong><p>What we want for each student: agency, the learner profile, well-being, action.</p></div>
+      <div class="card"><strong>Learning and teaching</strong><p>How we get there: inquiry, concepts, approaches to learning, assessment, language.</p></div>
+      <div class="card"><strong>The learning community</strong><p>Who learns together: students, teachers, families, the wider community, international-mindedness.</p></div>
+    </div>
+    <h3>Agency: voice, choice and ownership</h3>
+    <p>In the PYP, students are seen as <b>agents of their own learning</b>, not people who receive it. That does not mean students decide everything. It means you plan real opportunities for them to:</p>
+    <table>
+      <thead><tr><th></th><th>Looks like</th></tr></thead>
+      <tbody>
+        <tr><td><b>Voice</b></td><td>Students' questions shape the unit; they help write class agreements; you act on their feedback.</td></tr>
+        <tr><td><b>Choice</b></td><td>How to show learning (draw, write, build, present); which question to investigate; where to sit in work time.</td></tr>
+        <tr><td><b>Ownership</b></td><td>Students set goals, choose what goes in their portfolio, reflect on their progress, lead a conference.</td></tr>
+      </tbody>
+    </table>
+    <p>Agency works with young children too. A Pre-N child choosing between two activities, or a KG child choosing a photo for their portfolio, is exercising agency.</p>
+    <h3>Action</h3>
+    <p>Learning should lead to <b>action</b>: something students do because of what they understood. Action is often small and personal: a student who learned about water saving reminds their family to turn off the tap; a class that studied waste starts sorting it. Action is not a forced charity project at the end of a unit; it grows from students' own understanding.</p>
+    <div class="try"><strong>Connect it to your class.</strong> In your next unit, plan one real choice for students and one moment where their questions change what you teach.</div>
+    <button class="btn ghost markdone" type="button" data-done="m3">Mark module 3 as read</button>
+  </div>
+</section>
+
+<section class="band mod" id="m4">
+  <div class="wrap">
+    <h2>Module 4 · Transdisciplinary themes and the programme of inquiry</h2>
+    <p class="time">About 20 minutes</p>
+    <p>The PYP is organized around six transdisciplinary themes, big areas of human experience that matter in every culture. You will recognize them: they are the theme names in our Curriculum planner.</p>
+    <div class="grid">
+      <div class="card"><strong>Who we are</strong><p>Identity, health and well-being, relationships, what it means to be human.</p></div>
+      <div class="card"><strong>Where we are in place and time</strong><p>History, heritage, journeys, places, how communities change.</p></div>
+      <div class="card"><strong>How we express ourselves</strong><p>Creativity, arts, culture, communicating ideas and feelings.</p></div>
+      <div class="card"><strong>How the world works</strong><p>The natural world, science, technology and their impact.</p></div>
+      <div class="card"><strong>How we organize ourselves</strong><p>Systems, organizations, communities, work and trade.</p></div>
+      <div class="card"><strong>Sharing the planet</strong><p>Rights and responsibilities, sharing resources, living things, peace.</p></div>
+    </div>
+    <p class="small">Short summaries in our own words. The IB refreshed the official theme descriptions in 2025.</p>
+    <h3>The programme of inquiry</h3>
+    <p>A PYP school writes a <b>programme of inquiry</b>: one table with every grade down the side and the six themes across the top. Each cell is one unit of inquiry.</p>
+    <ul>
+      <li>From around age 6, each grade has <b>six units a year</b>, one per theme.</li>
+      <li>For ages 3 to 6, each grade has <b>at least four units</b>, which must include <i>Who we are</i> and <i>How we express ourselves</i>.</li>
+      <li>Looking down a column shows how a theme deepens from year to year; looking across a row shows a balanced year.</li>
+    </ul>
+    <h3>Transdisciplinary, not just "cross-curricular"</h3>
+    <p>A cross-curricular unit adds some math and art to a science topic. A transdisciplinary unit starts from a real question about the world, then draws on whatever subjects help answer it. The six PYP subject areas are language, mathematics, science, social studies, arts, and personal, social and physical education. Some learning (especially much of math and literacy) is taught on its own when it doesn't fit a unit naturally, and that is expected.</p>
+    <div class="try"><strong>Connect it to your class.</strong> Find your grade's units in the Curriculum tab. Is each theme covered once? Where does your unit sit in the column above and below your grade?</div>
+    <button class="btn ghost markdone" type="button" data-done="m4">Mark module 4 as read</button>
+  </div>
+</section>
+
+<section class="band mod" id="m5">
+  <div class="wrap">
+    <h2>Module 5 · Concepts: thinking beyond facts</h2>
+    <p class="time">About 25 minutes</p>
+    <p>Facts are forgotten; understanding transfers. The PYP uses <b>seven specified concepts</b> (called "key concepts" before 2025) as lenses. Each comes with a question students can ask about anything.</p>
+    <table>
+      <thead><tr><th>Concept</th><th>The question it asks</th></tr></thead>
+      <tbody>
+        <tr><td><b>Form</b></td><td>What is it like?</td></tr>
+        <tr><td><b>Function</b></td><td>How does it work?</td></tr>
+        <tr><td><b>Causation</b></td><td>Why is it like this?</td></tr>
+        <tr><td><b>Change</b></td><td>How is it changing?</td></tr>
+        <tr><td><b>Connection</b></td><td>How is it connected to other things?</td></tr>
+        <tr><td><b>Perspective</b></td><td>What are the points of view?</td></tr>
+        <tr><td><b>Responsibility</b></td><td>What are our responsibilities?</td></tr>
+      </tbody>
+    </table>
+    <p>Reflection ("How do we know?") used to be an eighth concept. It now runs through all learning instead. Besides the specified concepts, units also use <b>other concepts</b> from the subjects (for example "habitat", "pattern", "trade").</p>
+    <h3>Concept lens: try it</h3>
+    <p>Choose a topic. See how each concept turns it into a different inquiry.</p>
+    <div class="tabs" id="lenstopics" role="tablist"></div>
+    <div id="lensout"></div>
+    <h3>The central idea</h3>
+    <p>Each unit has a <b>central idea</b>: one sentence that states the understanding students should reach, true beyond the unit. It usually connects two or more concepts.</p>
+    <div class="do-dont">
+      <div class="do"><strong>A strong central idea</strong><ul><li>Markets connect people who produce, sell and buy, and depend on trust.</li><li>Living things depend on each other and on their environment to survive.</li></ul></div>
+      <div class="dont"><strong>A topic, not an idea</strong><ul><li>Markets.</li><li>We will learn about animals.</li></ul></div>
+    </div>
+    <p>Then 2 to 4 <b>lines of inquiry</b> break the central idea into what students will investigate, each tied to a concept: "how a market works (function)", "how markets have changed in Grand-Bassam (change)", "our responsibilities as buyers (responsibility)".</p>
+    <div class="try"><strong>Connect it to your class.</strong> Rewrite the central idea of your current unit so it is a true, transferable statement, and name the concept behind each line of inquiry.</div>
+    <button class="btn ghost markdone" type="button" data-done="m5">Mark module 5 as read</button>
+  </div>
+</section>
+
+<section class="band mod" id="m6">
+  <div class="wrap">
+    <h2>Module 6 · Approaches to learning (ATL)</h2>
+    <p class="time">About 15 minutes</p>
+    <p>Approaches to learning are the skills of learning itself. They are taught on purpose, practiced and reflected on, in every subject. The IB groups them in five categories:</p>
+    <div class="grid">
+      <div class="card"><strong>Thinking skills</strong><p>Critical and creative thinking, transfer, reflection on one's own thinking.</p></div>
+      <div class="card"><strong>Research skills</strong><p>Asking questions, finding and checking information, recording it.</p></div>
+      <div class="card"><strong>Communication skills</strong><p>Listening, speaking, reading, writing, presenting, in more than one language.</p></div>
+      <div class="card"><strong>Social skills</strong><p>Working with others, resolving conflict, taking roles in a group.</p></div>
+      <div class="card" style="grid-column:1/-1"><strong>Self-management skills</strong><p>Organization, time management, managing feelings, healthy habits, perseverance.</p></div>
+    </div>
+    <p>This is exactly why BrightSteps uses the word <b>ATLs</b> for these skills in the Assessment tab. When you rate a student's ATLs on the Hub, you are assessing these five kinds of skills.</p>
+    <h3>Teaching an ATL, not just expecting it</h3>
+    <ol>
+      <li>Name the skill: "Today we're practicing taking notes."</li>
+      <li>Show what it looks like (model it, show an example).</li>
+      <li>Practice it inside the unit's real work.</li>
+      <li>Students reflect: "What helped me take good notes? What will I do next time?"</li>
+    </ol>
+    <div class="try"><strong>Connect it to your class.</strong> Choose one ATL to teach explicitly in your next unit, and plan the moment students will reflect on it.</div>
+    <button class="btn ghost markdone" type="button" data-done="m6">Mark module 6 as read</button>
+  </div>
+</section>
+
+<section class="band mod" id="m7">
+  <div class="wrap">
+    <h2>Module 7 · Inquiry and assessment in practice</h2>
+    <p class="time">About 25 minutes</p>
+    <p>Inquiry is not "students do whatever they want". It is a planned process where students build understanding by asking, investigating and reflecting, with the teacher guiding, teaching and pushing thinking.</p>
+    <h3>A unit in four steps (our Curriculum planner)</h3>
+    <table>
+      <thead><tr><th>Step</th><th>What happens</th></tr></thead>
+      <tbody>
+        <tr><td><b>Understand</b></td><td>Central idea, lines of inquiry, concepts, the standards the unit covers.</td></tr>
+        <tr><td><b>Assess</b></td><td>Decide how students will show their understanding, before planning activities.</td></tr>
+        <tr><td><b>Inquire</b></td><td>Provocations, students' questions, investigations, explicit teaching, practice.</td></tr>
+        <tr><td><b>Reflect</b></td><td>Students and teachers look back: what was learned, what worked, what action follows.</td></tr>
+      </tbody>
+    </table>
+    <h3>Where inquiry starts: provocations</h3>
+    <p>A provocation is something that makes students curious: an object, a photo, a short video, a visit, a surprising question. "Why is the lagoon in Grand-Bassam brown after the rain?" Collect students' questions; they become part of the plan.</p>
+    <h3>The teacher's role</h3>
+    <ul>
+      <li>Ask questions that push thinking: "What makes you say that? How could we find out? Is that always true?"</li>
+      <li>Teach directly when students need a skill or knowledge to go further. Inquiry includes explicit teaching.</li>
+      <li>Keep the central idea in view, so activities add up to understanding.</li>
+    </ul>
+    <h3>Assessment in the PYP</h3>
+    <p>The PYP has no external exams. Assessment is mostly ongoing, to <b>support learning</b>: teachers check understanding all along, give feedback students act on, and students assess themselves and each other. Evidence of learning is collected over time (portfolios, observations, conversations, products), and progress is shared with families.</p>
+    <p>At BrightSteps this connects to tools you already use: the <b>portfolio</b> and student reflections, early-years observations, the <b>gradebook</b> and standards, and the ATL ratings.</p>
+    <div class="try"><strong>Connect it to your class.</strong> Plan one provocation for your next unit, and decide how students will show what they understood before you plan the activities.</div>
+    <button class="btn ghost markdone" type="button" data-done="m7">Mark module 7 as read</button>
+  </div>
+</section>
+
+<section class="band mod" id="m8">
+  <div class="wrap">
+    <h2>Module 8 · Language, the exhibition and the whole school</h2>
+    <p class="time">About 15 minutes</p>
+    <h3>Language</h3>
+    <p>In the PYP, every teacher is a language teacher. Students have the opportunity to learn more than one language from age 7. Our French programme and our support for students learning in English fit this naturally. Students' home languages are seen as a strength, not a problem.</p>
+    <h3>The exhibition</h3>
+    <p>In the final PYP year (usually Grade 5), students carry out the <b>exhibition</b>: a long, collaborative inquiry into a real issue they choose, which they research, act on and present to the school community and families. It brings together everything from the programme: themes, concepts, ATL, the learner profile and action.</p>
+    <h3>The whole school</h3>
+    <p>An IB school is more than its classrooms. Policies (language, assessment, inclusion, academic integrity), collaborative planning between teachers, specialist teachers' involvement in units, and partnership with families are all part of the framework.</p>
+    <div class="try"><strong>Connect it to your class.</strong> Specialist teachers: find one unit this term that your subject could genuinely contribute to, and talk with the homeroom teacher.</div>
+    <button class="btn ghost markdone" type="button" data-done="m8">Mark module 8 as read</button>
+  </div>
+</section>
+
+<section class="band mod" id="m9">
+  <div class="wrap">
+    <h2>Module 9 · How a school becomes an IB World School</h2>
+    <p class="time">About 15 minutes</p>
+    <ol>
+      <li><b>Consideration:</b> the school studies the programme and decides to pursue it.</li>
+      <li><b>Candidacy:</b> the school applies and is accepted as a candidate. It works on the programme with IB guidance and staff complete official IB workshops. For the PYP, the head of school (or someone they designate), the coordinator and every teacher who works with PYP students must attend specific official workshops.</li>
+      <li><b>Authorization:</b> after a visit, the IB decides whether the school can become an IB World School. Only then can the school say it offers the PYP.</li>
+    </ol>
+    <p>That is why, today, BrightSteps describes its curriculum as <b>inquiry-based learning</b>. Everything in this course prepares us; none of it makes us an IB school.</p>
+    <div class="try"><strong>Connect it to your class.</strong> What is one part of the PYP framework we already do well at BrightSteps, and one part we would need to develop most?</div>
+    <button class="btn ghost markdone" type="button" data-done="m9">Mark module 9 as read</button>
+  </div>
+</section>
+
+<section class="band mod" id="quiz">
+  <div class="wrap">
+    <h2>Check your understanding</h2>
+    <p>12 questions. Aim for 10 or more, and note your score for the Hub.</p>
+    <div id="quizbox"></div>
+    <p class="score" id="score" aria-live="polite"></p>
+    <button class="btn ghost" type="button" id="quizreset">Start the check again</button>
+  </div>
+</section>
+
+<section class="band end" id="finish">
+  <div class="wrap">
+    <h2>Finish on the Hub</h2>
+    <ol>
+      <li><a href="/">Open the Hub</a>, then More › Professional development.</li>
+      <li>Open "Understanding the PYP framework" and answer the reflection questions.</li>
+      <li>Press Mark as done.</li>
+    </ol>
+    <p>Remember: inside the school we can talk about the PYP framework. Outside, our curriculum is inquiry-based learning.</p>
+    <h3>Sources</h3>
+    <ul class="refs">
+      <li>International Baccalaureate: The IB learner profile (ibo.org).</li>
+      <li>International Baccalaureate: Primary Years Programme curriculum and brochures (ibo.org).</li>
+      <li>International Baccalaureate: PYP Playlist, free introduction (ibo.org).</li>
+      <li>International Baccalaureate: requirements for candidacy and professional development (ibo.org).</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+</body>
+</html>

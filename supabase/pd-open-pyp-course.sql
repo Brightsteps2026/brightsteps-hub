@@ -1,0 +1,6 @@
+-- BrightSteps Hub: optional "Understanding the PYP framework" course (Dec 2026). Already applied to the live database.
+-- pd_open_pyp_course() creates the workshop (link: /pd/pyp-framework.html), its 4 reflection questions,
+-- assigns it to all staff and sends a bell notice. A one-time pg_cron job runs it on Mon 8 Feb 2027 at 07:00
+-- (Abidjan = UTC) and then removes itself. See the migration "pd_open_pyp_course_feb_2027".
+-- To open it earlier by hand: select public.pd_open_pyp_course();
+-- To cancel: select cron.unschedule('pd-open-pyp-course');
