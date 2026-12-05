@@ -53,6 +53,7 @@ const translations = {
   "nav.reportCards": { en: "Report cards", fr: "Bulletins scolaires" },
   "nav.behavior": { en: "Behavior", fr: "Comportement" },
   "nav.resources": { en: "Resources", fr: "Ressources" },
+  "nav.leadership": { en: "Leadership", fr: "Direction" },
   "nav.accreditation": { en: "Accreditation", fr: "Accréditation" },
   "nav.billing": { en: "Billing", fr: "Facturation" },
   "nav.updates": { en: "Family Updates", fr: "Infos aux familles" },

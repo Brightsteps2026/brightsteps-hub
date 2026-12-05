@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useSchoolLogo } from "./lib/schoolLogo";
-import { LayoutDashboard, Users, BookOpen, ClipboardList, Megaphone, CheckSquare, ClipboardCheck, Settings as SettingsIcon, Calendar as CalendarIcon, UserCheck, Menu as MenuIcon, UserPlus, FileText, FileCheck, Percent, Briefcase, FolderOpen, Award, LogOut, Utensils, Bus, Banknote, NotebookPen, Clock3, Target, Baby, Handshake, MessageSquare, ScrollText } from "lucide-react";
+import { LayoutDashboard, Users, BookOpen, ClipboardList, Megaphone, CheckSquare, ClipboardCheck, Settings as SettingsIcon, Calendar as CalendarIcon, UserCheck, Menu as MenuIcon, UserPlus, FileText, FileCheck, Percent, Briefcase, FolderOpen, Award, LogOut, Utensils, Bus, Banknote, NotebookPen, Clock3, Target, Baby, Handshake, MessageSquare, ScrollText, Gauge } from "lucide-react";
 import { useAuth } from "./LoginGate";
 import { LanguageProvider, useLanguage } from "./lib/i18n";
 import CanteenTab from "./CanteenTab";
@@ -10,6 +10,7 @@ import IncidentsTab, { IncidentsIcon } from "./IncidentsTab";
 import LeaveTab, { LeaveIcon } from "./LeaveTab";
 import StaffFilesTab, { StaffFilesIcon } from "./StaffFilesTab";
 import ProfessionalDevelopmentTab, { PdIcon } from "./ProfessionalDevelopment";
+import Leadership from "./screens/Leadership";
 import AppraisalsTab, { AppraisalsIcon } from "./Appraisals";
 import WeeklyUpdatesTab from "./WeeklyUpdates";
 import DailyLogTab, { staffDailyGrades } from "./DailyReport";
@@ -158,6 +159,7 @@ function BrightStepsHubInner() {
     if (tab === "stafffiles" && !isAdmin && !isAccountant) setTab("dashboard");
     if (tab === "appraisals" && !isAdmin && !isAccountant) setTab("dashboard");
     if (tab === "pd" && (isParent || isStudent)) setTab("dashboard");
+    if (tab === "leadership" && !isAdmin) setTab("dashboard");
     if (tab === "fees" && !canSeeFees) setTab("dashboard");
     if (tab === "bus" && !canSeeBus) setTab("dashboard");
   }, [isParent, isAdmin, isLearningAssistant, isAccountant, isStudent, tab, profile, canSeeFees, canSeeBus, allSuspended]);
@@ -198,6 +200,8 @@ function BrightStepsHubInner() {
 
   const allSectionsRaw = [
     { id: "dashboard", label: "Dashboard", navKey: "nav.dashboard", icon: LayoutDashboard, category: "core" },
+    // Leadership summary (Myri, 5 Dec 2026): the Director only.
+    { id: "leadership", label: "Leadership", navKey: "nav.leadership", icon: Gauge, category: "core", hidden: !isAdmin },
     { id: "students", label: "Students", navKey: "nav.students", icon: Users, category: "classroom" },
     // Staff Messages inbox (Myri, 28 Nov 2026). Parents keep messages on their child's page.
     { id: "messages", label: "Messages", navKey: "nav.messages", icon: MessageSquare, category: "core", hidden: isStudent || isAccountant || isViewer }, // parents too from 28 Nov 2026
@@ -359,6 +363,7 @@ function BrightStepsHubInner() {
       {suspendedKids.length > 0 && <FeeSuspendedBanner kids={suspendedKids} language={language} canSeeFees={canSeeFees} onFees={() => goTo("fees")} />}
       {isParent && busAccess.family && tab !== "bus" && !allSuspended && <BusLiveBanner onOpen={() => goTo("bus")} style={{ padding: "12px 16px 0", maxWidth: 960, marginLeft: "auto", marginRight: "auto" }} />}
       {tab === "dashboard" && !isParent && !isStudent && <CheckinBanner profile={profile} onOpen={() => goTo("checkin")} />}
+      {tab === "leadership" && isAdmin && <Leadership onNavigate={goTo} />}
       {tab === "dashboard" && <Dashboard data={data} profile={profile} persist={persist} onNavigate={goTo} />}
       {tab === "students" && (isParent ? <ParentStudentView data={data} persist={persist} profile={profile} /> : <StudentsTab data={data} persist={persist} profile={profile} />)}
       {tab === "classes" && !isParent && <ClassesTab data={data} persist={persist} profile={profile} />}
