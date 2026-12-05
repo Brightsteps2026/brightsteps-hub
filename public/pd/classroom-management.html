@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Classroom Management Course · BrightSteps</title>
+<link rel="icon" href="/favicon-2026.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1012);--ink:light-dark(#241012,#f6ecee);--mut:light-dark(#5f5355,#c9b9bc);
+--brand:light-dark(#801524,#e07a88);--brandbg:light-dark(#f5e4e6,#3a1a20);--gold:light-dark(#946200,#e9b84a);--goldbg:light-dark(#fdf1d6,#3a2e12);
+--blue:light-dark(#1f6faf,#7fb7e6);--bluebg:light-dark(#e6f1fa,#14283a);--ok:light-dark(#2f7a5c,#7fcfa9);--okbg:light-dark(#e6f2ec,#163026);
+--line:light-dark(#e8e4e6,#3b2a2d);--card:light-dark(#ffffff,#231619);--soft:light-dark(#f7f4f4,#21151a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Work Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:860px;margin:0 auto}
+h1,h2{font-family:Fraunces,Georgia,serif;line-height:1.08;text-wrap:balance;margin:0 0 12px}
+h1{font-size:clamp(34px,6vw,50px);color:var(--brand)}
+h2{font-size:clamp(26px,4vw,34px)}
+h3{font-size:18px;margin:22px 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.back{display:inline-block;margin:0 0 14px;color:var(--brand);font-weight:600;font-size:14px;text-decoration:none}
+.hero{background:var(--brandbg)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tag{font-size:13px;font-weight:600;padding:5px 11px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;padding:8px 12px;border-radius:99px;border:1px solid var(--line)}
+.scroll a:hover,.scroll a:focus-visible{border-color:var(--brand);color:var(--brand)}
+@media(min-width:900px){.scroll{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:72px}
+.mod{border-top:1px solid var(--line)}
+.time{font-size:14px;color:var(--mut);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card strong{display:block;margin-bottom:4px}
+.card p{margin:0;font-size:15px}
+.say{background:var(--soft);border-radius:12px;padding:12px 14px;margin:10px 0;font-size:15px}
+.say b{color:var(--brand)}
+.try{background:var(--goldbg);border-radius:14px;padding:14px 16px;margin:18px 0}
+.try strong{color:var(--gold)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+.ladder{display:flex;flex-direction:column-reverse;gap:6px;margin:16px 0}
+.rung{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:44px}
+.rung .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;background:var(--brand)}
+.rung .d{display:none;font-size:14px;color:var(--mut);margin-top:4px}
+.rung[aria-expanded=true]{border-color:var(--brand);background:var(--brandbg)}
+.rung[aria-expanded=true] .d{display:block}
+.rung:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.sc{margin:14px 0}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:15px;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin:6px 0;cursor:pointer;min-height:44px}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--brand);background:var(--brandbg)}
+.fb{font-size:14px;margin:6px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft);display:none}
+.fb.show{display:block}
+.score{font-weight:700;font-size:18px;color:var(--brand)}
+ol li,ul li{margin-bottom:6px}
+.end{background:var(--brand);color:#fff}
+.end h2{color:#fff}.end p,.end ol{color:#fbe9ec}
+.end a{color:#fff;font-weight:700}
+.small{font-size:13px;color:var(--mut)}
+@media(max-width:700px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.fig{min-height:240px}.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.pin{transition:transform .4s}.fig:hover .pin{transform:translateY(-3px)}}
+</style>
+<script src="/pd/classroom-management.js" defer></script>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <a class="back" href="/">‹ Back to the Hub</a>
+      <p class="small" style="margin:0 0 8px;font-weight:600;color:var(--brand)">BrightSteps International School · Professional development</p>
+      <h1>Classroom management that makes learning possible</h1>
+      <p>Calm classrooms are built, not found. This course gives you routines to teach, ways to build strong relationships, and a clear ladder for responding to behavior. It works from Pre-Nursery to Grade 7.</p>
+      <div class="meta">
+        <span class="tag">About 1 hour</span>
+        <span class="tag">3 modules</span>
+        <span class="tag">Classroom task</span>
+        <span class="tag">Check yourself</span>
+      </div>
+    </div>
+    <div class="fig" aria-hidden="true">
+      <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet">
+        <rect x="18" y="22" width="364" height="240" rx="14" fill="#a9763f"/>
+        <rect x="30" y="34" width="340" height="216" rx="8" fill="#e7cfa6"/>
+        <rect x="30" y="34" width="340" height="216" rx="8" fill="none" stroke="#8c5d2e" stroke-width="2"/>
+        <text x="200" y="64" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="20" font-weight="700" fill="#801524">Our routines</text>
+        <g class="pin"><rect x="48" y="80" width="140" height="70" rx="6" fill="#fff" transform="rotate(-2 118 115)"/><circle cx="118" cy="82" r="6" fill="#801524"/><text x="62" y="110" font-family="Work Sans, sans-serif" font-size="14" font-weight="600" fill="#241012">1. Come in</text><text x="62" y="130" font-family="Work Sans, sans-serif" font-size="12" fill="#5f5355">Hang bag · start task</text></g>
+        <g class="pin"><rect x="212" y="80" width="140" height="70" rx="6" fill="#fdf1d6" transform="rotate(2 282 115)"/><circle cx="282" cy="82" r="6" fill="#1f6faf"/><text x="226" y="110" font-family="Work Sans, sans-serif" font-size="14" font-weight="600" fill="#241012">2. Signal</text><text x="226" y="130" font-family="Work Sans, sans-serif" font-size="12" fill="#5f5355">Hand up · eyes on me</text></g>
+        <g class="pin"><rect x="48" y="166" width="140" height="70" rx="6" fill="#e6f1fa" transform="rotate(1.5 118 201)"/><circle cx="118" cy="168" r="6" fill="#946200"/><text x="62" y="196" font-family="Work Sans, sans-serif" font-size="14" font-weight="600" fill="#241012">3. Move</text><text x="62" y="216" font-family="Work Sans, sans-serif" font-size="12" fill="#5f5355">Walk · push in chair</text></g>
+        <g class="pin"><rect x="212" y="166" width="140" height="70" rx="6" fill="#fff" transform="rotate(-1.5 282 201)"/><circle cx="282" cy="168" r="6" fill="#2f7a5c"/><text x="226" y="196" font-family="Work Sans, sans-serif" font-size="14" font-weight="600" fill="#241012">4. Finish</text><text x="226" y="216" font-family="Work Sans, sans-serif" font-size="12" fill="#5f5355">Tidy · reflect · line up</text></g>
+        <rect x="150" y="262" width="100" height="10" rx="3" fill="#8c5d2e"/>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Course sections">
+  <a href="#routines">1. Routines</a>
+  <a href="#relationships">2. Relationships</a>
+  <a href="#responding">3. Responding</a>
+  <a href="#task">Classroom task</a>
+  <a href="#check">Check yourself</a>
+  <a href="#finish">Finish on the Hub</a>
+</nav>
+
+<main>
+<section class="band mod" id="routines">
+  <div class="wrap">
+    <h2>Module 1 · Routines that run the room</h2>
+    <p class="time">About 15 minutes</p>
+    <p>Most behavior problems happen in the gaps: arriving, moving, waiting, tidying. When students know exactly what to do in those moments, you spend your energy teaching instead of managing. In an inquiry classroom, where students move, talk and work in groups, routines matter even more. Freedom to explore needs a clear structure underneath.</p>
+    <h3>The routines worth teaching first</h3>
+    <div class="grid">
+      <div class="card"><strong>Entering the room</strong><p>Where bags go, what to do in the first two minutes (a short starter task on the board).</p></div>
+      <div class="card"><strong>Attention signal</strong><p>One signal, always the same: a raised hand, a chime or a call-and-response. Wait for full silence before speaking.</p></div>
+      <div class="card"><strong>Transitions</strong><p>Moving to the carpet, to groups, to lunch. Count down, give one instruction at a time, praise the first ones ready.</p></div>
+      <div class="card"><strong>Materials</strong><p>Who hands out and collects, where things live, how to ask for help.</p></div>
+      <div class="card"><strong>Finished early</strong><p>A "what next" list students go to without asking you.</p></div>
+      <div class="card"><strong>End of lesson</strong><p>Tidy, a one-minute reflection, and leaving calmly.</p></div>
+    </div>
+    <h3>Teach a routine like a lesson</h3>
+    <ol>
+      <li><b>Explain</b> why it matters, in one sentence.</li>
+      <li><b>Model it</b> yourself, then let a student show the class.</li>
+      <li><b>Practice</b> it with the whole class. If it isn't right, calmly do it again.</li>
+      <li><b>Reinforce it</b> every day for the first weeks with specific praise, and re-teach after holidays.</li>
+    </ol>
+    <div class="say"><b>Example, Grade 3:</b> "When I raise my hand, you stop, look at me and raise yours. Watch me do it… Now let's practice. Talk to your partner about your weekend… (hand up) Lovely, the whole table stopped in three seconds. Let's see if we can do it in two."</div>
+    <h3>Adapting by age</h3>
+    <table class="stack">
+      <thead><tr><th>Class</th><th>What works</th></tr></thead>
+      <tbody>
+        <tr><td>Pre-N to KG</td><td>Songs and rhymes for transitions, picture cards for each routine, very short practice, lots of repetition.</td></tr>
+        <tr><td>Grades 1–2</td><td>Visual timers, class jobs, a picture routine chart students can check themselves.</td></tr>
+        <tr><td>Grades 3–5</td><td>Students help write the routines, roles in group work (timekeeper, materials manager, reporter).</td></tr>
+        <tr><td>Grades 6–7</td><td>Explain the reasons, give more ownership, keep routines brief and businesslike.</td></tr>
+      </tbody>
+    </table>
+    <div class="try"><strong>Think about it.</strong> Which moment of your day loses the most time? That is the routine to teach first.</div>
+  </div>
+</section>
+
+<section class="band mod" id="relationships">
+  <div class="wrap">
+    <h2>Module 2 · Relationships and clear expectations</h2>
+    <p class="time">About 15 minutes</p>
+    <p>Students work hardest for adults they trust. A strong relationship doesn't mean being lenient. It means warmth and high expectations at the same time.</p>
+    <div class="grid">
+      <div class="card"><strong>Greet every student</strong><p>Stand at the door, use their name, notice who looks tired or upset. It takes a minute and prevents many problems.</p></div>
+      <div class="card"><strong>Class agreements</strong><p>Write 3 to 5 with your class, stated positively ("We listen when someone speaks"), linked to the school's values. Post them and refer to them.</p></div>
+      <div class="card"><strong>Specific praise</strong><p>Name the behavior: "You shared the materials without being asked." Aim for far more positive comments than corrections.</p></div>
+      <div class="card"><strong>Presence</strong><p>Move around the room, scan often, stand near students who need support. Your position is your quietest tool.</p></div>
+    </div>
+    <div class="say"><b>Instead of</b> "Stop shouting!" <b>try</b> "We use our table voices. Show me a table voice." Tell students what to do, not only what to stop.</div>
+    <h3>Be predictable</h3>
+    <p>Students feel safe when they know how you will react. Follow through on what you say, treat students the same way whatever their family or background, and start each day fresh.</p>
+    <div class="try"><strong>Think about it.</strong> Is there a student you mostly speak to when correcting them? Plan two positive moments with that student this week.</div>
+  </div>
+</section>
+
+<section class="band mod" id="responding">
+  <div class="wrap">
+    <h2>Module 3 · Responding to behavior</h2>
+    <p class="time">About 15 minutes</p>
+    <p>Use the smallest response that works, then step up only if needed. Most behavior stops at the first or second rung, without interrupting the lesson. Tap each rung.</p>
+    <div class="ladder" id="ladder"></div>
+    <h3>Always</h3>
+    <ul>
+      <li>Stay calm and keep your voice low. Correct privately whenever you can.</li>
+      <li>Never shame, mock, shout at or physically punish a student.</li>
+      <li>Never leave a child alone or unsupervised as a consequence.</li>
+      <li>Follow the school's behavior policy and the Staff Handbook.</li>
+    </ul>
+    <h3>Record and pass on</h3>
+    <ul>
+      <li>Repeated behavior that goes against the school's values goes in a behavior note on the student's profile in the Hub.</li>
+      <li>An injury or accident goes in Incidents, so families hear about it from us first.</li>
+      <li>A worry about a child's safety or wellbeing goes privately and straight to the DSL, never in the general log.</li>
+      <li>If a situation is beyond the classroom, call the office or the Director. Asking for help is good practice.</li>
+    </ul>
+    <h3>Three situations</h3>
+    <div id="scenarios"></div>
+  </div>
+</section>
+
+<section class="band mod" id="task" style="background:var(--goldbg)">
+  <div class="wrap">
+    <h2>Classroom task</h2>
+    <p class="time">10 minutes to plan, then one week in your class</p>
+    <ol>
+      <li>Choose <b>one</b> routine from Module 1 that would help your class most.</li>
+      <li>Write it in 3 or 4 short steps, with a picture if your students are young.</li>
+      <li>Teach it on Monday using Explain, Model, Practice, Reinforce.</li>
+      <li>Practice it every day for a week and praise it specifically.</li>
+      <li>On Friday, note what changed: time saved, fewer reminders, calmer starts.</li>
+    </ol>
+    <p>You will write about this in your reflection on the Hub.</p>
+  </div>
+</section>
+
+<section class="band mod" id="check">
+  <div class="wrap">
+    <h2>Check yourself</h2>
+    <p>Five quick questions. Nothing is recorded. It's just for you.</p>
+    <div id="quiz"></div>
+    <p class="score" id="score" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="band end" id="finish">
+  <div class="wrap">
+    <h2>Finish on the Hub</h2>
+    <ol>
+      <li><a href="/">Open the Hub</a>, then More › Professional development.</li>
+      <li>Open "Classroom management" and answer Ms Myriam's questions.</li>
+      <li>In your reflection, describe the routine you taught and what changed.</li>
+      <li>Press Mark as done.</li>
+    </ol>
+  </div>
+</section>
+</main>
+</body>
+</html>

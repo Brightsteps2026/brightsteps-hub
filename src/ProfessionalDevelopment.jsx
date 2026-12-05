@@ -3,6 +3,7 @@ import { GraduationCap } from "lucide-react";
 import { supabase } from "./lib/supabaseClient";
 import { uploadAttachment, getAttachmentUrl } from "./lib/attachments";
 import { MyAppraisal } from "./Appraisals";
+import { pending } from "./data/pending";
 import { COLORS, card as cardToken, chip, chipOn, primaryBtn, ghostBtn, input, label, pill } from "./ui/tokens";
 
 export { GraduationCap as PdIcon };
@@ -63,7 +64,7 @@ export default function ProfessionalDevelopmentTab({ profile }) {
 // ======================= Staff =======================
 
 function StaffView({ profile }) {
-  const [section, setSection] = useState("mine");
+  const [section, setSection] = useState(() => { const s = pending.pdSection; pending.pdSection = null; return s || "mine"; });
   const [items, setItems] = useState([]);
   const [hours, setHours] = useState(null);
   const [openId, setOpenId] = useState(null);

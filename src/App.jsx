@@ -273,12 +273,28 @@ function BrightStepsHubInner() {
     setShowMenu(false);
   };
 
-  // Where "go to" on a bell notice leads: staff to Attendance, parents to their child's page.
-  const noticeTarget = isStudent
-    ? null
-    : Object.assign(() => goTo(isParent ? "students" : "attendance"), {
-        label: isParent ? (language === "fr" ? "Voir mon enfant" : "See my child") : "Go to attendance"
-      });
+  // Where "go to" on a bell notice leads (Dec 2026: by kind of notice; before, every
+  // staff notice said "Go to attendance", so a PD notice opened Attendance).
+  // Parents still go to their child's page.
+  const noticeTarget = (n) => {
+    if (isStudent) return null;
+    if (isParent) return { label: language === "fr" ? "Voir mon enfant" : "See my child", go: () => goTo("students") };
+    const k = (n && n.kind) || "";
+    const to = (tab, label, before) => ({ label, go: () => { if (before) before(); goTo(tab); } });
+    if (k.startsWith("pd")) return to("pd", "Open professional development");
+    if (k === "appraisal") return isAdmin || isAccountant
+      ? to("appraisals", "Open appraisals")
+      : to("pd", "Open my appraisal", () => { pending.pdSection = "appraisal"; });
+    if (k === "leave_request" || k === "absence_explanation") return to("leave", "Open leave requests");
+    if (k === "weekly_reminder") return isSpecialist ? null : to("weekly", "Open weekly updates");
+    if (k === "diary_comment") return staffDailyGrades(profile).length > 0 ? to("daily", "Open the Learning Journal") : null;
+    if (k === "staff_file") return isAdmin || isAccountant ? to("stafffiles", "Open staff files") : null;
+    if (k === "admissions") return isAdmin ? to("admissions", "Open admissions") : null;
+    if (k === "bus") return canSeeBus ? to("bus", "Open the school bus") : null;
+    if (k === "staff_deadline" || k === "announcement") return to("dashboard", "Go to the Dashboard");
+    if (k.includes("absence") || k.includes("attendance")) return to("attendance", "Go to attendance");
+    return null;
+  };
 
   return (
     <div className="bsf-app" style={{ "--teal": branding.primaryColor, "--gold": branding.primaryColor }}>

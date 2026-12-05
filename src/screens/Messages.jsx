@@ -538,7 +538,7 @@ function NotificationBell({ profile, unreadThreads, unreadNoticeCount, onOpenThr
     setLoading(true);
     const { data: rows, error } = await supabase
       .from("notifications")
-      .select("id, title, title_fr, body, body_fr, created_at")
+      .select("id, kind, title, title_fr, body, body_fr, created_at")
       .eq("user_id", profile.id)
       .is("read_at", null)
       .order("created_at", { ascending: false })
@@ -656,9 +656,14 @@ function NotificationBell({ profile, unreadThreads, unreadNoticeCount, onOpenThr
                 <p style={{ margin: "3px 0 8px", fontSize: 13, lineHeight: 1.5, color: "var(--ink)" }}>{fr && n.body_fr ? n.body_fr : n.body}</p>
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                   <button style={smallBtn} onClick={() => markRead([n.id])}>{fr ? "Marquer comme lu" : "Mark as read"}</button>
-                  {onOpenNotice && (
-                    <button style={smallBtn} onClick={() => { setOpen(false); onOpenNotice(); }}>{onOpenNotice.label}</button>
-                  )}
+                  {(() => {
+                    // Dec 2026: each notice opens the right screen (a PD notice used to say
+                    // "Go to attendance" and open Attendance).
+                    const target = onOpenNotice ? onOpenNotice(n) : null;
+                    return target ? (
+                      <button style={smallBtn} onClick={() => { setOpen(false); markRead([n.id]); target.go(); }}>{target.label}</button>
+                    ) : null;
+                  })()}
                 </div>
               </div>
             ))}

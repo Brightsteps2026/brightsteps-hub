@@ -10,4 +10,7 @@ export const pending = {
 
   // Set by the weekly update card on the Dashboard: the child page scrolls to Weekly updates.
   scrollToWeekly: false,
+
+  // Set by the bell on an appraisal notice: Professional development opens on "My appraisal".
+  pdSection: null,
 };
