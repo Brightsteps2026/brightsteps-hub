@@ -6,6 +6,7 @@ import { GRADES, THEMES } from "../data/constants";
 import { uid } from "../lib/format";
 import { Field } from "../ui/common";
 import { supabase } from "../lib/supabaseClient";
+import UnitAiDraft from "./UnitAiDraft";
 
 // Unit planner (staff screen, English only).
 // Four stages: Understand, Assess, Inquire, Reflect.
@@ -397,6 +398,12 @@ export default function UnitPlanner({ plan, data, onSave, onClose, initialStage 
   const [noteText, setNoteText] = useState("");
 
   const set = (k, v) => { if (readOnly) return; setU((x) => ({ ...x, [k]: v })); setDirty(true); setError(""); };
+  // Used by "Draft with AI": change one field from its current value.
+  const apply = (k, fn) => { if (readOnly) return; setU((x) => ({ ...x, [k]: fn(x[k]) })); setDirty(true); setError(""); };
+  const otherUnits = useMemo(() => (data?.plans || [])
+    .filter((p) => p.id !== u.id && (p.grades || []).some((g) => (u.grades || []).includes(g)))
+    .map((p) => [p.title, p.theme || p.globalContext].filter(Boolean).join(" · ")), [data?.plans, u.id, u.grades]);
+  const ai = (n) => (!readOnly && <UnitAiDraft key={`ai-${n}`} stage={n} unit={u} otherUnits={otherUnits} apply={apply} />);
   const toggleIn = (k, v, max) => {
     const cur = u[k] || [];
     if (cur.includes(v)) return set(k, cur.filter((x) => x !== v));
@@ -514,6 +521,7 @@ export default function UnitPlanner({ plan, data, onSave, onClose, initialStage 
 
       {stage === 0 && (
         <Stage n={1} title="Understand" sub={middle ? "Global context, statement of inquiry and inquiry questions." : "What is this unit about, and what big idea should students leave with?"}>
+          {ai(0)}
           <Group label="Grades">
             <Chips options={GRADES.filter((g) => gradeOptions.includes(g) || (u.grades || []).includes(g))} selected={u.grades} onToggle={(g) => toggleIn("grades", g)} />
           </Group>
@@ -599,6 +607,7 @@ export default function UnitPlanner({ plan, data, onSave, onClose, initialStage 
 
       {stage === 1 && (
         <Stage n={2} title="Assess" sub="Decide how students will show their understanding before planning the activities.">
+          {ai(1)}
           <Field label="Summative task">{ta("assessmentSummative", 3, "The final task or product that shows understanding")}</Field>
           {pin("assessmentSummative")}
           <Group label="Success criteria">
@@ -638,6 +647,7 @@ export default function UnitPlanner({ plan, data, onSave, onClose, initialStage 
 
       {stage === 2 && (
         <Stage n={3} title="Inquire" sub="The learning journey, phase by phase.">
+          {ai(2)}
           {[
             ["tuningIn", "Tuning in · provocation", "How will you spark curiosity and find out what students already know?"],
             ["findingOut", "Finding out", "How will students gather new information?"],

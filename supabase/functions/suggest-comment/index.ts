@@ -7,6 +7,9 @@
 // No name, surname or ID is sent: the child is called STUDENT here and the Hub
 // puts the first name back in afterwards.
 //
+// Unit planning ("unit"): drafts one stage of a unit plan from the unit's title,
+// grades and what the teacher has already written. No student data is sent.
+//
 // Deploy in Supabase > Edge Functions with the name suggest-comment.
 // Keep "Verify JWT" ON. Uses the ANTHROPIC_API_KEY secret (the same one as the
 // older report comment function).
@@ -120,6 +123,137 @@ async function portfolio(body: Record<string, unknown>) {
   }
 }
 
+
+// Unit planner: drafts ONE stage of a unit from what the teacher has written so far.
+// Only unit content is sent (title, grades, concepts, the teacher's own text); no
+// student names or results. The Hub shows the draft for the teacher to accept,
+// change or ignore, field by field. Nothing is saved by this function.
+const PYP_CONCEPTS = ["Form", "Function", "Causation", "Change", "Connection", "Perspective", "Responsibility"];
+const MIDDLE_CONCEPTS = ["Aesthetics", "Change", "Communication", "Communities", "Connections", "Creativity", "Culture", "Development", "Form", "Global interactions", "Identity", "Logic", "Perspective", "Relationships", "Systems", "Time, place and space"];
+const CONTEXTS = ["Identities and relationships", "Orientation in space and time", "Personal and cultural expression", "Scientific and technical innovation", "Globalization and sustainability", "Fairness and development"];
+const THEMES = ["Who We Are", "Where We Are in Place and Time", "How We Express Ourselves", "How the World Works", "How We Organize Ourselves", "Sharing the Planet"];
+const MIDDLE = ["Grade 6", "Grade 7", "Grade 8"];
+
+const STAGE_FIELDS: Record<string, Record<string, string>> = {
+  primary0: {
+    theme: `one of: ${THEMES.join(" | ")} (only if the teacher has not chosen one)`,
+    centralIdea: "one sentence, a conceptual understanding students should leave with (not a fact, not a question, no 'students will')",
+    keyConceptList: `array of 2 or 3 from: ${PYP_CONCEPTS.join(", ")}`,
+    relatedConcepts: "comma-separated, 3 to 5",
+    keyVocabulary: "comma-separated, 8 to 15 words suited to the age",
+    linesOfInquiry: "3 lines, one per line, each a short noun phrase (e.g. 'How markets work')",
+    teacherQuestions: "5 to 7 open questions, one per line, mixing what / how / why / what if",
+  },
+  middle0: {
+    globalContext: `one of: ${CONTEXTS.join(" | ")} (only if the teacher has not chosen one)`,
+    exploration: "a short phrase narrowing the global context",
+    middleKeyConcept: `exactly one of: ${MIDDLE_CONCEPTS.join(", ")}`,
+    relatedConcepts: "comma-separated, 2 to 3, suited to the subject",
+    statementOfInquiry: "one sentence that joins the key concept, related concepts and global context; transferable beyond this unit",
+    factualQuestions: "3 questions, one per line",
+    conceptualQuestions: "3 questions, one per line",
+    debatableQuestions: "2 questions, one per line, genuinely arguable",
+    keyVocabulary: "comma-separated, 8 to 15 words",
+  },
+  any1: {
+    assessmentSummative: "3 to 5 sentences: a real task with an audience or purpose, what students produce, how long, and how it is checked. Doable with low-cost local materials.",
+    successCriteria: "array of 4 to 6 'I can…' statements in student language, each observable",
+    standardCodes: "array of the codes (exact, from the list given) that this unit really teaches and assesses; 2 to 6; empty array if no list is given",
+    atlSkills: "1 or 2 approaches to learning skills (e.g. Communication: presenting to an audience), with how they will be taught",
+    selFocus: "one SEL focus and how it shows up in this unit",
+    lifeSkillsFocus: "one practical life skill linked to the unit",
+  },
+  any2: {
+    tuningIn: "a concrete provocation for the first lesson and how prior knowledge is gathered (3 to 5 sentences)",
+    findingOut: "3 to 5 concrete activities, one per line, each with what students do and with what",
+    sortingOut: "3 to 4 activities to make sense of the information, one per line",
+    goingFurther: "2 to 3 ways to deepen or test ideas, one per line",
+    takingAction: "2 to 3 realistic actions students might choose, in school or in the local community, one per line",
+    assessmentFormative: "3 to 4 quick checks during the unit (exit tickets, conferences, observations), one per line, each with when",
+    differentiation: "for students who need support, and for students ready for more: 2 to 3 specific moves each",
+    languageSupport: "support for students still learning English (sentence frames, visuals, word walls, partner talk) and 1 or 2 natural French connections",
+    resources: "a short list of materials and texts, one per line; prefer free, low-cost or locally available",
+  },
+};
+
+function cleanText(v: unknown, max = 2000) {
+  return typeof v === "string" ? v.trim().slice(0, max) : "";
+}
+
+async function unitDraft(body: Record<string, unknown>) {
+  try {
+    const u = (body.unit || {}) as Record<string, unknown>;
+    const stage = Number(body.stage);
+    const grades = (Array.isArray(u.grades) ? u.grades : []).map(String).slice(0, 11);
+    const title = cleanText(u.title, 200);
+    if (!title || !grades.length) return { error: "Give the unit a title and choose its grades first (Stage 1)." };
+    const middle = grades.every((g) => MIDDLE.includes(g));
+    const key = stage === 0 ? (middle ? "middle0" : "primary0") : stage === 1 ? "any1" : stage === 2 ? "any2" : "";
+    if (!key) return { error: "Suggestions are available for stages 1 to 3." };
+    const fields = { ...STAGE_FIELDS[key] };
+    const standards = (Array.isArray(body.standards) ? body.standards : []).slice(0, 220)
+      .map((s: Record<string, unknown>) => `${cleanText(s.code, 40)}: ${cleanText(s.description, 160)}`).filter((x: string) => !x.startsWith(":"));
+    if (key === "any1" && !standards.length) delete fields.standardCodes;
+
+    // What the teacher already has, so the draft builds on it rather than replacing it.
+    const known = ["subjects", "theme", "centralIdea", "keyConceptList", "relatedConcepts", "linesOfInquiry", "teacherQuestions",
+      "globalContext", "exploration", "middleKeyConcept", "statementOfInquiry", "factualQuestions", "conceptualQuestions",
+      "debatableQuestions", "keyVocabulary", "assessmentSummative", "successCriteria", "atlSkills", "selFocus", "lifeSkillsFocus",
+      "tuningIn", "findingOut", "sortingOut", "goingFurther", "takingAction", "assessmentFormative", "differentiation", "languageSupport", "resources",
+      "startDate", "endDate"]
+      .map((k) => {
+        const v = u[k];
+        const t = Array.isArray(v) ? v.map(String).filter((x) => x.trim()).join("; ") : cleanText(v, 1200);
+        return t ? `${k}: ${t}` : "";
+      }).filter(Boolean).join("\n");
+    const others = (Array.isArray(body.otherUnits) ? body.otherUnits : []).slice(0, 30).map((x) => cleanText(x, 140)).filter(Boolean);
+    const early = grades.every((g) => ["Pre-N", "PreK", "Kindergarten"].includes(g));
+
+    const prompt = [
+      `You are an experienced curriculum coordinator helping a teacher at BrightSteps International School in Grand-Bassam, Côte d'Ivoire, plan a unit for ${grades.join(", ")}.`,
+      "The school teaches in English with inquiry-based learning and Common Core standards; French is taught as a second language. Many students are still learning English. Classes are small. Resources are modest: prefer activities that need little more than paper, local materials, the school grounds and the local community (market, beach, lagoon, families, local businesses).",
+      early ? "These are very young children (ages 2 to 5): learning through play, stories, songs, movement and hands-on exploration; short activities; no worksheets-heavy plans." : middle ? "These are middle school students (ages 11 to 14)." : "These are primary students.",
+      `Unit title: ${title}`,
+      known ? `What the teacher has planned so far (build on it, stay consistent with it, do not contradict it):\n${known}` : "",
+      others.length ? `Other units already planned for these grades (avoid repeating them):\n- ${others.join("\n- ")}` : "",
+      cleanText(body.note, 600) ? `The teacher's request: ${cleanText(body.note, 600)}` : "",
+      standards.length ? `Standards available for these grades (code: description):\n${standards.join("\n")}` : "",
+      "",
+      `Draft these fields for Stage ${stage + 1}:`,
+      ...Object.entries(fields).map(([k, d]) => `- ${k}: ${d}`),
+      "",
+      "Rules: practical and specific to this unit and this school, not generic; American English spelling; say 'students', never 'learners'; never mention the IB, PYP, MYP or any accreditation; no emojis; plain text inside each field (lines separated by \\n, no markdown bullets or numbering).",
+      "Reply with JSON only, using exactly the field names above as keys.",
+    ].filter((x) => x !== "").join("\n");
+
+    const out = parseJson(await askClaude(prompt, 2500));
+    const result: Record<string, unknown> = {};
+    for (const k of Object.keys(fields)) {
+      const v = out[k];
+      if (k === "keyConceptList") {
+        const list = (Array.isArray(v) ? v : []).map(String).filter((x) => PYP_CONCEPTS.includes(x)).slice(0, 3);
+        if (list.length) result[k] = list;
+      } else if (k === "middleKeyConcept") {
+        if (MIDDLE_CONCEPTS.includes(String(v))) result[k] = String(v);
+      } else if (k === "theme") {
+        if (THEMES.includes(String(v))) result[k] = String(v);
+      } else if (k === "globalContext") {
+        if (CONTEXTS.includes(String(v))) result[k] = String(v);
+      } else if (k === "successCriteria" || k === "standardCodes") {
+        const list = (Array.isArray(v) ? v : []).map((x) => cleanText(x, 300)).filter(Boolean).slice(0, 8);
+        if (list.length) result[k] = list;
+      } else {
+        const t = Array.isArray(v) ? v.map(String).join("\n") : cleanText(v, 3000);
+        if (t) result[k] = t.replace(/^\s*(?:[-*•]|\d+[.)])\s+/gm, "");
+      }
+    }
+    if (!Object.keys(result).length) return { error: "The AI did not return a usable draft. Please try again." };
+    return { fields: result };
+  } catch (e) {
+    return { error: String((e as Error)?.message || e) };
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
 
@@ -135,6 +269,10 @@ Deno.serve(async (req) => {
     const { kind, grade, term, subject, facts, current } = body;
     if (kind === "weekly" || kind === "translate") return json(await weekly(kind, body));
     if (kind === "portfolio") return json(await portfolio(body));
+    if (kind === "unit") {
+      if (!["admin", "teacher"].includes(me?.role)) return json({ error: "Only teachers can use this" }, 403);
+      return json(await unitDraft(body));
+    }
     if (!KINDS[kind]) return json({ error: "Unknown comment type" }, 400);
 
     const prompt = [
@@ -145,7 +283,7 @@ Deno.serve(async (req) => {
         ? `This is an early years class (${grade}): write for parents of a young child. Use simple, warm, everyday words; focus on growth, curiosity, independence, play, getting along with others and early language/number skills as shown in the results; describe next steps as gentle encouragement, never as a problem.`
         : `Write for an upper primary / middle school pupil: you may mention study habits, thinking and responsibility as shown in the results.`,
       `Write ${KINDS[kind]}`,
-      `Rules: warm, specific and professional; written to parents; British English; call the child STUDENT and do not use he/she/him/her (write STUDENT again or rephrase); base it ONLY on the results below and never invent activities, events or numbers; do not quote grades, percentages or letters; no greeting, no sign-off.`,
+      `Rules: warm, specific and professional; written to parents; American English spelling; call the child STUDENT and do not use he/she/him/her (write STUDENT again or rephrase); base it ONLY on the results below and never invent activities, events or numbers; do not quote grades, percentages or letters; no greeting, no sign-off.`,
       ``,
       `Results this term:`,
       String(facts || "No results recorded yet.").slice(0, 3000),

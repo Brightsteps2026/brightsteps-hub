@@ -6,6 +6,7 @@ import UnitPlanner, { STATUS, isMiddleUnit, planSubjects, openCount } from "./Un
 import { uid, todayStr } from "../lib/format";
 import { Field, Modal } from "../ui/common";
 import { LoadCurriculumFiles, CurriculumStandards } from "./CurriculumExtras";
+import ProgramOfInquiry from "./ProgramOfInquiry";
 
 // "Whole school" documents appear in every grade.
 const WHOLE = "Whole school";
@@ -50,6 +51,8 @@ function PlanningTab({ data, persist, profile }) {
   // null = list; "new" = a new unit; otherwise the id of the unit being edited.
   const [editing, setEditing] = useState(null);
   const [gradeFilter, setGradeFilter] = useState(null);
+  // A new unit started from an empty box of the program of inquiry map (grade and theme filled in).
+  const [prefill, setPrefill] = useState(null);
 
   const [showDocForm, setShowDocForm] = useState(false);
   const [editingDocId, setEditingDocId] = useState(null);
@@ -176,10 +179,10 @@ function PlanningTab({ data, persist, profile }) {
   if (editing) {
     return (
       <UnitPlanner
-        plan={editingPlan}
+        plan={editingPlan || (editing === "new" ? prefill : null)}
         data={data}
         onSave={savePlan}
-        onClose={() => setEditing(null)}
+        onClose={() => { setEditing(null); setPrefill(null); }}
         readOnly={!canEditUnit(editingPlan, profile)}
         gradeOptions={isAdmin ? GRADES : unitGradesOf(profile)}
       />
@@ -196,6 +199,7 @@ function PlanningTab({ data, persist, profile }) {
       <div className="bsf-tiletoggle">
         <button className={`bsf-tiletoggle-btn ${curriculumView === "documents" ? "active" : ""}`} onClick={() => setCurriculumView("documents")}>Documents</button>
         <button className={`bsf-tiletoggle-btn ${curriculumView === "units" ? "active" : ""}`} onClick={() => setCurriculumView("units")}>Unit Planning</button>
+        <button className={`bsf-tiletoggle-btn ${curriculumView === "map" ? "active" : ""}`} onClick={() => setCurriculumView("map")}>Program of Inquiry</button>
       </div>
 
       {curriculumView === "documents" && (
@@ -339,7 +343,7 @@ function PlanningTab({ data, persist, profile }) {
         <>
       <div className="bsf-screen-head" style={{ marginBottom: 0 }}>
         <span />
-        {(isAdmin || (profile?.role === "teacher" && unitGradesOf(profile).length > 0)) && <button className="bsf-btn" onClick={() => setEditing("new")}><Plus size={16} /> New unit</button>}
+        {(isAdmin || (profile?.role === "teacher" && unitGradesOf(profile).length > 0)) && <button className="bsf-btn" onClick={() => { setPrefill(null); setEditing("new"); }}><Plus size={16} /> New unit</button>}
       </div>
 
       <div className="bsf-chiprow">
@@ -394,6 +398,16 @@ function PlanningTab({ data, persist, profile }) {
         ))}
       </section>
         </>
+      )}
+
+      {curriculumView === "map" && (
+        <ProgramOfInquiry
+          plans={data.plans || []}
+          students={data.students || []}
+          canCreate={(g) => isAdmin || (profile?.role === "teacher" && unitGradesOf(profile).includes(g))}
+          onOpen={(id) => setEditing(id)}
+          onNew={(p) => { setPrefill(p); setEditing("new"); }}
+        />
       )}
 
     </div>
