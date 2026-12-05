@@ -1,0 +1,6 @@
+-- Applied 5 Dec 2026 (migration pd_open_english_course).
+-- pd_open_english_course() creates the "Supporting students learning in English" workshop
+-- (6 hours, due 12 March 2027, link /pd/english-learners.html), its 6 reflection questions,
+-- enrols all staff (audience 'all') and sends each a bell notice. It then removes its own cron job.
+-- Cron: 'pd-open-english-course' at '0 7 9 2 *' = 9 February 2027, 07:00 Abidjan.
+-- Tested 5 Dec in a rolled-back transaction: 1 workshop, 13 participants, 6 questions, 13 notices, job removed.
