@@ -60,7 +60,7 @@ export default function BrightStepsHub() {
 
 function BrightStepsHubInner() {
   const { profile, signOut } = useAuth();
-  const { data, persist: rawPersist, loaded, saving, loadError, saveError, retrySave } = useSchoolData();
+  const { data, persist: rawPersist, loaded, saving, loadError, saveError, retrySave, patchLocal } = useSchoolData();
   const { t, language, canSwitch, setLanguage } = useLanguage();
   const schoolLogo = useSchoolLogo();
   const [tab, setTab] = useState("dashboard");
@@ -363,7 +363,7 @@ function BrightStepsHubInner() {
       {tab === "students" && (isParent ? <ParentStudentView data={data} persist={persist} profile={profile} /> : <StudentsTab data={data} persist={persist} profile={profile} />)}
       {tab === "classes" && !isParent && <ClassesTab data={data} persist={persist} profile={profile} />}
       {tab === "staff" && !isParent && !isLearningAssistant && <StaffTab data={data} persist={persist} />}
-      {tab === "attendance" && <AttendanceTab data={data} persist={persist} profile={profile} />}
+      {tab === "attendance" && <AttendanceTab data={data} patchLocal={patchLocal} profile={profile} />}
       {tab === "portfolio" && <PortfolioTab data={data} persist={persist} profile={profile} />}
       {tab === "messages" && !isStudent && !isParent && !isAccountant && <InboxTab data={data} profile={profile} />}
       {tab === "messages" && isParent && <ParentMessagesTab data={data} profile={profile} />}

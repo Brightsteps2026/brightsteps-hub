@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { supabase } from "../lib/supabaseClient";
 import { useLanguage } from "../lib/i18n";
 import { useReportedAbsences } from "../AbsenceReport";
 import { GRADES } from "../data/constants";
@@ -22,7 +23,10 @@ const CLASS_START = "08:00";
 const nowHHMM = () => { const d = new Date(); return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
 const fmtTime = (hhmm) => { if (!hhmm) return ""; const [h, m] = hhmm.split(":").map(Number); return `${h}:${String(m).padStart(2, "0")}`; };
 
-function AttendanceTab({ data, persist, profile }) {
+// Dec 2026: the register is saved in its own table (attendance_marks), one row per child per day,
+// through the database function set_attendance. Each tap saves only that child, so teachers
+// marking at the same time at 8:00 no longer block each other.
+function AttendanceTab({ data, patchLocal, profile }) {
   const { t, language } = useLanguage();
   const [date, setDate] = useState(lastSchoolDayStr());
   const [view, setView] = useState("day"); // "day" register, or "range" (staff: totals over a period)
@@ -52,34 +56,61 @@ function AttendanceTab({ data, persist, profile }) {
     : data.students.filter((s) => s.grade === activeGrade);
 
   const weekend = isWeekendStr(date);
+  const [saveMsg, setSaveMsg] = useState("");
+  const [pending, setPending] = useState(0);
+
+  // Show the change at once, save it, and put the screen back if the save did not work.
+  // marks: [{ id, status?, late?, reason? }]: only the keys given change; null clears.
+  const applyMarks = (day, marks) => (d) => {
+    const att = { ...(d.attendance || {}) }, late = { ...(d.lateArrivals || {}) }, exc = { ...(d.excusedReasons || {}) };
+    const a = { ...(att[day] || {}) }, l = { ...(late[day] || {}) }, e = { ...(exc[day] || {}) };
+    marks.forEach((m) => {
+      if ("status" in m) { if (m.status) a[m.id] = m.status; else delete a[m.id]; }
+      if ("late" in m) { if (m.late) l[m.id] = m.late; else delete l[m.id]; }
+      if ("reason" in m) { if (m.reason) e[m.id] = m.reason; else delete e[m.id]; }
+    });
+    att[day] = a; late[day] = l; exc[day] = e;
+    return { ...d, attendance: att, lateArrivals: late, excusedReasons: exc };
+  };
+  const saveMarks = async (marks) => {
+    const day = date;
+    const before = marks.map((m) => ({
+      id: m.id,
+      ...("status" in m ? { status: (data.attendance?.[day] || {})[m.id] || null } : {}),
+      ...("late" in m ? { late: (data.lateArrivals?.[day] || {})[m.id] || null } : {}),
+      ...("reason" in m ? { reason: (data.excusedReasons?.[day] || {})[m.id] || null } : {})
+    }));
+    patchLocal(applyMarks(day, marks));
+    setPending((n) => n + 1);
+    const { error } = await supabase.rpc("set_attendance", { p_day: day, p_marks: marks });
+    setPending((n) => n - 1);
+    if (error) {
+      patchLocal(applyMarks(day, before));
+      setSaveMsg(/excused/i.test(error.message || "") ? "Only the office can mark an excused absence."
+        : /cannot mark/i.test(error.message || "") ? "You can only mark the register for your own classes."
+        : "Not saved. Check the connection and tap again.");
+      return false;
+    }
+    setSaveMsg("");
+    return true;
+  };
 
   const setStatus = (studentId, status) => {
     if (weekend) return;
-    const nextDay = { ...dayRecord, [studentId]: status };
-    const allLate = data.lateArrivals || {};
-    let nextLate = { ...dayLate };
-    if (status === "late") {
-      // Marked late today: note the arrival time now; the teacher can correct it.
-      if (!nextLate[studentId]) nextLate[studentId] = { time: date === todayStr() ? nowHHMM() : "", bus: false };
-    } else {
-      delete nextLate[studentId];
-    }
-    const allEx = data.excusedReasons || {};
-    const nextEx = { ...dayExcuse };
-    if (status === "excused") { if (!nextEx[studentId] && !parentReasons[studentId]) nextEx[studentId] = "Sick"; }
-    else delete nextEx[studentId];
-    persist({ ...data, attendance: { ...data.attendance, [date]: nextDay }, lateArrivals: { ...allLate, [date]: nextLate }, excusedReasons: { ...allEx, [date]: nextEx } });
+    const mark = { id: studentId, status };
+    // Marked late today: note the arrival time now; the teacher can correct it.
+    if (status === "late") { if (!dayLate[studentId]) mark.late = { time: date === todayStr() ? nowHHMM() : "", bus: false }; }
+    else if (dayLate[studentId]) mark.late = null;
+    if (status === "excused") { if (!dayExcuse[studentId] && !parentReasons[studentId]) mark.reason = "Sick"; }
+    else if (dayExcuse[studentId]) mark.reason = null;
+    saveMarks([mark]);
   };
 
-  const setExcuseReason = (studentId, reason) => {
-    const allEx = data.excusedReasons || {};
-    persist({ ...data, excusedReasons: { ...allEx, [date]: { ...dayExcuse, [studentId]: reason } } });
-  };
+  const setExcuseReason = (studentId, reason) => saveMarks([{ id: studentId, reason }]);
 
   const setLateInfo = (studentId, patch) => {
-    const allLate = data.lateArrivals || {};
     const cur = dayLate[studentId] || { time: "", bus: false };
-    persist({ ...data, lateArrivals: { ...allLate, [date]: { ...dayLate, [studentId]: { ...cur, ...patch } } } });
+    saveMarks([{ id: studentId, late: { ...cur, ...patch } }]);
   };
 
   const lateText = (studentId, lang) => {
@@ -98,9 +129,8 @@ function AttendanceTab({ data, persist, profile }) {
 
   const markAllPresent = () => {
     if (weekend) return;
-    const nextDay = { ...dayRecord };
-    gradeStudents.forEach((s) => { nextDay[s.id] = "present"; });
-    persist({ ...data, attendance: { ...data.attendance, [date]: nextDay } });
+    // Same as before: every child in the class becomes Present (a late time or excuse reason stays as it was).
+    if (gradeStudents.length) saveMarks(gradeStudents.map((s) => ({ id: s.id, status: "present" })));
   };
 
   const summary = useMemo(() => {
@@ -219,7 +249,11 @@ function AttendanceTab({ data, persist, profile }) {
       </div>
       <p className="bsf-muted" style={{ margin: "6px 4px 14px" }}>
         {t("dash.attendanceCounts", summary)}{!isSelfOnly ? ` · ${summary.unmarked} unmarked` : ""}
+        {!isSelfOnly && pending > 0 ? " · Saving…" : ""}
       </p>
+      {!isSelfOnly && saveMsg && (
+        <p role="alert" style={{ margin: "0 4px 12px", padding: "8px 12px", borderRadius: 10, background: "#B5473B1A", color: "#B5473B", fontSize: 14, fontWeight: 600 }}>{saveMsg}</p>
+      )}
 
       <section className="bsf-list">
         {gradeStudents.length === 0 && <p className="bsf-empty">{isSelfOnly ? t("attendance.noRecord") : "No students in this grade yet."}</p>}

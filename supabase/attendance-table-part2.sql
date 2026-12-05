@@ -1,0 +1,13 @@
+-- BrightSteps Hub: the register moves out of the shared school record (Dec 2026), PART 2.
+-- Applied to the live database on Sat 5 Dec 2026 as migration "attendance_table_part2_switch"
+-- (plus a fix renaming report_absence's loop variable to d_day).
+-- 1. get_hub_data_core adds the register from attendance_marks (hub_attendance_maps) before trimming
+--    for each role, so every Hub screen sees data.attendance / lateArrivals / excusedReasons as before.
+-- 2. save_hub_data_core: register changes arriving inside a whole-record save (Hub pages still open on
+--    old code) go to attendance_marks through hub_attendance_bridge; the three keys are then removed
+--    from the shared record.
+-- 3. attendance_register_reminder, withdraw_student and backup_hub_data read attendance_marks.
+-- 4. report_absence (parents) marks Excused in attendance_marks and no longer locks the shared record.
+-- 5. The three keys were removed from the shared record (copy verified identical; backup #53 before).
+-- The register screen now calls set_attendance(p_day, p_marks) for each tap.
+-- notify-absences (9:30 alerts) reads attendance_marks: supabase/functions/notify-absences.

@@ -222,7 +222,16 @@ function useSchoolData() {
   // Try the last change that did not save again.
   const retrySave = () => (unsavedRef.current ? persist(unsavedRef.current) : Promise.resolve(true));
 
-  return { data, persist, loaded, saving, loadError, saveError, retrySave };
+  // Change what is on screen without saving the school record. Used for data kept in its own
+  // table (the register, Dec 2026): the table is already saved, so the change becomes part of
+  // the "last loaded" copy too and is never sent back inside a whole-record save.
+  const patchLocal = (fn) => {
+    setData((d) => fn(d));
+    if (baseRef.current) baseRef.current = fn(baseRef.current);
+    if (unsavedRef.current) unsavedRef.current = fn(unsavedRef.current);
+  };
+
+  return { data, persist, loaded, saving, loadError, saveError, retrySave, patchLocal };
 }
 
 export { useSchoolData };
