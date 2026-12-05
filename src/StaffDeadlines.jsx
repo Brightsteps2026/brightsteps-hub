@@ -84,9 +84,13 @@ function Check({ color }) {
   );
 }
 
-export default function StaffDeadlinesCard({ profile, events, onNavigate }) {
+// PD deadlines (titles starting "PD:") live on the Professional development tab for the
+// admin, not on the Dashboard (Myri, 5 Dec 2026). only="pd" shows just those.
+const isPd = (d) => /^\s*PD\s*:/i.test(d?.title || "");
+
+export default function StaffDeadlinesCard({ profile, events, onNavigate, only }) {
   const role = profile?.role;
-  if (role === "admin") return <AdminDeadlines profile={profile} />;
+  if (role === "admin") return <AdminDeadlines profile={profile} only={only} />;
   if (role === "teacher" || role === "learning_assistant") return <MyDeadlines profile={profile} events={events} onNavigate={onNavigate} />;
   return null;
 }
@@ -234,7 +238,8 @@ const linkBtn = { background: "none", border: "none", padding: 0, minHeight: 32,
 // Admin
 // ===========================================================================
 
-function AdminDeadlines({ profile }) {
+function AdminDeadlines({ profile, only }) {
+  const pdOnly = only === "pd";
   const today = todayStr();
   const [state, setState] = useState(null);
   const [error, setError] = useState("");
@@ -294,7 +299,7 @@ function AdminDeadlines({ profile }) {
   if (!state) return null;
 
   const weekAgo = addDays(today, -7);
-  const list = state.deadlines.map((d) => {
+  const list = state.deadlines.filter((d) => (pdOnly ? isPd(d) : !isPd(d))).map((d) => {
     const people = state.people.filter((p) => d.for_roles.includes(p.role) && !(p.no_weekly && /^\s*weekly\s*update/i.test(d.title || ""))); // specialists and Mr Jonathan don't write weekly updates
     const doneIds = new Set(state.done.filter((x) => x.deadline_id === d.id).map((x) => x.user_id));
     const pending = people.filter((p) => !doneIds.has(p.id));
@@ -305,17 +310,17 @@ function AdminDeadlines({ profile }) {
   const pendingPeople = new Set(list.flatMap((r) => (r.d.due_date <= addDays(today, 14) ? r.pending.map((p) => p.id) : [])));
   // Only the next three weeks (and anything overdue) are shown in full; deadlines further
   // ahead (e.g. the PD programme until June) fold into one line (Myri, 5 Dec 2026).
-  const horizon = addDays(today, 21);
+  const horizon = pdOnly ? "9999-12-31" : addDays(today, 21);
   const soon = list.filter((r) => r.d.due_date <= horizon);
   const later = list.filter((r) => r.d.due_date > horizon);
 
   return (
     <section style={shell} aria-label="Staff deadlines">
-      <Header eyebrow="Admin · only you see this" title="Staff deadlines"
+      <Header eyebrow="Admin · only you see this" title={pdOnly ? "PD deadlines" : "Staff deadlines"}
         badge={pendingPeople.size ? `${pendingPeople.size} ${pendingPeople.size === 1 ? "person" : "people"} pending` : list.length ? "All on track" : null} />
 
       {list.length === 0 && !adding && (
-        <p style={{ ...small, margin: 0, padding: "14px 18px" }}>No deadlines yet. Add one and it appears on every teacher's Dashboard.</p>
+        <p style={{ ...small, margin: 0, padding: "14px 18px" }}>{pdOnly ? "No PD deadlines. Add one with a title starting \"PD:\"." : "No deadlines yet. Add one and it appears on every teacher's Dashboard."}</p>
       )}
 
       {soon.length === 0 && later.length > 0 && (

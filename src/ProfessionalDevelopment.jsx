@@ -5,6 +5,7 @@ import { uploadAttachment, getAttachmentUrl } from "./lib/attachments";
 import { MyAppraisal } from "./Appraisals";
 import { pending } from "./data/pending";
 import { COLORS, card as cardToken, chip, chipOn, primaryBtn, ghostBtn, input, label, pill } from "./ui/tokens";
+import StaffDeadlinesCard from "./StaffDeadlines";
 
 export { GraduationCap as PdIcon };
 
@@ -55,7 +56,7 @@ const safeLink = (l) => (/^https?:\/\//i.test(l || "") ? l : l ? `https://${l}` 
 
 export default function ProfessionalDevelopmentTab({ profile }) {
   const role = profile?.role;
-  if (role === "admin") return <OfficeView canEdit />;
+  if (role === "admin") return <OfficeView canEdit profile={profile} />;
   if (role === "accountant" || role === "viewer") return <OfficeView canEdit={false} />;
   if (role === "teacher" || role === "learning_assistant") return <StaffView profile={profile} />;
   return null;
@@ -389,7 +390,7 @@ function LogOwnForm({ profile, onDone }) {
 
 // ======================= Office (admin edits; accountant and viewer read) =======================
 
-function OfficeView({ canEdit }) {
+function OfficeView({ canEdit, profile }) {
   const [section, setSection] = useState("workshops");
   const [workshops, setWorkshops] = useState([]);
   const [parts, setParts] = useState([]);
@@ -445,7 +446,9 @@ function OfficeView({ canEdit }) {
         <button style={section === "workshops" ? chipOn : chip} onClick={() => setSection("workshops")}>Workshops</button>
         <button style={section === "progress" ? chipOn : chip} onClick={() => setSection("progress")}>Hours per staff</button>
         <button style={section === "approve" ? chipOn : chip} onClick={() => setSection("approve")}>To approve{pending.length ? ` (${pending.length})` : ""}</button>
+        {canEdit && <button style={section === "deadlines" ? chipOn : chip} onClick={() => setSection("deadlines")}>Deadlines</button>}
       </div>
+      {section === "deadlines" && canEdit && <StaffDeadlinesCard profile={profile} only="pd" />}
       {loading ? <p style={small}>Loading…</p> : error ? <p style={{ ...card, color: COLORS.bad }}>{error}</p> : (
         <>
           {section === "workshops" && (
