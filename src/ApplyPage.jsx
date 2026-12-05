@@ -9,6 +9,7 @@ import "@fontsource/inter/latin-500.css";
 import "@fontsource/inter/latin-600.css";
 import { supabase } from "./lib/supabaseClient";
 import { uploadAttachment } from "./lib/attachments";
+import { COUNTRIES, countryLabel, countriesSorted } from "./data/countries";
 
 // Public admissions page (no login): hub.bischoolci.org/apply
 // 2 Dec 2026: restyled to match the 2027–2028 printed Registration Form
@@ -392,6 +393,15 @@ function ApplyFlow({ t, lang, onYear, kind, setKind }) {
       {GRADES.map((g) => <option key={g} value={g}>{gradeLabel(g, lang)}</option>)}
     </select>
   );
+  const nationalitySelect = (
+    <select value={f.child_nationality || ""} onChange={set("child_nationality")}>
+      <option value="">{t.select}</option>
+      <option value="Cote d'Ivoire">{countryLabel("Cote d'Ivoire", lang)}</option>
+      <option disabled>──────────</option>
+      {f.child_nationality && !COUNTRIES.includes(f.child_nationality) && <option value={f.child_nationality}>{f.child_nationality}</option>}
+      {countriesSorted(lang).filter((c) => c !== "Cote d'Ivoire").map((c) => <option key={c} value={c}>{countryLabel(c, lang)}</option>)}
+    </select>
+  );
   const slotObj = info.slots.find((s) => s.id === f.visit_slot_id);
   const n = step + 1;
 
@@ -435,7 +445,7 @@ function ApplyFlow({ t, lang, onYear, kind, setKind }) {
               ))}
             </div>
           </div>
-          <Field t={t} label={t.nationality}>{txt("child_nationality")}</Field>
+          <Field t={t} label={t.nationality}>{nationalitySelect}</Field>
         </div>
         <div className="ap-grid" style={{ marginTop: 22 }}>
           <Field t={t} label={t.grade} req bad={bad("grade")}>{gradeSelect}</Field>
