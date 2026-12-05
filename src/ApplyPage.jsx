@@ -19,8 +19,8 @@ import { COUNTRIES, countryLabel, countriesSorted } from "./data/countries";
 
 const GRADES = ["Pre-N", "PreK", "Kindergarten", "Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6", "Grade 7", "Grade 8"];
 const GRADE_LABEL = {
-  en: { "Pre-N": "Pre-Nursery", PreK: "Pre-Kindergarten" },
-  fr: { "Pre-N": "Pre-Nursery (petite section)", PreK: "Pre-Kindergarten (moyenne section)", Kindergarten: "Kindergarten (grande section)" }
+  en: { "Pre-N": "Pre Nursery", PreK: "Pre Kindergarten" },
+  fr: { "Pre-N": "Pre Nursery (petite section)", PreK: "Pre Kindergarten (moyenne section)", Kindergarten: "Kindergarten (grande section)" }
 };
 const SOURCES = {
   en: ["Friend or family", "Facebook / Instagram", "Our website", "Google", "School sign", "Real estate partner", "Event", "Other"],
@@ -28,7 +28,7 @@ const SOURCES = {
 };
 const SOURCE_VALUES = ["Friend or family", "Facebook / Instagram", "Website", "Google", "School sign", "Real estate partner", "Event", "Other"];
 const DOCS = ["birth", "report", "photo", "vaccination"];
-const ADDRESS = "Mockeyville, Grand-Bassam · admissions@bischoolci.org · +225 07 101 101 33";
+const ADDRESS = "Mockeyville, Grand-Bassam · admissions@bischoolci.org · +225 07 10 11 01 33";
 
 const T = {
   en: {
@@ -44,7 +44,10 @@ const T = {
     childLead: "Tell us about your child and the class they will join.",
     familyLead: "We will use these details to contact you about the next steps.",
     first: "First name(s)", last: "Surname", dob: "Date of birth", gender: "Sex", girl: "F", boy: "M", select: "Select",
-    nationality: "Nationality", grade: "Grade entering", current: "Current school", languages: "Languages spoken at home",
+    nationality: "Nationality", nationality2: "Second nationality", siblings: "Brothers or sisters at BrightSteps", siblingsHint: "Their name and class, if any.",
+    emergency: "Emergency contact", emergencyLead: "Someone other than the parents above, who we can call if we cannot reach you.",
+    female: "Female", male: "Male", sexReview: "Sex", needsReview: "Health or learning", source: "Heard of us via", message2: "Message",
+    grade: "Grade entering", current: "Current school", languages: "Languages spoken at home",
     needs: "Anything about your child's health or learning we should know", needsHint: "This stays confidential.",
     parent: "Parent / Guardian 1", name: "Full name", relationship: "Relationship", email: "Email", phone: "Phone / WhatsApp",
     parent2: "Parent / Guardian 2", optional: "optional", address: "Home address",
@@ -82,7 +85,10 @@ const T = {
     childLead: "Présentez-nous votre enfant et la classe qu'il rejoindra.",
     familyLead: "Ces informations nous permettront de vous contacter pour la suite.",
     first: "Prénom(s)", last: "Nom", dob: "Date de naissance", gender: "Sexe", girl: "F", boy: "M", select: "Choisir",
-    nationality: "Nationalité", grade: "Classe d'entrée", current: "École actuelle", languages: "Langues parlées à la maison",
+    nationality: "Nationalité", nationality2: "Seconde nationalité", siblings: "Frères ou sœurs à BrightSteps", siblingsHint: "Leur prénom et leur classe, le cas échéant.",
+    emergency: "Personne à contacter en cas d'urgence", emergencyLead: "Une personne autre que les parents, que nous pourrons appeler si nous ne parvenons pas à vous joindre.",
+    female: "Féminin", male: "Masculin", sexReview: "Sexe", needsReview: "Santé ou apprentissage", source: "Nous a connus par", message2: "Message",
+    grade: "Classe d'entrée", current: "École actuelle", languages: "Langues parlées à la maison",
     needs: "Santé ou apprentissage : ce que nous devons savoir sur votre enfant", needsHint: "Ces informations restent confidentielles.",
     parent: "Parent / Tuteur 1", name: "Nom et prénoms", relationship: "Lien avec l'enfant", email: "E-mail", phone: "Téléphone / WhatsApp",
     parent2: "Parent / Tuteur 2", optional: "facultatif", address: "Adresse du domicile",
@@ -131,11 +137,12 @@ const CSS = `
 .ap-paper { max-width: 860px; margin: 0 auto; background: #fff; border: 1px solid ${SOFT}; padding: 56px 64px 34px; }
 @media (max-width: 640px) { .ap-paper { padding: 32px 20px 26px; border-left: 0; border-right: 0; } }
 .ap-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid ${INK}; }
-.ap-head img { height: 64px; width: auto; display: block; }
+.ap-head img { height: 84px; width: auto; display: block; }
+.ap-sub { margin: -4px 0 14px; font-size: 14px; color: ${GREY}; }
 .ap-head-r { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; text-align: right; }
 .ap-eyebrow { font-size: 12px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: ${M}; }
 .ap-head h1 { margin: 0; font: 600 clamp(28px, 5vw, 38px)/1 ${SERIF}; color: ${INK}; }
-@media (max-width: 480px) { .ap-head { flex-direction: column; align-items: flex-start; } .ap-head-r { align-items: flex-start; text-align: left; } .ap-head img { height: 52px; } }
+@media (max-width: 480px) { .ap-head { flex-direction: column; align-items: flex-start; } .ap-head-r { align-items: flex-start; text-align: left; } .ap-head img { height: 68px; } }
 .ap-intro { margin: 14px 0 30px; font: italic 500 18px/1.4 ${SERIF}; color: ${GREY}; }
 .ap-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; margin-bottom: 34px; }
 @media (max-width: 560px) { .ap-choices { grid-template-columns: 1fr; gap: 14px; } }
@@ -393,12 +400,12 @@ function ApplyFlow({ t, lang, onYear, kind, setKind }) {
       {GRADES.map((g) => <option key={g} value={g}>{gradeLabel(g, lang)}</option>)}
     </select>
   );
-  const nationalitySelect = (
-    <select value={f.child_nationality || ""} onChange={set("child_nationality")}>
+  const nationalitySelect = (k) => (
+    <select value={f[k] || ""} onChange={set(k)}>
       <option value="">{t.select}</option>
       <option value="Cote d'Ivoire">{countryLabel("Cote d'Ivoire", lang)}</option>
       <option disabled>──────────</option>
-      {f.child_nationality && !COUNTRIES.includes(f.child_nationality) && <option value={f.child_nationality}>{f.child_nationality}</option>}
+      {f[k] && !COUNTRIES.includes(f[k]) && <option value={f[k]}>{f[k]}</option>}
       {countriesSorted(lang).filter((c) => c !== "Cote d'Ivoire").map((c) => <option key={c} value={c}>{countryLabel(c, lang)}</option>)}
     </select>
   );
@@ -445,7 +452,11 @@ function ApplyFlow({ t, lang, onYear, kind, setKind }) {
               ))}
             </div>
           </div>
-          <Field t={t} label={t.nationality}>{nationalitySelect}</Field>
+          <Field t={t} label={t.nationality}>{nationalitySelect("child_nationality")}</Field>
+        </div>
+        <div className="ap-grid" style={{ marginTop: 22 }}>
+          <Field t={t} label={t.nationality2} opt>{nationalitySelect("child_nationality2")}</Field>
+          <Field t={t} label={t.siblings} opt hint={t.siblingsHint}>{txt("siblings")}</Field>
         </div>
         <div className="ap-grid" style={{ marginTop: 22 }}>
           <Field t={t} label={t.grade} req bad={bad("grade")}>{gradeSelect}</Field>
@@ -496,6 +507,13 @@ function ApplyFlow({ t, lang, onYear, kind, setKind }) {
             </div>
             <div className="ap-grid" style={{ marginTop: 22 }}>
               <Field t={t} label={t.address} full>{txt("home_address")}</Field>
+            </div>
+            <h3>{t.emergency}<i>{t.optional}</i></h3>
+            <p className="ap-sub">{t.emergencyLead}</p>
+            <div className="ap-grid three">
+              <Field t={t} label={t.name}>{txt("emergency_name")}</Field>
+              <Field t={t} label={t.relationship}>{txt("emergency_relationship")}</Field>
+              <Field t={t} label={t.phone}>{txt("emergency_phone", "tel", { placeholder: "+225" })}</Field>
             </div>
           </>
         ) : parent1}
@@ -549,12 +567,20 @@ function ApplyFlow({ t, lang, onYear, kind, setKind }) {
           [t.name, [f.child_first_name, f.child_last_name].filter(Boolean).join(" ")],
           [t.grade, gradeLabel(f.grade, lang)],
           [t.dob, fmtDob(f.child_dob, lang)],
+          [t.sexReview, f.child_gender === "Female" ? t.female : f.child_gender === "Male" ? t.male : ""],
+          [t.nationality, [f.child_nationality, f.child_nationality2].filter(Boolean).map((c) => countryLabel(c, lang)).join(", ")],
           [t.current, f.current_school],
-          [t.languages, f.languages]
+          [t.languages, f.languages],
+          [t.siblings, f.siblings],
+          [t.needsReview, f.learning_needs]
         ])}
         {sec(kind === "visit" ? t.parent : t.stepsApply[1], 1, [
-          [t.name, f.parent1_name], [t.email, f.parent1_email], [t.phone, f.parent1_phone],
-          [t.parent2, [f.parent2_name, f.parent2_phone].filter(Boolean).join(" · ")], [t.address, f.home_address]
+          [t.name, f.parent1_name], [t.relationship, f.parent1_relationship], [t.email, f.parent1_email], [t.phone, f.parent1_phone],
+          [t.parent2, [f.parent2_name, f.parent2_relationship, f.parent2_phone, f.parent2_email].filter(Boolean).join(" · ")], [t.address, f.home_address],
+          [t.emergency, [f.emergency_name, f.emergency_relationship, f.emergency_phone].filter(Boolean).join(" · ")],
+          [t.source, f.source ? SOURCES[lang][SOURCE_VALUES.indexOf(f.source)] || f.source : ""],
+          [t.referred, f.referred_by],
+          [t.message2, f.parent_message]
         ])}
         {kind === "application" && sec(t.docsTitle, 2, DOCS.map((k) => [t.docLabels[k], files[k] ? files[k].name : "—"]))}
         <button type="button" className="ap-consent" onClick={() => setConsent(!consent)} aria-pressed={consent}><Box on={consent} /><span>{t.consent}</span></button>
@@ -631,5 +657,7 @@ function Offer({ token, t, lang }) {
 // The school logo uploaded in Settings.
 function SchoolLogoImg() {
   const url = useSchoolLogo();
-  return <img src={url} alt="BrightSteps International School" />;
+  // The standard logo file has wide white margins; use the tightly cropped copy so it shows larger and sharper.
+  const src = !url || url === "/school-logo.png" || url === "/logo.png" ? "/school-logo-tight.png" : url;
+  return <img src={src} alt="BrightSteps International School" />;
 }

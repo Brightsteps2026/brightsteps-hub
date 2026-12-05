@@ -175,8 +175,8 @@ function ApplicationDetail({ a, onBack, reload, data, persist }) {
     if (!window.confirm("Add this child to the current student list now? For next school year, do this in August, before the first day.")) return;
     const student = {
       id: uid(), firstName: a.child_first_name || "", lastName: a.child_last_name || "", name: childName(a), grade: a.grade || "",
-      middleName: "", dob: a.child_dob || "", gender: a.child_gender || "", nationalities: a.child_nationality ? [a.child_nationality] : [], photo: null,
-      allergies: "", medicalConditions: "", emergencyContactName: "", emergencyContactPhone: "", emergencyContactRelationship: "", previousSchool: a.current_school || "",
+      middleName: "", dob: a.child_dob || "", gender: a.child_gender || "", nationalities: [a.child_nationality, a.child_nationality2].filter(Boolean), photo: null,
+      allergies: "", medicalConditions: "", emergencyContactName: a.emergency_name || "", emergencyContactPhone: a.emergency_phone || "", emergencyContactRelationship: a.emergency_relationship || "", previousSchool: a.current_school || "",
       guardian1Name: a.parent1_name || "", guardian1Relationship: a.parent1_relationship || "", guardian1Email: a.parent1_email || "", guardian1Phone: a.parent1_phone || "",
       guardian2Name: a.parent2_name || "", guardian2Relationship: a.parent2_relationship || "", guardian2Email: a.parent2_email || "", guardian2Phone: a.parent2_phone || "",
       homeAddress: a.home_address || "", enrollmentDate: todayStr()
@@ -190,11 +190,11 @@ function ApplicationDetail({ a, onBack, reload, data, persist }) {
 
   const st = STAGE[a.stage];
   const info = [
-    ["Class", a.grade], ["Date of birth", fmtDate(a.child_dob)], ["Gender", a.child_gender], ["Nationality", a.child_nationality],
-    ["Current school", a.current_school], ["Languages at home", a.languages], ["Needs", a.learning_needs],
+    ["Class", a.grade], ["Date of birth", fmtDate(a.child_dob)], ["Gender", a.child_gender], ["Nationality", [a.child_nationality, a.child_nationality2].filter(Boolean).join(", ")],
+    ["Current school", a.current_school], ["Languages at home", a.languages], ["Needs", a.learning_needs], ["Siblings at BrightSteps", a.siblings],
     ["Parent", [a.parent1_name, a.parent1_relationship].filter(Boolean).join(", ")], ["Email", a.parent1_email], ["Phone", a.parent1_phone],
     ["Second parent", [a.parent2_name, a.parent2_relationship, a.parent2_email, a.parent2_phone].filter(Boolean).join(" · ")],
-    ["Address", a.home_address], ["Heard of us via", a.source], ["Referred by", a.referred_by], ["Message", a.parent_message],
+    ["Address", a.home_address], ["Emergency contact", [a.emergency_name, a.emergency_relationship, a.emergency_phone].filter(Boolean).join(" · ")], ["Heard of us via", a.source], ["Referred by", a.referred_by], ["Message", a.parent_message],
     ["Reference", a.ref], ["Language", a.language === "fr" ? "French" : "English"]
   ].filter(([, v]) => v);
 
