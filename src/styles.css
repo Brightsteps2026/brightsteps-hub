@@ -563,6 +563,37 @@
         @media (hover: none) { .bsf-chatremove { opacity: 0.9; padding: 8px; top: 2px; right: 2px; } }
         .bsf-chatremove:hover { background: rgba(0,0,0,0.08); }
         .bsf-chatrow.mine .bsf-chatremove { color: rgba(255,255,255,0.8); }
+        /* Reply to a specific message (Dec 2026) */
+        .bsf-chatcol { display: flex; flex-direction: column; max-width: 74%; }
+        .bsf-chatrow.mine .bsf-chatcol { align-items: flex-end; }
+        .bsf-chatcol .bsf-chatbubble { max-width: 100%; }
+        .bsf-chatbubble.tappable { cursor: pointer; }
+        .bsf-chatbubble.selected { outline: 2px solid #C9A227; outline-offset: 1px; }
+        .bsf-chatrow.flash .bsf-chatbubble { animation: bsf-chatflash 1.6s ease; }
+        @keyframes bsf-chatflash { 0%, 60% { box-shadow: 0 0 0 3px #C9A227; } 100% { box-shadow: 0 1px 2px rgba(0,0,0,0.04); } }
+        .bsf-chatquote {
+          display: block; width: 100%; text-align: left; font: inherit; cursor: pointer;
+          background: rgba(0,0,0,0.05); border: none; border-left: 3px solid #801524;
+          border-radius: 6px; padding: 5px 8px; margin: 2px 0 6px; color: inherit;
+        }
+        .bsf-chatquote strong { display: block; font-size: 11px; }
+        .bsf-chatquote span { display: block; font-size: 12px; opacity: 0.85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .bsf-chatquote.removed { cursor: default; font-size: 12px; font-style: italic; opacity: 0.75; }
+        .bsf-chatrow.mine .bsf-chatquote { background: rgba(255,255,255,0.16); border-left-color: #fff; }
+        .bsf-chatreplybtn {
+          display: inline-flex; align-items: center; gap: 4px; margin-top: 4px;
+          background: #fff; border: 1px solid var(--line); border-radius: 14px;
+          padding: 5px 12px; font-size: 12.5px; font-weight: 600; color: #801524; cursor: pointer;
+        }
+        .bsf-chatreplying {
+          display: flex; align-items: center; gap: 8px; margin-bottom: 6px;
+          background: #F6F6F8; border: 1px solid var(--line); border-left: 3px solid #801524;
+          border-radius: 10px; padding: 6px 8px 6px 10px; color: var(--ink);
+        }
+        .bsf-chatreplying-text { flex: 1; min-width: 0; }
+        .bsf-chatreplying-text strong { display: block; font-size: 12px; color: #801524; }
+        .bsf-chatreplying-text span { display: block; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .bsf-chatreplying button { background: none; border: none; cursor: pointer; padding: 6px; display: flex; color: #7A6A6C; border-radius: 50%; }
         .bsf-chatinputbar {
           display: flex; align-items: flex-end; gap: 8px;
           background: #F6F6F8; border: 1px solid var(--line); border-radius: 22px;

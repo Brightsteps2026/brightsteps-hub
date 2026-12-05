@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, Fragment } from "react";
-import { X, Send, Bell } from "lucide-react";
+import { X, Send, Bell, CornerUpLeft } from "lucide-react";
 import { useAuth } from "../LoginGate";
 import { useLanguage } from "../lib/i18n";
 import { supabase } from "../lib/supabaseClient";
@@ -45,7 +45,8 @@ const toMessage = (r) => ({
   role: r.author_role,
   text: r.body,
   date: localDay(r.created_at),
-  createdAt: r.created_at
+  createdAt: r.created_at,
+  replyTo: r.reply_to || null
 });
 
 // Tells the bell and unread counts to refresh.
@@ -110,7 +111,7 @@ function useThreadMessages(studentId, thread) {
     if (!studentId) return;
     const { data: rows, error: e } = await supabase
       .from("hub_messages")
-      .select("id, author_id, author_name, author_role, body, created_at")
+      .select("id, author_id, author_name, author_role, body, created_at, reply_to")
       .eq("student_id", studentId).eq("thread", thread)
       .order("created_at", { ascending: true });
     if (e) setError(e.message); else { setError(""); setMessages((rows || []).map(toMessage)); }
@@ -148,6 +149,10 @@ function StudentMessages({ student, initialThread = null }) {
   const [messageText, setMessageText] = useState("");
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
+  // Dec 2026: reply to a specific message. Tap a message, then "Reply".
+  const [selectedId, setSelectedId] = useState(null);
+  const [replyTo, setReplyTo] = useState(null);
+  const [flashId, setFlashId] = useState(null);
   const [staffThread, setStaffThread] = useState(initialThread || "family");
   const [pickedThread, setPickedThread] = useState(!!initialThread);
   const isAdminUser = role === "admin";
@@ -171,6 +176,7 @@ function StudentMessages({ student, initialThread = null }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [unread, student.id]);
   useEffect(() => { setPickedThread(!!initialThread); setStaffThread(initialThread || "family"); setSendError(""); }, [student.id, initialThread]);
+  useEffect(() => { setReplyTo(null); setSelectedId(null); }, [student.id, thread]);
 
   // Mark the thread as read when it is opened and whenever new messages arrive.
   useEffect(() => {
@@ -186,7 +192,8 @@ function StudentMessages({ student, initialThread = null }) {
     const text = messageText.trim();
     if (!text || sending) return;
     setSending(true); setSendError("");
-    const { data: row, error: e } = await supabase.rpc("send_hub_message", { p_student: student.id, p_thread: thread, p_body: text });
+    const replyId = replyTo && messages.some((m) => m.id === replyTo.id) ? replyTo.id : null;
+    const { data: row, error: e } = await supabase.rpc("send_hub_message", { p_student: student.id, p_thread: thread, p_body: text, p_reply_to: replyId });
     setSending(false);
     if (e || !row) {
       // Keep the text in the box so nothing is lost.
@@ -194,6 +201,7 @@ function StudentMessages({ student, initialThread = null }) {
       return;
     }
     setMessageText("");
+    setReplyTo(null);
     setMessages((list) => (list.some((m) => m.id === row.id) ? list : [...list, toMessage(row)]));
     messagesChanged();
     // Email for the parents' threads (not the student's own thread).
@@ -220,6 +228,20 @@ function StudentMessages({ student, initialThread = null }) {
     return new Date(y, m - 1, dd).toLocaleDateString(fr ? "fr-FR" : "en-GB", { weekday: "short", day: "numeric", month: "long" });
   };
   const roleLabel = (r) => (MESSAGE_ROLE_LABELS[fr ? "fr" : "en"][r] || r);
+  const snippet = (t) => { const one = (t || "").replace(/\s+/g, " ").trim(); return one.length > 90 ? one.slice(0, 90) + "…" : one; };
+  const byId = useMemo(() => Object.fromEntries(messages.map((m) => [m.id, m])), [messages]);
+  const jumpTo = (id) => {
+    const el = document.getElementById(`bs-msg-${id}`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    setFlashId(id);
+    setTimeout(() => setFlashId((cur) => (cur === id ? null : cur)), 1600);
+  };
+  const startReply = (m) => {
+    setReplyTo({ id: m.id, author: m.author, text: m.text });
+    setSelectedId(null);
+    setTimeout(() => document.getElementById("bs-msg-input")?.focus(), 0);
+  };
 
   let lastDate = null;
 
@@ -296,14 +318,34 @@ function StudentMessages({ student, initialThread = null }) {
           return (
             <Fragment key={m.id}>
               {showDateDivider && <div className="bsf-chatdate">{dateLabel(m.date)}</div>}
-              <div className={`bsf-chatrow ${isMine ? "mine" : ""}`}>
+              <div id={`bs-msg-${m.id}`} className={`bsf-chatrow ${isMine ? "mine" : ""} ${flashId === m.id ? "flash" : ""}`}>
                 {!isMine && <div className="bsf-chatavatar">{initials(m.author)}</div>}
-                <div className="bsf-chatbubble">
-                  {!isMine && <div className="bsf-chatauthor">{m.author}{m.role ? ` · ${roleLabel(m.role)}` : ""}</div>}
-                  <p>{fr && m.textFr ? m.textFr : m.text}</p>
-                  {((role === "admin" && canPost) || (isMine && (isStaffUser || m.authorId === profile?.id))) && (
-                    <button className="bsf-chatremove" onClick={() => removeMessage(m.id)} aria-label={fr ? "Supprimer le message" : "Remove message"}>
-                      <X size={12} />
+                <div className="bsf-chatcol">
+                  <div
+                    className={`bsf-chatbubble ${canPost ? "tappable" : ""} ${selectedId === m.id ? "selected" : ""}`}
+                    onClick={canPost ? () => setSelectedId((cur) => (cur === m.id ? null : m.id)) : undefined}
+                  >
+                    {!isMine && <div className="bsf-chatauthor">{m.author}{m.role ? ` · ${roleLabel(m.role)}` : ""}</div>}
+                    {m.replyTo && (
+                      byId[m.replyTo] ? (
+                        <button type="button" className="bsf-chatquote" onClick={(e) => { e.stopPropagation(); jumpTo(m.replyTo); }}>
+                          <strong>{byId[m.replyTo].author}</strong>
+                          <span>{snippet(byId[m.replyTo].text)}</span>
+                        </button>
+                      ) : (
+                        <div className="bsf-chatquote removed">{fr ? "Message supprimé" : "Message removed"}</div>
+                      )
+                    )}
+                    <p>{fr && m.textFr ? m.textFr : m.text}</p>
+                    {((role === "admin" && canPost) || (isMine && (isStaffUser || m.authorId === profile?.id))) && (
+                      <button className="bsf-chatremove" onClick={(e) => { e.stopPropagation(); removeMessage(m.id); }} aria-label={fr ? "Supprimer le message" : "Remove message"}>
+                        <X size={12} />
+                      </button>
+                    )}
+                  </div>
+                  {canPost && selectedId === m.id && (
+                    <button type="button" className="bsf-chatreplybtn" onClick={() => startReply(m)}>
+                      <CornerUpLeft size={13} /> {fr ? "Répondre" : "Reply"}
                     </button>
                   )}
                 </div>
@@ -313,9 +355,22 @@ function StudentMessages({ student, initialThread = null }) {
         })}
       </div>
       {sendError && <p className="bsf-muted" style={{ color: "#B23A3A", margin: "6px 0" }}>{sendError}</p>}
+      {canPost && replyTo && (
+        <div className="bsf-chatreplying">
+          <CornerUpLeft size={14} style={{ flexShrink: 0 }} />
+          <div className="bsf-chatreplying-text">
+            <strong>{fr ? `Réponse à ${replyTo.author}` : `Replying to ${replyTo.author}`}</strong>
+            <span>{snippet(replyTo.text)}</span>
+          </div>
+          <button type="button" onClick={() => setReplyTo(null)} aria-label={fr ? "Annuler la réponse" : "Cancel reply"}>
+            <X size={14} />
+          </button>
+        </div>
+      )}
       {canPost && (
         <div className="bsf-chatinputbar">
           <textarea
+            id="bs-msg-input"
             rows={1}
             value={messageText}
             onChange={(e) => setMessageText(e.target.value)}
