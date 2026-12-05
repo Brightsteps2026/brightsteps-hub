@@ -4,6 +4,7 @@ import { supabase } from "../lib/supabaseClient";
 import { pending } from "../data/pending";
 import { StudentMessages } from "./Messages";
 import { useLanguage } from "../lib/i18n";
+import { GRADES } from "../data/constants";
 
 // Staff Messages inbox (Myri, 28 Nov 2026): every conversation in one list,
 // newest first, instead of opening each student's profile. Tap a row to open
@@ -36,6 +37,8 @@ function InboxTab({ data, profile }) {
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(null); // { studentId, thread }
   const [picking, setPicking] = useState(false);
+  // Dec 2026 (Myri): sort the inbox by grade level. "All" by default.
+  const [gradeFilter, setGradeFilter] = useState("all");
 
   const load = useCallback(async () => {
     const { data: r, error: e } = await supabase.rpc("my_message_threads");
@@ -75,8 +78,24 @@ function InboxTab({ data, profile }) {
     [students, role, profile?.grades_assigned]
   );
 
+  // Grades that have conversations, in school order, with their unread counts.
+  const gradeChips = useMemo(() => {
+    const unreadBy = {};
+    const has = new Set();
+    rows.forEach((r) => {
+      const g = byId[r.student_id]?.grade;
+      if (!g) return;
+      has.add(g);
+      unreadBy[g] = (unreadBy[g] || 0) + (r.unread || 0);
+    });
+    const order = (g) => { const i = GRADES.indexOf(g); return i < 0 ? 99 : i; };
+    return [...has].sort((a, b) => order(a) - order(b) || a.localeCompare(b)).map((g) => ({ grade: g, unread: unreadBy[g] || 0 }));
+  }, [rows, byId]);
+  const activeGrade = gradeFilter !== "all" && gradeChips.some((c) => c.grade === gradeFilter) ? gradeFilter : "all";
+
   const list = rows
     .filter((r) => byId[r.student_id])
+    .filter((r) => activeGrade === "all" || byId[r.student_id].grade === activeGrade)
     .filter((r) => {
       const q = search.trim().toLowerCase();
       if (!q) return true;
@@ -144,6 +163,19 @@ function InboxTab({ data, profile }) {
           )}
         </div>
 
+        {gradeChips.length > 1 && (
+          <div className="bsf-chiprow" style={{ marginBottom: 10 }}>
+            <button className={`bsf-chip ${activeGrade === "all" ? "active" : ""}`} onClick={() => setGradeFilter("all")}>
+              All{unreadTotal > 0 ? ` (${unreadTotal})` : ""}
+            </button>
+            {gradeChips.map((c) => (
+              <button key={c.grade} className={`bsf-chip ${activeGrade === c.grade ? "active" : ""}`} onClick={() => setGradeFilter(c.grade)}>
+                {c.grade}{c.unread > 0 ? ` (${c.unread})` : ""}
+              </button>
+            ))}
+          </div>
+        )}
+
         {picking && (
           <div style={{ background: "#F6F6F8", border: "1px solid var(--line)", borderRadius: 10, padding: 12, marginBottom: 12 }}>
             <p style={{ margin: "0 0 8px", fontSize: 14, fontWeight: 600 }}>Write to the parents of…</p>
@@ -153,7 +185,7 @@ function InboxTab({ data, profile }) {
               style={{ width: "100%" }}
             >
               <option value="" disabled>Choose a student</option>
-              {myStudents.map((s) => <option key={s.id} value={s.id}>{s.name}{s.grade ? ` · ${s.grade}` : ""}</option>)}
+              {myStudents.filter((s) => activeGrade === "all" || s.grade === activeGrade).map((s) => <option key={s.id} value={s.id}>{s.name}{s.grade ? ` · ${s.grade}` : ""}</option>)}
             </select>
           </div>
         )}
@@ -162,7 +194,7 @@ function InboxTab({ data, profile }) {
         {loading && <p className="bsf-empty">Loading…</p>}
         {!loading && error && <p className="bsf-empty">{error}</p>}
         {!loading && !error && list.length === 0 && (
-          <p className="bsf-empty">{search ? "No conversation matches your search." : "No conversations yet."}</p>
+          <p className="bsf-empty">{search ? "No conversation matches your search." : activeGrade !== "all" ? `No conversations in ${activeGrade} yet.` : "No conversations yet."}</p>
         )}
 
         {sections.map((sec) => (
