@@ -60,6 +60,33 @@ function Section({ title, sub, action, children }) {
   );
 }
 
+// One small bar chart per measure, month by month.
+function Trend({ title, rows, field, format, tone = GREEN, low }) {
+  const vals = rows.map((r) => Number(r[field]) || 0);
+  const max = Math.max(...vals, 1);
+  const mon = (m) => new Date(`${m}-15T12:00:00`).toLocaleDateString("en-US", { month: "short" });
+  return (
+    <div style={{ marginTop: 12 }}>
+      <strong style={{ fontSize: 14 }}>{title}</strong>
+      <div style={{ display: "grid", gridTemplateColumns: `repeat(${rows.length}, minmax(0, 1fr))`, gap: 6, alignItems: "end", height: 120, marginTop: 6 }}
+        role="img" aria-label={`${title}: ${rows.map((r, i) => `${mon(r.month)} ${format(vals[i])}`).join(", ")}`}>
+        {rows.map((r, i) => {
+          const bad = low != null && vals[i] < low && vals[i] > 0;
+          return (
+            <div key={r.month} style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", height: "100%" }}>
+              <span style={{ fontSize: 11, color: bad ? RED : MUTED, fontWeight: bad ? 700 : 400, whiteSpace: "nowrap" }}>{format(vals[i])}</span>
+              <div style={{ width: "70%", maxWidth: 36, height: `${Math.max(2, Math.round((vals[i] / max) * 80))}px`, background: bad ? RED : tone, borderRadius: "4px 4px 0 0" }} />
+            </div>
+          );
+        })}
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: `repeat(${rows.length}, minmax(0, 1fr))`, gap: 6, borderTop: "1px solid #E8E4E6", paddingTop: 2 }}>
+        {rows.map((r) => <span key={r.month} style={{ fontSize: 11, color: MUTED, textAlign: "center" }}>{mon(r.month)}</span>)}
+      </div>
+    </div>
+  );
+}
+
 export default function Leadership({ onNavigate }) {
   const [s, setS] = useState(null);
   const [error, setError] = useState("");
@@ -174,6 +201,19 @@ export default function Leadership({ onNavigate }) {
           </div>
         )}
       </Section>
+
+      {(s.trends || []).length > 1 && (() => {
+        const rows = s.trends.filter((r) => r.schoolDays > 0 || r.feesCollected > 0);
+        const short = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n));
+        return (
+          <Section title="Month by month" sub="Since the start of the school year. The current month is not finished yet.">
+            <Trend title="Student attendance rate" rows={rows} field="attendanceRate" format={(v) => (v ? `${v}%` : "")} low={92} />
+            <Trend title="Student absences (not excused)" rows={rows} field="absences" format={(v) => String(v)} tone={AMBER} />
+            <Trend title="Staff late arrivals" rows={rows} field="staffLate" format={(v) => String(v)} tone={AMBER} />
+            <Trend title="Fees collected (FCFA, by payment date)" rows={rows} field="feesCollected" format={short} />
+          </Section>
+        );
+      })()}
 
       <Section title="Staff" sub={staff.day ? `Check-in for ${staff.day === s.today ? "today" : day(staff.day)}.` : "No check-ins yet."} action={open("checkin", "Open check-in")}>
         <div style={tileRow}>

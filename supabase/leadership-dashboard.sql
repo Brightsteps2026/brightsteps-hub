@@ -184,3 +184,8 @@ $$;
 
 revoke all on function public.hub_leadership_summary() from public, anon;
 grant execute on function public.hub_leadership_summary() to authenticated;
+
+-- 5 Dec 2026 (later): 'trends' added to hub_leadership_summary() just before 'enrolled',
+-- one entry per month since 1 August: attendanceRate, absences, schoolDays,
+-- feesCollected (tuition_receipts by payment_date, not cancelled), staffLate, incidents.
+-- Applied in place with a DO block (pg_get_functiondef + replace on the 'enrolled' line).
