@@ -242,6 +242,7 @@ function AdminDeadlines({ profile }) {
   const [form, setForm] = useState({ title: "", due_date: "", forId: "teacher", note: "" });
   const [busy, setBusy] = useState("");
   const [msg, setMsg] = useState("");
+  const [showLater, setShowLater] = useState(false);
 
   async function load() {
     const [d, x, p] = await Promise.all([
@@ -302,6 +303,11 @@ function AdminDeadlines({ profile }) {
     // Fully done deadlines from more than a week ago leave the card.
     .filter((r) => r.pending.length > 0 || r.d.due_date >= weekAgo);
   const pendingPeople = new Set(list.flatMap((r) => (r.d.due_date <= addDays(today, 14) ? r.pending.map((p) => p.id) : [])));
+  // Only the next three weeks (and anything overdue) are shown in full; deadlines further
+  // ahead (e.g. the PD programme until June) fold into one line (Myri, 5 Dec 2026).
+  const horizon = addDays(today, 21);
+  const soon = list.filter((r) => r.d.due_date <= horizon);
+  const later = list.filter((r) => r.d.due_date > horizon);
 
   return (
     <section style={shell} aria-label="Staff deadlines">
@@ -312,7 +318,11 @@ function AdminDeadlines({ profile }) {
         <p style={{ ...small, margin: 0, padding: "14px 18px" }}>No deadlines yet. Add one and it appears on every teacher's Dashboard.</p>
       )}
 
-      {list.map(({ d, people, doneIds, pending }) => {
+      {soon.length === 0 && later.length > 0 && (
+        <p style={{ ...small, margin: 0, padding: "14px 18px" }}>Nothing due in the next three weeks.</p>
+      )}
+
+      {soon.map(({ d, people, doneIds, pending }) => {
         const n = people.length - pending.length;
         const allDone = people.length > 0 && pending.length === 0;
         const u = urgency(d.due_date, today);
@@ -336,11 +346,10 @@ function AdminDeadlines({ profile }) {
               <div style={{ width: `${pct}%`, height: 8, background: COLORS.ok }} />
             </div>
             {!allDone && (
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                {people.map((p) => (
-                  <span key={p.id} style={pill(doneIds.has(p.id) ? "ok" : d.due_date < today ? "bad" : "warn")}>
-                    {p.name} · {doneIds.has(p.id) ? "done" : "pending"}
-                  </span>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
+                <span style={small}>Still to do:</span>
+                {pending.map((p) => (
+                  <span key={p.id} style={pill(d.due_date < today ? "bad" : "warn")}>{p.name}</span>
                 ))}
               </div>
             )}
@@ -356,6 +365,26 @@ function AdminDeadlines({ profile }) {
           </div>
         );
       })}
+
+      {later.length > 0 && (
+        <div style={{ ...row, flexDirection: "column", alignItems: "stretch", gap: 6 }}>
+          <button type="button" onClick={() => setShowLater(!showLater)}
+            style={{ ...linkBtn, textAlign: "left", display: "flex", justifyContent: "space-between", gap: 10, minHeight: 44, alignItems: "center" }}
+            aria-expanded={showLater}>
+            <span>{later.length} later deadline{later.length === 1 ? "" : "s"} · next: {later[0].d.title} ({shortDay(later[0].d.due_date)})</span>
+            <span>{showLater ? "Hide" : "Show"}</span>
+          </button>
+          {showLater && later.map(({ d, people, pending }) => (
+            <div key={d.id} style={{ display: "flex", justifyContent: "space-between", gap: 10, fontSize: 14, padding: "6px 0", borderTop: `1px solid ${COLORS.line}` }}>
+              <span style={{ minWidth: 0 }}>{d.title} <span style={small}>· {shortDay(d.due_date)}</span></span>
+              <span style={{ display: "flex", gap: 12, alignItems: "center", flex: "none" }}>
+                <span style={small}>{people.length - pending.length} of {people.length}</span>
+                <button type="button" onClick={() => remove(d)} disabled={busy === d.id} style={{ ...linkBtn, color: COLORS.muted, fontWeight: 600 }}>Delete</button>
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
 
       {adding && (
         <div style={{ ...row, flexDirection: "column", alignItems: "stretch", gap: 10, background: COLORS.surface2 }}>
