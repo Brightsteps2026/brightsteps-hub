@@ -430,6 +430,12 @@ export default function UnitPlanner({ plan, data, onSave, onClose, initialStage 
     const next = { ...u, ...patch };
     if (!next.title.trim()) { setError("Give the unit a title (Stage 1)."); setStage(0); return false; }
     if (next.grades.length === 0) { setError("Choose at least one grade (Stage 1)."); setStage(0); return false; }
+    // Dates are required so every unit appears on the year plan (Myri, 6 Dec 2026).
+    if (!next.startDate || !next.endDate) { setError("Add the start and end dates (Stage 1) so the unit appears on the year plan."); setStage(0); return false; }
+    if (next.endDate < next.startDate) { setError("The end date is before the start date (Stage 1)."); setStage(0); return false; }
+    if ((new Date(`${next.endDate}T12:00:00`) - new Date(`${next.startDate}T12:00:00`)) / 86400000 > 180) {
+      setError("This unit lasts more than 6 months. Check the year of the start and end dates (Stage 1)."); setStage(0); return false;
+    }
     next.successCriteria = (next.successCriteria || []).map((s) => s.trim()).filter(Boolean);
     next.keyConcepts = (middle ? next.middleKeyConcept : (next.keyConceptList || []).join(", ")) || next.keyConcepts;
     if ((next.subjects || []).length) next.subject = next.subjects.join(", ");
@@ -538,8 +544,8 @@ export default function UnitPlanner({ plan, data, onSave, onClose, initialStage 
           </Group>
           {pin("subjects")}
           <div className="bsf-two-col">
-            <Field label="Start date"><input type="date" value={u.startDate} onChange={(e) => set("startDate", e.target.value)} /></Field>
-            <Field label="End date"><input type="date" value={u.endDate} onChange={(e) => set("endDate", e.target.value)} /></Field>
+            <Field label="Start date (required)"><input type="date" required value={u.startDate} onChange={(e) => set("startDate", e.target.value)} /></Field>
+            <Field label="End date (required)"><input type="date" required min={u.startDate || undefined} value={u.endDate} onChange={(e) => set("endDate", e.target.value)} /></Field>
           </div>
           {pin("dates")}
 
