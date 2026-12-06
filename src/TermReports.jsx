@@ -13,6 +13,7 @@ import { EarlyYearsDocument, EarlyYearsEditor, earlyYearsDefaults, periodText } 
 import { LeavingLetter, LeavingLetterEditor, letterDefaults } from "./LeavingLetter";
 import { schoolLogoNow } from "./lib/schoolLogo";
 import { useExtraChildren, limitToExtra } from "./lib/extraChildren";
+import { reportGaps, STATUS_LABEL } from "./lib/reportReadiness";
 
 // Term report cards, built from the Gradebook (gb_* tables) and saved in
 // term_reports (see supabase/term-reports.sql).
@@ -669,13 +670,18 @@ function TermReportsStaff({ profile, data }) {
     }
   };
 
-  const setReportStatus = async (ids, next) => {
+  const setReportStatus = async (ids, next, note) => {
     setBusy(true); setError(""); setStatus("");
-    const { error: e } = await supabase.from("term_reports").update({ status: next }).in("id", ids);
+    const patch = next === "changes" ? { status: next, review_note: note || null } : { status: next };
+    const { error: e } = await supabase.from("term_reports").update(patch).in("id", ids);
     if (e) {
       setError(e.message);
     } else if (next === "draft") {
-      setStatus("Back to draft. Families can no longer see it.");
+      setStatus("Back to draft. Families can't see it.");
+    } else if (next === "ready") {
+      setStatus(`${ids.length} sent for review. Ms Myriam gets a notice.`);
+    } else if (next === "changes") {
+      setStatus("Sent back to the teacher with your note.");
     } else {
       // Email the families (once per report card): "the report card is ready on the Hub".
       const { data: res, error: mailErr } = await supabase.functions.invoke("notify-term-reports", { body: { ids } });
@@ -713,6 +719,13 @@ function TermReportsStaff({ profile, data }) {
   // Withdrawn children (Nov 2026): never published, left out of the class print; leaving report still possible.
   const withdrawn = new Set(students.filter((s) => s.withdrawn_on).map((s) => s.id));
   const drafts = Object.values(reports).filter((r) => r.status === "draft" && !r.content?.leaving && !withdrawn.has(r.student_id));
+  const active = Object.values(reports).filter((r) => !r.content?.leaving && !withdrawn.has(r.student_id));
+  const waiting = active.filter((r) => r.status === "ready");
+  const sentBack = active.filter((r) => r.status === "changes");
+  // Complete drafts (nothing missing) that a teacher can send for review in one go.
+  const completeToSend = active.filter((r) => (r.status === "draft" || r.status === "changes") && reportGaps(r).length === 0);
+  const notPublished = active.filter((r) => r.status !== "published");
+  const missingCount = notPublished.filter((r) => reportGaps(r).length > 0).length;
   const leavingCount = Object.values(reports).filter((r) => r.content?.leaving).length;
   const publishedCount = Object.values(reports).filter((r) => r.status === "published").length;
   const open = openId ? Object.values(reports).find((r) => r.id === openId) : null;
@@ -750,12 +763,26 @@ function TermReportsStaff({ profile, data }) {
                 <button style={printLang === "fr" ? chipOn : chip} onClick={() => setPrintLang("fr")}>FR</button>
               </span>
             )}
+            {completeToSend.length > 0 && (
+              <button style={ghostBtn} disabled={busy} onClick={() => {
+                if (window.confirm(`Send ${completeToSend.length} complete report card${completeToSend.length > 1 ? "s" : ""} for ${grade} to Ms Myriam for review?`)) {
+                  setReportStatus(completeToSend.map((r) => r.id), "ready");
+                }
+              }}>Send {completeToSend.length} complete for review</button>
+            )}
+            {isAdmin && waiting.length > 0 && (
+              <button style={primaryBtn} disabled={busy} onClick={() => {
+                if (window.confirm(`Approve and publish ${waiting.length} report card${waiting.length > 1 ? "s" : ""} waiting for review in ${grade}, Term ${term}? Each family gets a bell notice and an email.`)) {
+                  setReportStatus(waiting.map((r) => r.id), "published");
+                }
+              }}>Approve and publish {waiting.length} reviewed</button>
+            )}
             {isAdmin && drafts.length > 0 && (
               <button style={ghostBtn} disabled={busy} onClick={() => {
-                if (window.confirm(`Publish ${drafts.length} report card${drafts.length > 1 ? "s" : ""} for ${grade}, Term ${term}? Each family will get a bell notice and an email saying the report card is ready on the Hub.`)) {
+                if (window.confirm(`Publish ${drafts.length} draft${drafts.length > 1 ? "s" : ""} for ${grade}, Term ${term} WITHOUT the teacher sending them for review? Each family will get a bell notice and an email.`)) {
                   setReportStatus(drafts.map((r) => r.id), "published");
                 }
-              }}>Publish all {drafts.length} drafts</button>
+              }}>Publish {drafts.length} drafts without review</button>
             )}
           </div>
         )}
@@ -801,8 +828,13 @@ function TermReportsStaff({ profile, data }) {
       <div style={card}>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: COLORS.muted, marginBottom: 6 }}>
           <span>{grade} · Term {term}</span>
-          <span>{drafts.length} draft · {publishedCount} published{leavingCount ? ` · ${leavingCount} leaving` : ""}</span>
+          <span>{drafts.length} draft · {waiting.length} waiting for review · {sentBack.length} sent back · {publishedCount} published{leavingCount ? ` · ${leavingCount} leaving` : ""}</span>
         </div>
+        {!loading && notPublished.length > 0 && (
+          <p style={{ margin: "0 0 8px", fontSize: 13, color: missingCount ? COLORS.warn : COLORS.ok }}>
+            {missingCount ? `${missingCount} of ${notPublished.length} report cards still have something missing (shown next to each name).` : "Every report card is complete."}
+          </p>
+        )}
         {loading ? <p style={{ margin: 0, fontSize: 14, color: COLORS.muted }}>Loading…</p>
           : students.length === 0 ? <p style={{ margin: 0, fontSize: 14, color: COLORS.muted }}>No students in {grade}.</p>
           : students.map((s) => {
@@ -813,7 +845,16 @@ function TermReportsStaff({ profile, data }) {
                 <span>{s.full_name}{s.withdrawn_on && <span style={{ fontSize: 12, color: COLORS.muted }}> · withdrawn</span>}</span>
                 {r?.content?.leaving ? <span style={pill("info")}>Leaving · print only</span>
                   : r && s.withdrawn_on && r.status !== "published" ? <span style={pill("neutral")}>Not published · withdrawn</span>
-                  : r ? <span style={pill(r.status === "published" ? "ok" : "warn")}>{r.status === "published" ? (r.emailed_at ? "Published · emailed" : "Published") : "Draft"}</span>
+                  : r ? (() => {
+                    const st = STATUS_LABEL[r.status] || STATUS_LABEL.draft;
+                    const gaps = r.status === "published" ? [] : reportGaps(r);
+                    return (
+                      <span style={{ display: "inline-flex", gap: 6, alignItems: "center", flexWrap: "wrap", justifyContent: "flex-end" }}>
+                        {gaps.length > 0 && <span style={{ fontSize: 12, color: COLORS.warn }} title={gaps.join("; ")}>{gaps.length} missing</span>}
+                        <span style={pill(st.tone)}>{r.status === "published" && r.emailed_at ? "Published · emailed" : st.label}</span>
+                      </span>
+                    );
+                  })()
                   : <span style={{ fontSize: 13, color: COLORS.muted }}>Not made yet</span>}
               </button>
             );
@@ -831,7 +872,7 @@ function TermReportsStaff({ profile, data }) {
           onClose={() => setOpenId(null)}
           onRefresh={() => build(open.student_id)}
           onNotLeaving={() => build(open.student_id, null)}
-          onStatus={(next) => setReportStatus([open.id], next)}
+          onStatus={(next, note) => setReportStatus([open.id], next, note)}
           onSave={(patch) => saveContent(open, patch)}
         />
       )}
@@ -847,6 +888,7 @@ function StaffReportModal({ report, student, data, isAdmin, canEdit, busy, onClo
   const [view, setView] = useState("write");
   useEffect(() => { setView("write"); }, [report.id]);
   const published = report.status === "published";
+  const gaps = reportGaps(report);
   const canWrite = canEdit && (!published || isAdmin);
   const editable = canWrite && view === "write";
   const c = report.content || {};
@@ -863,7 +905,7 @@ function StaffReportModal({ report, student, data, isAdmin, canEdit, busy, onClo
       <div className="bsf-noprint" style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 12 }}>
         {leaving
           ? <span style={pill("info")}>Leaving progress report · up to {longDate(c.leaving.date, "en")} · print only</span>
-          : <span style={pill(published ? "ok" : "warn")}>{published ? `Published ${longDate(report.published_at, "en")}` : "Draft · families can't see it"}</span>}
+          : <span style={pill((STATUS_LABEL[report.status] || STATUS_LABEL.draft).tone)}>{published ? `Published ${longDate(report.published_at, "en")}` : `${(STATUS_LABEL[report.status] || STATUS_LABEL.draft).label} · families can't see it`}</span>}
         <button style={lang === "en" ? chipOn : chip} onClick={() => setLang("en")}>English</button>
         <button style={lang === "fr" ? chipOn : chip} onClick={() => setLang("fr")}>Français</button>
       </div>
@@ -888,10 +930,34 @@ function StaffReportModal({ report, student, data, isAdmin, canEdit, busy, onClo
         {isAdmin && leaving && !published && <button style={ghostBtn} disabled={busy} onClick={() => {
           if (window.confirm("Turn this back into a normal Term report card (whole term, can be published)?")) onNotLeaving();
         }}>Child is staying</button>}
-        {isAdmin && !published && !leaving && <button style={primaryBtn} disabled={busy} onClick={() => onStatus("published")}>{report.emailed_at ? "Publish again (no new email)" : "Publish and email family"}</button>}
+        {canEdit && !leaving && (report.status === "draft" || report.status === "changes") && (
+          <button style={isAdmin ? ghostBtn : primaryBtn} disabled={busy} onClick={() => {
+            if (gaps.length && !window.confirm(`Still missing: ${gaps.join("; ")}. Send for review anyway?`)) return;
+            onStatus("ready");
+          }}>Send for review</button>
+        )}
+        {canEdit && !isAdmin && report.status === "ready" && <button style={ghostBtn} disabled={busy} onClick={() => onStatus("draft")}>Take back to make changes</button>}
+        {isAdmin && report.status === "ready" && !leaving && (
+          <button style={ghostBtn} disabled={busy} onClick={() => {
+            const note = window.prompt("What should the teacher change? (they get a notice with your note)", "");
+            if (note === null) return;
+            onStatus("changes", note.trim());
+          }}>Send back</button>
+        )}
+        {isAdmin && !published && !leaving && <button style={primaryBtn} disabled={busy} onClick={() => onStatus("published")}>{report.emailed_at ? "Publish again (no new email)" : report.status === "ready" ? "Approve and publish" : "Publish and email family"}</button>}
         {isAdmin && published && <button style={ghostBtn} disabled={busy} onClick={() => onStatus("draft")}>Unpublish</button>}
       </div>
 
+      {!published && !leaving && gaps.length > 0 && (
+        <div className="bsf-noprint" style={{ margin: "0 0 12px", fontSize: 13, background: COLORS.warnBg, color: COLORS.warn, borderRadius: 8, padding: "8px 10px" }}>
+          <strong>Still missing:</strong> {gaps.join(" · ")}
+        </div>
+      )}
+      {report.status === "changes" && report.review_note && (
+        <div className="bsf-noprint" style={{ margin: "0 0 12px", fontSize: 13, background: COLORS.badBg, color: COLORS.bad, borderRadius: 8, padding: "8px 10px" }}>
+          <strong>Sent back:</strong> {report.review_note}
+        </div>
+      )}
       {published && !isAdmin && (
         <p style={{ margin: "0 0 12px", fontSize: 13, color: COLORS.muted }}>This report card is published. Ask the office to unpublish it if something needs changing.</p>
       )}
