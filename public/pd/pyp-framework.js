@@ -1,12 +1,13 @@
 // Understanding the PYP framework (internal staff course, Dec 2026).
 // Separate file because the Hub's security rules block inline scripts.
-// Nothing here is sent anywhere; progress is kept only in this browser.
-document.addEventListener("DOMContentLoaded", () => {
+// Progress is kept in this browser and saved to the staff member's Hub account (sync.js).
+document.addEventListener("DOMContentLoaded", async () => {
+  if (window.bsPd) await window.bsPd.ready("bs-pd-pyp-");
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
   const store = {
     get(k, d) { try { const v = localStorage.getItem("bs-pd-pyp-" + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem("bs-pd-pyp-" + k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
+    set(k, v) { try { localStorage.setItem("bs-pd-pyp-" + k, JSON.stringify(v)); } catch (e) { /* private mode */ } if (window.bsPd) window.bsPd.changed(); }
   };
 
   // ---------- Progress ----------

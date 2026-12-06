@@ -216,10 +216,14 @@ export default function LoginGate({ children }) {
 
     const activityEvents = ["mousemove", "mousedown", "keydown", "touchstart", "scroll"];
     activityEvents.forEach((evt) => window.addEventListener(evt, resetTimer));
+    // Reading a professional development course in another tab counts as activity (public/pd/sync.js).
+    const onStorage = (e) => { if (e.key === "bs-hub-activity") resetTimer(); };
+    window.addEventListener("storage", onStorage);
     resetTimer();
 
     return () => {
       clearTimeout(idleTimer);
+      window.removeEventListener("storage", onStorage);
       activityEvents.forEach((evt) => window.removeEventListener(evt, resetTimer));
     };
   }, [session, profile?.role]);

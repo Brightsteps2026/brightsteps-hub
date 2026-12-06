@@ -166,7 +166,16 @@ function WorkshopStaff({ item, profile, onBack }) {
   const [names, setNames] = useState({});
   const [file, setFile] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [course, setCourse] = useState(null);
   const done = item.status === "done";
+  // A BrightSteps course hosted on the Hub (/pd/<name>.html) saves its own progress (public/pd/sync.js).
+  const courseName = (/\/pd\/([a-z0-9-]+)\.html/i.exec(w.link || "") || [])[1]?.toLowerCase() || null;
+
+  useEffect(() => {
+    if (!courseName) return;
+    supabase.from("pd_course_progress").select("state, updated_at").eq("course", courseName).eq("staff_id", profile.id).maybeSingle()
+      .then(({ data }) => setCourse(data || null));
+  }, [courseName, profile.id]);
   const open = w.sharing === "shared" || w.sharing === "team";
 
   useEffect(() => {
@@ -244,6 +253,13 @@ function WorkshopStaff({ item, profile, onBack }) {
         {w.note && <p style={{ margin: "0 0 10px", fontSize: 14, lineHeight: 1.5 }}>Note from Ms Myriam: {w.note}</p>}
         {link ? <a href={link} target="_blank" rel="noopener noreferrer" style={{ ...primaryBtn, display: "block", textAlign: "center", textDecoration: "none", padding: "12px 16px" }}>Open the {w.kind === "reading" ? "reading" : "course"}</a>
           : <p style={small}>No link. Follow Ms Myriam's instructions.</p>}
+        {courseName && (
+          <p style={{ ...small, marginTop: 8 }}>
+            {course
+              ? `Your progress: ${(course.state?.done || []).length} of ${course.state?._total || "?"} modules read · last saved ${fmtDay(course.updated_at)}. The course opens where you left off, on any device.`
+              : "Your progress in the course is saved to your Hub account, so you can stop and continue later on any device."}
+          </p>
+        )}
         {item.status === "not_started" && <button style={{ ...ghostBtn, marginTop: 10 }} disabled={saving} onClick={() => save("started")}>I've started</button>}
       </section>
 
