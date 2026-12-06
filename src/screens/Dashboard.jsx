@@ -13,6 +13,7 @@ import { LinkedText } from "../ui/LinkedText";
 import EmojiField from "../ui/EmojiField";
 import { pending } from "../data/pending";
 import { ReenrolmentCard } from "../Reenrolment";
+import GetTheApp from "../ui/GetTheApp";
 
 // Cards from bigger screens load only when shown.
 const WeeklyUpdateCard = lazy(() => import("../WeeklyUpdates").then((m) => ({ default: m.WeeklyUpdateCard })));
@@ -320,6 +321,8 @@ const saveLunchMenu = async () => {
           </>
         );
       })()}
+
+      <GetTheApp />
 
       {isParent && myStudents.length > 0 && (
         <Suspense fallback={null}><WeeklyUpdateCard students={myStudents} language={language}
