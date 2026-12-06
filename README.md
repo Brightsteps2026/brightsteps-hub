@@ -2,7 +2,8 @@
 
 Private school portal for BrightSteps International School (hub.bischoolci.org): staff, parents and students sign in to see what concerns them.
 
-- **Front end:** React + Vite, deployed on Vercel. Every push to `main` goes live in about a minute.
+- **Front end:** React + Vite, deployed on Vercel. Every push to `main` goes live in about a minute, after the automatic tests pass.
+- **Looking after the Hub:** see `docs/HANDBOOK.md`.
 - **Back end:** Supabase (sign-in, Postgres database with row-level security, file storage, edge functions).
 - **Email:** Resend, from notifications@bischoolci.org.
 
