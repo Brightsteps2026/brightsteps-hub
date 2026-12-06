@@ -1,0 +1,9 @@
+-- Applied 6 Dec 2026 (migration gradebook_rubric_grading).
+-- gb_assessments.rubric jsonb: snapshot of a unit rubric {unitId, unitTitle, levels, rows}.
+-- gb_marks.rubric_levels jsonb: one level index per criterion (0 = lowest, null = not graded yet).
+-- gb_check_mark computes the result: marks = sum(index + 1) out of rows x levels;
+-- level grading (early years) = median row level -> emerging/developing/meeting/exceeding.
+-- gb_check_assessment sets max_points = rows x levels for rubric + marks, and refuses to change
+-- the rubric once students are graded with it.
+-- Tested (rolled back): 3 rows x 4 levels -> max 12; [3,2,1] -> 9; [3,null,1] -> no result;
+-- level 9 refused; EY [2,2,1] -> meeting.

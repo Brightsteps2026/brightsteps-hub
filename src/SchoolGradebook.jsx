@@ -9,6 +9,7 @@ import { TermReportsStaff } from "./TermReports";
 import { EY_GRADES, eyEnrichment } from "./data/earlyYears";
 import { TermStandardsSection, useAssessmentStandards, StandardsChecklist } from "./TermStandards";
 import { useExtraChildren, ExtraChildrenContext, useScopeStudents } from "./lib/extraChildren";
+import RubricMarker, { rubricResultText } from "./RubricMarker";
 
 // Staff screen, English only.
 // Gradebook backed by the gb_* tables (see gradebook-setup.sql and
@@ -274,8 +275,8 @@ export default function SchoolGradebook({ profile, data, persist }) {
         <EarlyYearsAssessment grades={myEY} editGrades={editGrades} profile={profile} data={data} persist={persist} SubjectComments={SubjectComments} />
       )}
       {!onlySubjects && section === "reports" && myAll.length > 0 && <TermReportsStaff profile={profile} data={data} />}
-      {section === "academic" && myUpper.length > 0 && <ClassGradebook key="academic" grades={myUpper} editGrades={editGrades} early={false} onlySubjects={onlySubjects} />}
-      {section === "early" && myEarly.length > 0 && <ClassGradebook key="early" grades={myEarly} editGrades={editGrades} early onlySubjects={onlySubjects} />}
+      {section === "academic" && myUpper.length > 0 && <ClassGradebook key="academic" grades={myUpper} editGrades={editGrades} early={false} onlySubjects={onlySubjects} plans={data?.plans} />}
+      {section === "early" && myEarly.length > 0 && <ClassGradebook key="early" grades={myEarly} editGrades={editGrades} early onlySubjects={onlySubjects} plans={data?.plans} />}
       {section === "specialterm" && onlySubjects && mySpecialGrades.length > 0 && (
         <SpecialistTermResults grades={mySpecialGrades} editGrades={editGrades} subjects={onlySubjects} />
       )}
@@ -510,7 +511,7 @@ function SpecialistTermResults({ grades, editGrades, subjects, overview = false,
   );
 }
 
-function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects = null }) {
+function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects = null, plans = [] }) {
   const [grade, setGrade] = useState(grades[0]);
   const [subject, setSubject] = useState(onlySubjects ? onlySubjects[0] : SUBJECTS[0]);
   const [term, setTerm] = useState(1);
@@ -534,7 +535,8 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
 
-  const blankForm = () => ({ title: "", assess_type: "quiz", kind: "formative", grading: early ? "level" : "marks", max_points: "", assessed_on: todayISO(), shared: false });
+  const blankForm = () => ({ title: "", assess_type: "quiz", kind: "formative", grading: early ? "level" : "marks", max_points: "", assessed_on: todayISO(), shared: false, rubricUnit: "" });
+  const [marking, setMarking] = useState(null); // { a, s }: grading one student with a rubric
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(blankForm());
@@ -573,7 +575,7 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
       .eq("grade", grade).eq("subject", subject).eq("term", term).eq("school_year", SCHOOL_YEAR)
       .order("assessed_on", { ascending: true, nullsFirst: false })
       .order("created_at", { ascending: true });
-    let as = await pickAssessments("id, title, kind, max_points, assessed_on, created_at, assess_type, grading, shared_with_families");
+    let as = await pickAssessments("id, title, kind, max_points, assessed_on, created_at, assess_type, grading, shared_with_families, rubric");
     const sharingReady = !(as.error && /shared_with_families/.test(as.error.message));
     if (!sharingReady) as = await pickAssessments("id, title, kind, max_points, assessed_on, created_at, assess_type, grading");
     setCanShare(sharingReady);
@@ -587,7 +589,7 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
     let m = {};
     const ids = (as.data || []).map((a) => a.id);
     if (ids.length) {
-      const mk = await supabase.from("gb_marks").select("assessment_id, student_id, points, excused, letter, level, note").in("assessment_id", ids);
+      const mk = await supabase.from("gb_marks").select("assessment_id, student_id, points, excused, letter, level, note, rubric_levels").in("assessment_id", ids);
       if (mk.error) { setError(mk.error.message); setLoading(false); return; }
       (mk.data || []).forEach((r) => { m[`${r.assessment_id}:${r.student_id}`] = r; });
     }
@@ -743,7 +745,8 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
       grading: a.grading || (early ? "level" : "marks"),
       max_points: a.grading === "marks" || !a.grading ? String(Number(a.max_points)) : "",
       assessed_on: a.assessed_on || "",
-      shared: !!a.shared_with_families
+      shared: !!a.shared_with_families,
+      rubricUnit: a.rubric ? (a.rubric.unitId || "current") : ""
     });
     setFormOpen(true);
     setStatus("");
@@ -759,7 +762,13 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
     if (!title) { setStatus("Give the assessment a name."); return; }
     if (!form.assess_type) { setStatus("Choose the type of assessment."); return; }
     let max = 100;
-    if (form.grading === "marks") {
+    const rubricChoice = rubricOptions.find((u) => u.id === form.rubricUnit);
+    const keepRubric = form.rubricUnit === "current" && editing?.rubric;
+    const rubric = keepRubric ? editing.rubric : rubricChoice
+      ? { unitId: rubricChoice.id, unitTitle: (rubricChoice.title || "").trim(), levels: rubricChoice.rubric.levels, rows: rubricChoice.rubric.rows }
+      : null;
+    const grading = rubric && !early ? "marks" : form.grading;
+    if (grading === "marks" && !rubric) {
       max = Number(String(form.max_points).replace(",", "."));
       if (!(max > 0)) { setStatus("Enter the total marks (for example 20)."); return; }
       if (editingId) {
@@ -772,9 +781,10 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
       title,
       assess_type: form.assess_type,
       kind: early ? "formative" : form.kind,
-      grading: form.grading,
+      grading,
       max_points: max,
       assessed_on: form.assessed_on || null,
+      rubric,
       ...(canShare ? { shared_with_families: !!form.shared } : {})
     };
     const { data: savedRow, error: err } = editingId
@@ -848,11 +858,35 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
   const pickStyle = { ...input, width: 74, minHeight: 36, padding: "6px 4px", textAlign: "center" };
   const levelPickStyle = { ...input, width: 150, minHeight: 36, padding: "6px 8px", textAlign: "left" };
   const editing = editingId ? assessments.find((x) => x.id === editingId) : null;
+  // Unit rubrics for this grade (made in Curriculum > Unit planner, Stage 2).
+  const rubricOptions = (plans || []).filter((p) => p.rubric && Array.isArray(p.rubric.rows) && p.rubric.rows.length && (p.grades || []).includes(grade));
+  const rubricLocked = !!editing && Object.values(marks).some((m) => m.assessment_id === editing.id && Array.isArray(m.rubric_levels));
+
+  async function saveRubricMark(a, s, picks) {
+    const key = `${a.id}:${s.id}`;
+    const { data: row, error: err } = await supabase.from("gb_marks")
+      .upsert({ assessment_id: a.id, student_id: s.id, excused: false, rubric_levels: picks }, { onConflict: "assessment_id,student_id" })
+      .select("assessment_id, student_id, points, excused, letter, level, note, rubric_levels").maybeSingle();
+    if (err) return `Not saved: ${err.message}`;
+    setMarks((m) => ({ ...m, [key]: { ...(m[key] || {}), ...(row || { assessment_id: a.id, student_id: s.id, rubric_levels: picks }) } }));
+    return null;
+  }
   const gradingLocked = !!editing && hasMarks(editing.id);
 
   function renderCell(a, s) {
     const key = `${a.id}:${s.id}`;
     const m = marks[key];
+
+    if (a.rubric) {
+      const txt = rubricResultText(a, m);
+      if (!canEdit) return txt ? <span style={{ fontWeight: 700 }}>{txt}</span> : <span style={{ color: COLORS.muted }}>—</span>;
+      return (
+        <button type="button" data-gb-col={a.id} aria-label={`${s.full_name}, ${a.title}: grade with the rubric`} onClick={() => setMarking({ a, s })}
+          style={{ ...pickStyle, width: 96, cursor: "pointer", fontWeight: 700, background: txt ? "#F7EEEF" : "#fff", color: txt ? COLORS.brand : COLORS.muted }}>
+          {txt || "Rubric"}
+        </button>
+      );
+    }
 
     if (a.grading === "letter") {
       if (!canEdit) return m?.letter ? <LetterChip letter={m.letter} /> : <span style={{ color: COLORS.muted }}>—</span>;
@@ -901,6 +935,10 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
 
   return (
     <>
+      {marking && (
+        <RubricMarker assessment={marking.a} student={marking.s} mark={marks[`${marking.a.id}:${marking.s.id}`]}
+          onSave={(picks) => saveRubricMark(marking.a, marking.s, picks)} onClose={() => setMarking(null)} />
+      )}
       <div style={card}>
         <p style={{ margin: "0 0 8px", fontSize: 13, color: COLORS.muted }}>{grades.length > 1 ? "My classes" : "My class"}</p>
         <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginBottom: 12 }}>
@@ -1023,8 +1061,25 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
             </>
           )}
 
-          <div style={{ display: "grid", gridTemplateColumns: !early && form.grading === "marks" ? "repeat(2, minmax(0, 1fr))" : "minmax(0, 1fr)", gap: 10 }}>
-            {!early && form.grading === "marks" && (
+          {(rubricOptions.length > 0 || editing?.rubric) && (
+            <>
+              <label style={label}>Grade it with a unit rubric (optional)</label>
+              <select style={input} value={form.rubricUnit} disabled={rubricLocked}
+                onChange={(e) => setForm({ ...form, rubricUnit: e.target.value, ...(e.target.value && !early ? { grading: "marks" } : {}) })}>
+                <option value="">No rubric</option>
+                {editing?.rubric && <option value="current">{editing.rubric.unitTitle || "Current rubric"} (current)</option>}
+                {rubricOptions.filter((u) => u.id !== editing?.rubric?.unitId).map((u) => <option key={u.id} value={u.id}>{(u.title || "").trim()} · {u.rubric.rows.length} criteria</option>)}
+              </select>
+              <p style={{ margin: "6px 0 0", fontSize: 12, color: COLORS.muted }}>
+                {rubricLocked ? "Students are already graded with this rubric, so it can't change."
+                  : form.rubricUnit ? (early ? "You'll tap a level for each criterion; the overall level is the middle one." : "You'll tap a level for each criterion; the mark is added up for you.")
+                  : "Rubrics come from the unit planner (Curriculum, Stage 2)."}
+              </p>
+            </>
+          )}
+
+          <div style={{ display: "grid", gridTemplateColumns: !early && form.grading === "marks" && !form.rubricUnit ? "repeat(2, minmax(0, 1fr))" : "minmax(0, 1fr)", gap: 10 }}>
+            {!early && form.grading === "marks" && !form.rubricUnit && (
               <div>
                 <label style={label}>Out of</label>
                 <input style={input} inputMode="decimal" value={form.max_points} onChange={(e) => setForm({ ...form, max_points: e.target.value })} placeholder="20" />
