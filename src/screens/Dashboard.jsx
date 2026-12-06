@@ -13,6 +13,8 @@ import { LinkedText } from "../ui/LinkedText";
 import EmojiField from "../ui/EmojiField";
 import { pending } from "../data/pending";
 import { ReenrolmentCard } from "../Reenrolment";
+import { BusRegistrationCard } from "../BusRegistration";
+import { CanteenRegistrationCard } from "../CanteenRegistration";
 import GetTheApp from "../ui/GetTheApp";
 
 // Cards from bigger screens load only when shown.
@@ -330,6 +332,8 @@ const saveLunchMenu = async () => {
       )}
       {isParent && myStudents.length > 0 && <ReportAbsenceCard students={myStudents} />}
       {isParent && <ReenrolmentCard />}
+      {isParent && <BusRegistrationCard />}
+      {isParent && <CanteenRegistrationCard />}
       {isParent && <Suspense fallback={null}><FeesDashboardCard /></Suspense>}
 
       {!isParent && <StaffToSignCard data={data} profile={profile} onNavigate={onNavigate} />}

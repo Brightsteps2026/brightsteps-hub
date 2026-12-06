@@ -3,6 +3,7 @@ import { supabase } from "./lib/supabaseClient";
 import { useLanguage } from "./lib/i18n";
 import { COLORS, card as cardToken, chip, chipOn, primaryBtn, ghostBtn, input, pill } from "./ui/tokens";
 import BusRun from "./BusRun";
+import { BusRegistrationsOffice } from "./BusRegistration";
 const BusMap = lazy(() => import("./BusMap")); // Leaflet loads only when a map is shown
 export { useBusAccess } from "./lib/access";
 import { minsToTime } from "./lib/busTime";
@@ -338,6 +339,7 @@ function BusOfficeTabs() {
       <div style={{ display: "flex", gap: 7, padding: "16px 16px 0" }}>
         <button style={view === "today" ? chipOn : chip} onClick={() => setView("today")}>Today's trips</button>
         <button style={view === "list" ? chipOn : chip} onClick={() => setView("list")}>Riders & payments</button>
+        <button style={view === "reg" ? chipOn : chip} onClick={() => setView("reg")}>Registrations</button>
       </div>
       {view === "today" ? (
         <div style={{ padding: "12px 16px 90px" }}>
@@ -381,7 +383,7 @@ function BusOfficeTabs() {
             </div>
           )}
         </div>
-      ) : <BusOffice />}
+      ) : view === "reg" ? <BusRegistrationsOffice /> : <BusOffice />}
     </div>
   );
 }
