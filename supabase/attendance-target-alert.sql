@@ -1,0 +1,4 @@
+-- Applied 6 Dec 2026 (migration attendance_target_alert). attendance_target_alert(target 92):
+-- Mondays 07:30 (cron 'attendance-target-alert'), bell notice to admins listing grades under
+-- 92% over 30 days and students with 3+ unexcused absences in 14 days. Silent when all is fine.
+-- Test on 6 Dec (rolled back): Pre-N 65.3%, PreK 81.8%; two students flagged.

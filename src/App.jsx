@@ -294,7 +294,7 @@ function BrightStepsHubInner() {
     if (isParent) return { label: language === "fr" ? "Voir mon enfant" : "See my child", go: () => goTo("students") };
     const k = (n && n.kind) || "";
     const to = (tab, label, before) => ({ label, go: () => { if (before) before(); goTo(tab); } });
-    if (k === "hub_errors") return isAdmin ? to("leadership", "Open Leadership") : null;
+    if (k === "hub_errors" || k === "attendance_alert") return isAdmin ? to("leadership", "Open Leadership") : null;
     if (k.startsWith("pd")) return to("pd", "Open professional development");
     if (k === "appraisal") return isAdmin || isAccountant
       ? to("appraisals", "Open appraisals")
