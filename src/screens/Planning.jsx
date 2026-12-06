@@ -7,6 +7,7 @@ import { uid, todayStr } from "../lib/format";
 import { Field, Modal } from "../ui/common";
 import { LoadCurriculumFiles, CurriculumStandards } from "./CurriculumExtras";
 import ProgramOfInquiry from "./ProgramOfInquiry";
+import { CurriculumOverview, YearPlan, AcrossGrades, termOf, TERMS } from "./CurriculumMaps";
 
 // "Whole school" documents appear in every grade.
 const WHOLE = "Whole school";
@@ -47,7 +48,8 @@ function PlanningTab({ data, persist, profile }) {
   const canEditDoc = (d) => isAdmin || (docGrades(d).length > 0 && docGrades(d).every((g) => myGrades.includes(g)));
   const docFormGrades = isAdmin ? [WHOLE, ...GRADES] : GRADES.filter((g) => myGrades.includes(g));
 
-  const [curriculumView, setCurriculumView] = useState("documents");
+  const [curriculumView, setCurriculumView] = useState("overview");
+  const [mapGrade, setMapGrade] = useState(null);
   // null = list; "new" = a new unit; otherwise the id of the unit being edited.
   const [editing, setEditing] = useState(null);
   const [gradeFilter, setGradeFilter] = useState(null);
@@ -65,6 +67,7 @@ function PlanningTab({ data, persist, profile }) {
   const [sortPicks, setSortPicks] = useState({});
 
   const documents = [...(data.curriculumDocuments || [])].sort((a, b) => a.title.localeCompare(b.title));
+  const mapGrades = GRADES.filter((g) => (data.students || []).some((s) => s.grade === g) || (data.plans || []).some((p) => (p.grades || []).includes(g) && (!p.startDate || p.startDate >= "2026-08-01")));
   const unsorted = documents.filter(isUnsorted);
   // A grade shows its own documents plus Whole school ones. Whole school also
   // shows documents that haven't been given a grade yet, so nothing is hidden.
@@ -207,15 +210,28 @@ function PlanningTab({ data, persist, profile }) {
   return (
     <div className="bsf-screen">
       <div className="bsf-hero">
-        <p className="bsf-eyebrow">Curriculum</p>
-        <h1>{documents.length} document{documents.length === 1 ? "" : "s"} · {data.plans.length} unit plan{data.plans.length === 1 ? "" : "s"}</h1>
+        <p className="bsf-eyebrow">Curriculum · 2026–2027</p>
+        <h1>{CURRICULUM_VIEWS.find((v) => v.id === curriculumView)?.title}</h1>
+        <p className="bsf-muted" style={{ margin: "4px 0 0" }}>{data.plans.length} unit{data.plans.length === 1 ? "" : "s"} · {documents.length} document{documents.length === 1 ? "" : "s"} · {mapGrades.length} grades</p>
       </div>
 
-      <div className="bsf-tiletoggle">
-        <button className={`bsf-tiletoggle-btn ${curriculumView === "documents" ? "active" : ""}`} onClick={() => setCurriculumView("documents")}>Documents</button>
-        <button className={`bsf-tiletoggle-btn ${curriculumView === "units" ? "active" : ""}`} onClick={() => setCurriculumView("units")}>Unit Planning</button>
-        <button className={`bsf-tiletoggle-btn ${curriculumView === "map" ? "active" : ""}`} onClick={() => setCurriculumView("map")}>Program of Inquiry</button>
+      <div className="bsf-tiletoggle" role="tablist" style={{ overflowX: "auto", flexWrap: "nowrap" }}>
+        {CURRICULUM_VIEWS.map((v) => (
+          <button key={v.id} role="tab" aria-selected={curriculumView === v.id} style={{ flex: "1 0 auto", whiteSpace: "nowrap" }}
+            className={`bsf-tiletoggle-btn ${curriculumView === v.id ? "active" : ""}`} onClick={() => setCurriculumView(v.id)}>{v.label}</button>
+        ))}
       </div>
+
+      {curriculumView === "overview" && (
+        <CurriculumOverview plans={data.plans || []} documents={documents} grades={mapGrades}
+          onYearPlan={(g) => { setMapGrade(g); setCurriculumView("year"); }} />
+      )}
+      {curriculumView === "year" && (
+        <YearPlan plans={data.plans || []} grades={mapGrades} grade={mapGrade || mapGrades[0]} setGrade={setMapGrade} onOpen={(id) => setEditing(id)} />
+      )}
+      {curriculumView === "across" && (
+        <AcrossGrades plans={data.plans || []} grades={mapGrades} onOpen={(id) => setEditing(id)} />
+      )}
 
       {curriculumView === "documents" && (
         <>
@@ -370,7 +386,9 @@ function PlanningTab({ data, persist, profile }) {
 
       <section className="bsf-list">
         {filtered.length === 0 && <p className="bsf-empty">No units planned yet.</p>}
-        {filtered.map((p) => (
+        {orderedUnits(filtered, gradeFilter).map((p) => p.__heading ? (
+          <h2 key={p.__heading} style={{ margin: "14px 0 4px", fontSize: 16 }}>{p.__heading}</h2>
+        ) : (
           <div key={p.id} className="bsf-card bsf-student bsf-clickable" onClick={() => setEditing(p.id)}>
             <div>
               <div className="bsf-row-head">
@@ -427,6 +445,35 @@ function PlanningTab({ data, persist, profile }) {
 
     </div>
   );
+}
+
+// The Curriculum tab, organized like a curriculum coordinator would (Myri, 6 Dec 2026).
+const CURRICULUM_VIEWS = [
+  { id: "overview", label: "Overview", title: "Curriculum overview" },
+  { id: "year", label: "Year plan", title: "Year plan by grade" },
+  { id: "across", label: "Across grades", title: "Across grades" },
+  { id: "map", label: "Program of inquiry", title: "Program of inquiry" },
+  { id: "units", label: "Units", title: "Unit plans" },
+  { id: "documents", label: "Documents", title: "Curriculum documents" }
+];
+
+// Units grouped by grade (school order) and term, oldest first, with a heading before each group.
+function orderedUnits(list, gradeFilter) {
+  const firstGrade = (p) => {
+    const gs = (p.grades || []).filter((g) => !gradeFilter || g === gradeFilter);
+    return gs.length ? GRADES.indexOf(gs[0]) : 99;
+  };
+  const sorted = [...list].sort((a, b) => firstGrade(a) - firstGrade(b) || (a.startDate || "9999").localeCompare(b.startDate || "9999"));
+  const out = [];
+  let last = "";
+  sorted.forEach((p) => {
+    const gs = (p.grades || []).filter((g) => !gradeFilter || g === gradeFilter);
+    const t = termOf(p.startDate);
+    const head = `${gs.length > 1 ? gs.join(" & ") : gs[0] || "No grade"} · ${t ? TERMS[t - 1].name : "No date"}`;
+    if (head !== last) { out.push({ __heading: head }); last = head; }
+    out.push(p);
+  });
+  return out;
 }
 
 const CURRICULUM_SUBJECTS = ["English Language Arts", "Math", "Unit of Inquiry", "French", "Art", "Music", "Physical Education", "SEL", "Life Skills", "Baseline Assessment"];

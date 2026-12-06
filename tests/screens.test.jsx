@@ -68,6 +68,9 @@ const SCREENS = [
   ["Professional development", () => import("../src/ProfessionalDevelopment"), (d, p) => ({ profile: p }), ["admin", "teacher"]],
   ["Staff deadlines", () => import("../src/StaffDeadlines"), (d, p) => ({ profile: p, events: d.events, onNavigate: () => {} }), ["admin", "teacher"]],
   ["Weekly updates", () => import("../src/WeeklyUpdates"), (d, p) => ({ data: d, profile: p }), ["teacher"]],
+  ["Curriculum overview", () => import("../src/screens/CurriculumMaps"), (d) => ({ __name: "CurriculumOverview", plans: d.plans, documents: [], grades: ["Grade 3", "Grade 6"], onYearPlan: () => {} }), ["admin"]],
+  ["Year plan", () => import("../src/screens/CurriculumMaps"), (d) => ({ __name: "YearPlan", plans: d.plans, grades: ["Grade 3", "Grade 6"], grade: "Grade 3", setGrade: () => {}, onOpen: () => {} }), ["teacher"]],
+  ["Across grades", () => import("../src/screens/CurriculumMaps"), (d) => ({ __name: "AcrossGrades", plans: d.plans, grades: ["Grade 3", "Grade 6"], onOpen: () => {} }), ["teacher"]],
   ["Gradebook", () => import("../src/SchoolGradebook"), (d, p) => ({ data: d, profile: p, persist: () => {} }), ["admin", "teacher"]],
   ["Rubric marker", () => import("../src/RubricMarker"), (d) => ({ assessment: { title: "Retell", grading: "marks", max_points: 4, rubric: d.plans[0].rubric }, student: { id: "s1", full_name: "Ama Kouassi" }, mark: { rubric_levels: [2] }, onSave: async () => null, onClose: () => {} }), ["teacher"]]
 ];
