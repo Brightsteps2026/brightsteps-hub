@@ -234,4 +234,4 @@ function useSchoolData() {
   return { data, persist, loaded, saving, loadError, saveError, retrySave, patchLocal };
 }
 
-export { useSchoolData };
+export { useSchoolData, mergeSchoolValue };
