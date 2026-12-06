@@ -3,6 +3,7 @@ import { useSchoolLogo } from "./lib/schoolLogo";
 import { LayoutDashboard, Users, BookOpen, ClipboardList, Megaphone, CheckSquare, ClipboardCheck, Settings as SettingsIcon, Calendar as CalendarIcon, UserCheck, Menu as MenuIcon, UserPlus, FileText, FileCheck, Percent, Briefcase, FolderOpen, Award, LogOut, Utensils, Bus, Banknote, NotebookPen, Clock3, Target, Baby, Handshake, MessageSquare, ScrollText, Gauge, HeartPulse as IncidentsIcon, CalendarOff as LeaveIcon, FolderLock as StaffFilesIcon, GraduationCap as PdIcon, ClipboardSignature as AppraisalsIcon, MapPin as CheckinIcon } from "lucide-react";
 import { useAuth } from "./LoginGate";
 import { useFeesAccess, useBusAccess, staffDailyGrades, meetingGrades } from "./lib/access";
+import { setErrorScreen } from "./lib/errorReporter";
 import { LanguageProvider, useLanguage } from "./lib/i18n";
 import { GRADES, DEFAULT_SETTINGS, ACTIVITY_AREA_LABELS } from "./data/constants";
 import { useSchoolData } from "./data/useSchoolData";
@@ -72,6 +73,7 @@ function BrightStepsHubInner() {
   const { t, language, canSwitch, setLanguage } = useLanguage();
   const schoolLogo = useSchoolLogo();
   const [tab, setTab] = useState("dashboard");
+  useEffect(() => { setErrorScreen(tab); }, [tab]);
   const [showSettings, setShowSettings] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
   const isParent = profile?.role === "parent";
@@ -292,6 +294,7 @@ function BrightStepsHubInner() {
     if (isParent) return { label: language === "fr" ? "Voir mon enfant" : "See my child", go: () => goTo("students") };
     const k = (n && n.kind) || "";
     const to = (tab, label, before) => ({ label, go: () => { if (before) before(); goTo(tab); } });
+    if (k === "hub_errors") return isAdmin ? to("leadership", "Open Leadership") : null;
     if (k.startsWith("pd")) return to("pd", "Open professional development");
     if (k === "appraisal") return isAdmin || isAccountant
       ? to("appraisals", "Open appraisals")
@@ -366,7 +369,7 @@ function BrightStepsHubInner() {
         </div>
       </div>
 
-      <TabErrorBoundary key={tab} language={language}>
+      <TabErrorBoundary key={tab} language={language} screen={tab}>
       <Suspense fallback={<p className="bsf-muted" style={{ padding: 24 }}>Loading…</p>}>
       {suspendedKids.length > 0 && <FeeSuspendedBanner kids={suspendedKids} language={language} canSeeFees={canSeeFees} onFees={() => goTo("fees")} />}
       {isParent && busAccess.family && tab !== "bus" && !allSuspended && <Suspense fallback={null}><BusLiveBanner onOpen={() => goTo("bus")} style={{ padding: "12px 16px 0", maxWidth: 960, marginLeft: "auto", marginRight: "auto" }} /></Suspense>}

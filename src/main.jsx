@@ -15,6 +15,9 @@ import App from "./App.jsx";
 import LoginGate from "./LoginGate.jsx";
 const ApplyPage = lazy(() => import("./ApplyPage.jsx")); // public page, loads only on /apply
 import { registerServiceWorker } from "./lib/push";
+import { installErrorReporter } from "./lib/errorReporter";
+
+installErrorReporter();
 
 registerServiceWorker();
 

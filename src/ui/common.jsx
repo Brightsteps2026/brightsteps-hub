@@ -4,6 +4,7 @@ import { getAttachmentUrl, getImageUrl } from "../lib/attachments";
 import { useLanguage } from "../lib/i18n";
 import { GRADES, EVENT_TYPE_COLOR, SHORT_GRADE_LABEL } from "../data/constants";
 import { formatEventWhen, tLabel, eventTypeLabel, todayStr } from "../lib/format";
+import { handleScreenError } from "../lib/errorReporter";
 
 // One upcoming event: a small date chip, then the title and the dates.
 function EventRow({ event: e }) {
@@ -130,6 +131,7 @@ class TabErrorBoundary extends Component {
   }
   componentDidCatch(error, info) {
     console.error("Screen error", error, info);
+    handleScreenError(error, this.props.screen);
   }
   render() {
     if (!this.state.failed) return this.props.children;

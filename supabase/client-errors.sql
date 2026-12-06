@@ -1,0 +1,6 @@
+-- Applied 6 Dec 2026 (migration client_errors).
+-- client_errors table (no direct access), log_client_error(jsonb) for anon and signed-in
+-- users (max 30 per user per hour, 100 per hour signed out), hub_client_errors(days) for
+-- admin (Leadership > Hub health), client_errors_daily() at 18:30 (cron 'client-errors-daily'):
+-- bell notice to admins if anything broke that day, deletes errors older than 60 days.
+-- Tested in a rolled-back transaction: parent can log but not read; admin summary and notice OK.

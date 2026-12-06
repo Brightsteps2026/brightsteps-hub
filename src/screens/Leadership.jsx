@@ -91,11 +91,16 @@ export default function Leadership({ onNavigate }) {
   const [s, setS] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [errs, setErrs] = useState(null);
 
   const load = async () => {
     setLoading(true);
-    const { data, error: e } = await supabase.rpc("hub_leadership_summary");
+    const [{ data, error: e }, er] = await Promise.all([
+      supabase.rpc("hub_leadership_summary"),
+      supabase.rpc("hub_client_errors", { p_days: 7 })
+    ]);
     if (e) setError(e.message); else { setS(data); setError(""); }
+    setErrs(er.error ? null : er.data);
     setLoading(false);
   };
   useEffect(() => { load(); }, []);
@@ -318,6 +323,21 @@ export default function Leadership({ onNavigate }) {
           <Tile label="Absences reported ahead by parents" value={care.absenceReportsAhead ?? 0} />
         </div>
       </Section>
+      {errs && (
+        <Section title="Hub health" sub="Errors that happened on staff and family devices in the last 7 days. A short list is normal (old phones, poor connection); the same error many times means something to fix.">
+          {errs.total === 0 ? <p style={{ margin: 0, color: GREEN }}>No errors in the last 7 days.</p> : (
+            <>
+              <p style={{ margin: "0 0 6px", fontSize: 14 }}><strong>{errs.total}</strong> error{errs.total === 1 ? "" : "s"} for <strong>{errs.people}</strong> {errs.people === 1 ? "person" : "people"}.</p>
+              {(errs.top || []).map((x, i) => (
+                <div key={i} style={{ fontSize: 13, padding: "6px 0", borderBottom: "1px solid #F3E9EB" }}>
+                  <strong>{x.n}×</strong> {x.message}
+                  <span className="bsf-muted"> · {x.screen || "no screen"} · {x.roles} · last {shortDay(String(x.last).slice(0, 10))}</span>
+                </div>
+              ))}
+            </>
+          )}
+        </Section>
+      )}
     </div>
   );
 }
