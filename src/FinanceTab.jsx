@@ -72,7 +72,7 @@ export default function FinanceTab({ approver }) {
   if (!loaded) return <div style={wrap}><p style={small}>Loading…</p></div>;
   if (error) return <div style={wrap}><p style={{ ...card, color: COLORS.bad }}>Couldn't load Finance: {error}</p></div>;
 
-  const sections = [["overview", "Overview"], ["expenses", "Expenses"], ["accounts", "Money accounts"], ["settings", "Settings"]];
+  const sections = [["overview", "Overview"], ["expenses", "Expenses"], ["budget", "Budget"], ["accounts", "Money accounts"], ["settings", "Settings"]];
   return (
     <div style={wrap}>
       <p className="bsf-eyebrow">Finance</p>
@@ -93,6 +93,7 @@ export default function FinanceTab({ approver }) {
       )}
       {section === "overview" && <Overview month={month} accounts={accounts} categories={categories} approver={approver} onGo={setSection} />}
       {section === "expenses" && <Expenses month={month} accounts={accounts} categories={categories} approver={approver} limit={settings.approval_limit} />}
+      {section === "budget" && <Budget approver={approver} categories={categories} />}
       {section === "accounts" && <Accounts accounts={accounts} onChanged={loadLists} />}
       {section === "settings" && <Settings approver={approver} settings={settings} categories={categories} onChanged={loadLists} />}
     </div>
@@ -450,6 +451,184 @@ function ExpenseForm({ expense, accounts, categories, approver, limit, onDone })
         <button style={ghostBtn} onClick={onDone}>Cancel</button>
       </div>
     </section>
+  );
+}
+
+// ---------------------------------------------------------------- Budget
+
+const INCOME_SOURCES = ["Tuition", "Registration", "Canteen", "Transport", "Uniforms", "Other"];
+export function schoolYearOf(d = new Date()) {
+  const y = d.getFullYear();
+  return d.getMonth() >= 8 ? `${y}-${y + 1}` : `${y - 1}-${y}`;
+}
+const yearBounds = (sy) => { const a = Number(sy.slice(0, 4)); return { from: `${a}-09-01`, to: `${a + 1}-08-31` }; };
+
+function paceOf(sy) {
+  const { from, to } = yearBounds(sy);
+  const start = new Date(from + "T00:00:00"), end = new Date(to + "T23:59:59"), now = new Date();
+  if (now <= start) return 0;
+  if (now >= end) return 1;
+  return (now - start) / (end - start);
+}
+
+function Bar({ pct, pace, tone }) {
+  const color = { ok: COLORS.info, warn: "#C99A2E", bad: COLORS.bad, neutral: COLORS.muted }[tone] || COLORS.info;
+  return (
+    <div style={{ position: "relative", height: 10, background: COLORS.neutralBg, borderRadius: 99, minWidth: 120 }} aria-hidden="true">
+      <div style={{ width: `${Math.min(100, pct * 100)}%`, height: 10, borderRadius: 99, background: color }} />
+      <div style={{ position: "absolute", left: `${Math.min(100, pace * 100)}%`, top: -4, width: 2, height: 18, background: COLORS.ink }} />
+    </div>
+  );
+}
+
+function Budget({ approver, categories }) {
+  const [year, setYear] = useState(schoolYearOf());
+  const [lines, setLines] = useState([]);
+  const [spent, setSpent] = useState({});
+  const [received, setReceived] = useState({});
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState({});
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  async function load() {
+    setError("");
+    const { from, to } = yearBounds(year);
+    const [b, s, m] = await Promise.all([
+      supabase.from("finance_budget_lines").select("*").eq("school_year", year),
+      supabase.rpc("finance_spent_by_category", { p_from: from, p_to: to }),
+      supabase.rpc("finance_money_in", { p_from: from, p_to: to })
+    ]);
+    const err = b.error || s.error || m.error;
+    if (err) setError(err.message);
+    setLines(b.data || []);
+    setSpent(Object.fromEntries((s.data || []).map((r) => [r.category_id, Number(r.amount)])));
+    const rec = {};
+    (m.data || []).filter((r) => r.month !== "undated").forEach((r) => { rec[r.source] = (rec[r.source] || 0) + Number(r.amount); });
+    setReceived(rec);
+  }
+  useEffect(() => { load(); setEditing(false); }, [year]);
+
+  const pace = paceOf(year);
+  const expLine = (catId) => lines.find((l) => l.kind === "expense" && l.category_id === catId);
+  const incLine = (src) => lines.find((l) => l.kind === "income" && l.income_source === src);
+  const cats = categories.filter((c) => c.active || expLine(c.id) || spent[c.id]);
+
+  const status = (budget, used) => {
+    if (!budget) return used > 0 ? { label: "No budget", tone: "neutral" } : null;
+    const pct = used / budget;
+    if (pct > 1) return { label: "Over budget", tone: "bad" };
+    if (pct > pace + 0.15) return { label: "Over pace", tone: "bad" };
+    if (pct > pace + 0.05) return { label: "Slightly ahead", tone: "warn" };
+    return { label: "On pace", tone: "ok" };
+  };
+
+  function startEdit() {
+    const d = {};
+    cats.forEach((c) => { d["e:" + c.id] = String(expLine(c.id)?.amount || ""); });
+    INCOME_SOURCES.forEach((src) => { d["i:" + src] = String(incLine(src)?.amount || ""); });
+    setDraft(d); setEditing(true);
+  }
+  async function saveAll() {
+    setSaving(true); setError("");
+    const jobs = [];
+    for (const [key, val] of Object.entries(draft)) {
+      const amount = digitsOnly(val);
+      const [k, id] = [key.slice(0, 1), key.slice(2)];
+      const existing = k === "e" ? expLine(id) : incLine(id);
+      if (existing) {
+        if (existing.amount !== amount) jobs.push(supabase.from("finance_budget_lines").update({ amount, updated_at: new Date().toISOString() }).eq("id", existing.id));
+      } else if (amount > 0) {
+        jobs.push(supabase.from("finance_budget_lines").insert(k === "e"
+          ? { school_year: year, kind: "expense", category_id: id, amount }
+          : { school_year: year, kind: "income", income_source: id, amount }));
+      }
+    }
+    const results = await Promise.all(jobs);
+    setSaving(false);
+    const bad = results.find((r) => r.error);
+    if (bad) return setError(bad.error.message);
+    setEditing(false); load();
+  }
+
+  const totalExpBudget = cats.reduce((s, c) => s + (expLine(c.id)?.amount || 0), 0);
+  const totalSpent = cats.reduce((s, c) => s + (spent[c.id] || 0), 0);
+  const totalIncBudget = INCOME_SOURCES.reduce((s, x) => s + (incLine(x)?.amount || 0), 0);
+  const totalReceived = INCOME_SOURCES.reduce((s, x) => s + (received[x] || 0), 0);
+  const pctText = (a, b) => (b ? `${((a / b) * 100).toFixed(1)}%` : "—");
+  const th = { textAlign: "left", padding: "8px 10px", fontSize: 12, color: COLORS.muted, fontWeight: 600, whiteSpace: "nowrap" };
+  const td = { padding: "9px 10px", borderTop: `1px solid ${COLORS.line}`, fontSize: 14, whiteSpace: "nowrap" };
+  const num = { ...td, textAlign: "right", fontVariantNumeric: "tabular-nums" };
+  const [y0] = year.split("-").map(Number);
+
+  return (
+    <>
+      <div style={{ ...row, justifyContent: "space-between", marginBottom: 12 }}>
+        <div style={row}>
+          <button style={ghostBtn} aria-label="Previous school year" onClick={() => setYear(`${y0 - 1}-${y0}`)}><ChevronLeft size={16} /></button>
+          <strong style={{ fontSize: 16, minWidth: 110, textAlign: "center" }}>{year}</strong>
+          <button style={ghostBtn} aria-label="Next school year" onClick={() => setYear(`${y0 + 1}-${y0 + 2}`)}><ChevronRight size={16} /></button>
+        </div>
+        {approver && !editing && <button style={primaryBtn} onClick={startEdit}>Edit budget</button>}
+        {editing && <div style={row}><button style={primaryBtn} disabled={saving} onClick={saveAll}>{saving ? "Saving…" : "Save budget"}</button><button style={ghostBtn} onClick={() => setEditing(false)}>Cancel</button></div>}
+      </div>
+      <p style={{ ...small, marginBottom: 12 }}>School year 1 September to 31 August. {pace > 0 && pace < 1 ? `${Math.round(pace * 100)}% of the year has passed: the black line shows where spending should be by now.` : ""}{!approver ? " Only Ms Myriam changes the budget." : ""}</p>
+      {error && <p style={{ ...card, color: COLORS.bad }}>{error}</p>}
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12, marginBottom: 12 }}>
+        <div style={cardToken}><p style={small}>Income budgeted · received</p><p style={{ margin: "6px 0 0", fontSize: 18, fontWeight: 700 }}>{money(totalIncBudget)}</p><p style={{ ...small, marginTop: 2 }}>{money(totalReceived)} received ({pctText(totalReceived, totalIncBudget)})</p></div>
+        <div style={cardToken}><p style={small}>Spending budgeted · spent</p><p style={{ margin: "6px 0 0", fontSize: 18, fontWeight: 700 }}>{money(totalExpBudget)}</p><p style={{ ...small, marginTop: 2 }}>{money(totalSpent)} spent ({pctText(totalSpent, totalExpBudget)})</p></div>
+        <div style={cardToken}><p style={small}>Planned result for the year</p><p style={{ margin: "6px 0 0", fontSize: 18, fontWeight: 700, color: totalIncBudget - totalExpBudget >= 0 ? COLORS.ok : COLORS.bad }}>{money(totalIncBudget - totalExpBudget)}</p><p style={{ ...small, marginTop: 2 }}>Income budget minus spending budget</p></div>
+      </div>
+
+      <section style={{ ...card, padding: 0, overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead><tr><th style={th}>Spending line</th><th style={{ ...th, textAlign: "right" }}>Budget for the year</th><th style={{ ...th, textAlign: "right" }}>Spent so far</th><th style={th}>Used</th><th style={{ ...th, textAlign: "right" }}>%</th><th style={th}>Status</th></tr></thead>
+          <tbody>
+            {cats.map((c) => {
+              const b = expLine(c.id)?.amount || 0, u = spent[c.id] || 0, st = status(b, u);
+              return (
+                <tr key={c.id}>
+                  <td style={{ ...td, fontWeight: 600 }}>{c.name}</td>
+                  <td style={num}>{editing
+                    ? <input aria-label={`Budget for ${c.name}`} inputMode="numeric" style={{ ...input, maxWidth: 150, textAlign: "right" }} value={draft["e:" + c.id] || ""} onChange={(ev) => setDraft({ ...draft, ["e:" + c.id]: ev.target.value })} />
+                    : (b ? money(b) : "—")}</td>
+                  <td style={num}>{money(u)}</td>
+                  <td style={td}>{b ? <Bar pct={u / b} pace={pace} tone={st?.tone} /> : null}</td>
+                  <td style={num}>{pctText(u, b)}</td>
+                  <td style={td}>{st && <Pill tone={st.tone}>{st.label}</Pill>}</td>
+                </tr>
+              );
+            })}
+            <tr><td style={{ ...td, fontWeight: 700 }}>Total spending</td><td style={{ ...num, fontWeight: 700 }}>{money(totalExpBudget)}</td><td style={{ ...num, fontWeight: 700 }}>{money(totalSpent)}</td><td style={td}></td><td style={{ ...num, fontWeight: 700 }}>{pctText(totalSpent, totalExpBudget)}</td><td style={td}></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section style={{ ...card, padding: 0, overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead><tr><th style={th}>Income line</th><th style={{ ...th, textAlign: "right" }}>Budget for the year</th><th style={{ ...th, textAlign: "right" }}>Received so far</th><th style={th}>Received</th><th style={{ ...th, textAlign: "right" }}>%</th></tr></thead>
+          <tbody>
+            {INCOME_SOURCES.map((src) => {
+              const b = incLine(src)?.amount || 0, r = received[src] || 0;
+              return (
+                <tr key={src}>
+                  <td style={{ ...td, fontWeight: 600 }}>{src}</td>
+                  <td style={num}>{editing
+                    ? <input aria-label={`Budget for ${src}`} inputMode="numeric" style={{ ...input, maxWidth: 150, textAlign: "right" }} value={draft["i:" + src] || ""} onChange={(ev) => setDraft({ ...draft, ["i:" + src]: ev.target.value })} />
+                    : (b ? money(b) : "—")}</td>
+                  <td style={num}>{money(r)}</td>
+                  <td style={td}>{b ? <Bar pct={r / b} pace={pace} tone="ok" /> : null}</td>
+                  <td style={num}>{pctText(r, b)}</td>
+                </tr>
+              );
+            })}
+            <tr><td style={{ ...td, fontWeight: 700 }}>Total income</td><td style={{ ...num, fontWeight: 700 }}>{money(totalIncBudget)}</td><td style={{ ...num, fontWeight: 700 }}>{money(totalReceived)}</td><td style={td}></td><td style={{ ...num, fontWeight: 700 }}>{pctText(totalReceived, totalIncBudget)}</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <p style={small}>Spent so far counts expenses recorded or approved{" "}and, once payroll runs are paid, salaries with the school's charges. Received comes from School fees receipts, Canteen and School bus payments.</p>
+    </>
   );
 }
 
