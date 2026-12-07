@@ -4,6 +4,7 @@ import { supabase } from "./lib/supabaseClient";
 import { uploadAttachment, getAttachmentUrl } from "./lib/attachments";
 import { formatCurrency } from "./lib/format";
 import PayrollSection from "./PayrollSection";
+import BooksSection from "./BooksSection";
 import { COLORS, card as cardToken, chip, chipOn, primaryBtn, ghostBtn, input, label, pill } from "./ui/tokens";
 
 // Finance (Myri, 7 Dec 2026). Staff screen, English only.
@@ -73,7 +74,7 @@ export default function FinanceTab({ approver }) {
   if (!loaded) return <div style={wrap}><p style={small}>Loading…</p></div>;
   if (error) return <div style={wrap}><p style={{ ...card, color: COLORS.bad }}>Couldn't load Finance: {error}</p></div>;
 
-  const sections = [["overview", "Overview"], ["expenses", "Expenses"], ["budget", "Budget"], ["payroll", "Payroll"], ["accounts", "Money accounts"], ["settings", "Settings"]];
+  const sections = [["overview", "Overview"], ["expenses", "Expenses"], ["budget", "Budget"], ["payroll", "Payroll"], ["books", "Books"], ["accounts", "Money accounts"], ["settings", "Settings"]];
   return (
     <div style={wrap}>
       <p className="bsf-eyebrow">Finance</p>
@@ -96,6 +97,7 @@ export default function FinanceTab({ approver }) {
       {section === "expenses" && <Expenses month={month} accounts={accounts} categories={categories} approver={approver} limit={settings.approval_limit} />}
       {section === "budget" && <Budget approver={approver} categories={categories} />}
       {section === "payroll" && <PayrollSection approver={approver} accounts={accounts} />}
+      {section === "books" && <BooksSection approver={approver} accounts={accounts} />}
       {section === "accounts" && <Accounts accounts={accounts} onChanged={loadLists} />}
       {section === "settings" && <Settings approver={approver} settings={settings} categories={categories} onChanged={loadLists} />}
     </div>
