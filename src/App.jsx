@@ -451,7 +451,7 @@ function BrightStepsHubInner() {
 
       {showMenu && (
         <Modal title={t("nav.allSections")} onClose={() => setShowMenu(false)}>
-          {["finance", "classroom", "office", "hr", "compliance"]
+          {["classroom", "office", "hr", "finance", "compliance"]
             .map((cat) => ({
               cat,
               items: allSections.filter((s) => s.category === cat && (!primaryIds.includes(s.id) || (s.id === "assessment" && !isParent && !isStudent)))
