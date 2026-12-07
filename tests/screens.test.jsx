@@ -72,6 +72,9 @@ const SCREENS = [
   ["Year plan", () => import("../src/screens/CurriculumMaps"), (d) => ({ __name: "YearPlan", plans: d.plans, grades: ["Grade 3", "Grade 6"], grade: "Grade 3", setGrade: () => {}, onOpen: () => {} }), ["teacher"]],
   ["Across grades", () => import("../src/screens/CurriculumMaps"), (d) => ({ __name: "AcrossGrades", plans: d.plans, grades: ["Grade 3", "Grade 6"], onOpen: () => {} }), ["teacher"]],
   ["Gradebook", () => import("../src/SchoolGradebook"), (d, p) => ({ data: d, profile: p, persist: () => {} }), ["admin", "teacher"]],
+  ["Canteen", () => import("../src/CanteenTab"), (d, p) => ({ profile: p }), ["admin", "parent"]],
+  ["School bus", () => import("../src/BusTab"), (d, p) => ({ office: p.role === "admin" }), ["admin", "parent"]],
+  ["Bus registrations office", () => import("../src/BusRegistration"), () => ({ __name: "BusRegistrationsOffice" }), ["admin"]],
   ["Rubric marker", () => import("../src/RubricMarker"), (d) => ({ assessment: { title: "Retell", grading: "marks", max_points: 4, rubric: d.plans[0].rubric }, student: { id: "s1", full_name: "Ama Kouassi" }, mark: { rubric_levels: [2] }, onSave: async () => null, onClose: () => {} }), ["teacher"]]
 ];
 
@@ -86,4 +89,22 @@ describe("main screens open without crashing", () => {
       });
     }
   }
+});
+
+describe("canteen office tabs", () => {
+  it("each tab opens without crashing", async () => {
+    globalThis.__testProfile = PROFILES.admin;
+    await renderScreen(() => import("../src/CanteenTab"), { profile: PROFILES.admin });
+    const errors = [];
+    const orig = console.error;
+    console.error = (...a) => { errors.push(a.map(String).join(" ")); };
+    try {
+      for (const label of ["Today", "Payments", "Staff meals", "2027–28", "Payments"]) {
+        const btn = [...host.querySelectorAll("button")].find((b) => b.textContent === label);
+        expect(btn, label).toBeTruthy();
+        await act(async () => { btn.click(); await new Promise((r) => setTimeout(r, 20)); });
+      }
+    } finally { console.error = orig; }
+    expect(errors.filter((e) => /The above error occurred|Uncaught|is not a function|Cannot read prop|is not defined/i.test(e))).toEqual([]);
+  });
 });
