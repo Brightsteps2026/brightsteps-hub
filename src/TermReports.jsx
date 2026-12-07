@@ -284,7 +284,9 @@ function buildContent(stu, grade, term, srcAll, data, keep, leavingOpt) {
     skills,
     homeroomNote,
     highlights: keep?.highlights || [],
-    principalComment: keep?.principalComment || null
+    principalComment: keep?.principalComment || null,
+    // No report card for this child this term (Myri, 7 Dec 2026). Kept on refresh.
+    noReport: keep?.noReport || false
   };
 }
 
@@ -717,7 +719,12 @@ function TermReportsStaff({ profile, data }) {
 
   // Leaving progress reports are print only: never published to families.
   // Withdrawn children (Nov 2026): never published, left out of the class print; leaving report still possible.
-  const withdrawn = new Set(students.filter((s) => s.withdrawn_on).map((s) => s.id));
+  // "No report this term" (Myri, 7 Dec 2026): the child stays at school but gets no
+  // report card this term; treated like a withdrawn child (never published, not printed).
+  const withdrawn = new Set([
+    ...students.filter((s) => s.withdrawn_on).map((s) => s.id),
+    ...Object.values(reports).filter((r) => r.content?.noReport && r.status !== "published").map((r) => r.student_id)
+  ]);
   const drafts = Object.values(reports).filter((r) => r.status === "draft" && !r.content?.leaving && !withdrawn.has(r.student_id));
   const active = Object.values(reports).filter((r) => !r.content?.leaving && !withdrawn.has(r.student_id));
   const waiting = active.filter((r) => r.status === "ready");
@@ -756,7 +763,7 @@ function TermReportsStaff({ profile, data }) {
             {Object.keys(reports).length > 0 && (
               <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
                 <PrintableReport
-                  reports={students.filter((st) => !st.withdrawn_on).map((st) => reports[st.id]).filter(Boolean)}
+                  reports={students.filter((st) => !withdrawn.has(st.id)).map((st) => reports[st.id]).filter(Boolean)}
                   lang={printLang} logoUrl={logoOf(data)}
                   label={`Print whole class (${printLang === "fr" ? "French" : "English"})`} disabled={busy} />
                 <button style={printLang === "en" ? chipOn : chip} onClick={() => setPrintLang("en")}>EN</button>
@@ -842,8 +849,9 @@ function TermReportsStaff({ profile, data }) {
             return (
               <button key={s.id} onClick={() => r && setOpenId(r.id)} disabled={!r}
                 style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "11px 2px", background: "none", border: "none", borderTop: `1px solid ${COLORS.line}`, cursor: r ? "pointer" : "default", fontFamily: "inherit", fontSize: 14, color: COLORS.ink, textAlign: "left" }}>
-                <span>{s.full_name}{s.withdrawn_on && <span style={{ fontSize: 12, color: COLORS.muted }}> · withdrawn</span>}</span>
-                {r?.content?.leaving ? <span style={pill("info")}>Leaving · print only</span>
+                <span style={r?.content?.noReport && r.status !== "published" ? { color: COLORS.muted } : undefined}>{s.full_name}{s.withdrawn_on && <span style={{ fontSize: 12, color: COLORS.muted }}> · withdrawn</span>}</span>
+                {r?.content?.noReport && r.status !== "published" ? <span style={pill("neutral")}>No report this term</span>
+                  : r?.content?.leaving ? <span style={pill("info")}>Leaving · print only</span>
                   : r && s.withdrawn_on && r.status !== "published" ? <span style={pill("neutral")}>Not published · withdrawn</span>
                   : r ? (() => {
                     const st = STATUS_LABEL[r.status] || STATUS_LABEL.draft;
@@ -893,6 +901,7 @@ function StaffReportModal({ report, student, data, isAdmin, canEdit, busy, onClo
   const editable = canWrite && view === "write";
   const c = report.content || {};
   const leaving = !!c.leaving;
+  const off = !!c.noReport && !published;
   const hub = (data?.students || []).find((s) => s.id === report.hub_student_id);
   const letter = leaving ? letterDefaults(report, hub, data?.settings) : null;
 
@@ -930,7 +939,12 @@ function StaffReportModal({ report, student, data, isAdmin, canEdit, busy, onClo
         {isAdmin && leaving && !published && <button style={ghostBtn} disabled={busy} onClick={() => {
           if (window.confirm("Turn this back into a normal Term report card (whole term, can be published)?")) onNotLeaving();
         }}>Child is staying</button>}
-        {canEdit && !leaving && (report.status === "draft" || report.status === "changes") && (
+        {isAdmin && !published && !leaving && (
+          <button style={ghostBtn} disabled={busy} onClick={() => {
+            if (off || window.confirm("This child will get no report card this term: it can't be sent for review, published or printed with the class. Continue?")) onSave({ noReport: !off });
+          }}>{off ? "Give a report card this term" : "No report card this term"}</button>
+        )}
+        {canEdit && !leaving && !off && (report.status === "draft" || report.status === "changes") && (
           <button style={isAdmin ? ghostBtn : primaryBtn} disabled={busy} onClick={() => {
             if (gaps.length && !window.confirm(`Still missing: ${gaps.join("; ")}. Send for review anyway?`)) return;
             onStatus("ready");
@@ -944,11 +958,16 @@ function StaffReportModal({ report, student, data, isAdmin, canEdit, busy, onClo
             onStatus("changes", note.trim());
           }}>Send back</button>
         )}
-        {isAdmin && !published && !leaving && <button style={primaryBtn} disabled={busy} onClick={() => onStatus("published")}>{report.emailed_at ? "Publish again (no new email)" : report.status === "ready" ? "Approve and publish" : "Publish and email family"}</button>}
+        {isAdmin && !published && !leaving && !off && <button style={primaryBtn} disabled={busy} onClick={() => onStatus("published")}>{report.emailed_at ? "Publish again (no new email)" : report.status === "ready" ? "Approve and publish" : "Publish and email family"}</button>}
         {isAdmin && published && <button style={ghostBtn} disabled={busy} onClick={() => onStatus("draft")}>Unpublish</button>}
       </div>
 
-      {!published && !leaving && gaps.length > 0 && (
+      {off && (
+        <div className="bsf-noprint" style={{ margin: "0 0 12px", fontSize: 13, background: COLORS.surface2, color: COLORS.muted, borderRadius: 8, padding: "8px 10px" }}>
+          <strong>No report card this term.</strong> This child stays on the class list but won't get a Term {report.term} report card.
+        </div>
+      )}
+      {!published && !leaving && !off && gaps.length > 0 && (
         <div className="bsf-noprint" style={{ margin: "0 0 12px", fontSize: 13, background: COLORS.warnBg, color: COLORS.warn, borderRadius: 8, padding: "8px 10px" }}>
           <strong>Still missing:</strong> {gaps.join(" · ")}
         </div>
