@@ -12,6 +12,9 @@
 //   * Parents get the email in English, then French.
 //   * Nov 2026: also the "office" and "director" threads. A parent's message there
 //     is emailed to the Director only; the Director's reply to the child's parents.
+//   * Dec 2026: the "staff" thread (a staff member and the Director, private).
+//     student_id is the staff member's user id. A staff member's message is emailed
+//     to the Director; the Director's message to that staff member.
 //
 // Deploy in Supabase > Edge Functions, name notify-message (replace the code).
 // Keep "Verify JWT" ON. Uses the RESEND_API_KEY secret, like the other emails.
@@ -86,9 +89,31 @@ Deno.serve(async (req) => {
       .eq("id", messageId).maybeSingle();
     if (!msg || msg.deleted_at) return json({ error: "Message not found" }, 404);
     if (msg.author_id !== who.user.id) return json({ error: "Not your message" }, 403);
-    if (!["family", "office", "director"].includes(msg.thread)) return json({ sent: [] });
+    if (!["family", "office", "director", "staff"].includes(msg.thread)) return json({ sent: [] });
     // Only for a message just sent (stops an old message being used to re-send emails).
     if (Date.now() - new Date(msg.created_at).getTime() > 10 * 60 * 1000) return json({ sent: [] });
+
+    if (msg.thread === "staff") {
+      const { data: dirId } = await admin.rpc("hub_director_id");
+      const toId = msg.author_id === dirId ? msg.student_id : dirId;
+      const { data: p } = await admin.from("profiles").select("id, email, full_name, role").eq("id", toId).maybeSingle();
+      const staffRoles = ["admin", "teacher", "learning_assistant", "accountant"];
+      if (!p || p.id === who.user.id || !staffRoles.includes(p.role)) return json({ sent: [] });
+      let to = p.email;
+      if (!to) {
+        const { data: u } = await admin.auth.admin.getUserById(p.id);
+        to = u?.user?.email || null;
+      }
+      if (!to || to.endsWith("brightstepshub.local")) return json({ sent: [] });
+      const first = p.full_name ? p.full_name.split(" ")[0] : "there";
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${Deno.env.get("RESEND_API_KEY")}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from: FROM, to, ...staffEmail(first, msg.author_name) }),
+      });
+      if (!res.ok) return json({ error: await res.text() }, 502);
+      return json({ sent: [to] });
+    }
 
     const fromFamily = msg.author_role === "parent" || msg.author_role === "student";
     const { data: stu } = await admin.from("students").select("grade").eq("legacy_id", msg.student_id).maybeSingle();

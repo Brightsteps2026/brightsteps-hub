@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import { ArrowLeft, Plus, Search } from "lucide-react";
 import { supabase } from "../lib/supabaseClient";
 import { pending } from "../data/pending";
-import { StudentMessages } from "./Messages";
+import { StudentMessages, useStaffPeople } from "./Messages";
 import { useLanguage } from "../lib/i18n";
 import { GRADES } from "../data/constants";
 
@@ -10,9 +10,12 @@ import { GRADES } from "../data/constants";
 // newest first, instead of opening each student's profile. Tap a row to open
 // the conversation. The database decides which conversations each person sees
 // (public.my_message_threads, same rules as the messages themselves).
+// Dec 2026: every staff member also has a private thread with the Director
+// (thread "staff"): staff see "Ms Myriam · Director" at the top; the Director
+// sees a "Staff · private" section and can start one from "New message".
 
 const POLL_MS = 30 * 1000;
-const THREAD_NAMES = { family: "Parents", student: "Student", office: "Office", director: "Director" };
+const THREAD_NAMES = { family: "Parents", student: "Student", office: "Office", director: "Director", staff: "Staff" };
 const DIRECTOR_ID = "c7938eac-08fb-4ac9-933d-0cb24d27082b";
 
 const initials = (name) =>
@@ -31,6 +34,9 @@ function InboxTab({ data, profile }) {
   const role = profile?.role;
   const isDirector = profile?.id === DIRECTOR_ID;
   const canWrite = role === "admin" || role === "teacher";
+  const onlyDirectorThread = role === "accountant"; // the accountant has no student conversations
+  const people = useStaffPeople(isDirector);
+  const personName = (id) => people.find((p) => p.id === id)?.name || "Staff member";
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -117,7 +123,34 @@ function InboxTab({ data, profile }) {
     { key: "student", title: "Students", rows: rest.filter((r) => r.thread === "student") }
   ].filter((sec) => sec.rows.length > 0);
 
-  const unreadTotal = rows.filter((r) => byId[r.student_id]).reduce((n, r) => n + (r.unread || 0), 0);
+  // Staff ↔ Director threads (not tied to a student).
+  const staffRows = rows.filter((r) => r.thread === "staff").sort((a, b) => new Date(b.last_at) - new Date(a.last_at));
+  const myDirectorRow = staffRows.find((r) => r.student_id === profile?.id) || null;
+  const staffShown = staffRows.filter((r) => {
+    const q = search.trim().toLowerCase();
+    return !q || personName(r.student_id).toLowerCase().includes(q);
+  });
+  const staffUnread = staffRows.reduce((n, r) => n + (r.unread || 0), 0);
+  const unreadTotal = rows.filter((r) => byId[r.student_id]).reduce((n, r) => n + (r.unread || 0), 0) + staffUnread;
+  const isStaffOpen = open && !byId[open.studentId] && (open.thread === "staff"
+    || (isDirector ? people.some((p) => p.id === open.studentId) || staffRows.some((r) => r.student_id === open.studentId)
+                   : open.studentId === profile?.id));
+
+  // ---- A staff member's private conversation with the Director ----
+  if (isStaffOpen) {
+    const who = isDirector ? personName(open.studentId) : "Ms Myriam · Director";
+    return (
+      <div className="bsf-screen">
+        <button className="bsf-btn-ghost" onClick={() => { setOpen(null); load(); }} style={{ display: "inline-flex", alignItems: "center", gap: 6, marginBottom: 12 }}>
+          <ArrowLeft size={16} /> All messages
+        </button>
+        <section className="bsf-card">
+          <p style={{ margin: "0 0 10px", fontSize: 18, fontWeight: 600 }}>{who}</p>
+          <StudentMessages key={`staff:${open.studentId}`} kind="staff" student={{ id: open.studentId, name: isDirector ? personName(open.studentId) : (profile?.full_name || "you") }} />
+        </section>
+      </div>
+    );
+  }
 
   // ---- One conversation, full screen ----
   if (open && byId[open.studentId]) {
@@ -145,6 +178,33 @@ function InboxTab({ data, profile }) {
         <h1>{unreadTotal > 0 ? `${unreadTotal} unread message${unreadTotal === 1 ? "" : "s"}` : "Your conversations"}</h1>
       </div>
 
+      {!isDirector && (
+        <section className="bsf-card" style={{ marginBottom: 14 }}>
+          <p style={{ margin: "0 0 4px", fontSize: 12, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: "#801524" }}>Director · private</p>
+          <button
+            onClick={() => setOpen({ studentId: profile?.id, thread: "staff" })}
+            style={{ display: "flex", gap: 10, width: "100%", textAlign: "left", padding: "11px 2px", border: "none", background: "none", cursor: "pointer", fontFamily: "inherit", color: "var(--ink)" }}
+          >
+            <span style={{ width: 36, height: 36, borderRadius: "50%", background: myDirectorRow?.unread ? "#F5E4E6" : "#F4EFEF", color: "#801524", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 600, flex: "none" }}>MA</span>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
+                <span style={{ fontSize: 14, fontWeight: myDirectorRow?.unread ? 700 : 500 }}>Ms Myriam · Director</span>
+                {myDirectorRow && <span style={{ fontSize: 12, color: "#6B7578", whiteSpace: "nowrap" }}>{when(myDirectorRow.last_at)}</span>}
+              </span>
+              <span style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                <span style={{ fontSize: 13, color: myDirectorRow?.unread ? "var(--ink)" : "#6B7578", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                  {myDirectorRow ? myDirectorRow.last_body : "Write to Ms Myriam privately. Nobody else sees it."}
+                </span>
+                {myDirectorRow?.unread > 0 && (
+                  <span style={{ background: "#801524", color: "#fff", borderRadius: 100, fontSize: 11, padding: "1px 7px", fontWeight: 600, flex: "none" }}>{myDirectorRow.unread}</span>
+                )}
+              </span>
+            </span>
+          </button>
+        </section>
+      )}
+
+      {!onlyDirectorThread && (
       <section className="bsf-card">
         <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 10 }}>
           <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 6, border: "1px solid var(--line)", borderRadius: 10, padding: "0 10px", background: "#fff" }}>
@@ -152,7 +212,7 @@ function InboxTab({ data, profile }) {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search a student or parent"
+              placeholder={isDirector ? "Search a student, parent or staff member" : "Search a student or parent"}
               style={{ border: "none", outline: "none", padding: "9px 0", flex: 1, fontSize: 14, fontFamily: "inherit", background: "transparent", minWidth: 0 }}
             />
           </div>
@@ -187,13 +247,61 @@ function InboxTab({ data, profile }) {
               <option value="" disabled>Choose a student</option>
               {myStudents.filter((s) => activeGrade === "all" || s.grade === activeGrade).map((s) => <option key={s.id} value={s.id}>{s.name}{s.grade ? ` · ${s.grade}` : ""}</option>)}
             </select>
+            {isDirector && people.length > 0 && (
+              <>
+                <p style={{ margin: "12px 0 8px", fontSize: 14, fontWeight: 600 }}>Or write privately to a staff member</p>
+                <select
+                  defaultValue=""
+                  onChange={(e) => { if (e.target.value) { setPicking(false); setOpen({ studentId: e.target.value, thread: "staff" }); } }}
+                  style={{ width: "100%" }}
+                >
+                  <option value="" disabled>Choose a staff member</option>
+                  {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
+              </>
+            )}
+          </div>
+        )}
+
+        {isDirector && staffShown.length > 0 && (
+          <div style={{ marginTop: 14 }}>
+            <p style={{ margin: "0 0 4px", fontSize: 12, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: staffUnread > 0 ? "#801524" : "#6B7578" }}>
+              Staff · private · {staffShown.length}
+            </p>
+            {staffShown.map((r) => {
+              const name = personName(r.student_id);
+              const isNew = r.unread > 0;
+              const fromThem = r.last_author_name !== "Ms Myriam";
+              return (
+                <button
+                  key={`staff:${r.student_id}`}
+                  onClick={() => setOpen({ studentId: r.student_id, thread: "staff" })}
+                  style={{ display: "flex", gap: 10, width: "100%", textAlign: "left", padding: "11px 2px", border: "none", borderTop: "1px solid var(--line)", background: "none", cursor: "pointer", fontFamily: "inherit", color: "var(--ink)" }}
+                >
+                  <span style={{ width: 36, height: 36, borderRadius: "50%", background: isNew ? "#F5E4E6" : "#F4EFEF", color: isNew ? "#801524" : "var(--ink)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 600, flex: "none" }}>
+                    {initials(name)}
+                  </span>
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
+                      <span style={{ fontSize: 14, fontWeight: isNew ? 700 : 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{name}</span>
+                      <span style={{ fontSize: 12, color: "#6B7578", whiteSpace: "nowrap" }}>{when(r.last_at)}</span>
+                    </span>
+                    <span style={{ display: "block", fontSize: 12, color: "#801524" }}>Staff · {fromThem ? `from ${r.last_author_name}` : "you replied"}</span>
+                    <span style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                      <span style={{ fontSize: 13, color: isNew ? "var(--ink)" : "#6B7578", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{r.last_body}</span>
+                      {isNew && <span style={{ background: "#801524", color: "#fff", borderRadius: 100, fontSize: 11, padding: "1px 7px", fontWeight: 600, flex: "none" }}>{r.unread}</span>}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
         )}
 
 
         {loading && <p className="bsf-empty">Loading…</p>}
         {!loading && error && <p className="bsf-empty">{error}</p>}
-        {!loading && !error && list.length === 0 && (
+        {!loading && !error && list.length === 0 && !(isDirector && staffShown.length > 0) && (
           <p className="bsf-empty">{search ? "No conversation matches your search." : activeGrade !== "all" ? `No conversations in ${activeGrade} yet.` : "No conversations yet."}</p>
         )}
 
@@ -237,6 +345,7 @@ function InboxTab({ data, profile }) {
           </div>
         ))}
       </section>
+      )}
     </div>
   );
 }

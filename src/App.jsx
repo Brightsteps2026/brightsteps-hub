@@ -118,7 +118,7 @@ function BrightStepsHubInner() {
   const LEARNING_ASSISTANT_ALLOWED_TABS = ["payslips", "pickup", "pd", "reportcards", "messages", "bus", "daily", "conferences", "weekly", "checkin", "leave", "gradebook", "dashboard", "students", "canteen", "attendance", "portfolio", "assessment", "classes", "calendar", "timetable", "standards", "assignments", "updates", "resources"];
   // An accountant only ever needs billing, nothing about students' academic
   // records, behavior, or staff information.
-  const ACCOUNTANT_ALLOWED_TABS = ["pickup", "dashboard", "finance", "payslips", "checkin", "leave", "stafffiles", "pd", "appraisals", "bus", "fees"]; // Billing tab removed 4 Nov 2026 (Myri)
+  const ACCOUNTANT_ALLOWED_TABS = ["messages", "pickup", "dashboard", "finance", "payslips", "checkin", "leave", "stafffiles", "pd", "appraisals", "bus", "fees"]; // Billing tab removed 4 Nov 2026 (Myri)
   const RESTRICTED_TEACHER_TABS = ["payslips", "pickup", "pd", "reportcards", "messages", "bus", "daily", "conferences", "weekly", "checkin", "leave", "stafffiles", "dashboard", "students", "canteen", "attendance", "portfolio", "assessment", "planning", "assignments", "timetable", "standards", "reports", "calendar", "incidents", "updates", "resources"];
   // Set per teacher by the admin in the database (profiles.limited_access).
   const isRestrictedTeacher = profile?.role === "teacher" && profile?.limited_access === true;
@@ -228,7 +228,7 @@ function BrightStepsHubInner() {
     { id: "leadership", label: "Leadership", navKey: "nav.leadership", icon: Gauge, category: "core", hidden: !isAdmin },
     { id: "students", label: "Students", navKey: "nav.students", icon: Users, category: "classroom" },
     // Staff Messages inbox (Myri, 28 Nov 2026). Parents keep messages on their child's page.
-    { id: "messages", label: "Messages", navKey: "nav.messages", icon: MessageSquare, category: "core", hidden: isStudent || isAccountant || isViewer }, // parents too from 28 Nov 2026
+    { id: "messages", label: "Messages", navKey: "nav.messages", icon: MessageSquare, category: "core", hidden: isStudent || isViewer }, // parents too from 28 Nov 2026; accountant from 7 Dec 2026 (private thread with the Director only)
     { id: "classes", label: "Classes", navKey: "nav.classes", icon: UserCheck, category: "classroom" },
     { id: "staff", label: "Staff", navKey: "nav.staff", icon: Briefcase, category: "hr" },
     { id: "checkin", label: "Staff check-in", navKey: "nav.checkin", icon: CheckinIcon, category: "hr" },
@@ -364,9 +364,9 @@ function BrightStepsHubInner() {
           {(!isStudent || isUpperStudent) && (
             <NotificationBell
               profile={profile}
-              unreadThreads={isLearningAssistant || isAccountant ? [] : unreadThreads}
+              unreadThreads={isLearningAssistant || isAccountant ? unreadThreads.filter((t) => t.staff) : unreadThreads}
               unreadNoticeCount={unreadNoticeCount}
-              onOpenThread={isLearningAssistant || isAccountant ? null : (studentId) => {
+              onOpenThread={(studentId) => {
                 if (isStudent) { goTo("messages"); return; }
                 pending.messageStudentId = studentId;
                 goTo("messages");
@@ -401,7 +401,7 @@ function BrightStepsHubInner() {
       {tab === "staff" && !isParent && !isLearningAssistant && <StaffTab data={data} persist={persist} />}
       {tab === "attendance" && <AttendanceTab data={data} patchLocal={patchLocal} profile={profile} />}
       {tab === "portfolio" && <PortfolioTab data={data} persist={persist} profile={profile} />}
-      {tab === "messages" && !isStudent && !isParent && !isAccountant && <InboxTab data={data} profile={profile} />}
+      {tab === "messages" && !isStudent && !isParent && <InboxTab data={data} profile={profile} />}
       {tab === "messages" && isParent && <ParentMessagesTab data={data} profile={profile} />}
       {tab === "messages" && isStudent && myLinkedStudent && (
         <div className="bsf-screen">

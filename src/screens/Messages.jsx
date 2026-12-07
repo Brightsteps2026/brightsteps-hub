@@ -16,6 +16,9 @@ import { GRADES } from "../data/constants";
 //   "office":   the School office. The Director replies; other admins read only.
 //   "director": the Director only (private, not even other admins).
 // Teachers never see these two (see supabase/messages-office-director.sql).
+// Dec 2026: "staff": one private thread between each staff member and the Director
+// (student_id holds the staff member's user id). Nobody else sees it, not even
+// other admins (see supabase/messages-staff-director.sql).
 
 // Myriam Aoussou, Director (same id as public.hub_director_id()).
 const DIRECTOR_ID = "c7938eac-08fb-4ac9-933d-0cb24d27082b";
@@ -24,7 +27,25 @@ const THREAD_LABELS = {
   en: { family: "Teachers", office: "School office", director: "Director" },
   fr: { family: "Enseignants", office: "Administration", director: "Directrice" }
 };
-const STAFF_THREAD_LABELS = { family: "Parents", student: "Student", office: "Office", director: "Director" };
+const STAFF_THREAD_LABELS = { family: "Parents", student: "Student", office: "Office", director: "Director", staff: "Director" };
+
+// The Director's list of staff (name and role), for her inbox and the bell.
+// Everyone else gets an empty list from the database.
+let staffPeopleCache = null;
+function useStaffPeople(enabled) {
+  const [list, setList] = useState(staffPeopleCache || []);
+  useEffect(() => {
+    if (!enabled || staffPeopleCache) return;
+    let live = true;
+    supabase.rpc("hub_staff_people").then(({ data, error }) => {
+      if (error || !live) return;
+      staffPeopleCache = data || [];
+      setList(staffPeopleCache);
+    });
+    return () => { live = false; };
+  }, [enabled]);
+  return enabled ? list : [];
+}
 
 const MESSAGE_ROLE_LABELS = {
   en: { parent: "parent", student: "student", teacher: "teacher", admin: "school", learning_assistant: "assistant" },
@@ -56,7 +77,7 @@ const messagesChanged = () => window.dispatchEvent(new Event("bs-messages-change
 function useUnreadMessages(profile) {
   const [map, setMap] = useState({});
   useEffect(() => {
-    if (!profile?.id || !["admin", "teacher", "parent", "student"].includes(profile.role)) { setMap({}); return; }
+    if (!profile?.id || !["admin", "teacher", "parent", "student", "learning_assistant", "accountant"].includes(profile.role)) { setMap({}); return; }
     let cancelled = false;
     const load = async () => {
       const { data: rows, error } = await supabase.rpc("my_unread_messages");
@@ -82,24 +103,37 @@ function useUnreadMessages(profile) {
 
 // Unread threads for the bell, one entry per student: [{ id, name, count }].
 // Teachers only count the students of their own grades (as before).
+// Staff ↔ Director threads come as { id: <staff user id>, name, count, staff: true }.
 function useUnreadThreads(profile, data) {
   const map = useUnreadMessages(profile);
+  const isDirector = profile?.id === DIRECTOR_ID;
+  const people = useStaffPeople(isDirector);
   return useMemo(() => {
     const teacherGrades = profile?.role === "teacher" ? (profile.grades_assigned || []) : null;
     const byStudent = {};
+    const staffThreads = [];
     Object.entries(map).forEach(([key, n]) => {
-      const sid = key.slice(0, key.lastIndexOf(":"));
+      const cut = key.lastIndexOf(":");
+      const sid = key.slice(0, cut);
+      if (key.slice(cut + 1) === "staff") {
+        if (n > 0) {
+          const who = isDirector ? (people.find((p) => p.id === sid)?.name || "A staff member") : "Ms Myriam (Director)";
+          staffThreads.push({ id: sid, name: who, count: n, staff: true });
+        }
+        return;
+      }
       byStudent[sid] = (byStudent[sid] || 0) + n;
     });
-    return Object.entries(byStudent)
+    const studentThreads = Object.entries(byStudent)
       .map(([sid, count]) => {
         const s = (data?.students || []).find((x) => x.id === sid);
         return s ? { id: sid, name: s.name, grade: s.grade, count } : null;
       })
       .filter((t) => t && t.count > 0 && (!teacherGrades || teacherGrades.includes(t.grade)))
-      .map(({ grade, ...t }) => t)
+      .map(({ grade, ...t }) => t);
+    return [...staffThreads, ...studentThreads]
       .sort((a, b) => b.count - a.count || (a.name || "").localeCompare(b.name || ""));
-  }, [map, data?.students, profile?.role, profile?.grades_assigned]);
+  }, [map, data?.students, profile?.role, profile?.grades_assigned, isDirector, people]);
 }
 
 // The messages of one thread, kept current while it is open.
@@ -133,7 +167,9 @@ function useThreadMessages(studentId, thread) {
   return { messages, setMessages, loading, error, reload: load };
 }
 
-function StudentMessages({ student, initialThread = null }) {
+// kind "staff": the private thread between a staff member and the Director.
+// Then `student` is { id: <staff member's user id>, name }.
+function StudentMessages({ student, initialThread = null, kind = "student" }) {
   const { profile } = useAuth();
   const { language } = useLanguage();
   const fr = language === "fr";
@@ -142,6 +178,7 @@ function StudentMessages({ student, initialThread = null }) {
   const isParentUser = role === "parent";
   const isStaffUser = !isStudentUser && !isParentUser;
   const isAssistantUser = role === "learning_assistant";
+  const isStaffConv = kind === "staff";
   // Learning assistants can read the parents' thread but never write in it,
   // and never see a Grade 3+ student's private thread.
   const hasStudentThread = !isAssistantUser && GRADES.indexOf(student.grade) >= GRADES.indexOf("Grade 3");
@@ -158,13 +195,16 @@ function StudentMessages({ student, initialThread = null }) {
   const isAdminUser = role === "admin";
   const isDirector = profile?.id === DIRECTOR_ID;
   // The threads this person can switch between.
-  const threadChoices = isStudentUser ? ["student"]
+  const threadChoices = isStaffConv ? ["staff"]
+    : isStudentUser ? ["student"]
     : isParentUser ? ["family", "office", "director"]
     : isAdminUser ? ["family", ...(hasStudentThread ? ["student"] : []), "office", ...(isDirector ? ["director"] : [])]
     : hasStudentThread ? ["family", "student"] : ["family"];
   const thread = threadChoices.includes(staffThread) ? staffThread : threadChoices[0];
-  const canPost = role !== "viewer" && role !== "learning_assistant" && role !== "accountant"
-    && (thread === "office" || thread === "director" ? (isParentUser || isDirector) : true);
+  const canPost = isStaffConv
+    ? ["admin", "teacher", "learning_assistant", "accountant"].includes(role)
+    : role !== "viewer" && role !== "learning_assistant" && role !== "accountant"
+      && (thread === "office" || thread === "director" ? (isParentUser || isDirector) : true);
   const { messages, setMessages, loading, error } = useThreadMessages(student.id, thread);
   const unreadOf = (k) => unread[`${student.id}:${k}`] || 0;
 
@@ -181,7 +221,7 @@ function StudentMessages({ student, initialThread = null }) {
   // Mark the thread as read when it is opened and whenever new messages arrive.
   useEffect(() => {
     if (!profile?.id || !student?.id || loading) return;
-    if (role === "viewer" || role === "learning_assistant" || role === "accountant") return;
+    if (!isStaffConv && (role === "viewer" || role === "learning_assistant" || role === "accountant")) return;
     if (unreadOf(thread) === 0) return;
     supabase.rpc("mark_hub_thread_read", { p_student: student.id, p_thread: thread })
       .then(({ error: e }) => { if (!e) messagesChanged(); });
@@ -245,7 +285,11 @@ function StudentMessages({ student, initialThread = null }) {
 
   let lastDate = null;
 
-  const intro = isStudentUser
+  const intro = isStaffConv
+    ? (isDirector
+      ? `Private between ${student.name} and you. Nobody else sees it, not even other admins.`
+      : "Private between you and Ms Myriam, the Director. Nobody else sees it, not even other admins.")
+    : isStudentUser
     ? "A private thread between you and your teachers."
     : isParentUser
       ? (fr ? `À qui souhaitez-vous écrire au sujet de ${student.name} ?` : `Who would you like to write to about ${student.name}?`)
@@ -337,7 +381,7 @@ function StudentMessages({ student, initialThread = null }) {
                       )
                     )}
                     <p>{fr && m.textFr ? m.textFr : m.text}</p>
-                    {((role === "admin" && canPost) || (isMine && (isStaffUser || m.authorId === profile?.id))) && (
+                    {((role === "admin" && canPost && (!isStaffConv || isDirector)) || (isMine && (isStaffUser || m.authorId === profile?.id))) && (
                       <button className="bsf-chatremove" onClick={(e) => { e.stopPropagation(); removeMessage(m.id); }} aria-label={fr ? "Supprimer le message" : "Remove message"}>
                         <X size={12} />
                       </button>
@@ -674,4 +718,4 @@ function NotificationBell({ profile, unreadThreads, unreadNoticeCount, onOpenThr
   );
 }
 
-export { StudentMessages, useUnreadNoticeCount, useUnreadThreads, AbsenceNotices, NotificationBell };
+export { StudentMessages, useUnreadNoticeCount, useUnreadThreads, useStaffPeople, AbsenceNotices, NotificationBell };
