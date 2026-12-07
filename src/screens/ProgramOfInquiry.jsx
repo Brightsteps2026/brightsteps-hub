@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import { GRADES, THEMES } from "../data/constants";
 import { STATUS, GLOBAL_CONTEXTS, isMiddleUnit, planSubjects } from "./UnitPlanner";
+import { unitLength } from "./CurriculumMaps";
 
 // Program of inquiry map (staff only): every unit of the school year on one grid.
 // Pre-N to Grade 5: one row per grade, one column per theme.
@@ -22,11 +23,6 @@ const thisYear = () => {
   const s = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
   return schoolYearOf(s);
 };
-const shortDate = (d) => {
-  if (!d) return "";
-  const dt = new Date(`${d}T12:00:00`);
-  return Number.isNaN(dt.getTime()) ? "" : dt.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-};
 
 const th = { textAlign: "left", fontSize: 12, fontWeight: 700, color: "#3B4A4C", padding: "8px 8px", borderBottom: "2px solid #E8E4E6", verticalAlign: "bottom", minWidth: 150 };
 const rowHead = { position: "sticky", left: 0, background: "#fff", zIndex: 1, padding: "10px 8px", borderBottom: "1px solid #E8E4E6", verticalAlign: "top", minWidth: 96 };
@@ -34,14 +30,15 @@ const cell = { padding: 6, borderBottom: "1px solid #E8E4E6", borderLeft: "1px s
 
 function UnitChip({ p, onOpen }) {
   const st = STATUS[p.status] || STATUS.draft;
-  const dates = [shortDate(p.startDate), shortDate(p.endDate)].filter(Boolean).join(" – ");
+  const len = unitLength(p);
   return (
     <button type="button" onClick={() => onOpen(p.id)}
       style={{ display: "block", width: "100%", textAlign: "left", background: "#fff", border: "1px solid #E8E4E6", borderLeft: `4px solid ${st.fg}`, borderRadius: 8, padding: "6px 8px", marginBottom: 6, cursor: "pointer", fontFamily: "inherit" }}>
       <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#1E2A2C", lineHeight: 1.3 }}>{(p.title || "Untitled").trim()}</span>
       <span style={{ display: "block", fontSize: 11, color: "#5F6B6D", marginTop: 2 }}>
-        {[planSubjects(p), dates || "no dates", st.label].filter(Boolean).join(" · ")}
+        {[planSubjects(p), st.label].filter(Boolean).join(" · ")}
       </span>
+      <span style={{ display: "block", fontSize: 11, color: len.warn ? "#B23A3A" : "#5F6B6D" }}>{len.text}</span>
     </button>
   );
 }

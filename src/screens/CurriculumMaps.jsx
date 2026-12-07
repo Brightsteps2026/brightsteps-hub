@@ -33,6 +33,20 @@ const monthLabel = (m) => new Date(`${m}-15T12:00:00`).toLocaleDateString("en-US
 const shortDate = (d) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "");
 
 const card = { background: "#fff", border: "1px solid #E8E4E6", borderRadius: 14, padding: 14 };
+
+// Length in calendar weeks, start and end days included (Myri, 7 Dec 2026).
+export const weeksBetween = (start, end) => {
+  if (!start || !end) return null;
+  const days = (new Date(`${end}T12:00:00`) - new Date(`${start}T12:00:00`)) / 86400000 + 1;
+  return days > 0 ? Math.max(1, Math.round(days / 7)) : null;
+};
+export const weeksLabel = (n) => (n == null ? "" : `${n} week${n === 1 ? "" : "s"}`);
+// "Sep 21 – Dec 15 · 12 weeks", or a warning when the end date is missing.
+export const unitLength = (p) => {
+  if (!p.startDate) return { text: "no dates", warn: true };
+  if (!p.endDate) return { text: `${shortDate(p.startDate)} · no end date`, warn: true };
+  return { text: `${shortDate(p.startDate)} – ${shortDate(p.endDate)} · ${weeksLabel(weeksBetween(p.startDate, p.endDate))}`, warn: false };
+};
 const statusColor = (p) => (STATUS[p.status] || STATUS.draft).fg;
 
 function UnitPill({ p, onOpen, compact }) {
@@ -44,9 +58,11 @@ function UnitPill({ p, onOpen, compact }) {
         fontSize: compact ? 12 : 13, fontWeight: 600, color: "#1E2A2C", lineHeight: 1.25, overflow: "hidden" }}>
         {(p.title || "Untitled").trim()}
       </span>
-      {!compact && (p.startDate || p.endDate) && (
-        <span style={{ display: "block", fontSize: 11, color: "#5F6B6D" }}>{[shortDate(p.startDate), shortDate(p.endDate)].filter(Boolean).join(" – ")}</span>
-      )}
+      {(() => {
+        const len = unitLength(p);
+        const text = compact ? (len.warn ? (p.startDate ? "no end date" : "no dates") : weeksLabel(weeksBetween(p.startDate, p.endDate))) : len.text;
+        return <span style={{ display: "block", fontSize: 11, color: len.warn ? "#B23A3A" : "#5F6B6D" }}>{text}</span>;
+      })()}
     </button>
   );
 }
@@ -129,7 +145,7 @@ export function YearPlan({ plans, grades, grade, setGrade, onOpen }) {
           <div />
           {termSpans.map((t) => (
             <div key={t.id} style={{ gridColumn: `${t.from + 2} / ${t.to + 3}`, background: "#F7EEEF", color: "#801524", fontSize: 12, fontWeight: 700, textAlign: "center", borderRadius: 6, padding: "3px 0", margin: "0 2px" }}>
-              {t.name}
+              {t.name} · {weeksLabel(weeksBetween(t.start, t.end))}
             </div>
           ))}
           <div />
@@ -162,6 +178,13 @@ export function YearPlan({ plans, grades, grade, setGrade, onOpen }) {
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", fontSize: 12, margin: "8px 0 16px" }}>
         {Object.values(STATUS).map((st) => <span key={st.label} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ width: 10, height: 10, borderRadius: 3, background: st.fg }} />{st.label}</span>)}
       </div>
+      {dated.some((p) => !p.endDate) && (
+        <section className="bsf-card" style={{ marginBottom: 12 }}>
+          <strong style={{ fontSize: 14 }}>No end date yet</strong>
+          <p className="bsf-muted" style={{ fontSize: 13, margin: "2px 0 8px" }}>These units show as one month on the plan until the end date is added in Stage 1.</p>
+          {dated.filter((p) => !p.endDate).map((p) => <UnitPill key={p.id} p={p} onOpen={onOpen} />)}
+        </section>
+      )}
       {undated.length > 0 && (
         <section className="bsf-card">
           <strong style={{ fontSize: 14 }}>Not on the year plan yet: no start date</strong>
@@ -197,7 +220,7 @@ export function AcrossGrades({ plans, grades, onOpen }) {
           <thead>
             <tr>
               <th style={{ textAlign: "left", fontSize: 12, padding: 6, borderBottom: "2px solid #E8E4E6", width: 100 }}>Grade</th>
-              {TERMS.map((t) => <th key={t.id} style={{ textAlign: "left", fontSize: 12, padding: 6, borderBottom: "2px solid #E8E4E6" }}>{t.name} <span className="bsf-muted" style={{ fontWeight: 400 }}>· {shortDate(t.start)} – {shortDate(t.end)}</span></th>)}
+              {TERMS.map((t) => <th key={t.id} style={{ textAlign: "left", fontSize: 12, padding: 6, borderBottom: "2px solid #E8E4E6" }}>{t.name} <span className="bsf-muted" style={{ fontWeight: 400 }}>· {shortDate(t.start)} – {shortDate(t.end)} · {weeksLabel(weeksBetween(t.start, t.end))}</span></th>)}
             </tr>
           </thead>
           <tbody>
