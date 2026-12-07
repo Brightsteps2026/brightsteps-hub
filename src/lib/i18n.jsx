@@ -38,6 +38,7 @@ const translations = {
   },
   "nav.canteen": { en: "Canteen", fr: "Cantine" },
   "nav.fees": { en: "School fees", fr: "Frais de scolarité" },
+  "nav.finance": { en: "Finance", fr: "Finances" },
   "nav.bus": { en: "School bus", fr: "Transport scolaire" },
   "nav.pickup": { en: "Pick-up", fr: "Sortie des élèves" },
   "nav.checkin": { en: "Staff check-in", fr: "Pointage du personnel" },
@@ -384,6 +385,7 @@ const translations = {
   "menu.classroom": { en: "Classroom", fr: "Vie de classe" },
   "menu.office": { en: "School office", fr: "Vie scolaire" },
   "menu.hr": { en: "HR", fr: "Ressources humaines" },
+  "menu.finance": { en: "Finance", fr: "Finances" },
   "menu.compliance": { en: "Reports & compliance", fr: "Bulletins et documents" },
 
   // Settings, profile and password (parents see these)

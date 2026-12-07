@@ -1,0 +1,627 @@
+import { useEffect, useState } from "react";
+import { Paperclip, ChevronLeft, ChevronRight } from "lucide-react";
+import { supabase } from "./lib/supabaseClient";
+import { uploadAttachment, getAttachmentUrl } from "./lib/attachments";
+import { formatCurrency } from "./lib/format";
+import { COLORS, card as cardToken, chip, chipOn, primaryBtn, ghostBtn, input, label, pill } from "./ui/tokens";
+
+// Finance (Myri, 7 Dec 2026). Staff screen, English only.
+// Seen only by the finance office (supabase/finance-step1.sql): Ms Myriam (approves) and
+// Mr Kouamé (records). Step 1: overview, expenses with receipts and approval, money accounts.
+// Budget, payroll and the books come in later steps.
+
+const wrap = { padding: "16px 16px 90px", maxWidth: 1040, margin: "0 auto" };
+const card = { ...cardToken, marginBottom: 12 };
+const heading = { margin: "0 0 4px", fontSize: 20, fontWeight: 700, color: COLORS.ink };
+const h3 = { margin: "0 0 10px", fontSize: 16, fontWeight: 600, color: COLORS.ink };
+const small = { fontSize: 13, color: COLORS.muted, margin: 0 };
+const row = { display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" };
+const line = { display: "flex", justifyContent: "space-between", gap: 12, padding: "7px 0", borderBottom: `1px solid ${COLORS.line}`, fontSize: 14, fontVariantNumeric: "tabular-nums" };
+const Pill = ({ tone, children }) => <span style={pill(tone)}>{children}</span>;
+
+const money = (n) => formatCurrency(n);
+const digitsOnly = (s) => Number(String(s || "").replace(/[^0-9]/g, "")) || 0;
+const pad = (n) => String(n).padStart(2, "0");
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const monthKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+const monthStart = (key) => `${key}-01`;
+const monthEnd = (key) => { const [y, m] = key.split("-").map(Number); return `${key}-${pad(new Date(y, m, 0).getDate())}`; };
+const shiftMonth = (key, by) => { const [y, m] = key.split("-").map(Number); return monthKey(new Date(y, m - 1 + by, 1)); };
+const monthLabel = (key) => { const [y, m] = key.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" }); };
+const fmtDate = (s) => (s ? new Date(String(s).slice(0, 10) + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "");
+
+const STATUS = {
+  recorded: { label: "Recorded", tone: "ok" },
+  pending: { label: "Waiting for Ms Myriam", tone: "warn" },
+  approved: { label: "Approved", tone: "ok" },
+  rejected: { label: "Not approved", tone: "bad" },
+  query: { label: "Question from Ms Myriam", tone: "info" }
+};
+const counts = (e) => e.status === "recorded" || e.status === "approved"; // money that has gone out
+const KIND_LABEL = { bank: "Bank", cash: "Cash", mobile_money: "Mobile money" };
+
+async function openFile(path) {
+  try { window.open(await getAttachmentUrl(path), "_blank", "noopener"); }
+  catch (e) { alert("Couldn't open the receipt: " + e.message); }
+}
+
+export default function FinanceTab({ approver }) {
+  const [section, setSection] = useState("overview");
+  const [month, setMonth] = useState(monthKey(new Date()));
+  const [accounts, setAccounts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [settings, setSettings] = useState({ approval_limit: 100000 });
+  const [error, setError] = useState("");
+  const [loaded, setLoaded] = useState(false);
+
+  async function loadLists() {
+    const [a, c, s] = await Promise.all([
+      supabase.from("finance_accounts").select("*").order("sort"),
+      supabase.from("finance_categories").select("*").order("sort"),
+      supabase.from("finance_settings").select("*").eq("id", 1).maybeSingle()
+    ]);
+    const err = a.error || c.error || s.error;
+    if (err) setError(err.message);
+    setAccounts(a.data || []);
+    setCategories(c.data || []);
+    if (s.data) setSettings(s.data);
+    setLoaded(true);
+  }
+  useEffect(() => { loadLists(); }, []);
+
+  if (!loaded) return <div style={wrap}><p style={small}>Loading…</p></div>;
+  if (error) return <div style={wrap}><p style={{ ...card, color: COLORS.bad }}>Couldn't load Finance: {error}</p></div>;
+
+  const sections = [["overview", "Overview"], ["expenses", "Expenses"], ["accounts", "Money accounts"], ["settings", "Settings"]];
+  return (
+    <div style={wrap}>
+      <p className="bsf-eyebrow">Finance</p>
+      <h2 style={heading}>Finance</h2>
+      <p style={{ ...small, marginBottom: 12 }}>Only Ms Myriam and Mr Kouamé see this page.</p>
+      <div style={{ ...row, marginBottom: 14 }}>
+        {sections.map(([id, text]) => (
+          <button key={id} style={section === id ? chipOn : chip} onClick={() => setSection(id)}>{text}</button>
+        ))}
+      </div>
+      {(section === "overview" || section === "expenses") && (
+        <div style={{ ...row, marginBottom: 12 }}>
+          <button style={ghostBtn} aria-label="Previous month" onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft size={16} /></button>
+          <strong style={{ fontSize: 16, minWidth: 150, textAlign: "center" }}>{monthLabel(month)}</strong>
+          <button style={ghostBtn} aria-label="Next month" onClick={() => setMonth(shiftMonth(month, 1))}><ChevronRight size={16} /></button>
+          {month !== monthKey(new Date()) && <button style={ghostBtn} onClick={() => setMonth(monthKey(new Date()))}>This month</button>}
+        </div>
+      )}
+      {section === "overview" && <Overview month={month} accounts={accounts} categories={categories} approver={approver} onGo={setSection} />}
+      {section === "expenses" && <Expenses month={month} accounts={accounts} categories={categories} approver={approver} limit={settings.approval_limit} />}
+      {section === "accounts" && <Accounts accounts={accounts} onChanged={loadLists} />}
+      {section === "settings" && <Settings approver={approver} settings={settings} categories={categories} onChanged={loadLists} />}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- Overview
+
+function Overview({ month, accounts, categories, approver, onGo }) {
+  const [moneyIn, setMoneyIn] = useState([]);
+  const [expenses, setExpenses] = useState([]);
+  const [checks, setChecks] = useState([]);
+  const [sinceExpenses, setSinceExpenses] = useState([]);
+  const [open, setOpen] = useState([]);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      const sixAgo = shiftMonth(month, -5);
+      const [mi, ex, ch, op] = await Promise.all([
+        supabase.rpc("finance_money_in", { p_from: monthStart(sixAgo), p_to: monthEnd(month) }),
+        supabase.from("finance_expenses").select("id, expense_date, amount, status, category_id, account_id").gte("expense_date", monthStart(sixAgo)).lte("expense_date", monthEnd(month)),
+        supabase.from("finance_balance_checks").select("*").order("checked_on", { ascending: false }).order("created_at", { ascending: false }),
+        supabase.from("finance_expenses").select("id, amount, status, description").in("status", ["pending", "query"])
+      ]);
+      if (!live) return;
+      const err = mi.error || ex.error || ch.error || op.error;
+      if (err) setError(err.message);
+      setMoneyIn(mi.data || []);
+      setExpenses(ex.data || []);
+      setChecks(ch.data || []);
+      setOpen(op.data || []);
+      // Expenses since each account's last balance check.
+      const latest = {};
+      (ch.data || []).forEach((c) => { if (!latest[c.account_id]) latest[c.account_id] = c; });
+      const earliest = Object.values(latest).map((c) => c.checked_on).sort()[0];
+      if (earliest) {
+        const { data } = await supabase.from("finance_expenses").select("account_id, expense_date, amount, status").gt("expense_date", earliest);
+        if (live) setSinceExpenses(data || []);
+      }
+    })();
+    return () => { live = false; };
+  }, [month]);
+
+  const catName = Object.fromEntries(categories.map((c) => [c.id, c.name]));
+  const inThis = moneyIn.filter((r) => r.month === month);
+  const totalIn = inThis.reduce((s, r) => s + Number(r.amount), 0);
+  const outThis = expenses.filter((e) => e.expense_date.slice(0, 7) === month && counts(e));
+  const totalOut = outThis.reduce((s, e) => s + Number(e.amount), 0);
+  const byCat = {};
+  outThis.forEach((e) => { byCat[e.category_id] = (byCat[e.category_id] || 0) + Number(e.amount); });
+  const pending = open.filter((e) => e.status === "pending");
+  const queries = open.filter((e) => e.status === "query");
+
+  const latest = {};
+  checks.forEach((c) => { if (!latest[c.account_id]) latest[c.account_id] = c; });
+  const months = Array.from({ length: 6 }, (_, i) => shiftMonth(month, i - 5));
+
+  return (
+    <>
+      {error && <p style={{ ...card, color: COLORS.bad }}>{error}</p>}
+      {approver && pending.length > 0 && (
+        <button onClick={() => onGo("expenses")} style={{ ...card, width: "100%", textAlign: "left", cursor: "pointer", fontFamily: "inherit", borderColor: COLORS.warn, background: COLORS.warnBg }}>
+          <strong style={{ color: COLORS.warn }}>{pending.length} expense{pending.length > 1 ? "s" : ""} waiting for your approval</strong>
+          <span style={{ ...small, display: "block", marginTop: 4 }}>{money(pending.reduce((s, e) => s + Number(e.amount), 0))} in total. Open Expenses to decide.</span>
+        </button>
+      )}
+      {!approver && queries.length > 0 && (
+        <button onClick={() => onGo("expenses")} style={{ ...card, width: "100%", textAlign: "left", cursor: "pointer", fontFamily: "inherit", borderColor: COLORS.info, background: COLORS.infoBg }}>
+          <strong style={{ color: COLORS.info }}>{queries.length} question{queries.length > 1 ? "s" : ""} from Ms Myriam</strong>
+          <span style={{ ...small, display: "block", marginTop: 4 }}>Open Expenses to answer.</span>
+        </button>
+      )}
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12, marginBottom: 12 }}>
+        <div style={{ ...cardToken }}><p style={small}>Money in</p><p style={{ margin: "6px 0 0", fontSize: 22, fontWeight: 700 }}>{money(totalIn)}</p></div>
+        <div style={{ ...cardToken }}><p style={small}>Money out</p><p style={{ margin: "6px 0 0", fontSize: 22, fontWeight: 700 }}>{money(totalOut)}</p></div>
+        <div style={{ ...cardToken, background: totalIn - totalOut >= 0 ? COLORS.okBg : COLORS.badBg }}>
+          <p style={small}>Result for {monthLabel(month)}</p>
+          <p style={{ margin: "6px 0 0", fontSize: 22, fontWeight: 700, color: totalIn - totalOut >= 0 ? COLORS.ok : COLORS.bad }}>{totalIn - totalOut >= 0 ? "+" : ""}{money(totalIn - totalOut)}</p>
+        </div>
+      </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 12, marginBottom: 12 }}>
+        <section style={cardToken}>
+          <h3 style={h3}>Money in</h3>
+          {inThis.length === 0 && <p style={small}>Nothing received this month yet.</p>}
+          {inThis.map((r) => <div key={r.source} style={line}><span>{r.source}</span><span>{money(r.amount)}</span></div>)}
+          <p style={{ ...small, marginTop: 8 }}>From School fees receipts, Canteen and School bus payments on the Hub.</p>
+        </section>
+        <section style={cardToken}>
+          <h3 style={h3}>Money out</h3>
+          {outThis.length === 0 && <p style={small}>No expenses recorded this month yet.</p>}
+          {Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([id, amt]) => (
+            <div key={id} style={line}><span>{catName[id] || "Other"}</span><span>{money(amt)}</span></div>
+          ))}
+          <p style={{ ...small, marginTop: 8 }}>Expenses recorded or approved. Waiting and not-approved expenses are left out.</p>
+        </section>
+      </div>
+
+      <section style={card}>
+        <h3 style={h3}>Money accounts</h3>
+        {accounts.filter((a) => a.active).map((a) => {
+          const c = latest[a.id];
+          const spent = c ? sinceExpenses.filter((e) => e.account_id === a.id && e.expense_date > c.checked_on && counts(e)).reduce((s, e) => s + Number(e.amount), 0) : 0;
+          return (
+            <div key={a.id} style={line}>
+              <span><strong>{a.name}</strong><span style={{ ...small, display: "block" }}>{c ? `Checked ${fmtDate(c.checked_on)}${spent ? ` · ${money(spent)} of expenses paid from it since` : ""}` : "No balance check yet"}</span></span>
+              <span style={{ fontWeight: 600 }}>{c ? money(c.balance) : "—"}</span>
+            </div>
+          );
+        })}
+        <button style={{ ...ghostBtn, marginTop: 10 }} onClick={() => onGo("accounts")}>Record a balance check</button>
+      </section>
+
+      <section style={card}>
+        <h3 style={h3}>Last 6 months</h3>
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14, fontVariantNumeric: "tabular-nums" }}>
+            <thead><tr style={{ color: COLORS.muted, fontSize: 12, textAlign: "right" }}><th style={{ textAlign: "left", padding: 6 }}>Month</th><th style={{ padding: 6 }}>In</th><th style={{ padding: 6 }}>Out</th><th style={{ padding: 6 }}>Result</th></tr></thead>
+            <tbody>
+              {months.map((m) => {
+                const i = moneyIn.filter((r) => r.month === m).reduce((s, r) => s + Number(r.amount), 0);
+                const o = expenses.filter((e) => e.expense_date.slice(0, 7) === m && counts(e)).reduce((s, e) => s + Number(e.amount), 0);
+                return (
+                  <tr key={m} style={{ borderTop: `1px solid ${COLORS.line}`, textAlign: "right" }}>
+                    <td style={{ textAlign: "left", padding: 6 }}>{monthLabel(m)}</td>
+                    <td style={{ padding: 6 }}>{money(i)}</td>
+                    <td style={{ padding: 6 }}>{money(o)}</td>
+                    <td style={{ padding: 6, fontWeight: 600, color: i - o >= 0 ? COLORS.ok : COLORS.bad }}>{money(i - o)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p style={{ ...small, marginTop: 8 }}>Expenses only count once Mr Kouamé records them here, so months before Finance started show money out as 0.</p>
+      </section>
+    </>
+  );
+}
+
+// ---------------------------------------------------------------- Expenses
+
+function Expenses({ month, accounts, categories, approver, limit }) {
+  const [items, setItems] = useState([]);
+  const [open, setOpen] = useState([]);
+  const [editing, setEditing] = useState(null); // null | "new" | expense
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState("");
+
+  async function load() {
+    setError("");
+    const [a, b] = await Promise.all([
+      supabase.from("finance_expenses").select("*").gte("expense_date", monthStart(month)).lte("expense_date", monthEnd(month)).order("expense_date", { ascending: false }).order("created_at", { ascending: false }),
+      supabase.from("finance_expenses").select("*").in("status", ["pending", "query"]).order("expense_date")
+    ]);
+    if (a.error || b.error) setError((a.error || b.error).message);
+    setItems(a.data || []);
+    setOpen((b.data || []).filter((e) => e.expense_date.slice(0, 7) !== month));
+  }
+  useEffect(() => { load(); }, [month]);
+
+  const catName = Object.fromEntries(categories.map((c) => [c.id, c.name]));
+  const accName = Object.fromEntries(accounts.map((a) => [a.id, a.name]));
+  const total = items.filter(counts).reduce((s, e) => s + Number(e.amount), 0);
+
+  async function decide(e, decision, note) {
+    setBusy(e.id);
+    const { error } = await supabase.rpc("finance_decide_expense", { p_id: e.id, p_decision: decision, p_note: note || null });
+    setBusy("");
+    if (error) return alert(error.message);
+    load();
+  }
+  async function answer(e, note) {
+    setBusy(e.id);
+    const { error } = await supabase.rpc("finance_resubmit_expense", { p_id: e.id, p_note: note });
+    setBusy("");
+    if (error) return alert(error.message);
+    load();
+  }
+  async function remove(e) {
+    if (!window.confirm(`Delete "${e.description}" (${money(e.amount)})? It stays in the Finance history.`)) return;
+    const { error } = await supabase.from("finance_expenses").delete().eq("id", e.id);
+    if (error) return alert(error.message);
+    load();
+  }
+
+  if (editing) {
+    return <ExpenseForm expense={editing === "new" ? null : editing} accounts={accounts} categories={categories} approver={approver} limit={limit}
+      onDone={() => { setEditing(null); load(); }} />;
+  }
+
+  const list = (rows) => rows.map((e) => (
+    <ExpenseRow key={e.id} e={e} cat={catName[e.category_id]} acc={accName[e.account_id]} approver={approver} busy={busy === e.id}
+      onEdit={() => setEditing(e)} onDelete={() => remove(e)} onDecide={(d, n) => decide(e, d, n)} onAnswer={(n) => answer(e, n)} />
+  ));
+
+  return (
+    <>
+      {error && <p style={{ ...card, color: COLORS.bad }}>{error}</p>}
+      <div style={{ ...row, justifyContent: "space-between", marginBottom: 12 }}>
+        <p style={small}>Spent in {monthLabel(month)}: <strong style={{ color: COLORS.ink }}>{money(total)}</strong> · over {money(limit)} waits for Ms Myriam</p>
+        <button style={primaryBtn} onClick={() => setEditing("new")}>Record an expense</button>
+      </div>
+      {open.length > 0 && (
+        <>
+          <p style={{ ...small, fontWeight: 600, margin: "4px 0 8px" }}>Still open from other months</p>
+          {list(open)}
+        </>
+      )}
+      {items.length === 0 && <p style={{ ...card, ...small }}>No expenses recorded for {monthLabel(month)}.</p>}
+      {list(items)}
+    </>
+  );
+}
+
+function ExpenseRow({ e, cat, acc, approver, busy, onEdit, onDelete, onDecide, onAnswer }) {
+  const [noteFor, setNoteFor] = useState(""); // "query" | "rejected" | "answer"
+  const [note, setNote] = useState("");
+  const st = STATUS[e.status] || STATUS.recorded;
+  const canEdit = approver || !["approved", "rejected"].includes(e.status);
+  const canDelete = approver || e.status !== "approved";
+  const send = () => {
+    if (!note.trim()) return alert("Write a short note first.");
+    if (noteFor === "answer") onAnswer(note.trim()); else onDecide(noteFor, note.trim());
+    setNoteFor(""); setNote("");
+  };
+  return (
+    <div style={{ ...card, borderColor: e.status === "pending" ? COLORS.warn : COLORS.line }}>
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+        <div style={{ minWidth: 0, flex: "1 1 260px" }}>
+          <strong style={{ fontSize: 15, color: COLORS.ink }}>{e.description}</strong>
+          <p style={{ ...small, marginTop: 3 }}>{[fmtDate(e.expense_date), cat, `Paid from ${acc || "?"}`, e.supplier].filter(Boolean).join(" · ")}</p>
+        </div>
+        <div style={{ textAlign: "right" }}>
+          <strong style={{ fontSize: 16, fontVariantNumeric: "tabular-nums" }}>{money(e.amount)}</strong>
+          <div style={{ marginTop: 4 }}><Pill tone={st.tone}>{st.label}</Pill></div>
+        </div>
+      </div>
+      {e.decision_note && <p style={{ ...small, marginTop: 8, color: COLORS.text2 }}>{e.decision_note.startsWith("Answer:") ? `Mr Kouamé · ${e.decision_note}` : `Ms Myriam: ${e.decision_note}`}</p>}
+      <div style={{ ...row, marginTop: 10 }}>
+        {e.receipt_path
+          ? <button style={ghostBtn} onClick={() => openFile(e.receipt_path)}><Paperclip size={14} /> Receipt</button>
+          : <Pill tone="warn">Receipt missing</Pill>}
+        {approver && e.status === "pending" && (
+          <>
+            <button style={primaryBtn} disabled={busy} onClick={() => onDecide("approved")}>Approve</button>
+            <button style={ghostBtn} disabled={busy} onClick={() => setNoteFor("query")}>Ask a question</button>
+            <button style={ghostBtn} disabled={busy} onClick={() => setNoteFor("rejected")}>Don't approve</button>
+          </>
+        )}
+        {!approver && e.status === "query" && <button style={primaryBtn} disabled={busy} onClick={() => setNoteFor("answer")}>Answer</button>}
+        {canEdit && <button style={ghostBtn} onClick={onEdit}>Edit</button>}
+        {canDelete && <button style={{ ...ghostBtn, color: COLORS.bad }} onClick={onDelete}>Delete</button>}
+      </div>
+      {noteFor && (
+        <div style={{ marginTop: 10 }}>
+          <label style={label} htmlFor={`note-${e.id}`}>{noteFor === "answer" ? "Your answer to Ms Myriam" : noteFor === "query" ? "Your question for Mr Kouamé" : "Why it is not approved"}</label>
+          <textarea id={`note-${e.id}`} style={{ ...input, minHeight: 70 }} value={note} onChange={(ev) => setNote(ev.target.value)} maxLength={450} />
+          <div style={{ ...row, marginTop: 8 }}>
+            <button style={primaryBtn} onClick={send}>Send</button>
+            <button style={ghostBtn} onClick={() => { setNoteFor(""); setNote(""); }}>Cancel</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ExpenseForm({ expense, accounts, categories, approver, limit, onDone }) {
+  const activeCats = categories.filter((c) => c.active || c.id === expense?.category_id);
+  const activeAccs = accounts.filter((a) => a.active || a.id === expense?.account_id);
+  const [f, setF] = useState({
+    expense_date: expense?.expense_date || todayStr(),
+    description: expense?.description || "",
+    category_id: expense?.category_id || activeCats[0]?.id || "",
+    account_id: expense?.account_id || activeAccs[0]?.id || "",
+    amount: expense?.amount ? String(expense.amount) : "",
+    supplier: expense?.supplier || "",
+    receipt_path: expense?.receipt_path || null,
+    receipt_name: expense?.receipt_name || null
+  });
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState("");
+  const set = (k) => (ev) => setF({ ...f, [k]: ev.target.value });
+  const amount = digitsOnly(f.amount);
+  const cat = categories.find((c) => c.id === f.category_id);
+
+  async function pickFile(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    setUploading(true); setError("");
+    try {
+      const meta = await uploadAttachment(file, `finance-receipts/${f.expense_date.slice(0, 7)}`);
+      setF((x) => ({ ...x, receipt_path: meta.path, receipt_name: meta.name }));
+    } catch (e) {
+      setError("The receipt didn't upload. Check the connection and try again.");
+    }
+    setUploading(false);
+  }
+
+  async function save() {
+    setError("");
+    if (!f.description.trim()) return setError("Say what was bought or paid.");
+    if (!amount) return setError("Enter the amount in FCFA.");
+    if (!f.category_id || !f.account_id) return setError("Choose a category and where it was paid from.");
+    setSaving(true);
+    const body = { ...f, description: f.description.trim(), supplier: f.supplier.trim() || null, amount };
+    const res = expense
+      ? await supabase.from("finance_expenses").update(body).eq("id", expense.id)
+      : await supabase.from("finance_expenses").insert(body);
+    setSaving(false);
+    if (res.error) return setError(res.error.message);
+    onDone();
+  }
+
+  return (
+    <section style={card}>
+      <h3 style={h3}>{expense ? "Edit expense" : "Record an expense"}</h3>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "0 16px" }}>
+        <div><label style={label} htmlFor="fx-date">Date paid</label><input id="fx-date" type="date" style={input} value={f.expense_date} onChange={set("expense_date")} /></div>
+        <div><label style={label} htmlFor="fx-amount">Amount (FCFA)</label><input id="fx-amount" inputMode="numeric" style={input} value={f.amount} onChange={set("amount")} placeholder="0" /></div>
+        <div style={{ gridColumn: "1 / -1" }}><label style={label} htmlFor="fx-desc">What was bought or paid</label><input id="fx-desc" style={input} value={f.description} onChange={set("description")} maxLength={300} placeholder="e.g. Diesel for the school bus" /></div>
+        <div>
+          <label style={label} htmlFor="fx-cat">Category</label>
+          <select id="fx-cat" style={input} value={f.category_id} onChange={set("category_id")}>
+            {activeCats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+          {cat?.account_code && <p style={{ ...small, marginTop: 4 }}>Account {cat.account_code}</p>}
+        </div>
+        <div>
+          <label style={label} htmlFor="fx-acc">Paid from</label>
+          <select id="fx-acc" style={input} value={f.account_id} onChange={set("account_id")}>
+            {activeAccs.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+          </select>
+        </div>
+        <div style={{ gridColumn: "1 / -1" }}><label style={label} htmlFor="fx-sup">Supplier (optional)</label><input id="fx-sup" style={input} value={f.supplier} onChange={set("supplier")} maxLength={120} /></div>
+      </div>
+      <div style={{ ...row, marginTop: 14 }}>
+        <label style={{ ...ghostBtn, display: "inline-flex", alignItems: "center", gap: 6 }}>
+          <Paperclip size={14} /> {uploading ? "Uploading…" : f.receipt_path ? "Change receipt" : "Add receipt photo or PDF"}
+          <input type="file" accept="image/*,application/pdf" onChange={pickFile} style={{ display: "none" }} />
+        </label>
+        {f.receipt_name && <span style={small}>{f.receipt_name}</span>}
+      </div>
+      {amount > limit && !approver && <p style={{ ...small, marginTop: 10, color: COLORS.warn }}>Over {money(limit)}: Ms Myriam will be asked to approve it.</p>}
+      {error && <p style={{ ...small, marginTop: 10, color: COLORS.bad }}>{error}</p>}
+      <div style={{ ...row, marginTop: 14 }}>
+        <button style={primaryBtn} disabled={saving || uploading} onClick={save}>{saving ? "Saving…" : "Save expense"}</button>
+        <button style={ghostBtn} onClick={onDone}>Cancel</button>
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------- Money accounts
+
+function Accounts({ accounts, onChanged }) {
+  const [checks, setChecks] = useState([]);
+  const [form, setForm] = useState({ account_id: accounts.find((a) => a.active)?.id || "", checked_on: todayStr(), balance: "", note: "" });
+  const [newAcc, setNewAcc] = useState({ name: "", kind: "mobile_money", account_code: "" });
+  const [error, setError] = useState("");
+
+  async function load() {
+    const { data, error } = await supabase.from("finance_balance_checks").select("*").order("checked_on", { ascending: false }).order("created_at", { ascending: false }).limit(60);
+    if (error) setError(error.message);
+    setChecks(data || []);
+  }
+  useEffect(() => { load(); }, []);
+  const accName = Object.fromEntries(accounts.map((a) => [a.id, a.name]));
+
+  async function addCheck() {
+    setError("");
+    if (!form.account_id || String(form.balance).trim() === "") return setError("Choose the account and enter the balance.");
+    const { error } = await supabase.from("finance_balance_checks").insert({ ...form, balance: digitsOnly(form.balance), note: form.note.trim() || null });
+    if (error) return setError(error.message);
+    setForm({ ...form, balance: "", note: "" });
+    load();
+  }
+  async function removeCheck(c) {
+    if (!window.confirm("Delete this balance check?")) return;
+    const { error } = await supabase.from("finance_balance_checks").delete().eq("id", c.id);
+    if (error) return alert(error.message);
+    load();
+  }
+  async function addAccount() {
+    if (!newAcc.name.trim()) return;
+    const { error } = await supabase.from("finance_accounts").insert({ name: newAcc.name.trim(), kind: newAcc.kind, account_code: newAcc.account_code.trim() || null, sort: accounts.length + 1 });
+    if (error) return alert(error.message);
+    setNewAcc({ name: "", kind: "mobile_money", account_code: "" });
+    onChanged();
+  }
+  async function updateAccount(a, patch) {
+    const { error } = await supabase.from("finance_accounts").update(patch).eq("id", a.id);
+    if (error) return alert(error.message);
+    onChanged();
+  }
+
+  return (
+    <>
+      <section style={card}>
+        <h3 style={h3}>Record a balance check</h3>
+        <p style={small}>The balance on the bank statement, the mobile money app, or counted in the cash box.</p>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "0 16px" }}>
+          <div><label style={label} htmlFor="bc-acc">Account</label>
+            <select id="bc-acc" style={input} value={form.account_id} onChange={(e) => setForm({ ...form, account_id: e.target.value })}>
+              {accounts.filter((a) => a.active).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+            </select></div>
+          <div><label style={label} htmlFor="bc-date">Date</label><input id="bc-date" type="date" style={input} value={form.checked_on} onChange={(e) => setForm({ ...form, checked_on: e.target.value })} /></div>
+          <div><label style={label} htmlFor="bc-bal">Balance (FCFA)</label><input id="bc-bal" inputMode="numeric" style={input} value={form.balance} onChange={(e) => setForm({ ...form, balance: e.target.value })} /></div>
+          <div><label style={label} htmlFor="bc-note">Note (optional)</label><input id="bc-note" style={input} value={form.note} maxLength={500} onChange={(e) => setForm({ ...form, note: e.target.value })} /></div>
+        </div>
+        {error && <p style={{ ...small, marginTop: 8, color: COLORS.bad }}>{error}</p>}
+        <button style={{ ...primaryBtn, marginTop: 12 }} onClick={addCheck}>Save balance</button>
+      </section>
+
+      <section style={card}>
+        <h3 style={h3}>Balance checks</h3>
+        {checks.length === 0 && <p style={small}>None yet.</p>}
+        {checks.map((c) => (
+          <div key={c.id} style={line}>
+            <span>{fmtDate(c.checked_on)} · {accName[c.account_id]}{c.note ? <span style={{ ...small, display: "block" }}>{c.note}</span> : null}</span>
+            <span style={row}><strong>{money(c.balance)}</strong><button style={{ ...ghostBtn, minHeight: 32, padding: "4px 10px" }} onClick={() => removeCheck(c)}>Delete</button></span>
+          </div>
+        ))}
+      </section>
+
+      <section style={card}>
+        <h3 style={h3}>Accounts</h3>
+        {accounts.map((a) => (
+          <div key={a.id} style={line}>
+            <span><strong>{a.name}</strong> <span style={small}>{KIND_LABEL[a.kind]}{a.account_code ? ` · account ${a.account_code}` : ""}</span>{!a.active && <> <Pill tone="neutral">Switched off</Pill></>}</span>
+            <span style={row}>
+              <button style={{ ...ghostBtn, minHeight: 32, padding: "4px 10px" }} onClick={() => { const code = window.prompt("SYSCOHADA account number", a.account_code || ""); if (code !== null) updateAccount(a, { account_code: code.trim() || null }); }}>Account no.</button>
+              <button style={{ ...ghostBtn, minHeight: 32, padding: "4px 10px" }} onClick={() => updateAccount(a, { active: !a.active })}>{a.active ? "Switch off" : "Switch on"}</button>
+            </span>
+          </div>
+        ))}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "0 12px", marginTop: 8 }}>
+          <div><label style={label} htmlFor="na-name">New account</label><input id="na-name" style={input} value={newAcc.name} placeholder="e.g. MTN MoMo" onChange={(e) => setNewAcc({ ...newAcc, name: e.target.value })} /></div>
+          <div><label style={label} htmlFor="na-kind">Type</label>
+            <select id="na-kind" style={input} value={newAcc.kind} onChange={(e) => setNewAcc({ ...newAcc, kind: e.target.value })}>
+              <option value="bank">Bank</option><option value="cash">Cash</option><option value="mobile_money">Mobile money</option>
+            </select></div>
+          <div><label style={label} htmlFor="na-code">Account no. (optional)</label><input id="na-code" style={input} value={newAcc.account_code} onChange={(e) => setNewAcc({ ...newAcc, account_code: e.target.value })} /></div>
+        </div>
+        <button style={{ ...ghostBtn, marginTop: 12 }} onClick={addAccount}>Add account</button>
+      </section>
+    </>
+  );
+}
+
+// ---------------------------------------------------------------- Settings
+
+function Settings({ approver, settings, categories, onChanged }) {
+  const [limit, setLimit] = useState(String(settings.approval_limit));
+  const [newCat, setNewCat] = useState({ name: "", account_code: "" });
+  const [history, setHistory] = useState([]);
+
+  useEffect(() => {
+    supabase.from("finance_history").select("id, table_name, action, changed_at, changed_by, new_row, old_row").order("id", { ascending: false }).limit(40)
+      .then(({ data }) => setHistory(data || []));
+  }, []);
+
+  async function saveLimit() {
+    const { error } = await supabase.from("finance_settings").update({ approval_limit: digitsOnly(limit), updated_at: new Date().toISOString() }).eq("id", 1);
+    if (error) return alert(error.message);
+    onChanged();
+  }
+  async function addCat() {
+    if (!newCat.name.trim()) return;
+    const { error } = await supabase.from("finance_categories").insert({ name: newCat.name.trim(), account_code: newCat.account_code.trim() || null, sort: categories.length + 1 });
+    if (error) return alert(error.message);
+    setNewCat({ name: "", account_code: "" });
+    onChanged();
+  }
+  async function updateCat(c, patch) {
+    const { error } = await supabase.from("finance_categories").update(patch).eq("id", c.id);
+    if (error) return alert(error.message);
+    onChanged();
+  }
+  const describe = (h) => {
+    const r = h.new_row || h.old_row || {};
+    const what = { finance_expenses: "Expense", finance_accounts: "Account", finance_categories: "Category", finance_balance_checks: "Balance check" }[h.table_name] || h.table_name;
+    const label = r.description || r.name || (r.balance != null ? money(r.balance) : "");
+    return `${what} ${h.action === "insert" ? "added" : h.action === "delete" ? "deleted" : "changed"}${label ? `: ${label}` : ""}${r.amount ? ` (${money(r.amount)})` : ""}`;
+  };
+
+  return (
+    <>
+      <section style={card}>
+        <h3 style={h3}>Approval limit</h3>
+        <p style={small}>Expenses over this amount wait for Ms Myriam's approval.</p>
+        <div style={{ ...row, marginTop: 10 }}>
+          <input aria-label="Approval limit in FCFA" inputMode="numeric" style={{ ...input, maxWidth: 200 }} value={limit} onChange={(e) => setLimit(e.target.value)} disabled={!approver} />
+          <span style={small}>FCFA</span>
+          {approver && <button style={primaryBtn} onClick={saveLimit}>Save</button>}
+        </div>
+      </section>
+
+      <section style={card}>
+        <h3 style={h3}>Expense categories</h3>
+        <p style={small}>Each category is linked to a SYSCOHADA account number for the books. Mr Kouamé confirms the numbers.</p>
+        {categories.map((c) => (
+          <div key={c.id} style={line}>
+            <span>{c.name} <span style={small}>{c.account_code ? `· ${c.account_code}` : "· no account no. yet"}</span>{!c.active && <> <Pill tone="neutral">Switched off</Pill></>}</span>
+            <span style={row}>
+              <button style={{ ...ghostBtn, minHeight: 32, padding: "4px 10px" }} onClick={() => { const code = window.prompt(`Account number for ${c.name}`, c.account_code || ""); if (code !== null) updateCat(c, { account_code: code.trim() || null }); }}>Account no.</button>
+              <button style={{ ...ghostBtn, minHeight: 32, padding: "4px 10px" }} onClick={() => updateCat(c, { active: !c.active })}>{c.active ? "Switch off" : "Switch on"}</button>
+            </span>
+          </div>
+        ))}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "0 12px", marginTop: 8 }}>
+          <div><label style={label} htmlFor="nc-name">New category</label><input id="nc-name" style={input} value={newCat.name} onChange={(e) => setNewCat({ ...newCat, name: e.target.value })} /></div>
+          <div><label style={label} htmlFor="nc-code">Account no. (optional)</label><input id="nc-code" style={input} value={newCat.account_code} onChange={(e) => setNewCat({ ...newCat, account_code: e.target.value })} /></div>
+        </div>
+        <button style={{ ...ghostBtn, marginTop: 12 }} onClick={addCat}>Add category</button>
+      </section>
+
+      <section style={card}>
+        <h3 style={h3}>History</h3>
+        <p style={small}>Every change in Finance is kept. Latest 40.</p>
+        {history.map((h) => (
+          <div key={h.id} style={line}><span>{describe(h)}</span><span style={small}>{new Date(h.changed_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span></div>
+        ))}
+      </section>
+    </>
+  );
+}

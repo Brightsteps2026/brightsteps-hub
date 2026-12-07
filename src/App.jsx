@@ -1,9 +1,9 @@
 import { useState, useEffect, lazy, Suspense } from "react";
 import { usePickupOn } from "./PickupTab";
 import { useSchoolLogo } from "./lib/schoolLogo";
-import { LayoutDashboard, Users, BookOpen, ClipboardList, Megaphone, CheckSquare, ClipboardCheck, Settings as SettingsIcon, Calendar as CalendarIcon, UserCheck, Menu as MenuIcon, UserPlus, FileText, FileCheck, Percent, Briefcase, FolderOpen, Award, LogOut, Utensils, Bus, Banknote, NotebookPen, Clock3, Target, Baby, Handshake, MessageSquare, ScrollText, Gauge, HeartPulse as IncidentsIcon, CalendarOff as LeaveIcon, FolderLock as StaffFilesIcon, GraduationCap as PdIcon, ClipboardSignature as AppraisalsIcon, MapPin as CheckinIcon, DoorOpen as PickupIcon } from "lucide-react";
+import { LayoutDashboard, Users, BookOpen, ClipboardList, Megaphone, CheckSquare, ClipboardCheck, Settings as SettingsIcon, Calendar as CalendarIcon, UserCheck, Menu as MenuIcon, UserPlus, FileText, FileCheck, Percent, Briefcase, FolderOpen, Award, LogOut, Utensils, Bus, Banknote, NotebookPen, Clock3, Target, Baby, Handshake, MessageSquare, ScrollText, Gauge, HeartPulse as IncidentsIcon, CalendarOff as LeaveIcon, FolderLock as StaffFilesIcon, GraduationCap as PdIcon, ClipboardSignature as AppraisalsIcon, MapPin as CheckinIcon, DoorOpen as PickupIcon, Landmark as FinanceIcon } from "lucide-react";
 import { useAuth } from "./LoginGate";
-import { useFeesAccess, useBusAccess, staffDailyGrades, meetingGrades } from "./lib/access";
+import { useFeesAccess, useBusAccess, useFinanceAccess, staffDailyGrades, meetingGrades } from "./lib/access";
 import { setErrorScreen } from "./lib/errorReporter";
 import { LanguageProvider, useLanguage } from "./lib/i18n";
 import { GRADES, DEFAULT_SETTINGS, ACTIVITY_AREA_LABELS } from "./data/constants";
@@ -18,6 +18,7 @@ import { pending } from "./data/pending";
 // Screens load the first time they are opened (Dec 2026 audit: the app was one 1.8 MB download).
 const lazyNamed = (load, name) => lazy(() => load().then((m) => ({ default: m[name] })));
 const FeesTab = lazy(() => import("./FeesTab"));
+const FinanceTab = lazy(() => import("./FinanceTab"));
 const BusTab = lazy(() => import("./BusTab"));
 const PickupTab = lazy(() => import("./PickupTab"));
 const BusLiveBanner = lazyNamed(() => import("./BusTab"), "BusLiveBanner");
@@ -116,7 +117,7 @@ function BrightStepsHubInner() {
   const LEARNING_ASSISTANT_ALLOWED_TABS = ["pickup", "pd", "reportcards", "messages", "bus", "daily", "conferences", "weekly", "checkin", "leave", "gradebook", "dashboard", "students", "canteen", "attendance", "portfolio", "assessment", "classes", "calendar", "timetable", "standards", "assignments", "updates", "resources"];
   // An accountant only ever needs billing, nothing about students' academic
   // records, behavior, or staff information.
-  const ACCOUNTANT_ALLOWED_TABS = ["pickup", "dashboard", "checkin", "leave", "stafffiles", "pd", "appraisals", "bus", "fees"]; // Billing tab removed 4 Nov 2026 (Myri)
+  const ACCOUNTANT_ALLOWED_TABS = ["pickup", "dashboard", "finance", "checkin", "leave", "stafffiles", "pd", "appraisals", "bus", "fees"]; // Billing tab removed 4 Nov 2026 (Myri)
   const RESTRICTED_TEACHER_TABS = ["pickup", "pd", "reportcards", "messages", "bus", "daily", "conferences", "weekly", "checkin", "leave", "stafffiles", "dashboard", "students", "canteen", "attendance", "portfolio", "assessment", "planning", "assignments", "timetable", "standards", "reports", "calendar", "incidents", "updates", "resources"];
   // Set per teacher by the admin in the database (profiles.limited_access).
   const isRestrictedTeacher = profile?.role === "teacher" && profile?.limited_access === true;
@@ -138,6 +139,9 @@ function BrightStepsHubInner() {
   // School fees: only Myriam (office) and parents whose family account she has shared.
   const feesAccess = useFeesAccess(profile);
   const canSeeFees = feesAccess.office || feesAccess.family;
+  // Finance (Myri, 7 Dec 2026): Ms Myriam and Mr Kouamé only.
+  const financeAccess = useFinanceAccess(profile);
+  const canSeeFinance = financeAccess.office;
   // School bus: the admin, and parents with a child switched on for the bus (6 Nov 2026).
   const busAccess = useBusAccess(profile);
   const canSeeBus = busAccess.office || busAccess.family || busAccess.helper;
@@ -175,9 +179,10 @@ function BrightStepsHubInner() {
     if (tab === "pd" && (isParent || isStudent)) setTab("dashboard");
     if (tab === "leadership" && !isAdmin) setTab("dashboard");
     if (tab === "fees" && !canSeeFees) setTab("dashboard");
+    if (tab === "finance" && !canSeeFinance) setTab("dashboard");
     if (tab === "bus" && !canSeeBus) setTab("dashboard");
     if (tab === "pickup" && !canSeePickup) setTab("dashboard");
-  }, [isParent, isAdmin, isLearningAssistant, isAccountant, isStudent, tab, profile, canSeeFees, canSeeBus, canSeePickup, allSuspended]);
+  }, [isParent, isAdmin, isLearningAssistant, isAccountant, isStudent, tab, profile, canSeeFees, canSeeBus, canSeePickup, canSeeFinance, allSuspended]);
 
   if (loadError) {
     return (
@@ -251,6 +256,7 @@ function BrightStepsHubInner() {
     { id: "reports", label: "Reports", navKey: "nav.reports", icon: FileCheck, category: "compliance" },
     { id: "resources", label: "Resources", navKey: "nav.resources", icon: FolderOpen, category: "compliance" },
     { id: "accreditation", label: "Accreditation", navKey: "nav.accreditation", icon: Award, category: "compliance" },
+    { id: "finance", label: "Finance", navKey: "nav.finance", icon: FinanceIcon, category: "finance", hidden: !canSeeFinance },
     { id: "fees", label: "School fees", navKey: "nav.fees", icon: Banknote, category: "office" },
     { id: "bus", label: "School bus", navKey: "nav.bus", icon: Bus, category: "office" },
     { id: "pickup", label: "Pick-up", navKey: "nav.pickup", icon: PickupIcon, category: "office", hidden: !canSeePickup },
@@ -415,6 +421,7 @@ function BrightStepsHubInner() {
       {tab === "planning" && !isParent && !isLearningAssistant && <PlanningTab data={data} persist={persist} profile={profile} />}
       {tab === "calendar" && <CalendarTab data={data} persist={persist} profile={profile} />}
       {tab === "canteen" && <CanteenTab profile={profile} />}
+      {tab === "finance" && canSeeFinance && <FinanceTab approver={financeAccess.approver} />}
       {tab === "fees" && canSeeFees && <FeesTab office={feesAccess.office} readOnly={!!feesAccess.readOnly} />}
       {tab === "bus" && canSeeBus && <BusTab office={busAccess.office} helper={busAccess.helper} />}
       {tab === "pickup" && canSeePickup && <PickupTab profile={profile} />}
@@ -443,7 +450,7 @@ function BrightStepsHubInner() {
 
       {showMenu && (
         <Modal title={t("nav.allSections")} onClose={() => setShowMenu(false)}>
-          {["classroom", "office", "hr", "compliance"]
+          {["finance", "classroom", "office", "hr", "compliance"]
             .map((cat) => ({
               cat,
               items: allSections.filter((s) => s.category === cat && (!primaryIds.includes(s.id) || (s.id === "assessment" && !isParent && !isStudent)))
