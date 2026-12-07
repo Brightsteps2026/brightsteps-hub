@@ -333,20 +333,25 @@ begin
   if not public.finance_is_office() then raise exception 'Not allowed'; end if;
   return query
   with r as (
-    select coalesce(payment_date, created_at::date) as d, registration, tuition, uniform, canteen, other
-    from public.tuition_receipts
+    select payment_date as d, registration, tuition, uniform, canteen, other
+    from public.tuition_receipts where payment_date is not null
   ), rows as (
     select d, 'Registration' as src, registration::bigint as amt from r
     union all select d, 'Tuition', tuition::bigint from r
     union all select d, 'Uniforms', uniform::bigint from r
     union all select d, 'Canteen', canteen::bigint from r
     union all select d, 'Other', other::bigint from r
-    union all select coalesce(paid_at, created_at)::date, 'Canteen', amount::bigint from public.canteen_passes where paid
-    union all select paid_at::date, 'Transport', amount::bigint from public.bus_payments where paid and paid_at is not null
+    union all select coalesce(cp.paid_at, cp.created_at)::date, 'Canteen', cp.amount::bigint from public.canteen_passes cp where cp.paid
+    union all select bp.paid_at::date, 'Transport', bp.amount::bigint from public.bus_payments bp where bp.paid and bp.paid_at is not null
   )
-  select to_char(d, 'YYYY-MM'), src, sum(amt)::bigint
-  from rows where d between p_from and p_to and coalesce(amt, 0) <> 0
+  select to_char(x.d, 'YYYY-MM'), x.src, sum(x.amt)::bigint
+  from rows x where x.d between p_from and p_to and coalesce(x.amt, 0) <> 0
   group by 1, 2 order by 1, 2;
+  -- School fees receipts with no payment date cannot be put in a month: reported apart
+  -- (month 'undated', source = how many, amount = their total).
+  return query
+  select 'undated'::text, count(*)::text, coalesce(sum(t.total), 0)::bigint
+  from public.tuition_receipts t where t.payment_date is null having count(*) > 0;
 end $fn$;
 revoke all on function public.finance_money_in(date, date) from public, anon;
 grant execute on function public.finance_money_in(date, date) to authenticated;

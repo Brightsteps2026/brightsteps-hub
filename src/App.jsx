@@ -318,6 +318,7 @@ function BrightStepsHubInner() {
     if (k === "staff_file") return isAdmin || isAccountant ? to("stafffiles", "Open staff files") : null;
     if (k === "admissions") return isAdmin ? to("admissions", "Open admissions") : null;
     if (k === "bus") return canSeeBus ? to("bus", "Open the school bus") : null;
+    if (k === "finance") return canSeeFinance ? to("finance", "Open Finance") : null;
     if (k === "staff_deadline" || k === "announcement") return to("dashboard", "Go to the Dashboard");
     if (k.includes("absence") || k.includes("attendance")) return to("attendance", "Go to attendance");
     return null;

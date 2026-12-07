@@ -145,6 +145,7 @@ function Overview({ month, accounts, categories, approver, onGo }) {
   const totalOut = outThis.reduce((s, e) => s + Number(e.amount), 0);
   const byCat = {};
   outThis.forEach((e) => { byCat[e.category_id] = (byCat[e.category_id] || 0) + Number(e.amount); });
+  const undated = moneyIn.find((r) => r.month === "undated");
   const pending = open.filter((e) => e.status === "pending");
   const queries = open.filter((e) => e.status === "query");
 
@@ -183,6 +184,7 @@ function Overview({ month, accounts, categories, approver, onGo }) {
           {inThis.length === 0 && <p style={small}>Nothing received this month yet.</p>}
           {inThis.map((r) => <div key={r.source} style={line}><span>{r.source}</span><span>{money(r.amount)}</span></div>)}
           <p style={{ ...small, marginTop: 8 }}>From School fees receipts, Canteen and School bus payments on the Hub.</p>
+          {undated && <p style={{ ...small, marginTop: 8, color: COLORS.warn }}>{undated.source} school fees receipt{undated.source === "1" ? "" : "s"} ({money(undated.amount)}) have no payment date, so they are not counted in any month. Add the dates in School fees.</p>}
         </section>
         <section style={cardToken}>
           <h3 style={h3}>Money out</h3>
