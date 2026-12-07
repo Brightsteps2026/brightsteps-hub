@@ -355,3 +355,9 @@ begin
 end $fn$;
 revoke all on function public.finance_money_in(date, date) from public, anon;
 grant execute on function public.finance_money_in(date, date) to authenticated;
+
+-- 10. Trigger functions are only run by the database, never called from the app ---------------
+
+revoke all on function public.finance_expense_rules() from public, anon, authenticated;
+revoke all on function public.finance_expense_notify() from public, anon, authenticated;
+revoke all on function public.finance_log_change() from public, anon, authenticated;
