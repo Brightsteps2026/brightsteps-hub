@@ -3,6 +3,7 @@ import { Paperclip, ChevronLeft, ChevronRight } from "lucide-react";
 import { supabase } from "./lib/supabaseClient";
 import { uploadAttachment, getAttachmentUrl } from "./lib/attachments";
 import { formatCurrency } from "./lib/format";
+import PayrollSection from "./PayrollSection";
 import { COLORS, card as cardToken, chip, chipOn, primaryBtn, ghostBtn, input, label, pill } from "./ui/tokens";
 
 // Finance (Myri, 7 Dec 2026). Staff screen, English only.
@@ -72,7 +73,7 @@ export default function FinanceTab({ approver }) {
   if (!loaded) return <div style={wrap}><p style={small}>Loading…</p></div>;
   if (error) return <div style={wrap}><p style={{ ...card, color: COLORS.bad }}>Couldn't load Finance: {error}</p></div>;
 
-  const sections = [["overview", "Overview"], ["expenses", "Expenses"], ["budget", "Budget"], ["accounts", "Money accounts"], ["settings", "Settings"]];
+  const sections = [["overview", "Overview"], ["expenses", "Expenses"], ["budget", "Budget"], ["payroll", "Payroll"], ["accounts", "Money accounts"], ["settings", "Settings"]];
   return (
     <div style={wrap}>
       <p className="bsf-eyebrow">Finance</p>
@@ -94,6 +95,7 @@ export default function FinanceTab({ approver }) {
       {section === "overview" && <Overview month={month} accounts={accounts} categories={categories} approver={approver} onGo={setSection} />}
       {section === "expenses" && <Expenses month={month} accounts={accounts} categories={categories} approver={approver} limit={settings.approval_limit} />}
       {section === "budget" && <Budget approver={approver} categories={categories} />}
+      {section === "payroll" && <PayrollSection approver={approver} accounts={accounts} />}
       {section === "accounts" && <Accounts accounts={accounts} onChanged={loadLists} />}
       {section === "settings" && <Settings approver={approver} settings={settings} categories={categories} onChanged={loadLists} />}
     </div>
@@ -116,7 +118,7 @@ function Overview({ month, accounts, categories, approver, onGo }) {
       const sixAgo = shiftMonth(month, -5);
       const [mi, ex, ch, op] = await Promise.all([
         supabase.rpc("finance_money_in", { p_from: monthStart(sixAgo), p_to: monthEnd(month) }),
-        supabase.from("finance_expenses").select("id, expense_date, amount, status, category_id, account_id").gte("expense_date", monthStart(sixAgo)).lte("expense_date", monthEnd(month)),
+        supabase.rpc("finance_money_out", { p_from: monthStart(sixAgo), p_to: monthEnd(month) }),
         supabase.from("finance_balance_checks").select("*").order("checked_on", { ascending: false }).order("created_at", { ascending: false }),
         supabase.from("finance_expenses").select("id, amount, status, description").in("status", ["pending", "query"])
       ]);
@@ -142,7 +144,7 @@ function Overview({ month, accounts, categories, approver, onGo }) {
   const catName = Object.fromEntries(categories.map((c) => [c.id, c.name]));
   const inThis = moneyIn.filter((r) => r.month === month);
   const totalIn = inThis.reduce((s, r) => s + Number(r.amount), 0);
-  const outThis = expenses.filter((e) => e.expense_date.slice(0, 7) === month && counts(e));
+  const outThis = expenses.filter((e) => e.month === month);
   const totalOut = outThis.reduce((s, e) => s + Number(e.amount), 0);
   const byCat = {};
   outThis.forEach((e) => { byCat[e.category_id] = (byCat[e.category_id] || 0) + Number(e.amount); });
@@ -189,11 +191,11 @@ function Overview({ month, accounts, categories, approver, onGo }) {
         </section>
         <section style={cardToken}>
           <h3 style={h3}>Money out</h3>
-          {outThis.length === 0 && <p style={small}>No expenses recorded this month yet.</p>}
+          {outThis.length === 0 && <p style={small}>Nothing recorded this month yet.</p>}
           {Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([id, amt]) => (
             <div key={id} style={line}><span>{catName[id] || "Other"}</span><span>{money(amt)}</span></div>
           ))}
-          <p style={{ ...small, marginTop: 8 }}>Expenses recorded or approved. Waiting and not-approved expenses are left out.</p>
+          <p style={{ ...small, marginTop: 8 }}>Expenses recorded or approved, and paid payroll (salaries with the school's charges). Waiting and not-approved expenses are left out.</p>
         </section>
       </div>
 
@@ -220,7 +222,7 @@ function Overview({ month, accounts, categories, approver, onGo }) {
             <tbody>
               {months.map((m) => {
                 const i = moneyIn.filter((r) => r.month === m).reduce((s, r) => s + Number(r.amount), 0);
-                const o = expenses.filter((e) => e.expense_date.slice(0, 7) === m && counts(e)).reduce((s, e) => s + Number(e.amount), 0);
+                const o = expenses.filter((e) => e.month === m).reduce((s, e) => s + Number(e.amount), 0);
                 return (
                   <tr key={m} style={{ borderTop: `1px solid ${COLORS.line}`, textAlign: "right" }}>
                     <td style={{ textAlign: "left", padding: 6 }}>{monthLabel(m)}</td>

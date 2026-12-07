@@ -1,0 +1,579 @@
+import { useEffect, useState } from "react";
+import { ChevronLeft, FileText } from "lucide-react";
+import { supabase } from "./lib/supabaseClient";
+import { formatCurrency } from "./lib/format";
+import { showPayslip } from "./lib/payslipPrint";
+import { COLORS, card as cardToken, chip, chipOn, primaryBtn, ghostBtn, input, label, pill } from "./ui/tokens";
+
+// Payroll (Myri, 7 Dec 2026). Part of Finance: Ms Myriam and Mr Kouamé only.
+// Amounts are computed in the database (supabase/finance-step3-payroll.sql), with the rules
+// matched to the school's DAF Expert payslip. Staff screen, English only.
+
+const card = { ...cardToken, marginBottom: 12 };
+const h3 = { margin: "0 0 10px", fontSize: 16, fontWeight: 600, color: COLORS.ink };
+const small = { fontSize: 13, color: COLORS.muted, margin: 0 };
+const row = { display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" };
+const Pill = ({ tone, children }) => <span style={pill(tone)}>{children}</span>;
+const money = (v) => formatCurrency(v);
+const num = (v) => Math.round(Number(v) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const digitsOnly = (s) => Number(String(s ?? "").replace(/[^0-9]/g, "")) || 0;
+const pad = (x) => String(x).padStart(2, "0");
+const monthLabel = (period) => new Date(String(period).slice(0, 10) + "T12:00:00").toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+const fmtDate = (s) => (s ? new Date(String(s).slice(0, 10) + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "");
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+
+const RUN_STATUS = {
+  draft: { label: "Being prepared", tone: "neutral" },
+  review: { label: "Waiting for Ms Myriam", tone: "warn" },
+  approved: { label: "Approved, to pay", tone: "info" },
+  paid: { label: "Paid", tone: "ok" }
+};
+const METHOD = { bank: "Bank transfer", mobile_money: "Mobile money", cash: "Cash" };
+const th = { textAlign: "left", padding: "8px 8px", fontSize: 12, color: COLORS.muted, fontWeight: 600, whiteSpace: "nowrap" };
+const td = { padding: "8px 8px", borderTop: `1px solid ${COLORS.line}`, fontSize: 13.5, whiteSpace: "nowrap" };
+const tdn = { ...td, textAlign: "right", fontVariantNumeric: "tabular-nums" };
+
+export default function PayrollSection({ approver, accounts }) {
+  const [view, setView] = useState("months");
+  const [openRun, setOpenRun] = useState(null);
+  if (openRun) return <RunView runId={openRun} approver={approver} onBack={() => setOpenRun(null)} />;
+  return (
+    <>
+      <div style={{ ...row, marginBottom: 12 }}>
+        {[["months", "Months"], ["people", "People and pay"], ["advances", "Salary advances"], ["rates", "Rates"]].map(([id, t]) => (
+          <button key={id} style={view === id ? chipOn : chip} onClick={() => setView(id)}>{t}</button>
+        ))}
+      </div>
+      {view === "months" && <Months onOpen={setOpenRun} />}
+      {view === "people" && <People accounts={accounts} />}
+      {view === "advances" && <Advances accounts={accounts} />}
+      {view === "rates" && <Rates />}
+    </>
+  );
+}
+
+// ---------------------------------------------------------------- Months
+
+function Months({ onOpen }) {
+  const [runs, setRuns] = useState([]);
+  const [totals, setTotals] = useState({});
+  const [month, setMonth] = useState(() => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; });
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function load() {
+    const [r, l] = await Promise.all([
+      supabase.from("payroll_runs").select("*").order("period", { ascending: false }),
+      supabase.from("payroll_lines").select("run_id, gross, net, er_total")
+    ]);
+    if (r.error || l.error) setError((r.error || l.error).message);
+    setRuns(r.data || []);
+    const t = {};
+    (l.data || []).forEach((x) => {
+      t[x.run_id] = t[x.run_id] || { gross: 0, net: 0, er: 0, people: 0 };
+      t[x.run_id].gross += Number(x.gross); t[x.run_id].net += Number(x.net); t[x.run_id].er += Number(x.er_total); t[x.run_id].people += 1;
+    });
+    setTotals(t);
+  }
+  useEffect(() => { load(); }, []);
+
+  async function create() {
+    setError(""); setBusy(true);
+    const { data, error } = await supabase.rpc("payroll_create_run", { p_period: `${month}-01` });
+    setBusy(false);
+    if (error) return setError(error.message);
+    onOpen(data);
+  }
+
+  return (
+    <>
+      <section style={card}>
+        <h3 style={h3}>Prepare a month</h3>
+        <p style={small}>The Hub copies everyone's pay from "People and pay", counts check-ins for the specialists, and suggests deductions for lateness and absences without approved leave.</p>
+        <div style={{ ...row, marginTop: 10 }}>
+          <input type="month" aria-label="Month to prepare" style={{ ...input, maxWidth: 200 }} value={month} onChange={(e) => setMonth(e.target.value)} />
+          <button style={primaryBtn} disabled={busy} onClick={create}>{busy ? "Preparing…" : "Prepare this month"}</button>
+        </div>
+        {error && <p style={{ ...small, color: COLORS.bad, marginTop: 8 }}>{error}</p>}
+      </section>
+      {runs.length === 0 && <p style={{ ...card, ...small }}>No payroll months yet.</p>}
+      {runs.map((r) => {
+        const t = totals[r.id] || { gross: 0, net: 0, er: 0, people: 0 };
+        const st = RUN_STATUS[r.status];
+        return (
+          <button key={r.id} onClick={() => onOpen(r.id)} style={{ ...card, width: "100%", textAlign: "left", cursor: "pointer", fontFamily: "inherit", display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+            <span>
+              <strong style={{ fontSize: 16, color: COLORS.ink }}>{monthLabel(r.period)}</strong>
+              <span style={{ ...small, display: "block", marginTop: 3 }}>{t.people} people · net to pay {money(t.net)} · cost to the school {money(t.gross + t.er)}{r.pay_date ? ` · paid ${fmtDate(r.pay_date)}` : ""}</span>
+            </span>
+            <Pill tone={st.tone}>{st.label}</Pill>
+          </button>
+        );
+      })}
+    </>
+  );
+}
+
+// ---------------------------------------------------------------- One month
+
+function RunView({ runId, approver, onBack }) {
+  const [run, setRun] = useState(null);
+  const [lines, setLines] = useState([]);
+  const [sugs, setSugs] = useState([]);
+  const [editLine, setEditLine] = useState(null);
+  const [payDate, setPayDate] = useState(todayStr());
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function load() {
+    const [r, l, s] = await Promise.all([
+      supabase.from("payroll_runs").select("*").eq("id", runId).single(),
+      supabase.from("payroll_lines").select("*").eq("run_id", runId).order("kind").order("full_name"),
+      supabase.from("payroll_suggestions").select("*").eq("run_id", runId).order("kind").order("work_date")
+    ]);
+    if (r.error || l.error || s.error) setError((r.error || l.error || s.error).message);
+    setRun(r.data); setLines(l.data || []); setSugs(s.data || []);
+  }
+  useEffect(() => { load(); }, [runId]);
+  if (!run) return <p style={small}>Loading…</p>;
+
+  const editable = ["draft", "review"].includes(run.status);
+  const st = RUN_STATUS[run.status];
+  const open = sugs.filter((x) => x.status === "suggested");
+  const nameOf = Object.fromEntries(lines.map((l) => [l.id, l.full_name]));
+  const sum = (k, f = () => true) => lines.filter(f).reduce((a, l) => a + Number(l[k] || 0), 0);
+  const emp = (l) => l.kind === "employee";
+
+  async function act(action) {
+    setError(""); setBusy(true);
+    const { error } = await supabase.rpc("payroll_set_status", { p_run: runId, p_action: action, p_pay_date: action === "paid" ? payDate : null });
+    setBusy(false);
+    if (error) return setError(error.message);
+    load();
+  }
+  async function refresh() {
+    setBusy(true);
+    const { error } = await supabase.rpc("payroll_refresh_run", { p_run: runId });
+    setBusy(false);
+    if (error) return setError(error.message);
+    load();
+  }
+  async function removeRun() {
+    if (!window.confirm(`Delete the ${monthLabel(run.period)} payroll being prepared?`)) return;
+    const { error } = await supabase.from("payroll_runs").delete().eq("id", runId);
+    if (error) return setError(error.message);
+    onBack();
+  }
+  async function decide(sg, keep) {
+    let amount = null;
+    if (keep && sg.kind === "late") {
+      const v = window.prompt(`Deduction for ${nameOf[sg.line_id]} (FCFA)`, String(sg.amount));
+      if (v === null) return;
+      amount = digitsOnly(v);
+    }
+    const { error } = await supabase.rpc("payroll_decide_suggestion", { p_id: sg.id, p_keep: keep, p_amount: amount });
+    if (error) return alert(error.message);
+    load();
+  }
+  async function openSlip(l) {
+    const { data } = await supabase.rpc("payroll_ytd", { p_line: l.id });
+    showPayslip(l, run, (data || [])[0]);
+  }
+
+  if (editLine) return <LineForm line={editLine} onDone={() => { setEditLine(null); load(); }} />;
+
+  return (
+    <>
+      <button style={{ ...ghostBtn, marginBottom: 12 }} onClick={onBack}><ChevronLeft size={14} /> All months</button>
+      <section style={card}>
+        <div style={{ ...row, justifyContent: "space-between" }}>
+          <h3 style={{ ...h3, margin: 0, fontSize: 18 }}>{monthLabel(run.period)} payroll</h3>
+          <Pill tone={st.tone}>{st.label}</Pill>
+        </div>
+        <ol style={{ listStyle: "none", padding: 0, margin: "12px 0 0", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: 6 }}>
+          {[["draft", "1 · Prepared by Mr Kouamé"], ["review", "2 · Deductions reviewed"], ["approved", "3 · Approved by Ms Myriam"], ["paid", "4 · Paid, payslips sent"]].map(([k, t], i) => {
+            const order = ["draft", "review", "approved", "paid"];
+            const done = order.indexOf(run.status) > i || run.status === "paid";
+            const now = run.status === k && run.status !== "paid";
+            return <li key={k} style={{ padding: "8px 10px", borderRadius: 8, fontSize: 12.5, fontWeight: 600, background: done ? COLORS.okBg : now ? COLORS.warnBg : COLORS.neutralBg, color: done ? COLORS.ok : now ? COLORS.warn : COLORS.muted }}>{t}</li>;
+          })}
+        </ol>
+        <div style={{ ...row, marginTop: 12 }}>
+          {editable && <button style={ghostBtn} disabled={busy} onClick={refresh}>Update from People and pay</button>}
+          {run.status === "draft" && !approver && <button style={primaryBtn} disabled={busy} onClick={() => act("send")}>Send to Ms Myriam</button>}
+          {approver && editable && <button style={primaryBtn} disabled={busy || open.length > 0} onClick={() => act("approve")}>{open.length ? `Decide ${open.length} deduction${open.length > 1 ? "s" : ""} first` : "Approve payroll"}</button>}
+          {approver && run.status === "approved" && <button style={ghostBtn} disabled={busy} onClick={() => act("reopen")}>Reopen</button>}
+          {run.status === "approved" && (
+            <>
+              <label style={{ ...small, display: "flex", alignItems: "center", gap: 6 }}>Paid on <input type="date" style={{ ...input, maxWidth: 170 }} value={payDate} onChange={(e) => setPayDate(e.target.value)} /></label>
+              <button style={primaryBtn} disabled={busy} onClick={() => { if (window.confirm("Mark as paid? Each person will receive their payslip or statement on the Hub.")) act("paid"); }}>Mark as paid</button>
+            </>
+          )}
+          {run.status === "draft" && <button style={{ ...ghostBtn, color: COLORS.bad }} onClick={removeRun}>Delete</button>}
+        </div>
+        {error && <p style={{ ...small, color: COLORS.bad, marginTop: 8 }}>{error}</p>}
+      </section>
+
+      {sugs.length > 0 && (
+        <section style={card}>
+          <h3 style={h3}>Suggested deductions</h3>
+          <p style={{ ...small, marginBottom: 8 }}>From staff check-in. Nothing is deducted until Ms Myriam keeps it. Absences covered by approved leave are already left out.</p>
+          {sugs.map((sg) => (
+            <div key={sg.id} style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", padding: "10px 0", borderTop: `1px solid ${COLORS.line}` }}>
+              <span style={{ minWidth: 0, flex: "1 1 280px" }}>
+                <strong>{nameOf[sg.line_id]}</strong> · {sg.kind === "late" ? `late ${sg.minutes} minutes in total` : `absent ${fmtDate(sg.work_date)}`}
+                <span style={{ ...small, display: "block" }}>{sg.detail}</span>
+              </span>
+              <span style={row}>
+                <strong style={{ color: COLORS.bad }}>{sg.kind === "late" ? `−${money(sg.amount)}` : "−1 day's pay"}</strong>
+                {sg.status === "suggested" && approver && editable && (
+                  <>
+                    <button style={primaryBtn} onClick={() => decide(sg, true)}>Keep</button>
+                    <button style={ghostBtn} onClick={() => decide(sg, false)}>Cancel</button>
+                  </>
+                )}
+                {sg.status === "suggested" && !approver && <Pill tone="warn">Ms Myriam decides</Pill>}
+                {sg.status === "kept" && <Pill tone="bad">Kept</Pill>}
+                {sg.status === "cancelled" && <Pill tone="neutral">Cancelled</Pill>}
+                {sg.status !== "suggested" && approver && editable && <button style={{ ...ghostBtn, minHeight: 32, padding: "4px 10px" }} onClick={() => decide(sg, sg.status !== "kept")}>{sg.status === "kept" ? "Cancel" : "Keep"}</button>}
+              </span>
+            </div>
+          ))}
+        </section>
+      )}
+
+      <section style={{ ...card, padding: 0, overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead><tr>
+            <th style={th}>Name</th><th style={th}>Basis</th><th style={{ ...th, textAlign: "right" }}>Gross</th><th style={{ ...th, textAlign: "right" }}>ITS</th>
+            <th style={{ ...th, textAlign: "right" }}>CNPS</th><th style={{ ...th, textAlign: "right" }}>CMU</th><th style={{ ...th, textAlign: "right" }}>Other</th>
+            <th style={{ ...th, textAlign: "right" }}>Net to pay</th><th style={{ ...th, textAlign: "right" }}>School pays</th><th style={th}>Paid by</th><th style={th}></th>
+          </tr></thead>
+          <tbody>
+            {lines.map((l) => {
+              const missing = l.kind === "employee" ? !(l.category_salary || l.additional_salary) : !(l.session_rate && l.sessions);
+              return (
+                <tr key={l.id}>
+                  <td style={td}><strong>{l.full_name}</strong><span style={{ ...small, display: "block" }}>{l.kind === "provider" ? `${l.position || "Specialist"} · statement` : l.position || "Employee"}</span></td>
+                  <td style={td}>{l.kind === "provider"
+                    ? <>{l.sessions} × {num(l.session_rate)}<span style={{ ...small, display: "block" }}>{l.checkin_days} check-in day{l.checkin_days === 1 ? "" : "s"}</span></>
+                    : <>{Number(l.days_worked) - Number(l.absence_days)} days{Number(l.absence_days) ? <span style={{ ...small, display: "block", color: COLORS.bad }}>−{Number(l.absence_days)} absent</span> : null}</>}</td>
+                  <td style={tdn}>{num(l.gross)}</td>
+                  <td style={tdn}>{num(l.its)}</td>
+                  <td style={tdn}>{num(l.cnps_emp)}</td>
+                  <td style={tdn}>{num(l.cmu_emp)}</td>
+                  <td style={tdn}>{num(Number(l.advance_recovered) + Number(l.other_deduction))}</td>
+                  <td style={{ ...tdn, fontWeight: 700 }}>{num(l.net)}</td>
+                  <td style={tdn}>{num(l.er_total)}</td>
+                  <td style={td}>{METHOD[l.pay_method]}</td>
+                  <td style={td}><span style={row}>
+                    {missing && <Pill tone="warn">Pay missing</Pill>}
+                    {editable && <button style={{ ...ghostBtn, minHeight: 32, padding: "4px 10px" }} onClick={() => setEditLine(l)}>Edit</button>}
+                    <button style={{ ...ghostBtn, minHeight: 32, padding: "4px 10px" }} onClick={() => openSlip(l)}><FileText size={13} /> {l.kind === "provider" ? "Statement" : "Payslip"}</button>
+                  </span></td>
+                </tr>
+              );
+            })}
+            <tr>
+              <td style={{ ...td, fontWeight: 700 }}>Totals</td><td style={td}></td>
+              <td style={{ ...tdn, fontWeight: 700 }}>{num(sum("gross"))}</td><td style={{ ...tdn, fontWeight: 700 }}>{num(sum("its"))}</td>
+              <td style={{ ...tdn, fontWeight: 700 }}>{num(sum("cnps_emp"))}</td><td style={{ ...tdn, fontWeight: 700 }}>{num(sum("cmu_emp"))}</td>
+              <td style={{ ...tdn, fontWeight: 700 }}>{num(sum("advance_recovered") + sum("other_deduction"))}</td>
+              <td style={{ ...tdn, fontWeight: 700 }}>{num(sum("net"))}</td><td style={{ ...tdn, fontWeight: 700 }}>{num(sum("er_total"))}</td><td style={td}></td><td style={td}></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 12 }}>
+        <section style={cardToken}>
+          <h3 style={h3}>To declare for {monthLabel(run.period)}</h3>
+          {[["ITS withheld from employees", sum("its")], ["Employer salary tax (IS 1.2%)", sum("er_is")],
+            ["CNPS pension (6.3% + 7.7%)", sum("cnps_emp") + sum("er_cnps")], ["CNPS family benefits + maternity (5.75%)", sum("er_pf")],
+            ["CNPS work accidents (3%)", sum("er_at")], ["FDFP (0.4% + 0.6%)", sum("er_ta") + sum("er_tfc")], ["CMU (500 + 500)", sum("cmu_emp") + sum("er_cmu")]].map(([t, v]) => (
+            <div key={t} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "6px 0", borderTop: `1px solid ${COLORS.line}`, fontSize: 14 }}><span>{t}</span><strong style={{ fontVariantNumeric: "tabular-nums" }}>{money(v)}</strong></div>
+          ))}
+          <p style={{ ...small, marginTop: 8 }}>Employees only. Specialists' statements have nothing withheld.</p>
+        </section>
+        <section style={cardToken}>
+          <h3 style={h3}>Net to pay, by method</h3>
+          {Object.entries(METHOD).map(([k, t]) => (
+            <div key={k} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "6px 0", borderTop: `1px solid ${COLORS.line}`, fontSize: 14 }}><span>{t}</span><strong style={{ fontVariantNumeric: "tabular-nums" }}>{money(sum("net", (l) => l.pay_method === k))}</strong></div>
+          ))}
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "6px 0", borderTop: `1px solid ${COLORS.line}`, fontSize: 14 }}><span>Cost to the school (gross + charges)</span><strong>{money(sum("gross") + sum("er_total"))}</strong></div>
+          <p style={{ ...small, marginTop: 8 }}>{lines.filter(emp).length} payslips · {lines.filter((l) => !emp(l)).length} statements</p>
+        </section>
+      </div>
+    </>
+  );
+}
+
+function LineForm({ line, onDone }) {
+  const isProvider = line.kind === "provider";
+  const [f, setF] = useState({
+    days_worked: String(line.days_worked), sessions: String(line.sessions),
+    advance_recovered: String(line.advance_recovered || ""), other_deduction: String(line.other_deduction || ""),
+    other_deduction_label: line.other_deduction_label || ""
+  });
+  const [error, setError] = useState("");
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  async function save() {
+    const body = {
+      advance_recovered: digitsOnly(f.advance_recovered), other_deduction: digitsOnly(f.other_deduction),
+      other_deduction_label: f.other_deduction_label.trim() || null
+    };
+    if (isProvider) body.sessions = digitsOnly(f.sessions);
+    else body.days_worked = Math.min(31, Number(String(f.days_worked).replace(",", ".")) || 0);
+    const { error } = await supabase.from("payroll_lines").update(body).eq("id", line.id);
+    if (error) return setError(error.message);
+    onDone();
+  }
+  return (
+    <section style={card}>
+      <h3 style={h3}>{line.full_name}</h3>
+      <p style={small}>{isProvider ? `Sessions at ${money(line.session_rate)}. ${line.checkin_days} check-in day(s) this month.` : "Salary, transport and allowances come from People and pay. Change them there, then press Update."}</p>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "0 16px" }}>
+        {isProvider
+          ? <div><label style={label} htmlFor="pl-sess">Sessions this month</label><input id="pl-sess" inputMode="numeric" style={input} value={f.sessions} onChange={set("sessions")} /></div>
+          : <div><label style={label} htmlFor="pl-days">Days paid (out of 30)</label><input id="pl-days" inputMode="decimal" style={input} value={f.days_worked} onChange={set("days_worked")} /></div>}
+        <div><label style={label} htmlFor="pl-adv">Advance recovered (FCFA)</label><input id="pl-adv" inputMode="numeric" style={input} value={f.advance_recovered} onChange={set("advance_recovered")} /></div>
+        <div><label style={label} htmlFor="pl-oth">Other deduction (FCFA)</label><input id="pl-oth" inputMode="numeric" style={input} value={f.other_deduction} onChange={set("other_deduction")} /></div>
+        <div><label style={label} htmlFor="pl-othl">Other deduction, reason</label><input id="pl-othl" style={input} value={f.other_deduction_label} maxLength={80} onChange={set("other_deduction_label")} /></div>
+      </div>
+      {!isProvider && <p style={{ ...small, marginTop: 8 }}>Days paid: 30 for a full month. A person who started during the month gets the days from their start date. Absences Ms Myriam keeps are taken off separately.</p>}
+      {error && <p style={{ ...small, color: COLORS.bad, marginTop: 8 }}>{error}</p>}
+      <div style={{ ...row, marginTop: 12 }}><button style={primaryBtn} onClick={save}>Save</button><button style={ghostBtn} onClick={onDone}>Cancel</button></div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------- People
+
+const EMPTY_PERSON = { full_name: "", kind: "employee", employee_no: "", position: "", category_label: "", category_salary: "", additional_salary: "", transport: "30000", other_allowance: "", other_allowance_label: "", session_rate: "", cnps_no: "", family_parts: "1", contract_start: "", pay_method: "bank", pay_account_id: "", pay_details: "", active: true };
+
+function People({ accounts }) {
+  const [people, setPeople] = useState([]);
+  const [edit, setEdit] = useState(null);
+  const [error, setError] = useState("");
+  async function load() {
+    const { data, error } = await supabase.from("payroll_people").select("*").order("active", { ascending: false }).order("kind").order("full_name");
+    if (error) setError(error.message);
+    setPeople(data || []);
+  }
+  useEffect(() => { load(); }, []);
+  if (edit) return <PersonForm person={edit} accounts={accounts} onDone={() => { setEdit(null); load(); }} />;
+  return (
+    <>
+      <div style={{ ...row, justifyContent: "space-between", marginBottom: 12 }}>
+        <p style={small}>Everyone paid by the school. Staff without a Hub account (driver, cook, cleaners, guard) can be added by name.</p>
+        <button style={primaryBtn} onClick={() => setEdit(EMPTY_PERSON)}>Add a person</button>
+      </div>
+      {error && <p style={{ ...card, color: COLORS.bad }}>{error}</p>}
+      {people.map((p) => {
+        const missing = p.kind === "employee" ? !(p.category_salary || p.additional_salary) : !p.session_rate;
+        return (
+          <button key={p.id} onClick={() => setEdit(p)} style={{ ...card, width: "100%", textAlign: "left", cursor: "pointer", fontFamily: "inherit", display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", opacity: p.active ? 1 : 0.6 }}>
+            <span>
+              <strong style={{ fontSize: 15, color: COLORS.ink }}>{p.full_name}</strong>
+              <span style={{ ...small, display: "block", marginTop: 2 }}>{[p.position, p.kind === "provider" ? "Statement (service provider)" : "Payslip", p.profile_id ? "Hub account" : "No Hub account"].filter(Boolean).join(" · ")}</span>
+            </span>
+            <span style={row}>
+              {missing && <Pill tone="warn">Pay to fill in</Pill>}
+              {!p.active && <Pill tone="neutral">Not paid now</Pill>}
+              <strong style={{ fontVariantNumeric: "tabular-nums" }}>{p.kind === "provider" ? `${money(p.session_rate)} / session` : money(Number(p.category_salary) + Number(p.additional_salary))}</strong>
+            </span>
+          </button>
+        );
+      })}
+    </>
+  );
+}
+
+function PersonForm({ person, accounts, onDone }) {
+  const s = (v) => (v === null || v === undefined ? "" : String(v));
+  const [f, setF] = useState(Object.fromEntries(Object.entries({ ...EMPTY_PERSON, ...person }).map(([k, v]) => [k, typeof v === "boolean" ? v : s(v)])));
+  const [error, setError] = useState("");
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const isProvider = f.kind === "provider";
+  async function save() {
+    setError("");
+    if (!f.full_name.trim()) return setError("Enter the name.");
+    const body = {
+      full_name: f.full_name.trim(), kind: f.kind, employee_no: f.employee_no.trim() || null, position: f.position.trim() || null,
+      category_label: f.category_label.trim() || null, category_salary: digitsOnly(f.category_salary), additional_salary: digitsOnly(f.additional_salary),
+      transport: digitsOnly(f.transport), other_allowance: digitsOnly(f.other_allowance), other_allowance_label: f.other_allowance_label.trim() || null,
+      session_rate: digitsOnly(f.session_rate), cnps_no: f.cnps_no.trim() || null,
+      family_parts: Math.min(5, Math.max(1, Number(String(f.family_parts).replace(",", ".")) || 1)),
+      contract_start: f.contract_start || null, pay_method: f.pay_method, pay_account_id: f.pay_account_id || null,
+      pay_details: f.pay_details.trim() || null, active: !!f.active, updated_at: new Date().toISOString()
+    };
+    const res = person.id ? await supabase.from("payroll_people").update(body).eq("id", person.id) : await supabase.from("payroll_people").insert(body);
+    if (res.error) return setError(res.error.message);
+    onDone();
+  }
+  const field = (k, t, props = {}) => (<div><label style={label} htmlFor={`pp-${k}`}>{t}</label><input id={`pp-${k}`} style={input} value={f[k]} onChange={set(k)} {...props} /></div>);
+  return (
+    <section style={card}>
+      <h3 style={h3}>{person.id ? person.full_name : "Add a person"}</h3>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "0 16px" }}>
+        {field("full_name", "Full name")}
+        <div><label style={label} htmlFor="pp-kind">Paid with</label>
+          <select id="pp-kind" style={input} value={f.kind} onChange={set("kind")}>
+            <option value="employee">Payslip (employee)</option><option value="provider">Statement (part-time specialist)</option>
+          </select></div>
+        {field("position", isProvider ? "Service (e.g. Music)" : "Position")}
+        {!isProvider && field("employee_no", "Employee no.")}
+        {!isProvider && field("category_label", "Category (e.g. Agents de maîtrise 8 A)")}
+        {!isProvider && field("category_salary", "701 Category salary (FCFA / month)", { inputMode: "numeric" })}
+        {!isProvider && field("additional_salary", "702 Additional salary (FCFA / month)", { inputMode: "numeric" })}
+        {!isProvider && field("transport", "Transport allowance (FCFA / month, not taxed)", { inputMode: "numeric" })}
+        {!isProvider && field("other_allowance", "Other allowance (FCFA / month, taxed)", { inputMode: "numeric" })}
+        {!isProvider && field("other_allowance_label", "Other allowance, name")}
+        {isProvider && field("session_rate", "Rate per session (FCFA)", { inputMode: "numeric" })}
+        {!isProvider && field("cnps_no", "CNPS no.")}
+        {!isProvider && field("family_parts", "Family parts for ITS (1 to 5)", { inputMode: "decimal" })}
+        {field("contract_start", "Contract start", { type: "date" })}
+        <div><label style={label} htmlFor="pp-method">Paid by</label>
+          <select id="pp-method" style={input} value={f.pay_method} onChange={set("pay_method")}>
+            <option value="bank">Bank transfer</option><option value="mobile_money">Mobile money</option><option value="cash">Cash</option>
+          </select></div>
+        <div><label style={label} htmlFor="pp-acc">Paid from</label>
+          <select id="pp-acc" style={input} value={f.pay_account_id} onChange={set("pay_account_id")}>
+            <option value="">Choose…</option>
+            {accounts.filter((a) => a.active).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+          </select></div>
+        {field("pay_details", "Bank account or phone number (for Mr Kouamé)")}
+      </div>
+      <label style={{ ...small, display: "flex", gap: 8, alignItems: "center", marginTop: 12 }}>
+        <input type="checkbox" checked={!!f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} /> Paid this month (untick for someone who has left)
+      </label>
+      {error && <p style={{ ...small, color: COLORS.bad, marginTop: 8 }}>{error}</p>}
+      <div style={{ ...row, marginTop: 12 }}><button style={primaryBtn} onClick={save}>Save</button><button style={ghostBtn} onClick={onDone}>Cancel</button></div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------- Advances
+
+function Advances({ accounts }) {
+  const [people, setPeople] = useState([]);
+  const [list, setList] = useState([]);
+  const [bal, setBal] = useState({});
+  const [f, setF] = useState({ person_id: "", given_on: todayStr(), amount: "", account_id: "", note: "" });
+  const [error, setError] = useState("");
+  async function load() {
+    const [p, a, b] = await Promise.all([
+      supabase.from("payroll_people").select("id, full_name").eq("active", true).order("full_name"),
+      supabase.from("payroll_advances").select("*").order("given_on", { ascending: false }),
+      supabase.rpc("payroll_advance_balances")
+    ]);
+    if (p.error || a.error || b.error) setError((p.error || a.error || b.error).message);
+    setPeople(p.data || []); setList(a.data || []);
+    setBal(Object.fromEntries((b.data || []).map((x) => [x.person_id, x])));
+  }
+  useEffect(() => { load(); }, []);
+  const nameOf = Object.fromEntries(people.map((p) => [p.id, p.full_name]));
+  async function add() {
+    setError("");
+    if (!f.person_id || !digitsOnly(f.amount)) return setError("Choose the person and enter the amount.");
+    const { error } = await supabase.from("payroll_advances").insert({ person_id: f.person_id, given_on: f.given_on, amount: digitsOnly(f.amount), account_id: f.account_id || null, note: f.note.trim() || null });
+    if (error) return setError(error.message);
+    setF({ ...f, amount: "", note: "" }); load();
+  }
+  const outstanding = Object.values(bal).filter((b) => Number(b.outstanding) > 0);
+  return (
+    <>
+      <section style={card}>
+        <h3 style={h3}>Record an advance</h3>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: "0 12px" }}>
+          <div><label style={label} htmlFor="ad-p">Person</label><select id="ad-p" style={input} value={f.person_id} onChange={(e) => setF({ ...f, person_id: e.target.value })}><option value="">Choose…</option>{people.map((p) => <option key={p.id} value={p.id}>{p.full_name}</option>)}</select></div>
+          <div><label style={label} htmlFor="ad-d">Date</label><input id="ad-d" type="date" style={input} value={f.given_on} onChange={(e) => setF({ ...f, given_on: e.target.value })} /></div>
+          <div><label style={label} htmlFor="ad-a">Amount (FCFA)</label><input id="ad-a" inputMode="numeric" style={input} value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} /></div>
+          <div><label style={label} htmlFor="ad-acc">Paid from</label><select id="ad-acc" style={input} value={f.account_id} onChange={(e) => setF({ ...f, account_id: e.target.value })}><option value="">Choose…</option>{accounts.filter((a) => a.active).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></div>
+          <div><label style={label} htmlFor="ad-n">Note</label><input id="ad-n" style={input} value={f.note} maxLength={300} onChange={(e) => setF({ ...f, note: e.target.value })} /></div>
+        </div>
+        {error && <p style={{ ...small, color: COLORS.bad, marginTop: 8 }}>{error}</p>}
+        <button style={{ ...primaryBtn, marginTop: 12 }} onClick={add}>Save advance</button>
+        <p style={{ ...small, marginTop: 8 }}>To recover it, enter the amount in "Advance recovered" on the person's line when preparing a month.</p>
+      </section>
+      <section style={card}>
+        <h3 style={h3}>Still to recover</h3>
+        {outstanding.length === 0 && <p style={small}>Nothing outstanding.</p>}
+        {outstanding.map((b) => (
+          <div key={b.person_id} style={{ display: "flex", justifyContent: "space-between", padding: "7px 0", borderTop: `1px solid ${COLORS.line}`, fontSize: 14 }}>
+            <span>{nameOf[b.person_id] || "Former staff"} <span style={small}>given {money(b.given)} · recovered {money(b.recovered)}</span></span><strong>{money(b.outstanding)}</strong>
+          </div>
+        ))}
+      </section>
+      <section style={card}>
+        <h3 style={h3}>All advances</h3>
+        {list.map((a) => (
+          <div key={a.id} style={{ display: "flex", justifyContent: "space-between", padding: "7px 0", borderTop: `1px solid ${COLORS.line}`, fontSize: 14 }}>
+            <span>{fmtDate(a.given_on)} · {nameOf[a.person_id] || "Former staff"}{a.note ? <span style={{ ...small, display: "block" }}>{a.note}</span> : null}</span><strong>{money(a.amount)}</strong>
+          </div>
+        ))}
+      </section>
+    </>
+  );
+}
+
+// ---------------------------------------------------------------- Rates
+
+function Rates() {
+  const [s, setS] = useState(null);
+  const [error, setError] = useState("");
+  useEffect(() => { supabase.from("payroll_settings").select("*").eq("id", 1).single().then(({ data, error }) => { if (error) setError(error.message); setS(data); }); }, []);
+  if (!s) return <p style={small}>{error || "Loading…"}</p>;
+  const brackets = (s.its_brackets || []).map(([hi, rate], i, arr) => `${rate}% ${i === 0 ? "up to" : "from " + num(arr[i - 1][0] + 1) + (hi ? " to" : " and above")}${hi ? " " + num(hi) : ""}`);
+  const rows = [
+    ["CNPS pension, employee", `${s.cnps_emp_rate}% (ceiling ${num(s.cnps_ceiling)})`], ["CNPS pension, school", `${s.cnps_er_rate}%`],
+    ["Family benefits + maternity, school", `${s.pf_rate}% of the first ${num(s.small_ceiling)}`], ["Work accidents, school", `${s.at_rate}% of the first ${num(s.small_ceiling)}`],
+    ["Employer salary tax (IS)", `${s.is_er_rate}%`], ["FDFP", `${s.fdfp_ta_rate}% + ${s.fdfp_tfc_rate}%`],
+    ["CMU", `${num(s.cmu_emp)} employee + ${num(s.cmu_er)} school`], ["ITS tax credit", `${num(s.ricf_half_part)} per half part above 1 (max 5 parts)`],
+    ["Partial month", `days ÷ ${s.days_basis}`], ["Lateness", `monthly salary ÷ ${s.hours_basis} hours`]
+  ];
+  return (
+    <section style={card}>
+      <h3 style={h3}>Rates used</h3>
+      <p style={{ ...small, marginBottom: 8 }}>Matched to the school's DAF Expert payslip of September 2026. Tell Claude if a rate changes, so the calculation is updated and checked again.</p>
+      {rows.map(([a, b]) => <div key={a} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "7px 0", borderTop: `1px solid ${COLORS.line}`, fontSize: 14 }}><span>{a}</span><strong>{b}</strong></div>)}
+      <div style={{ padding: "7px 0", borderTop: `1px solid ${COLORS.line}`, fontSize: 14 }}><span>ITS scale (per month, on taxable pay)</span><p style={{ ...small, marginTop: 4 }}>{brackets.join(" · ")}</p></div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------- My payslips (every staff member)
+
+export function MyPayslips({ profile }) {
+  const [items, setItems] = useState(null);
+  useEffect(() => {
+    if (!profile?.id) return;
+    supabase.from("payroll_lines").select("*, payroll_runs!inner(id, period, pay_date, status)").eq("profile_id", profile.id).eq("payroll_runs.status", "paid")
+      .then(({ data }) => setItems((data || []).sort((a, b) => String(b.payroll_runs.period).localeCompare(String(a.payroll_runs.period)))));
+  }, [profile?.id]);
+  async function open(l) {
+    const { data } = await supabase.rpc("payroll_ytd", { p_line: l.id });
+    supabase.rpc("payroll_mark_viewed", { p_line: l.id });
+    showPayslip(l, l.payroll_runs, (data || [])[0]);
+  }
+  return (
+    <div style={{ padding: "16px 16px 90px", maxWidth: 820, margin: "0 auto" }}>
+      <p className="bsf-eyebrow">HR</p>
+      <h2 style={{ margin: "0 0 4px", fontSize: 20, fontWeight: 700, color: COLORS.ink }}>My payslips</h2>
+      <p style={{ ...small, marginBottom: 12 }}>Only you can see your payslips. Print them or save them as PDF.</p>
+      {items === null && <p style={small}>Loading…</p>}
+      {items && items.length === 0 && <p style={{ ...card, ...small }}>No payslip yet.</p>}
+      {(items || []).map((l) => (
+        <button key={l.id} onClick={() => open(l)} style={{ ...card, width: "100%", textAlign: "left", cursor: "pointer", fontFamily: "inherit", display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center" }}>
+          <span>
+            <strong style={{ fontSize: 15, color: COLORS.ink }}>{monthLabel(l.payroll_runs.period)}</strong>
+            <span style={{ ...small, display: "block", marginTop: 2 }}>{l.kind === "provider" ? "Statement of sessions" : "Payslip"} · paid {fmtDate(l.payroll_runs.pay_date)}</span>
+          </span>
+          <strong style={{ fontVariantNumeric: "tabular-nums" }}>{money(l.net)}</strong>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+

@@ -71,6 +71,20 @@ export function useFinanceAccess(profile) {
   return access;
 }
 
+// My payslips (Dec 2026): any staff member with at least one paid payslip or statement.
+export function useHasPayslips(profile) {
+  const [has, setHas] = useState(false);
+  useEffect(() => {
+    let live = true;
+    if (!profile?.id || ["parent", "student", "viewer", "bus"].includes(profile.role)) { setHas(false); return; }
+    supabase.from("payroll_lines").select("id, payroll_runs!inner(status)", { count: "exact", head: true })
+      .eq("profile_id", profile.id).eq("payroll_runs.status", "paid")
+      .then(({ count, error }) => { if (live) setHas(!error && (count || 0) > 0); });
+    return () => { live = false; };
+  }, [profile?.id, profile?.role]);
+  return has;
+}
+
 // School bus.
 export function useBusAccess(profile) {
   const [access, setAccess] = useState({ office: false, family: false });
