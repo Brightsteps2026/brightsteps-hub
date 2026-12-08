@@ -67,7 +67,8 @@ const toMessage = (r) => ({
   text: r.body,
   date: localDay(r.created_at),
   createdAt: r.created_at,
-  replyTo: r.reply_to || null
+  replyTo: r.reply_to || null,
+  classGrade: r.class_grade || null
 });
 
 // Tells the bell and unread counts to refresh.
@@ -379,6 +380,11 @@ function StudentMessages({ student, initialThread = null, kind = "student" }) {
                       ) : (
                         <div className="bsf-chatquote removed">{fr ? "Message supprimé" : "Message removed"}</div>
                       )
+                    )}
+                    {m.classGrade && (
+                      <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.04em", textTransform: "uppercase", opacity: 0.75, marginBottom: 2 }}>
+                        {fr ? "Message à toute la classe" : "Message to the whole class"}
+                      </div>
                     )}
                     <p>{fr && m.textFr ? m.textFr : m.text}</p>
                     {((role === "admin" && canPost && (!isStaffConv || isDirector)) || (isMine && (isStaffUser || m.authorId === profile?.id))) && (

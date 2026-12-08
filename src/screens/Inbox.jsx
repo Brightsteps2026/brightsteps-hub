@@ -1,8 +1,9 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { ArrowLeft, Plus, Search } from "lucide-react";
+import { ArrowLeft, Plus, Search, Users } from "lucide-react";
 import { supabase } from "../lib/supabaseClient";
 import { pending } from "../data/pending";
 import { StudentMessages, useStaffPeople } from "./Messages";
+import ClassMessage from "./ClassMessage";
 import { useLanguage } from "../lib/i18n";
 import { GRADES } from "../data/constants";
 
@@ -43,6 +44,7 @@ function InboxTab({ data, profile }) {
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(null); // { studentId, thread }
   const [picking, setPicking] = useState(false);
+  const [classOpen, setClassOpen] = useState(false);
   // Dec 2026 (Myri): sort the inbox by grade level. "All" by default.
   const [gradeFilter, setGradeFilter] = useState("all");
 
@@ -221,7 +223,23 @@ function InboxTab({ data, profile }) {
               <Plus size={16} /> New message
             </button>
           )}
+          {canWrite && (
+            <button className="bsf-btn-ghost" onClick={() => { setClassOpen((o) => !o); setPicking(false); }} style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}>
+              <Users size={16} /> Whole class
+            </button>
+          )}
         </div>
+
+        {classOpen && (
+          <ClassMessage
+            grades={GRADES.filter((g) => (role === "admin" || (profile?.grades_assigned || []).includes(g)) && students.some((s) => !s.withdrawnOn && s.grade === g))}
+            countFor={(g) => students.filter((s) => !s.withdrawnOn && s.grade === g).length}
+            senderRole={role}
+            senderName={profile?.full_name}
+            onClose={() => setClassOpen(false)}
+            onSent={load}
+          />
+        )}
 
         {gradeChips.length > 1 && (
           <div className="bsf-chiprow" style={{ marginBottom: 10 }}>
