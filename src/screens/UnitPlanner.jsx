@@ -300,17 +300,30 @@ function Stage({ n, title, sub, children }) {
   );
 }
 
-// Standards picker. Reads the same library as the Standards screen (gb_standards),
-// limited to the unit's grades. Units saved before keep their picks: an older pick is
+// Standards picker (8 Dec 2026). Reads the same library as the Standards section
+// (gb_standards), limited to the unit's grades, and sorted by term: one tab per term
+// (Term 1, 2, 3) and a scrolling checklist grouped by subject. The tab opens on the
+// term the unit starts in. Units saved before keep their picks: an older pick is
 // matched through legacy_id, and anything only in the old list still shows.
-function StandardsPicker({ grades, selected, oldList, onChange }) {
+const TRACK_LABEL = { learner: "Learning French", francophone: "French speakers" };
+const SUBJECT_ORDER = ["English Language Arts", "Math", "French"];
+
+function termForDate(terms, date) {
+  if (!date) return 0;
+  const i = (terms || []).findIndex((t) => t.startDate && t.endDate && t.startDate <= date && date <= t.endDate);
+  return i >= 0 ? i + 1 : 0;
+}
+
+function StandardsPicker({ grades, selected, oldList, onChange, terms, startDate }) {
   const [lib, setLib] = useState(null);
   const [failed, setFailed] = useState(false);
+  const [grade, setGrade] = useState(grades[0] || "");
+  const [term, setTerm] = useState(() => termForDate(terms, startDate) || termForDate(terms, new Date().toISOString().slice(0, 10)) || 1);
   const [subject, setSubject] = useState("");
   const [q, setQ] = useState("");
   useEffect(() => {
     let live = true;
-    supabase.from("gb_standards").select("id, legacy_id, code, subject, grade, description, sort")
+    supabase.from("gb_standards").select("id, legacy_id, code, subject, grade, description, i_can, track, term, sort")
       .order("grade").order("subject").order("sort").order("code")
       .then(({ data, error }) => {
         if (!live) return;
@@ -318,6 +331,7 @@ function StandardsPicker({ grades, selected, oldList, onChange }) {
       });
     return () => { live = false; };
   }, []);
+  useEffect(() => { if (!grades.includes(grade)) setGrade(grades[0] || ""); }, [grades.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const legacyIds = useMemo(() => new Set((lib || []).map((s) => s.legacy_id).filter(Boolean)), [lib]);
   const all = useMemo(() => [
@@ -332,51 +346,94 @@ function StandardsPicker({ grades, selected, oldList, onChange }) {
   if (lib === null) return <p className="bsf-muted">Loading standards…</p>;
   if (!grades.length) return <p className="bsf-empty">Choose grades in Stage 1 to see their standards.</p>;
 
-  const forGrades = all.filter((s) => !s.grade || grades.includes(s.grade));
   const chosen = all.filter(isOn);
-  const subjects = [...new Set(forGrades.map((s) => s.subject || "Other"))].sort();
+  const forGrade = all.filter((s) => !s.grade || s.grade === grade);
+  const inTerm = (s, t) => !s.term || s.term === t;
+  const count = (t) => forGrade.filter((s) => s.term === t).length;
+  const forTerm = forGrade.filter((s) => inTerm(s, term));
+  const subjects = [...new Set(forTerm.map((s) => s.subject || "Other"))]
+    .sort((a, b) => (SUBJECT_ORDER.indexOf(a) + 1 || 99) - (SUBJECT_ORDER.indexOf(b) + 1 || 99) || a.localeCompare(b));
   const needle = q.trim().toLowerCase();
-  const shown = forGrades.filter((s) => (!subject || (s.subject || "Other") === subject)
-    && (!needle || `${s.code || ""} ${s.description || ""}`.toLowerCase().includes(needle)));
-  const multiGrade = grades.length > 1;
+  const shown = forTerm.filter((s) => (!subject || (s.subject || "Other") === subject)
+    && (!needle || `${s.code || ""} ${s.i_can || ""} ${s.description || ""}`.toLowerCase().includes(needle)));
+  const groups = subjects.map((sub) => {
+    const rows = shown.filter((s) => (s.subject || "Other") === sub);
+    if (sub !== "French") return [{ key: sub, label: sub, rows }];
+    return ["learner", "francophone", null].map((tr) => ({
+      key: `${sub}-${tr}`, label: tr ? `French · ${TRACK_LABEL[tr]}` : "French",
+      rows: rows.filter((s) => (s.track || null) === tr)
+    }));
+  }).flat().filter((g) => g.rows.length);
+
+  const pillStyle = (on) => ({
+    border: on ? "1px solid #7A1F2B" : "1px solid #E8E4E6", background: on ? "#7A1F2B" : "#fff",
+    color: on ? "#fff" : "#5A4E52", borderRadius: 999, padding: "4px 12px", fontSize: 13, cursor: "pointer"
+  });
+  const tabStyle = (on) => ({
+    border: "none", background: "transparent", padding: "7px 14px", fontSize: 13, cursor: "pointer",
+    color: on ? "#7A1F2B" : "#5A4E52", fontWeight: on ? 600 : 400,
+    borderBottom: on ? "2px solid #7A1F2B" : "2px solid transparent", marginBottom: -1
+  });
 
   return (
     <div>
       {failed && <p className="bsf-muted" style={{ fontSize: 12 }}>Could not load the Standards library; showing the older list only.</p>}
       {chosen.length > 0 && (
-        <div style={{ marginBottom: 10 }}>
+        <div style={{ marginBottom: 12 }}>
           <p style={{ margin: "0 0 4px", fontSize: 13, fontWeight: 600 }}>Chosen · {chosen.length}</p>
           <div className="bsf-chiprow">
             {chosen.map((s) => (
-              <button key={s.id} type="button" className="bsf-chip active" title={s.description} onClick={() => toggle(s)}>
-                {s.code || (s.description || "").slice(0, 28)} ✕
+              <button key={s.id} type="button" className="bsf-chip active" title={s.i_can || s.description} onClick={() => toggle(s)}>
+                {s.code || (s.i_can || s.description || "").slice(0, 28)}{s.term ? ` · T${s.term}` : ""} ✕
               </button>
             ))}
           </div>
         </div>
       )}
-      {forGrades.length === 0
-        ? <p className="bsf-empty">No standards for {grades.join(", ")} yet. Add them on the Standards screen.</p>
+      {grades.length > 1 && (
+        <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", marginBottom: 10 }}>
+          <span className="bsf-muted" style={{ fontSize: 13 }}>Grade</span>
+          {grades.map((g) => <button key={g} type="button" style={pillStyle(g === grade)} onClick={() => setGrade(g)}>{g}</button>)}
+        </div>
+      )}
+      <div role="tablist" aria-label="Term" style={{ display: "flex", borderBottom: "1px solid #E8E4E6", marginBottom: 10, flexWrap: "wrap" }}>
+        {[1, 2, 3].map((t) => (
+          <button key={t} type="button" role="tab" aria-selected={t === term} style={tabStyle(t === term)} onClick={() => setTerm(t)}>
+            Term {t} · {count(t) || "none yet"}
+          </button>
+        ))}
+      </div>
+      {forTerm.length === 0
+        ? <p className="bsf-empty">No standards for {grade}, Term {term} yet.</p>
         : <>
             <div className="bsf-two-col">
-              <select value={subject} onChange={(e) => setSubject(e.target.value)} aria-label="Filter standards by subject">
-                <option value="">All subjects ({forGrades.length})</option>
-                {subjects.map((x) => <option key={x} value={x}>{x} ({forGrades.filter((s) => (s.subject || "Other") === x).length})</option>)}
+              <select value={subjects.includes(subject) ? subject : ""} onChange={(e) => setSubject(e.target.value)} aria-label="Filter standards by subject">
+                <option value="">All subjects ({forTerm.length})</option>
+                {subjects.map((x) => <option key={x} value={x}>{x} ({forTerm.filter((s) => (s.subject || "Other") === x).length})</option>)}
               </select>
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search code or words" aria-label="Search standards" />
             </div>
-            <div style={{ maxHeight: 300, overflowY: "auto", border: "1px solid #E8E4E6", borderRadius: 10, marginTop: 8 }}>
-              {shown.length === 0 && <p className="bsf-empty" style={{ padding: 10 }}>No standards match.</p>}
-              {shown.map((s) => (
-                <label key={s.id} style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "8px 10px", borderBottom: "1px solid #F3E9EB", cursor: "pointer", background: isOn(s) ? "#F5E4E6" : "transparent", fontSize: 13 }}>
-                  <input type="checkbox" checked={!!isOn(s)} onChange={() => toggle(s)} style={{ marginTop: 3 }} />
-                  <span>
-                    <strong>{s.code || "—"}</strong>{" "}{s.description}
-                    <span className="bsf-muted" style={{ display: "block", fontSize: 11 }}>
-                      {[s.subject, multiGrade ? s.grade : "", s.older ? "older list" : ""].filter(Boolean).join(" · ")}
-                    </span>
-                  </span>
-                </label>
+            <div style={{ maxHeight: 320, overflowY: "auto", border: "1px solid #E8E4E6", borderRadius: 10, marginTop: 8 }}>
+              {groups.length === 0 && <p className="bsf-empty" style={{ padding: 10 }}>No standards match.</p>}
+              {groups.map((g) => (
+                <div key={g.key}>
+                  <div style={{ position: "sticky", top: 0, background: "#FAF7F8", padding: "6px 10px", fontSize: 12, fontWeight: 600, color: "#5A4E52", borderBottom: "1px solid #F3E9EB" }}>
+                    {g.label} · {g.rows.length}
+                  </div>
+                  {g.rows.map((s) => (
+                    <label key={s.id} style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "8px 10px", borderBottom: "1px solid #F3E9EB", cursor: "pointer", background: isOn(s) ? "#F5E4E6" : "transparent", fontSize: 13 }}>
+                      <input type="checkbox" checked={!!isOn(s)} onChange={() => toggle(s)} style={{ marginTop: 3 }} />
+                      <span>
+                        <strong>{s.code || "—"}</strong>{" "}{s.i_can || s.description}
+                        {(s.older || (s.i_can && s.description && s.description !== s.i_can)) && (
+                          <span className="bsf-muted" style={{ display: "block", fontSize: 11 }}>
+                            {s.older ? "Older list" : s.description}
+                          </span>
+                        )}
+                      </span>
+                    </label>
+                  ))}
+                </div>
               ))}
             </div>
           </>}
@@ -643,6 +700,7 @@ export default function UnitPlanner({ plan, data, onSave, onClose, initialStage 
           </div>
           <Group label="Standards addressed">
             <StandardsPicker grades={u.grades || []} selected={u.standardIds || []} oldList={standards}
+              terms={data?.settings?.terms} startDate={u.startDate}
               onChange={(ids) => set("standardIds", ids)} />
           </Group>
           {pin("standardIds")}
