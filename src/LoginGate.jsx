@@ -198,6 +198,34 @@ export default function LoginGate({ children }) {
     };
   }, [session]);
 
+  // A login ended elsewhere still looks signed in on this page, but receipts, AI drafts and
+  // notifications are refused ("non-2xx"). Check with the server when the page opens, when it
+  // comes back into view and every 5 minutes; if the login is gone, show the sign-in screen (8 Dec 2026).
+  useEffect(() => {
+    if (!session) return;
+    let busy = false;
+    const check = async () => {
+      if (busy || document.visibilityState === "hidden") return;
+      busy = true;
+      try {
+        const { error } = await supabase.auth.getUser();
+        if (error && (error.status === 401 || error.status === 403 || /session/i.test(error.message || ""))) {
+          await supabase.auth.signOut({ scope: "local" });
+        }
+      } catch (e) { /* offline: try again later */ }
+      busy = false;
+    };
+    check();
+    const timer = setInterval(check, 5 * 60 * 1000);
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("focus", check);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", check);
+      window.removeEventListener("focus", check);
+    };
+  }, [session]);
+
   // Signs someone out automatically after 10 minutes of no activity, a normal
   // safety practice for a system holding student and family information.
   useEffect(() => {

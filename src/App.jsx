@@ -16,7 +16,9 @@ import { resyncPush } from "./lib/push";
 import { AttendanceTab } from "./screens/Attendance";
 import { pending } from "./data/pending";
 // Screens load the first time they are opened (Dec 2026 audit: the app was one 1.8 MB download).
-const lazyNamed = (load, name) => lazy(() => load().then((m) => ({ default: m[name] })));
+// After an update the page reloads itself (errorReporter); meanwhile the old screen file is
+// gone and `m` is empty, so show nothing instead of crashing (8 Dec 2026).
+const lazyNamed = (load, name) => lazy(() => load().then((m) => ({ default: (m && m[name]) || (() => null) })));
 const FeesTab = lazy(() => import("./FeesTab"));
 const FinanceTab = lazy(() => import("./FinanceTab"));
 const MyPayslips = lazyNamed(() => import("./PayrollSection"), "MyPayslips");

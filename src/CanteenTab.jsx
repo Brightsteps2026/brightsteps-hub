@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "./lib/supabaseClient";
 import { useLanguage } from "./lib/i18n";
-import { COLORS, RADIUS, card as cardToken, chip, chipOn, primaryBtn as primaryToken, input, pill } from "./ui/tokens";
+import { COLORS, RADIUS, card as cardToken, chip, chipOn, primaryBtn as primaryToken, ghostBtn, input, pill } from "./ui/tokens";
 import { CanteenRegistrationsOffice } from "./CanteenRegistration";
 
 // Prices set by Myri, 23 Oct 2026: term = 3 months less 5 000; year = 430 000 (by the month about 500 000).
