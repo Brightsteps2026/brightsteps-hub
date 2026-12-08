@@ -8,6 +8,7 @@ import { CanteenRegistrationsOffice } from "./CanteenRegistration";
 const PRICES = { day: 2700, week: 13000, month: 50000, term: 145000, year: 430000 };
 // Parents order by the day, the month or the term (week passes removed Oct 2026).
 const PARENT_PASS_TYPES = ["day", "month", "term"];
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
 // The office can also record a full school year.
 // 2026–2027 terms (same dates as the school calendar).
 const TERMS = [
@@ -218,6 +219,8 @@ export default function CanteenTab({ profile }) {
   const [staffDate, setStaffDate] = useState(isParent ? toISO(new Date()) : toISO(openMonthStart()));
   // Students who don't eat at school (office list only).
   const [noLunch, setNoLunch] = useState(new Set());
+  // Children who eat on set weekdays and pay by the day (Myri, 8 Dec 2026): { studentId: [1..5] }.
+  const [dailyPayers, setDailyPayers] = useState({});
   // Office tabs (Myri, 7 Dec 2026).
   const [officeTab, setOfficeTab] = useState("payments");
   const [listFilter, setListFilter] = useState("todo");
@@ -244,8 +247,20 @@ export default function CanteenTab({ profile }) {
     if (role === "admin" || role === "accountant") {
       const n = await supabase.from("canteen_no_lunch").select("student_id");
       if (!n.error) setNoLunch(new Set((n.data || []).map((r) => r.student_id)));
+      const dp = await supabase.from("canteen_daily_payers").select("student_id, days");
+      if (!dp.error) setDailyPayers(Object.fromEntries((dp.data || []).map((r) => [r.student_id, r.days || []])));
     }
     setLoading(false);
+  }
+
+  // days = [] turns "pays by the day" off; otherwise the weekdays the child eats (1 = Monday).
+  async function setDailyDays(studentId, days) {
+    const { error: err } = days === null
+      ? await supabase.from("canteen_daily_payers").delete().eq("student_id", studentId)
+      : await supabase.from("canteen_daily_payers").upsert({ student_id: studentId, days: [...days].sort() });
+    if (err) { setStatus(err.message); return; }
+    setDailyPayers((m) => { const n = { ...m }; if (days === null) delete n[studentId]; else n[studentId] = [...days].sort(); return n; });
+    setStatus(days === null ? "Back to paying by the month." : "Saved: pays by the day.");
   }
 
   async function setEatsAtSchool(studentId, eats) {
@@ -472,10 +487,14 @@ export default function CanteenTab({ profile }) {
   const tomorrow = toISO(tomorrowDate);
 
   const eatingTomorrow = passes.filter((p) => p.start_date <= tomorrow && p.end_date >= tomorrow);
+  // Children who pay by the day and eat tomorrow, with no pass yet: they pay on the day.
+  const tomorrowDow = tomorrowDate.getDay();
+  const expectedDaily = students.filter((s) => (dailyPayers[s.id] || []).includes(tomorrowDow)
+    && !noLunch.has(s.id) && !eatingTomorrow.some((p) => p.student_id === s.id));
   const unpaidTomorrow = eatingTomorrow.filter((p) => !p.paid).length;
 
   const byGrade = {};
-  eatingTomorrow.forEach((p) => {
+  [...eatingTomorrow, ...expectedDaily.map((s) => ({ student_id: s.id }))].forEach((p) => {
     const st = students.find((s) => s.id === p.student_id);
     const g = st?.grade || "—";
     byGrade[g] = (byGrade[g] || 0) + 1;
@@ -501,7 +520,7 @@ export default function CanteenTab({ profile }) {
   const monthInfo = (d) => {
     const first = toISO(new Date(d.getFullYear(), d.getMonth(), 1));
     const last = toISO(new Date(d.getFullYear(), d.getMonth() + 1, 0));
-    const eaters = students.filter((s) => !isNoLunch(s.id));
+    const eaters = students.filter((s) => !isNoLunch(s.id) && !dailyPayers[s.id]);
     const paid = eaters.filter((s) => passes.some((p) => p.student_id === s.id && coversWholeMonth(p, first, last))).length;
     return { first, name: d.toLocaleDateString("en-GB", { month: "long", year: "numeric" }), paid, toPay: eaters.length - paid };
   };
@@ -527,13 +546,14 @@ export default function CanteenTab({ profile }) {
     const paidPass = passes.find((p) => p.student_id === s.id && coversWholeMonth(p, payFirst, payLast));
     const waiting = passes.find((p) => p.student_id === s.id && !p.paid && p.start_date <= payLast && p.end_date >= payFirst);
     const days = passes.filter((p) => p.student_id === s.id && p.paid && p.pass_type === "day" && p.start_date >= payFirst && p.start_date <= payLast).length;
-    const state = isNoLunch(s.id) ? "nolunch" : paidPass ? "paid" : waiting ? "waiting" : "topay";
+    const state = isNoLunch(s.id) ? "nolunch" : paidPass ? "paid" : waiting ? "waiting" : dailyPayers[s.id] ? "daily" : "topay";
     return { s, state, paidPass, waiting, days };
   });
   const count = (k) => rows.filter((r) => r.state === k).length;
   const FILTERS = [
     ["todo", `To pay (${count("topay") + count("waiting")})`],
     ["paid", `Paid (${count("paid")})`],
+    ...(count("daily") ? [["daily", `By the day (${count("daily")})`]] : []),
     ["all", "All"],
     ["nolunch", `Not eating (${count("nolunch")})`]
   ];
@@ -542,16 +562,18 @@ export default function CanteenTab({ profile }) {
     .filter((r) => (q ? (r.s.full_name || "").toLowerCase().includes(q) : true))
     .filter((r) => q || (listFilter === "todo" ? ["topay", "waiting"].includes(r.state)
       : listFilter === "paid" ? r.state === "paid"
+      : listFilter === "daily" ? r.state === "daily"
       : listFilter === "nolunch" ? r.state === "nolunch"
       : r.state !== "nolunch"))
-    .sort((a, b) => ["topay", "waiting", "paid", "nolunch"].indexOf(a.state) - ["topay", "waiting", "paid", "nolunch"].indexOf(b.state) || (a.s.full_name || "").localeCompare(b.s.full_name || ""));
+    .sort((a, b) => ["topay", "waiting", "daily", "paid", "nolunch"].indexOf(a.state) - ["topay", "waiting", "daily", "paid", "nolunch"].indexOf(b.state) || (a.s.full_name || "").localeCompare(b.s.full_name || ""));
 
   function openStudent(s) {
     if (selected?.id === s.id) { setSelected(null); return; }
     setSelected(s);
     setStatus("");
-    setPassType("month");
-    setStaffDate(payFirst);
+    const daily = !!dailyPayers[s.id];
+    setPassType(daily ? "day" : "month");
+    setStaffDate(daily ? toISO(new Date()) : payFirst);
   }
 
   const TABS = [
@@ -572,6 +594,23 @@ export default function CanteenTab({ profile }) {
           <button onClick={() => setEatsAtSchool(selected.id, false)} style={{ ...chip, padding: "4px 10px", color: COLORS.muted }}>Doesn't eat at school</button>
         )}
       </div>
+      {!noLunch.has(selected.id) && (
+        <div style={{ margin: "0 0 10px", padding: "8px 10px", background: COLORS.bg, borderRadius: 8 }}>
+          <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13, cursor: "pointer" }}>
+            <input type="checkbox" checked={!!dailyPayers[selected.id]} onChange={(e) => setDailyDays(selected.id, e.target.checked ? [] : null)} />
+            Pays by the day (eats only on some days, no monthly payment)
+          </label>
+          {dailyPayers[selected.id] && (
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
+              {WEEKDAYS.map((d, i) => {
+                const cur = dailyPayers[selected.id] || [];
+                const on = cur.includes(i + 1);
+                return <button key={d} onClick={() => setDailyDays(selected.id, on ? cur.filter((x) => x !== i + 1) : [...cur, i + 1])} style={{ ...(on ? chipOn : chip), padding: "3px 10px", fontSize: 12 }}>{d}</button>;
+              })}
+            </div>
+          )}
+        </div>
+      )}
       <div style={{ display: "flex", gap: 7, marginBottom: 10, flexWrap: "wrap" }}>
         {["month", "term", "year", "day"].map((t) => (
           <button key={t} onClick={() => { setPassType(t); setStaffDate(t === "day" ? toISO(new Date()) : payFirst); }} style={passType === t ? chipOn : chip}>
@@ -625,7 +664,8 @@ export default function CanteenTab({ profile }) {
         <div style={card}>
           <p style={{ margin: "0 0 2px", fontSize: 15, fontWeight: 600 }}>Kitchen count for tomorrow</p>
           <p style={{ margin: "0 0 8px", fontSize: 13, color: COLORS.muted }}>{tomorrow}</p>
-          <p style={{ margin: "0 0 8px", fontSize: 30, fontWeight: 600 }}>{eatingTomorrow.length}</p>
+          <p style={{ margin: "0 0 8px", fontSize: 30, fontWeight: 600 }}>{eatingTomorrow.length + expectedDaily.length}</p>
+          {expectedDaily.length > 0 && <p style={{ margin: "0 0 8px", fontSize: 13, color: COLORS.muted }}>Includes {expectedDaily.map((s) => s.full_name.split(" ")[0]).join(", ")} (pays by the day)</p>}
           {unpaidTomorrow > 0 && <p style={{ margin: "0 0 8px", fontSize: 13, color: COLORS.bad }}>{unpaidTomorrow} not yet paid</p>}
           {Object.keys(byGrade).length === 0 ? (
             <p style={{ margin: 0, fontSize: 13, color: COLORS.muted }}>No meals booked yet.</p>
@@ -690,6 +730,7 @@ export default function CanteenTab({ profile }) {
                   )}
                   {r.state === "topay" && <span style={{ ...pill(payOverdue ? "bad" : "warn"), padding: "3px 10px", fontSize: 12 }}>{payOverdue ? "Unpaid" : "To pay"}</span>}
                   {r.state === "nolunch" && <span style={{ fontSize: 12, color: COLORS.muted }}>Doesn't eat at school</span>}
+                  {r.state === "daily" && <span style={{ fontSize: 12, color: COLORS.muted }}>By the day · {(dailyPayers[r.s.id] || []).map((d) => WEEKDAYS[d - 1]).join(", ") || "no days set"}</span>}
                 </div>
                 {selected?.id === r.s.id && recordPanel}
               </div>
