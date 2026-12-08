@@ -138,7 +138,7 @@ function longDate(ts, lang = "en") {
   return new Date(ts).toLocaleDateString(lang === "fr" ? "fr-FR" : "en-GB", { weekday: "long", day: "numeric", month: "long" });
 }
 
-const firstName = (full) => (full || "").trim().split(/\s+/)[0] || "";
+const firstName = (full) => (full || "").trim().split(/\s+/)[0].replace(/[-,.]+$/, "") || "";
 const listOf = (v) => (Array.isArray(v) ? v : []);
 
 // Days at school this week, from the Attendance screen (weekdays up to today).

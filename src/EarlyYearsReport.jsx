@@ -59,7 +59,7 @@ const T = {
   }
 };
 
-const firstName = (name) => (name || "").trim().split(/\s+/)[0] || "";
+const firstName = (name) => (name || "").trim().split(/\s+/)[0].replace(/[-,.]+$/, "") || ""; // "Bloom- Eliora" -> "Bloom"
 const lines = (txt) => (txt || "").split("\n").map((l) => l.replace(/^[-•]\s*/, "").trim()).filter(Boolean);
 
 function usePhotoUrls(paths) {
@@ -710,6 +710,13 @@ export function EarlyYearsEditor({ report, data, onSave }) {
         ).then(() => {});
       }
     });
+    // The teacher's note is also the general comment in Assessment: keep both the same (8 Dec 2026).
+    if ((next.note || "").trim() !== (before.note || "").trim()) {
+      supabase.from("gb_term_notes").upsert(
+        { student_id: report.student_id, school_year: report.school_year, term: report.term, note: (next.note || "").trim() || null },
+        { onConflict: "student_id,school_year,term" }
+      ).then(() => {});
+    }
     setEy(next);
     lastSaved.current = JSON.stringify(next);
     setSaveState("saving");

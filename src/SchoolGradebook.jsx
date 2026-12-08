@@ -1322,7 +1322,7 @@ function SuggestDraft({ kind, grade, term, subject, student, current, onDraft })
     if ((current || "").trim() && !window.confirm("Replace what is in the box with a new starter draft? Your words will be used as notes for it.")) return;
     setBusy(true); setErr("");
     try {
-      const first = (student.full_name || "").trim().split(/\s+/)[0] || "Your child";
+      const first = (student.full_name || "").trim().split(/\s+/)[0].replace(/[-,.]+$/, "") || "Your child";
       const facts = await commentFacts(student.id, grade, term, subject);
       const notes = (current || "").split(first).join("STUDENT");
       const { data: res, error } = await supabase.functions.invoke("suggest-comment", { body: { kind, grade, term, subject, facts, current: notes } });

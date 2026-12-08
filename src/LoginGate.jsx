@@ -210,7 +210,9 @@ export default function LoginGate({ children }) {
     const resetTimer = () => {
       clearTimeout(idleTimer);
       idleTimer = setTimeout(() => {
-        supabase.auth.signOut();
+        // Only this device (8 Dec 2026): signing out everywhere ended the person's
+        // session on their other devices too, so the AI drafts there failed ("not signed in").
+        supabase.auth.signOut({ scope: "local" });
       }, IDLE_LIMIT_MS);
     };
 
@@ -262,7 +264,7 @@ export default function LoginGate({ children }) {
   }
 
   async function handleSignOut() {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" });
   }
 
   async function handleSetFirstPassword(e) {

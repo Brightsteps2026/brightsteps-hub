@@ -168,6 +168,14 @@ async function loadClassSources(grade, term) {
   return { students, assessments, marks, comments: cm.data || [], skills: sk.data || [], ratings: rt.data || [], notes: nt.data || [], homerooms };
 }
 
+// Same report card apart from when it was built.
+function sameContent(a, b) {
+  const strip = (c) => { const { builtAt, ...rest } = c || {}; return rest; };
+  const norm = (v) => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x)
+    ? Object.keys(x).sort().reduce((o, key) => { o[key] = x[key]; return o; }, {}) : x));
+  return norm(strip(a)) === norm(strip(b));
+}
+
 function termDates(settings, term) {
   const t = (settings?.terms || [])[term - 1] || {};
   return { start: t.startDate || "", end: t.endDate || "" };
@@ -596,6 +604,7 @@ function TermReportsStaff({ profile, data }) {
   const [openId, setOpenId] = useState(null);
   const [printLang, setPrintLang] = useState("en");
   const [leavingForm, setLeavingForm] = useState(null); // { studentId, date } while the admin fills it in
+  const [loadedKey, setLoadedKey] = useState(""); // which class and term `reports` belongs to
   const canEdit = editGrades.includes(grade);
   const dates = termDates(data?.settings, term);
 
@@ -617,14 +626,17 @@ function TermReportsStaff({ profile, data }) {
     const map = {};
     (tr.data || []).filter((r) => kids.some((k) => k.id === r.student_id)).forEach((r) => { map[r.student_id] = r; });
     setReports(map);
+    setLoadedKey(`${grade}|${term}`);
     setLoading(false);
   };
   useEffect(() => { load(); setStatus(""); setOpenId(null); setLeavingForm(null); }, [grade, term, extra.grades.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Make or refresh drafts. Published report cards are never touched here.
   // leaving: undefined = keep as is; { date } = make a leaving progress report; null = back to a normal term report.
-  const build = async (onlyStudentId = null, leaving = undefined) => {
-    setBusy(true); setStatus(""); setError("");
+  // silent: the automatic refresh when a class opens (8 Dec 2026). It only updates
+  // report cards that already exist, says nothing unless something changed, and never makes new drafts.
+  const build = async (onlyStudentId = null, leaving = undefined, silent = false) => {
+    setBusy(true); if (!silent) { setStatus(""); setError(""); }
     try {
       const src = await loadClassSources(grade, term);
       const targets = limitToExtra(src.students, grade, extra, ownEdit).filter((s) => (onlyStudentId ? s.id === onlyStudentId : !s.withdrawn_on));
@@ -639,7 +651,10 @@ function TermReportsStaff({ profile, data }) {
       for (const s of targets) {
         const existing = latest[s.id] || reports[s.id];
         if (existing?.status === "published") { skipped += 1; continue; }
+        if (silent && !existing) continue;
         const content = buildContent(s, grade, term, src, data, existing?.content, onlyStudentId ? leaving : undefined);
+        // Nothing new in the Gradebook: leave this report card as it is.
+        if (existing && sameContent(content, existing.content)) continue;
         if (existing) {
           const { error: e } = await supabase.from("term_reports").update({ content }).eq("id", existing.id);
           if (e) throw e;
@@ -652,6 +667,10 @@ function TermReportsStaff({ profile, data }) {
         const { error: e } = await supabase.from("term_reports").insert(inserts);
         if (e) throw e;
         made = inserts.length;
+      }
+      if (silent) {
+        if (refreshed) { await load(); setStatus(`${refreshed} report card${refreshed > 1 ? "s" : ""} updated with the latest from the Gradebook.`); }
+        return;
       }
       await load();
       if (onlyStudentId && leaving) {
@@ -666,11 +685,22 @@ function TermReportsStaff({ profile, data }) {
         skipped ? `${skipped} already published (unchanged)` : null
       ].filter(Boolean).join(" · ") || "Nothing to update.");
     } catch (e) {
-      setError(e.message || String(e));
+      if (!silent) setError(e.message || String(e));
     } finally {
       setBusy(false);
     }
   };
+
+  // Report cards are a copy of the Gradebook. Bring unpublished ones up to date
+  // every time a class is opened, so a comment or level written later in
+  // Assessment (e.g. by a specialist) is never missing (Myri, 8 Dec 2026).
+  const autoDone = useRef("");
+  useEffect(() => {
+    const key = `${grade}|${term}`;
+    if (loading || busy || !canEdit || loadedKey !== key || autoDone.current === key) return;
+    autoDone.current = key;
+    if (Object.values(reports).some((r) => r.status !== "published")) build(null, undefined, true);
+  }, [loading, busy, loadedKey, grade, term, canEdit]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const setReportStatus = async (ids, next, note) => {
     setBusy(true); setError(""); setStatus("");

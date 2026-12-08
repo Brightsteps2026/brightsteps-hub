@@ -27,7 +27,7 @@ function PortfolioStarter({ student, tag, note, onDraft }) {
     if (!window.confirm(t("portfolio.starterConfirm"))) return;
     setBusy(true);
     try {
-      const first = (student.firstName || student.name || "").trim().split(/\s+/)[0] || "Your child";
+      const first = (student.firstName || student.name || "").trim().split(/\s+/)[0].replace(/[-,.]+$/, "") || "Your child";
       const parts = (student.name || "").trim().split(/\s+/).filter((p) => p.length > 1);
       let notes = note;
       parts.forEach((p) => { notes = notes.split(p).join("STUDENT"); });
