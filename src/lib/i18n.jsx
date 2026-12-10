@@ -40,6 +40,7 @@ const translations = {
   "nav.fees": { en: "School fees", fr: "Frais de scolarité" },
   "nav.finance": { en: "Finance", fr: "Finances" },
   "nav.payslips": { en: "My payslips", fr: "Mes bulletins de paie" },
+  "nav.advance": { en: "Salary advance", fr: "Avance sur salaire" },
   "nav.bus": { en: "School bus", fr: "Transport scolaire" },
   "nav.pickup": { en: "Pick-up", fr: "Sortie des élèves" },
   "nav.checkin": { en: "Staff check-in", fr: "Pointage du personnel" },

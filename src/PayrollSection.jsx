@@ -105,7 +105,7 @@ export default function PayrollSection({ approver, accounts }) {
       </div>
       {view === "months" && <Months onOpen={setOpenRun} />}
       {view === "people" && <People accounts={accounts} />}
-      {view === "advances" && <Advances accounts={accounts} />}
+      {view === "advances" && <><AdvanceRequests approver={approver} accounts={accounts} /><Advances accounts={accounts} /></>}
       {view === "rates" && <Rates />}
     </>
   );
@@ -546,6 +546,88 @@ function PersonForm({ person, accounts, onDone }) {
 
 // ---------------------------------------------------------------- Advances
 
+// Requests sent by staff from HR > Salary advance (10 Dec 2026): Ms Myriam decides, Mr Kouamé pays.
+const ADV_STATUS = {
+  pending: { label: "Waiting for Ms Myriam", tone: "warn" }, approved: { label: "Approved, to pay", tone: "info" },
+  paid: { label: "Paid", tone: "ok" }, refused: { label: "Not approved", tone: "bad" }, cancelled: { label: "Cancelled", tone: "neutral" }
+};
+function AdvanceRequests({ approver, accounts }) {
+  const [list, setList] = useState([]);
+  const [names, setNames] = useState({});
+  const [pay, setPay] = useState({});
+  const [busy, setBusy] = useState("");
+  const [showAll, setShowAll] = useState(false);
+  async function load() {
+    const [r, p] = await Promise.all([
+      supabase.from("advance_requests").select("*").order("created_at", { ascending: false }).limit(100),
+      supabase.from("payroll_people").select("id, full_name")
+    ]);
+    setList(r.data || []);
+    setNames(Object.fromEntries((p.data || []).map((x) => [x.id, x.full_name])));
+  }
+  useEffect(() => { load(); }, []);
+  const defaultAcc = accounts.find((a) => a.active)?.id || "";
+  async function decide(r, ok) {
+    let note = "";
+    if (!ok) { note = window.prompt(tx("Why is it not approved? (optional)", "Pourquoi n'est-elle pas approuvée ? (facultatif)"), "") ?? null; if (note === null) return; }
+    setBusy(r.id);
+    const { error } = await supabase.rpc("advance_request_decide", { p_id: r.id, p_approve: ok, p_note: note });
+    setBusy("");
+    if (error) return alert(error.message);
+    load();
+  }
+  async function markPaid(r) {
+    const p = pay[r.id] || {};
+    setBusy(r.id);
+    const { error } = await supabase.rpc("advance_request_pay", { p_id: r.id, p_account: p.account || defaultAcc || null, p_date: p.date || todayStr() });
+    setBusy("");
+    if (error) return alert(error.message);
+    load();
+  }
+  const open = list.filter((r) => r.status === "pending" || r.status === "approved");
+  const shown = showAll ? list : open;
+  if (list.length === 0) return null;
+  return (
+    <section style={card}>
+      <div style={{ ...row, justifyContent: "space-between" }}>
+        <h3 style={{ ...h3, margin: 0 }}>{tx("Requests from staff", "Demandes du personnel")}</h3>
+        <button style={ghostBtn} onClick={() => setShowAll(!showAll)}>{showAll ? tx("Only open requests", "Demandes en cours seulement") : tx("All requests", "Toutes les demandes")}</button>
+      </div>
+      {shown.length === 0 && <p style={{ ...small, marginTop: 8 }}>{tx("No request waiting.", "Aucune demande en attente.")}</p>}
+      {shown.map((r) => {
+        const st = ADV_STATUS[r.status];
+        return (
+          <div key={r.id} style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", padding: "10px 0", borderTop: `1px solid ${COLORS.line}` }}>
+            <span style={{ minWidth: 0, flex: "1 1 220px" }}>
+              <strong>{names[r.person_id] || "—"}</strong> · {money(r.amount)}
+              <span style={{ ...small, display: "block" }}>{fmtDate(r.created_at)}{r.reason ? ` · ${r.reason}` : ""}{r.decision_note ? ` · ${tx("Ms Myriam", "Mme Myriam")} : ${r.decision_note}` : ""}</span>
+            </span>
+            <span style={row}>
+              <Pill tone={st.tone}>{t(st.label)}</Pill>
+              {r.status === "pending" && approver && (
+                <>
+                  <button style={primaryBtn} disabled={busy === r.id} onClick={() => decide(r, true)}>{t("Approve")}</button>
+                  <button style={ghostBtn} disabled={busy === r.id} onClick={() => decide(r, false)}>{tx("Don't approve", "Ne pas approuver")}</button>
+                </>
+              )}
+              {r.status === "approved" && (
+                <>
+                  <select aria-label={t("Paid from")} style={{ ...input, width: 150, minHeight: 36 }} value={pay[r.id]?.account || defaultAcc} onChange={(e) => setPay({ ...pay, [r.id]: { ...pay[r.id], account: e.target.value } })}>
+                    {accounts.filter((a) => a.active).map((a) => <option key={a.id} value={a.id}>{t(a.name)}</option>)}
+                  </select>
+                  <input type="date" aria-label={t("Date")} style={{ ...input, width: 150, minHeight: 36 }} value={pay[r.id]?.date || todayStr()} onChange={(e) => setPay({ ...pay, [r.id]: { ...pay[r.id], date: e.target.value } })} />
+                  <button style={primaryBtn} disabled={busy === r.id} onClick={() => markPaid(r)}>{t("Mark as paid")}</button>
+                </>
+              )}
+            </span>
+          </div>
+        );
+      })}
+      <p style={{ ...small, marginTop: 8 }}>{tx("Once paid, the advance is recorded below and the next payroll month takes it back in full.", "Une fois payée, l'avance est enregistrée ci-dessous et le mois de paie suivant la reprend en totalité.")}</p>
+    </section>
+  );
+}
+
 function Advances({ accounts }) {
   const [people, setPeople] = useState([]);
   const [list, setList] = useState([]);
@@ -634,7 +716,8 @@ function Rates() {
       ricf_half_part: digitsOnly(f.ricf_half_part), days_basis: dec(f.days_basis) || 30, hours_basis: dec(f.hours_basis) || 173.33,
       its_brackets: br.map((b, i) => [i === br.length - 1 && b.hi === "" ? null : digitsOnly(b.hi), dec(b.rate)]),
       slip_show_how: !!f.slip_show_how, slip_show_school: !!f.slip_show_school, slip_show_ytd: !!f.slip_show_ytd,
-      slip_show_signatures: !!f.slip_show_signatures, slip_note: (f.slip_note || "").trim() || null, updated_at: new Date().toISOString()
+      slip_show_signatures: !!f.slip_show_signatures, slip_note: (f.slip_note || "").trim() || null,
+      advance_max: digitsOnly(f.advance_max) || 75000, advance_max_pct: dec(f.advance_max_pct) || 50, updated_at: new Date().toISOString()
     };
     const { error } = await supabase.from("payroll_settings").update(body).eq("id", 1);
     if (error) return setError(error.message);
@@ -660,6 +743,14 @@ function Rates() {
         {tick("slip_show_signatures", "Signature lines")}
         <label style={label} htmlFor="rt-note">{t("Note at the bottom of every payslip (optional)")}</label>
         <input id="rt-note" style={input} value={f.slip_note || ""} maxLength={200} onChange={set("slip_note")} />
+      </section>
+      <section style={card}>
+        <h3 style={h3}>{tx("Salary advances", "Avances sur salaire")}</h3>
+        <p style={{ ...small, marginBottom: 8 }}>{tx("Staff ask in HR > Salary advance. One a month, repaid in full from the next payslip.", "Le personnel demande dans RH > Avance sur salaire. Une par mois, reprise en totalité sur le bulletin suivant.")}</p>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "0 16px" }}>
+          {fld("advance_max", tx("Most per advance", "Maximum par avance"), "FCFA")}
+          {fld("advance_max_pct", tx("And at most this share of net salary", "Et au plus cette part du salaire net"), "%")}
+        </div>
       </section>
       <section style={card}>
         <h3 style={h3}>{t("Rates")}</h3>

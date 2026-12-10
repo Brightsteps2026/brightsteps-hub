@@ -1,7 +1,7 @@
 import { useState, useEffect, lazy, Suspense } from "react";
 import { usePickupOn } from "./PickupTab";
 import { useSchoolLogo } from "./lib/schoolLogo";
-import { LayoutDashboard, Users, BookOpen, ClipboardList, Megaphone, CheckSquare, ClipboardCheck, Settings as SettingsIcon, Calendar as CalendarIcon, UserCheck, Menu as MenuIcon, UserPlus, FileText, FileCheck, Percent, Briefcase, FolderOpen, Award, LogOut, Utensils, Bus, Banknote, NotebookPen, Clock3, Target, Baby, Handshake, MessageSquare, ScrollText, Gauge, HeartPulse as IncidentsIcon, CalendarOff as LeaveIcon, FolderLock as StaffFilesIcon, GraduationCap as PdIcon, ClipboardSignature as AppraisalsIcon, MapPin as CheckinIcon, DoorOpen as PickupIcon, Landmark as FinanceIcon, ReceiptText as PayslipIcon } from "lucide-react";
+import { LayoutDashboard, Users, BookOpen, ClipboardList, Megaphone, CheckSquare, ClipboardCheck, Settings as SettingsIcon, Calendar as CalendarIcon, UserCheck, Menu as MenuIcon, UserPlus, FileText, FileCheck, Percent, Briefcase, FolderOpen, Award, LogOut, Utensils, Bus, Banknote, NotebookPen, Clock3, Target, Baby, Handshake, MessageSquare, ScrollText, Gauge, HeartPulse as IncidentsIcon, CalendarOff as LeaveIcon, FolderLock as StaffFilesIcon, GraduationCap as PdIcon, ClipboardSignature as AppraisalsIcon, MapPin as CheckinIcon, DoorOpen as PickupIcon, Landmark as FinanceIcon, ReceiptText as PayslipIcon, HandCoins as AdvanceIcon } from "lucide-react";
 import { useAuth } from "./LoginGate";
 import { useFeesAccess, useBusAccess, useFinanceAccess, useHasPayslips, staffDailyGrades, meetingGrades } from "./lib/access";
 import { setErrorScreen } from "./lib/errorReporter";
@@ -22,6 +22,7 @@ const lazyNamed = (load, name) => lazy(() => load().then((m) => ({ default: (m &
 const FeesTab = lazy(() => import("./FeesTab"));
 const FinanceTab = lazy(() => import("./FinanceTab"));
 const MyPayslips = lazyNamed(() => import("./PayrollSection"), "MyPayslips");
+const SalaryAdvance = lazy(() => import("./SalaryAdvance"));
 const BusTab = lazy(() => import("./BusTab"));
 const PickupTab = lazy(() => import("./PickupTab"));
 const BusLiveBanner = lazyNamed(() => import("./BusTab"), "BusLiveBanner");
@@ -117,11 +118,11 @@ function BrightStepsHubInner() {
   const ADMIN_ONLY_TABS = ["accreditation","staff","admissions"];
   // A learning assistant supports specific grades day to day; they don't need
   // enrollment, staffing, or school-wide admin tools, just the classroom-facing ones.
-  const LEARNING_ASSISTANT_ALLOWED_TABS = ["payslips", "pickup", "pd", "reportcards", "messages", "bus", "daily", "conferences", "weekly", "checkin", "leave", "gradebook", "dashboard", "students", "canteen", "attendance", "portfolio", "assessment", "classes", "calendar", "timetable", "standards", "assignments", "updates", "resources"];
+  const LEARNING_ASSISTANT_ALLOWED_TABS = ["advance", "payslips", "pickup", "pd", "reportcards", "messages", "bus", "daily", "conferences", "weekly", "checkin", "leave", "gradebook", "dashboard", "students", "canteen", "attendance", "portfolio", "assessment", "classes", "calendar", "timetable", "standards", "assignments", "updates", "resources"];
   // An accountant only ever needs billing, nothing about students' academic
   // records, behavior, or staff information.
-  const ACCOUNTANT_ALLOWED_TABS = ["messages", "pickup", "dashboard", "finance", "payslips", "checkin", "leave", "stafffiles", "pd", "appraisals", "bus", "fees"]; // Billing tab removed 4 Nov 2026 (Myri)
-  const RESTRICTED_TEACHER_TABS = ["payslips", "pickup", "pd", "reportcards", "messages", "bus", "daily", "conferences", "weekly", "checkin", "leave", "stafffiles", "dashboard", "students", "canteen", "attendance", "portfolio", "assessment", "planning", "assignments", "timetable", "standards", "reports", "calendar", "incidents", "updates", "resources"];
+  const ACCOUNTANT_ALLOWED_TABS = ["advance", "messages", "pickup", "dashboard", "finance", "payslips", "checkin", "leave", "stafffiles", "pd", "appraisals", "bus", "fees"]; // Billing tab removed 4 Nov 2026 (Myri)
+  const RESTRICTED_TEACHER_TABS = ["advance", "payslips", "pickup", "pd", "reportcards", "messages", "bus", "daily", "conferences", "weekly", "checkin", "leave", "stafffiles", "dashboard", "students", "canteen", "attendance", "portfolio", "assessment", "planning", "assignments", "timetable", "standards", "reports", "calendar", "incidents", "updates", "resources"];
   // Set per teacher by the admin in the database (profiles.limited_access).
   const isRestrictedTeacher = profile?.role === "teacher" && profile?.limited_access === true;
   // Specialist teachers (swimming, PE, music...) don't write weekly updates (Myri, 4 Nov 2026).
@@ -240,6 +241,8 @@ function BrightStepsHubInner() {
     // Professional development (Myri, 2 Dec 2026): all staff. Appraisals: admins and the accountant only.
     { id: "pd", label: "Professional development", navKey: "nav.pd", icon: PdIcon, category: "hr", hidden: isParent || isStudent },
     { id: "payslips", label: "My payslips", navKey: "nav.payslips", icon: PayslipIcon, category: "hr", hidden: !canSeePayslips },
+    // Salary advance requests (Myri, 10 Dec 2026): every staff member; the screen checks they are on the payroll.
+    { id: "advance", label: "Salary advance", navKey: "nav.advance", icon: AdvanceIcon, category: "hr", hidden: isParent || isStudent || isViewer || profile?.role === "bus" },
     { id: "appraisals", label: "Appraisals", navKey: "nav.appraisals", icon: AppraisalsIcon, category: "hr", hidden: !(isAdmin || isAccountant) },
     { id: "attendance", label: "Attendance", navKey: "nav.attendance", icon: CheckSquare, category: "core" },
     { id: "portfolio", label: "Portfolio", navKey: "nav.portfolio", icon: BookOpen, category: "core" },
@@ -432,6 +435,7 @@ function BrightStepsHubInner() {
       {tab === "canteen" && <CanteenTab profile={profile} />}
       {tab === "finance" && canSeeFinance && <FinanceTab approver={financeAccess.approver} />}
       {tab === "payslips" && canSeePayslips && <MyPayslips profile={profile} />}
+      {tab === "advance" && !isParent && !isStudent && <SalaryAdvance />}
       {tab === "fees" && canSeeFees && <FeesTab office={feesAccess.office} readOnly={!!feesAccess.readOnly} />}
       {tab === "bus" && canSeeBus && <BusTab office={busAccess.office} helper={busAccess.helper} />}
       {tab === "pickup" && canSeePickup && <PickupTab profile={profile} />}
