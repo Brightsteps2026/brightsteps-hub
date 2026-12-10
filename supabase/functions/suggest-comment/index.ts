@@ -56,6 +56,22 @@ async function askClaude(prompt: string, maxTokens = 700) {
   return (out?.content || []).map((c: { text?: string }) => c.text || "").join("").trim();
 }
 
+// 10 Dec 2026 (Myri): no dashes in drafts. Em/en dashes and spaced hyphens
+// become commas; hyphenated words (well-organized) become two words.
+// In French, hyphens inside words are kept (peut-être, c'est-à-dire): only dashes go.
+function noDashes(t: unknown, french = false) {
+  let x = String(t || "")
+    .replace(/\s*[\u2014\u2013]\s*/g, ", ")
+    .replace(/\s+-\s+/g, ", ");
+  if (!french) x = x.replace(/([A-Za-z])-(?=[A-Za-z])/g, "$1 ");
+  return x
+    .replace(/,\s*,/g, ",")
+    .replace(/,\s*([.!?])/g, "$1")
+    .replace(/ {2,}/g, " ")
+    .trim();
+}
+const NO_DASH_RULE = "Do not use any dashes or hyphens at all: no em dashes, no en dashes, no hyphenated words (write 'well organized', 'problem solving', or rephrase).";
+
 function parseJson(text: string) {
   const a = text.indexOf("{"), b = text.lastIndexOf("}");
   if (a < 0 || b < a) throw new Error("The AI answer could not be read. Please try again.");
@@ -76,7 +92,9 @@ async function weekly(kind: string, body: Record<string, unknown>) {
         "Keep names, the word STUDENT, dates and numbers unchanged. Keep subject names such as Math as Mathématiques and English Language Arts as Anglais. Avoid gendered adjectives for STUDENT (rephrase instead).",
         "Reply with JSON only, with the same keys: " + JSON.stringify(clean),
       ].join("\n"), 1200);
-      return { fr: parseJson(text) };
+      const fr = parseJson(text) as Record<string, unknown>;
+      Object.keys(fr).forEach((k) => { fr[k] = noDashes(fr[k], true); });
+      return { fr };
     }
     const grade = String(body.grade || "");
     const prompt = [
@@ -89,7 +107,8 @@ async function weekly(kind: string, body: Record<string, unknown>) {
       "Never mention attendance, days at school, being present, punctuality or absences in any way.",
       "Avoid stock phrases that would fit any child (for example 'had a great week', 'worked hard', 'is a pleasure to have in class').",
       "Rules: American English spelling; call the child STUDENT and do not use he/she/him/her; use ONLY the facts below and never invent events, numbers or grades; do not quote marks, letters, percentages or level names; no greeting or sign-off.",
-      "Also give the same note in natural French as used in Côte d'Ivoire (keep STUDENT; avoid gendered adjectives for STUDENT).",
+      NO_DASH_RULE,
+      "Also give the same note in natural French as used in Côte d'Ivoire (keep STUDENT; avoid gendered adjectives for STUDENT; no dashes, but keep normal French hyphenated words such as peut-être).",
       "",
       "This week:",
       String(body.facts || "").slice(0, 2500),
@@ -98,7 +117,7 @@ async function weekly(kind: string, body: Record<string, unknown>) {
       'Reply with JSON only: {"en": "...", "fr": "..."}',
     ].join("\n");
     const out = parseJson(await askClaude(prompt));
-    return { en: String(out.en || "").trim(), fr: String(out.fr || "").trim() };
+    return { en: noDashes(out.en), fr: noDashes(out.fr, true) };
   } catch (e) {
     return { error: String((e as Error)?.message || e) };
   }
@@ -121,11 +140,12 @@ async function portfolio(body: Record<string, unknown>) {
       "Write 2 to 3 sentences: what STUDENT did, what it shows about their learning, and, if it fits naturally, a small idea the family could try at home.",
       "Rules: American English spelling; call the child STUDENT and do not use he/she/him/her (write STUDENT again or rephrase); use ONLY what the teacher's notes say and never invent details, materials, words spoken or results; no grades or percentages; no greeting or sign-off.",
       "",
+      NO_DASH_RULE,
       `The teacher's notes: ${notes}`,
       "",
       "Reply with the entry text only.",
     ].filter((x) => x !== "").join("\n");
-    return { draft: await askClaude(prompt, 400) };
+    return { draft: noDashes(await askClaude(prompt, 400)) };
   } catch (e) {
     return { error: String((e as Error)?.message || e) };
   }
@@ -350,6 +370,7 @@ Deno.serve(async (req) => {
         : `Write ${KINDS[kind]}`,
       !keep && started ? `The teacher's notes (use their ideas): ${started.slice(0, 800)}` : "",
       `Rules: American English spelling; say 'students', never 'learners'; call the child STUDENT and never use he/she/him/her (write STUDENT again or rephrase); use ONLY the facts below and never invent activities, events, numbers or results; do not quote grades, percentages, letters or level names; never mention attendance; no greeting, no sign-off.`,
+      NO_DASH_RULE,
       ``,
       `Facts about STUDENT this term:`,
       String(facts || "No results recorded yet.").slice(0, 5000),
@@ -358,7 +379,7 @@ Deno.serve(async (req) => {
     ].filter((x) => x !== "").join("\n");
 
     let text = await askClaude(prompt, 500);
-    text = text.replace(/^["“]|["”]$/g, "").trim();
+    text = noDashes(text.replace(/^["“]|["”]$/g, "").trim());
     if (keep) {
       // Keep the teacher's words exactly, then the continuation.
       const sep = /[.!?]$/.test(started) ? " " : ". ";
