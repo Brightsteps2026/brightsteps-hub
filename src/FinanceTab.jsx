@@ -5,6 +5,7 @@ import { uploadAttachment, getAttachmentUrl } from "./lib/attachments";
 import { formatCurrency } from "./lib/format";
 import PayrollSection from "./PayrollSection";
 import BooksSection from "./BooksSection";
+import { t, tx, loc, setFinanceLang } from "./lib/financeLang";
 import { COLORS, card as cardToken, chip, chipOn, primaryBtn, ghostBtn, input, label, pill } from "./ui/tokens";
 
 // Finance (Myri, 7 Dec 2026). Staff screen, English only.
@@ -29,8 +30,8 @@ const monthKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
 const monthStart = (key) => `${key}-01`;
 const monthEnd = (key) => { const [y, m] = key.split("-").map(Number); return `${key}-${pad(new Date(y, m, 0).getDate())}`; };
 const shiftMonth = (key, by) => { const [y, m] = key.split("-").map(Number); return monthKey(new Date(y, m - 1 + by, 1)); };
-const monthLabel = (key) => { const [y, m] = key.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" }); };
-const fmtDate = (s) => (s ? new Date(String(s).slice(0, 10) + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "");
+const monthLabel = (key) => { const [y, m] = key.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString(loc(), { month: "long", year: "numeric" }); };
+const fmtDate = (s) => (s ? new Date(String(s).slice(0, 10) + "T12:00:00").toLocaleDateString(loc(), { day: "numeric", month: "short", year: "numeric" }) : "");
 
 const STATUS = {
   recorded: { label: "Recorded", tone: "ok" },
@@ -44,11 +45,18 @@ const KIND_LABEL = { bank: "Bank", cash: "Cash", mobile_money: "Mobile money" };
 
 async function openFile(path) {
   try { window.open(await getAttachmentUrl(path), "_blank", "noopener"); }
-  catch (e) { alert("Couldn't open the receipt: " + e.message); }
+  catch (e) { alert(tx("Couldn't open the receipt: ", "Impossible d'ouvrir le reçu : ") + e.message); }
 }
 
 export default function FinanceTab({ approver }) {
   const [section, setSection] = useState("overview");
+  // French or English screens (Mr Kouamé: French by default). Remembered on this device.
+  const [lang, setLangState] = useState(() => {
+    try { const v = localStorage.getItem("bs-finance-lang") || localStorage.getItem("bs-payroll-lang"); if (v === "fr" || v === "en") return v; } catch { /* no storage */ }
+    return approver ? "en" : "fr";
+  });
+  const setLang = (v) => { setLangState(v); try { localStorage.setItem("bs-finance-lang", v); } catch { /* no storage */ } };
+  setFinanceLang(lang);
   const [month, setMonth] = useState(monthKey(new Date()));
   const [accounts, setAccounts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -71,26 +79,33 @@ export default function FinanceTab({ approver }) {
   }
   useEffect(() => { loadLists(); }, []);
 
-  if (!loaded) return <div style={wrap}><p style={small}>Loading…</p></div>;
-  if (error) return <div style={wrap}><p style={{ ...card, color: COLORS.bad }}>Couldn't load Finance: {error}</p></div>;
+  if (!loaded) return <div style={wrap}><p style={small}>{t("Loading…")}</p></div>;
+  if (error) return <div style={wrap}><p style={{ ...card, color: COLORS.bad }}>{tx("Couldn't load Finance:", "Impossible de charger Finances :")} {error}</p></div>;
 
   const sections = [["overview", "Overview"], ["expenses", "Expenses"], ["budget", "Budget"], ["payroll", "Payroll"], ["books", "Books"], ["accounts", "Money accounts"], ["settings", "Settings"]];
   return (
     <div style={wrap}>
-      <p className="bsf-eyebrow">Finance</p>
-      <h2 style={heading}>Finance</h2>
-      <p style={{ ...small, marginBottom: 12 }}>Only Ms Myriam and Mr Kouamé see this page.</p>
+      <p className="bsf-eyebrow">{t("Finance")}</p>
+      <h2 style={heading}>{t("Finance")}</h2>
+      <div style={{ ...row, justifyContent: "space-between", marginBottom: 12 }}>
+        <p style={small}>{t("Only Ms Myriam and Mr Kouamé see this page.")}</p>
+        <div style={row} role="group" aria-label="Language / Langue">
+          <button style={lang === "fr" ? chipOn : chip} onClick={() => setLang("fr")}>Français</button>
+          <button style={lang === "en" ? chipOn : chip} onClick={() => setLang("en")}>English</button>
+        </div>
+      </div>
+      {section === "payroll" && <p style={{ ...small, marginTop: -6, marginBottom: 12 }}>{t("Payslips are always sent to staff in English.")}</p>}
       <div style={{ ...row, marginBottom: 14 }}>
         {sections.map(([id, text]) => (
-          <button key={id} style={section === id ? chipOn : chip} onClick={() => setSection(id)}>{text}</button>
+          <button key={id} style={section === id ? chipOn : chip} onClick={() => setSection(id)}>{t(text)}</button>
         ))}
       </div>
       {(section === "overview" || section === "expenses") && (
         <div style={{ ...row, marginBottom: 12 }}>
-          <button style={ghostBtn} aria-label="Previous month" onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft size={16} /></button>
+          <button style={ghostBtn} aria-label={t("Previous month")} onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft size={16} /></button>
           <strong style={{ fontSize: 16, minWidth: 150, textAlign: "center" }}>{monthLabel(month)}</strong>
-          <button style={ghostBtn} aria-label="Next month" onClick={() => setMonth(shiftMonth(month, 1))}><ChevronRight size={16} /></button>
-          {month !== monthKey(new Date()) && <button style={ghostBtn} onClick={() => setMonth(monthKey(new Date()))}>This month</button>}
+          <button style={ghostBtn} aria-label={t("Next month")} onClick={() => setMonth(shiftMonth(month, 1))}><ChevronRight size={16} /></button>
+          {month !== monthKey(new Date()) && <button style={ghostBtn} onClick={() => setMonth(monthKey(new Date()))}>{t("This month")}</button>}
         </div>
       )}
       {section === "overview" && <Overview month={month} accounts={accounts} categories={categories} approver={approver} onGo={setSection} />}
@@ -143,7 +158,7 @@ function Overview({ month, accounts, categories, approver, onGo }) {
     return () => { live = false; };
   }, [month]);
 
-  const catName = Object.fromEntries(categories.map((c) => [c.id, c.name]));
+  const catName = Object.fromEntries(categories.map((c) => [c.id, t(c.name)]));
   const inThis = moneyIn.filter((r) => r.month === month);
   const totalIn = inThis.reduce((s, r) => s + Number(r.amount), 0);
   const outThis = expenses.filter((e) => e.month === month);
@@ -163,64 +178,64 @@ function Overview({ month, accounts, categories, approver, onGo }) {
       {error && <p style={{ ...card, color: COLORS.bad }}>{error}</p>}
       {approver && pending.length > 0 && (
         <button onClick={() => onGo("expenses")} style={{ ...card, width: "100%", textAlign: "left", cursor: "pointer", fontFamily: "inherit", borderColor: COLORS.warn, background: COLORS.warnBg }}>
-          <strong style={{ color: COLORS.warn }}>{pending.length} expense{pending.length > 1 ? "s" : ""} waiting for your approval</strong>
-          <span style={{ ...small, display: "block", marginTop: 4 }}>{money(pending.reduce((s, e) => s + Number(e.amount), 0))} in total. Open Expenses to decide.</span>
+          <strong style={{ color: COLORS.warn }}>{tx(`${pending.length} expense${pending.length > 1 ? "s" : ""} waiting for your approval`, `${pending.length} dépense(s) en attente de votre approbation`)}</strong>
+          <span style={{ ...small, display: "block", marginTop: 4 }}>{tx(`${money(pending.reduce((s, e) => s + Number(e.amount), 0))} in total. Open Expenses to decide.`, `${money(pending.reduce((s, e) => s + Number(e.amount), 0))} au total. Ouvrez Dépenses pour décider.`)}</span>
         </button>
       )}
       {!approver && queries.length > 0 && (
         <button onClick={() => onGo("expenses")} style={{ ...card, width: "100%", textAlign: "left", cursor: "pointer", fontFamily: "inherit", borderColor: COLORS.info, background: COLORS.infoBg }}>
-          <strong style={{ color: COLORS.info }}>{queries.length} question{queries.length > 1 ? "s" : ""} from Ms Myriam</strong>
-          <span style={{ ...small, display: "block", marginTop: 4 }}>Open Expenses to answer.</span>
+          <strong style={{ color: COLORS.info }}>{tx(`${queries.length} question${queries.length > 1 ? "s" : ""} from Ms Myriam`, `${queries.length} question(s) de Mme Myriam`)}</strong>
+          <span style={{ ...small, display: "block", marginTop: 4 }}>{t("Open Expenses to answer.")}</span>
         </button>
       )}
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12, marginBottom: 12 }}>
-        <div style={{ ...cardToken }}><p style={small}>Money in</p><p style={{ margin: "6px 0 0", fontSize: 22, fontWeight: 700 }}>{money(totalIn)}</p></div>
-        <div style={{ ...cardToken }}><p style={small}>Money out</p><p style={{ margin: "6px 0 0", fontSize: 22, fontWeight: 700 }}>{money(totalOut)}</p></div>
+        <div style={{ ...cardToken }}><p style={small}>{t("Money in")}</p><p style={{ margin: "6px 0 0", fontSize: 22, fontWeight: 700 }}>{money(totalIn)}</p></div>
+        <div style={{ ...cardToken }}><p style={small}>{t("Money out")}</p><p style={{ margin: "6px 0 0", fontSize: 22, fontWeight: 700 }}>{money(totalOut)}</p></div>
         <div style={{ ...cardToken, background: totalIn - totalOut >= 0 ? COLORS.okBg : COLORS.badBg }}>
-          <p style={small}>Result for {monthLabel(month)}</p>
+          <p style={small}>{tx(`Result for ${monthLabel(month)}`, `Résultat de ${monthLabel(month)}`)}</p>
           <p style={{ margin: "6px 0 0", fontSize: 22, fontWeight: 700, color: totalIn - totalOut >= 0 ? COLORS.ok : COLORS.bad }}>{totalIn - totalOut >= 0 ? "+" : ""}{money(totalIn - totalOut)}</p>
         </div>
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 12, marginBottom: 12 }}>
         <section style={cardToken}>
-          <h3 style={h3}>Money in</h3>
-          {inThis.length === 0 && <p style={small}>Nothing received this month yet.</p>}
-          {inThis.map((r) => <div key={r.source} style={line}><span>{r.source}</span><span>{money(r.amount)}</span></div>)}
-          <p style={{ ...small, marginTop: 8 }}>From School fees receipts, Canteen and School bus payments on the Hub.</p>
-          {undated && <p style={{ ...small, marginTop: 8, color: COLORS.warn }}>{undated.source} school fees receipt{undated.source === "1" ? "" : "s"} ({money(undated.amount)}) have no payment date, so they are not counted in any month. Add the dates in School fees.</p>}
+          <h3 style={h3}>{t("Money in")}</h3>
+          {inThis.length === 0 && <p style={small}>{t("Nothing received this month yet.")}</p>}
+          {inThis.map((r) => <div key={r.source} style={line}><span>{t(r.source)}</span><span>{money(r.amount)}</span></div>)}
+          <p style={{ ...small, marginTop: 8 }}>{t("From School fees receipts, Canteen and School bus payments on the Hub.")}</p>
+          {undated && <p style={{ ...small, marginTop: 8, color: COLORS.warn }}>{tx(`${undated.source} school fees receipt${undated.source === "1" ? "" : "s"} (${money(undated.amount)}) have no payment date, so they are not counted in any month. Add the dates in School fees.`, `${undated.source} reçu(s) de scolarité (${money(undated.amount)}) sans date de paiement : ils ne sont comptés dans aucun mois. Ajoutez les dates dans Frais de scolarité.`)}</p>}
         </section>
         <section style={cardToken}>
-          <h3 style={h3}>Money out</h3>
-          {outThis.length === 0 && <p style={small}>Nothing recorded this month yet.</p>}
+          <h3 style={h3}>{t("Money out")}</h3>
+          {outThis.length === 0 && <p style={small}>{t("Nothing recorded this month yet.")}</p>}
           {Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([id, amt]) => (
-            <div key={id} style={line}><span>{catName[id] || "Other"}</span><span>{money(amt)}</span></div>
+            <div key={id} style={line}><span>{catName[id] || t("Other")}</span><span>{money(amt)}</span></div>
           ))}
-          <p style={{ ...small, marginTop: 8 }}>Expenses recorded or approved, and paid payroll (salaries with the school's charges). Waiting and not-approved expenses are left out.</p>
+          <p style={{ ...small, marginTop: 8 }}>{t("Expenses recorded or approved, and paid payroll (salaries with the school's charges). Waiting and not-approved expenses are left out.")}</p>
         </section>
       </div>
 
       <section style={card}>
-        <h3 style={h3}>Money accounts</h3>
+        <h3 style={h3}>{t("Money accounts")}</h3>
         {accounts.filter((a) => a.active).map((a) => {
           const c = latest[a.id];
           const spent = c ? sinceExpenses.filter((e) => e.account_id === a.id && e.expense_date > c.checked_on && counts(e)).reduce((s, e) => s + Number(e.amount), 0) : 0;
           return (
             <div key={a.id} style={line}>
-              <span><strong>{a.name}</strong><span style={{ ...small, display: "block" }}>{c ? `Checked ${fmtDate(c.checked_on)}${spent ? ` · ${money(spent)} of expenses paid from it since` : ""}` : "No balance check yet"}</span></span>
+              <span><strong>{t(a.name)}</strong><span style={{ ...small, display: "block" }}>{c ? tx(`Checked ${fmtDate(c.checked_on)}${spent ? ` · ${money(spent)} of expenses paid from it since` : ""}`, `Contrôlé le ${fmtDate(c.checked_on)}${spent ? ` · ${money(spent)} de dépenses payées depuis` : ""}`) : t("No balance check yet")}</span></span>
               <span style={{ fontWeight: 600 }}>{c ? money(c.balance) : "—"}</span>
             </div>
           );
         })}
-        <button style={{ ...ghostBtn, marginTop: 10 }} onClick={() => onGo("accounts")}>Record a balance check</button>
+        <button style={{ ...ghostBtn, marginTop: 10 }} onClick={() => onGo("accounts")}>{t("Record a balance check")}</button>
       </section>
 
       <section style={card}>
-        <h3 style={h3}>Last 6 months</h3>
+        <h3 style={h3}>{t("Last 6 months")}</h3>
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14, fontVariantNumeric: "tabular-nums" }}>
-            <thead><tr style={{ color: COLORS.muted, fontSize: 12, textAlign: "right" }}><th style={{ textAlign: "left", padding: 6 }}>Month</th><th style={{ padding: 6 }}>In</th><th style={{ padding: 6 }}>Out</th><th style={{ padding: 6 }}>Result</th></tr></thead>
+            <thead><tr style={{ color: COLORS.muted, fontSize: 12, textAlign: "right" }}><th style={{ textAlign: "left", padding: 6 }}>{t("Month")}</th><th style={{ padding: 6 }}>{t("In")}</th><th style={{ padding: 6 }}>{t("Out")}</th><th style={{ padding: 6 }}>{t("Result")}</th></tr></thead>
             <tbody>
               {months.map((m) => {
                 const i = moneyIn.filter((r) => r.month === m).reduce((s, r) => s + Number(r.amount), 0);
@@ -237,7 +252,7 @@ function Overview({ month, accounts, categories, approver, onGo }) {
             </tbody>
           </table>
         </div>
-        <p style={{ ...small, marginTop: 8 }}>Expenses only count once Mr Kouamé records them here, so months before Finance started show money out as 0.</p>
+        <p style={{ ...small, marginTop: 8 }}>{t("Expenses only count once Mr Kouamé records them here, so months before Finance started show money out as 0.")}</p>
       </section>
     </>
   );
@@ -264,8 +279,8 @@ function Expenses({ month, accounts, categories, approver, limit }) {
   }
   useEffect(() => { load(); }, [month]);
 
-  const catName = Object.fromEntries(categories.map((c) => [c.id, c.name]));
-  const accName = Object.fromEntries(accounts.map((a) => [a.id, a.name]));
+  const catName = Object.fromEntries(categories.map((c) => [c.id, t(c.name)]));
+  const accName = Object.fromEntries(accounts.map((a) => [a.id, t(a.name)]));
   const total = items.filter(counts).reduce((s, e) => s + Number(e.amount), 0);
 
   async function decide(e, decision, note) {
@@ -283,7 +298,7 @@ function Expenses({ month, accounts, categories, approver, limit }) {
     load();
   }
   async function remove(e) {
-    if (!window.confirm(`Delete "${e.description}" (${money(e.amount)})? It stays in the Finance history.`)) return;
+    if (!window.confirm(tx(`Delete "${e.description}" (${money(e.amount)})? It stays in the Finance history.`, `Supprimer « ${e.description} » (${money(e.amount)}) ? Elle reste dans l'historique de Finances.`))) return;
     const { error } = await supabase.from("finance_expenses").delete().eq("id", e.id);
     if (error) return alert(error.message);
     load();
@@ -303,17 +318,17 @@ function Expenses({ month, accounts, categories, approver, limit }) {
     <>
       {error && <p style={{ ...card, color: COLORS.bad }}>{error}</p>}
       <div style={{ ...row, justifyContent: "space-between", marginBottom: 12 }}>
-        <p style={small}>Spent in {monthLabel(month)}: <strong style={{ color: COLORS.ink }}>{money(total)}</strong> · over {money(limit)} waits for Ms Myriam</p>
-        <button style={primaryBtn} onClick={() => setEditing("new")}>Record an expense</button>
+        <p style={small}>{tx(`Spent in ${monthLabel(month)}:`, `Dépensé en ${monthLabel(month)} :`)} <strong style={{ color: COLORS.ink }}>{money(total)}</strong> · {tx(`over ${money(limit)} waits for Ms Myriam`, `au-delà de ${money(limit)}, attend Mme Myriam`)}</p>
+        <button style={primaryBtn} onClick={() => setEditing("new")}>{t("Record an expense")}</button>
       </div>
       <RegularCosts month={month} items={items} accounts={accounts} categories={categories} approver={approver} onChanged={load} onEdit={setEditing} />
       {open.length > 0 && (
         <>
-          <p style={{ ...small, fontWeight: 600, margin: "4px 0 8px" }}>Still open from other months</p>
+          <p style={{ ...small, fontWeight: 600, margin: "4px 0 8px" }}>{t("Still open from other months")}</p>
           {list(open)}
         </>
       )}
-      {items.length === 0 && <p style={{ ...card, ...small }}>No expenses recorded for {monthLabel(month)}.</p>}
+      {items.length === 0 && <p style={{ ...card, ...small }}>{tx(`No expenses recorded for ${monthLabel(month)}.`, `Aucune dépense enregistrée pour ${monthLabel(month)}.`)}</p>}
       {list(items)}
     </>
   );
@@ -348,8 +363,8 @@ function RegularCosts({ month, items, accounts, categories, approver, onChanged,
   const [busy, setBusy] = useState("");
   const activeAccs = accounts.filter((a) => a.active);
   const defaultAcc = activeAccs[0]?.id || "";
-  const accName = Object.fromEntries(accounts.map((a) => [a.id, a.name]));
-  const catName = Object.fromEntries(categories.map((c) => [c.id, c.name]));
+  const accName = Object.fromEntries(accounts.map((a) => [a.id, t(a.name)]));
+  const catName = Object.fromEntries(categories.map((c) => [c.id, t(c.name)]));
   const canteenCat = categories.find((c) => c.name === "Canteen food");
 
   async function loadFixed() {
@@ -371,8 +386,8 @@ function RegularCosts({ month, items, accounts, categories, approver, onChanged,
 
   async function saveChef(week) {
     const amount = digitsOnly(chef[week]?.amount);
-    if (!amount) return alert("Enter the amount sent to the chef.");
-    if (!canteenCat) return alert('The "Canteen food" category is missing in Settings.');
+    if (!amount) return alert(t("Enter the amount sent to the chef."));
+    if (!canteenCat) return alert(tx('The "Canteen food" category is missing in Settings.', "La catégorie « Nourriture cantine » manque dans Paramètres."));
     setBusy(week);
     const label = new Date(week + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
     const { error } = await supabase.from("finance_expenses").insert({
@@ -396,68 +411,68 @@ function RegularCosts({ month, items, accounts, categories, approver, onChanged,
     <>
       <section style={card}>
         <div style={{ ...row, justifyContent: "space-between" }}>
-          <h3 style={{ ...h3, margin: 0 }}>Fixed every month</h3>
-          <span style={small}>{money(fixedTotal)} a month</span>
+          <h3 style={{ ...h3, margin: 0 }}>{t("Fixed every month")}</h3>
+          <span style={small}>{money(fixedTotal)} {tx("a month", "par mois")}</span>
         </div>
         {editFixed
           ? <FixedEditor fixed={fixed} categories={categories} accounts={activeAccs} onDone={() => { setEditFixed(false); loadFixed(); }} />
           : (
             <>
-              {active.length === 0 && <p style={{ ...small, marginTop: 8 }}>No fixed costs yet.</p>}
+              {active.length === 0 && <p style={{ ...small, marginTop: 8 }}>{t("No fixed costs yet.")}</p>}
               {active.map((r) => {
                 const paid = paidFor(r);
                 return (
                   <div key={r.id} style={{ ...line, alignItems: "center", flexWrap: "wrap" }}>
-                    <span style={{ flex: "1 1 160px" }}><strong style={{ color: COLORS.ink }}>{r.name}</strong><br /><span style={small}>{catName[r.category_id]}</span></span>
+                    <span style={{ flex: "1 1 160px" }}><strong style={{ color: COLORS.ink }}>{t(r.name)}</strong><br /><span style={small}>{catName[r.category_id]}</span></span>
                     <strong>{money(r.amount)}</strong>
                     {paid
-                      ? <span style={{ ...row, flex: "0 0 auto" }}><Pill tone="ok">Paid {fmtDate(paid.expense_date)} · {accName[paid.account_id] || ""}</Pill></span>
+                      ? <span style={{ ...row, flex: "0 0 auto" }}><Pill tone="ok">{t("Paid")} {fmtDate(paid.expense_date)} · {accName[paid.account_id] || ""}</Pill></span>
                       : (
                         <span style={{ ...row, flex: "0 0 auto" }}>
                           <select aria-label={`Paid from, ${r.name}`} style={{ ...input, width: 150, minHeight: 36 }} value={acc[r.id] || r.account_id || defaultAcc} onChange={(ev) => setAcc({ ...acc, [r.id]: ev.target.value })}>
-                            {activeAccs.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+                            {activeAccs.map((a) => <option key={a.id} value={a.id}>{t(a.name)}</option>)}
                           </select>
-                          <button style={primaryBtn} disabled={busy === r.id} onClick={() => markPaid(r)}>Mark as paid</button>
+                          <button style={primaryBtn} disabled={busy === r.id} onClick={() => markPaid(r)}>{t("Mark as paid")}</button>
                         </span>
                       )}
                   </div>
                 );
               })}
-              {approver && <button style={{ ...ghostBtn, marginTop: 10 }} onClick={() => setEditFixed(true)}>Change fixed costs</button>}
+              {approver && <button style={{ ...ghostBtn, marginTop: 10 }} onClick={() => setEditFixed(true)}>{t("Change fixed costs")}</button>}
             </>
           )}
       </section>
 
       <section style={card}>
         <div style={{ ...row, justifyContent: "space-between" }}>
-          <h3 style={{ ...h3, margin: 0 }}>Canteen: money sent to the chef</h3>
+          <h3 style={{ ...h3, margin: 0 }}>{t("Canteen: money sent to the chef")}</h3>
           <span style={small}>{monthLabel(month)}: {money(chefTotal)}</span>
         </div>
-        <p style={{ ...small, margin: "4px 0 6px" }}>The amount changes with the menu. Enter what was sent each week.</p>
+        <p style={{ ...small, margin: "4px 0 6px" }}>{t("The amount changes with the menu. Enter what was sent each week.")}</p>
         {weeks.map((w) => {
           const done = chefRows.find((e) => e.week_of === w);
-          const wl = new Date(w + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+          const wl = new Date(w + "T12:00:00").toLocaleDateString(loc(), { weekday: "short", day: "numeric", month: "short" });
           return (
             <div key={w} style={{ ...line, alignItems: "center", flexWrap: "wrap" }}>
-              <span style={{ flex: "1 1 120px" }}>Week of {wl}</span>
+              <span style={{ flex: "1 1 120px" }}>{tx("Week of", "Semaine du")} {wl}</span>
               {done
                 ? (
                   <span style={{ ...row, flex: "0 0 auto" }}>
                     <strong>{money(done.amount)}</strong>
                     <span style={small}>{accName[done.account_id]}</span>
-                    {done.status === "pending" && <Pill tone="warn">Waiting for Ms Myriam</Pill>}
-                    <button style={ghostBtn} onClick={() => onEdit(done)}>Edit</button>
+                    {done.status === "pending" && <Pill tone="warn">{t("Waiting for Ms Myriam")}</Pill>}
+                    <button style={ghostBtn} onClick={() => onEdit(done)}>{t("Edit")}</button>
                   </span>
                 )
                 : (
                   <span style={{ ...row, flex: "0 0 auto" }}>
-                    <input aria-label={`Amount, week of ${wl}`} inputMode="numeric" placeholder="Amount (FCFA)" style={{ ...input, width: 140, minHeight: 36 }}
+                    <input aria-label={`Amount, week of ${wl}`} inputMode="numeric" placeholder={t("Amount (FCFA)")} style={{ ...input, width: 140, minHeight: 36 }}
                       value={chef[w]?.amount || ""} onChange={(ev) => setChef({ ...chef, [w]: { ...chef[w], amount: ev.target.value } })} />
                     <select aria-label={`Paid from, week of ${wl}`} style={{ ...input, width: 140, minHeight: 36 }} value={chef[w]?.account_id || defaultAcc}
                       onChange={(ev) => setChef({ ...chef, [w]: { ...chef[w], account_id: ev.target.value } })}>
-                      {activeAccs.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+                      {activeAccs.map((a) => <option key={a.id} value={a.id}>{t(a.name)}</option>)}
                     </select>
-                    <button style={primaryBtn} disabled={busy === w} onClick={() => saveChef(w)}>Save</button>
+                    <button style={primaryBtn} disabled={busy === w} onClick={() => saveChef(w)}>{t("Save")}</button>
                   </span>
                 )}
             </div>
@@ -476,7 +491,7 @@ function FixedEditor({ fixed, categories, accounts, onDone }) {
   const add = () => setRows([...rows, { name: "", category_id: categories.find((c) => c.active)?.id || "", amount: "", account_id: null, active: true, sort: rows.length + 1 }]);
   async function save() {
     setError("");
-    for (const r of rows) if (!r.name.trim() || !digitsOnly(r.amount)) return setError("Each fixed cost needs a name and an amount.");
+    for (const r of rows) if (!r.name.trim() || !digitsOnly(r.amount)) return setError(t("Each fixed cost needs a name and an amount."));
     setSaving(true);
     for (const [i, r] of rows.entries()) {
       const body = { name: r.name.trim(), category_id: r.category_id, amount: digitsOnly(r.amount), account_id: r.account_id || null, active: r.active, sort: i + 1, updated_at: new Date().toISOString() };
@@ -490,23 +505,23 @@ function FixedEditor({ fixed, categories, accounts, onDone }) {
     <div style={{ marginTop: 8 }}>
       {rows.map((r, i) => (
         <div key={r.id || `new-${i}`} style={{ ...row, padding: "8px 0", borderBottom: `1px solid ${COLORS.line}` }}>
-          <input aria-label="Name" style={{ ...input, flex: "1 1 140px", minHeight: 36 }} value={r.name} onChange={(e) => set(i, "name", e.target.value)} placeholder="e.g. Internet" />
-          <input aria-label="Amount (FCFA)" inputMode="numeric" style={{ ...input, width: 120, minHeight: 36 }} value={r.amount} onChange={(e) => set(i, "amount", e.target.value)} placeholder="FCFA" />
-          <select aria-label="Category" style={{ ...input, width: 170, minHeight: 36 }} value={r.category_id} onChange={(e) => set(i, "category_id", e.target.value)}>
-            {categories.filter((c) => c.active || c.id === r.category_id).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          <input aria-label={t("Name")} style={{ ...input, flex: "1 1 140px", minHeight: 36 }} value={r.name} onChange={(e) => set(i, "name", e.target.value)} placeholder={tx("e.g. Internet", "ex. Internet")} />
+          <input aria-label={t("Amount (FCFA)")} inputMode="numeric" style={{ ...input, width: 120, minHeight: 36 }} value={r.amount} onChange={(e) => set(i, "amount", e.target.value)} placeholder={t("FCFA")} />
+          <select aria-label={t("Category")} style={{ ...input, width: 170, minHeight: 36 }} value={r.category_id} onChange={(e) => set(i, "category_id", e.target.value)}>
+            {categories.filter((c) => c.active || c.id === r.category_id).map((c) => <option key={c.id} value={c.id}>{t(c.name)}</option>)}
           </select>
-          <select aria-label="Usually paid from" style={{ ...input, width: 150, minHeight: 36 }} value={r.account_id || ""} onChange={(e) => set(i, "account_id", e.target.value || null)}>
-            <option value="">Paid from: choose each time</option>
-            {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+          <select aria-label={t("Usually paid from")} style={{ ...input, width: 150, minHeight: 36 }} value={r.account_id || ""} onChange={(e) => set(i, "account_id", e.target.value || null)}>
+            <option value="">{t("Paid from: choose each time")}</option>
+            {accounts.map((a) => <option key={a.id} value={a.id}>{t(a.name)}</option>)}
           </select>
-          <label style={{ ...row, fontSize: 13 }}><input type="checkbox" checked={r.active} onChange={(e) => set(i, "active", e.target.checked)} /> In use</label>
+          <label style={{ ...row, fontSize: 13 }}><input type="checkbox" checked={r.active} onChange={(e) => set(i, "active", e.target.checked)} /> {t("In use")}</label>
         </div>
       ))}
       {error && <p style={{ ...small, color: COLORS.bad, marginTop: 8 }}>{error}</p>}
       <div style={{ ...row, marginTop: 10 }}>
-        <button style={ghostBtn} onClick={add}>Add a fixed cost</button>
-        <button style={primaryBtn} disabled={saving} onClick={save}>{saving ? "Saving…" : "Save"}</button>
-        <button style={ghostBtn} onClick={onDone}>Cancel</button>
+        <button style={ghostBtn} onClick={add}>{t("Add a fixed cost")}</button>
+        <button style={primaryBtn} disabled={saving} onClick={save}>{saving ? t("Saving…") : t("Save")}</button>
+        <button style={ghostBtn} onClick={onDone}>{t("Cancel")}</button>
       </div>
     </div>
   );
@@ -519,7 +534,7 @@ function ExpenseRow({ e, cat, acc, approver, busy, onEdit, onDelete, onDecide, o
   const canEdit = approver || !["approved", "rejected"].includes(e.status);
   const canDelete = approver || e.status !== "approved";
   const send = () => {
-    if (!note.trim()) return alert("Write a short note first.");
+    if (!note.trim()) return alert(t("Write a short note first."));
     if (noteFor === "answer") onAnswer(note.trim()); else onDecide(noteFor, note.trim());
     setNoteFor(""); setNote("");
   };
@@ -528,36 +543,36 @@ function ExpenseRow({ e, cat, acc, approver, busy, onEdit, onDelete, onDecide, o
       <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
         <div style={{ minWidth: 0, flex: "1 1 260px" }}>
           <strong style={{ fontSize: 15, color: COLORS.ink }}>{e.description}</strong>
-          <p style={{ ...small, marginTop: 3 }}>{[fmtDate(e.expense_date), cat, `Paid from ${acc || "?"}`, e.supplier].filter(Boolean).join(" · ")}</p>
+          <p style={{ ...small, marginTop: 3 }}>{[fmtDate(e.expense_date), cat, `${t("Paid from")} ${acc || "?"}`, e.supplier].filter(Boolean).join(" · ")}</p>
         </div>
         <div style={{ textAlign: "right" }}>
           <strong style={{ fontSize: 16, fontVariantNumeric: "tabular-nums" }}>{money(e.amount)}</strong>
-          <div style={{ marginTop: 4 }}><Pill tone={st.tone}>{st.label}</Pill></div>
+          <div style={{ marginTop: 4 }}><Pill tone={st.tone}>{t(st.label)}</Pill></div>
         </div>
       </div>
-      {e.decision_note && <p style={{ ...small, marginTop: 8, color: COLORS.text2 }}>{e.decision_note.startsWith("Answer:") ? `Mr Kouamé · ${e.decision_note}` : `Ms Myriam: ${e.decision_note}`}</p>}
+      {e.decision_note && <p style={{ ...small, marginTop: 8, color: COLORS.text2 }}>{e.decision_note.startsWith("Answer:") ? `${tx("Mr Kouamé", "M. Kouamé")} · ${e.decision_note}` : `${tx("Ms Myriam", "Mme Myriam")} : ${e.decision_note}`}</p>}
       <div style={{ ...row, marginTop: 10 }}>
         {e.receipt_path
-          ? <button style={ghostBtn} onClick={() => openFile(e.receipt_path)}><Paperclip size={14} /> Receipt</button>
-          : <Pill tone="warn">Receipt missing</Pill>}
+          ? <button style={ghostBtn} onClick={() => openFile(e.receipt_path)}><Paperclip size={14} /> {t("Receipt")}</button>
+          : <Pill tone="warn">{t("Receipt missing")}</Pill>}
         {approver && e.status === "pending" && (
           <>
-            <button style={primaryBtn} disabled={busy} onClick={() => onDecide("approved")}>Approve</button>
-            <button style={ghostBtn} disabled={busy} onClick={() => setNoteFor("query")}>Ask a question</button>
-            <button style={ghostBtn} disabled={busy} onClick={() => setNoteFor("rejected")}>Don't approve</button>
+            <button style={primaryBtn} disabled={busy} onClick={() => onDecide("approved")}>{t("Approve")}</button>
+            <button style={ghostBtn} disabled={busy} onClick={() => setNoteFor("query")}>{t("Ask a question")}</button>
+            <button style={ghostBtn} disabled={busy} onClick={() => setNoteFor("rejected")}>{t("Don't approve")}</button>
           </>
         )}
-        {!approver && e.status === "query" && <button style={primaryBtn} disabled={busy} onClick={() => setNoteFor("answer")}>Answer</button>}
-        {canEdit && <button style={ghostBtn} onClick={onEdit}>Edit</button>}
-        {canDelete && <button style={{ ...ghostBtn, color: COLORS.bad }} onClick={onDelete}>Delete</button>}
+        {!approver && e.status === "query" && <button style={primaryBtn} disabled={busy} onClick={() => setNoteFor("answer")}>{t("Answer")}</button>}
+        {canEdit && <button style={ghostBtn} onClick={onEdit}>{t("Edit")}</button>}
+        {canDelete && <button style={{ ...ghostBtn, color: COLORS.bad }} onClick={onDelete}>{t("Delete")}</button>}
       </div>
       {noteFor && (
         <div style={{ marginTop: 10 }}>
-          <label style={label} htmlFor={`note-${e.id}`}>{noteFor === "answer" ? "Your answer to Ms Myriam" : noteFor === "query" ? "Your question for Mr Kouamé" : "Why it is not approved"}</label>
+          <label style={label} htmlFor={`note-${e.id}`}>{noteFor === "answer" ? t("Your answer to Ms Myriam") : noteFor === "query" ? t("Your question for Mr Kouamé") : t("Why it is not approved")}</label>
           <textarea id={`note-${e.id}`} style={{ ...input, minHeight: 70 }} value={note} onChange={(ev) => setNote(ev.target.value)} maxLength={450} />
           <div style={{ ...row, marginTop: 8 }}>
-            <button style={primaryBtn} onClick={send}>Send</button>
-            <button style={ghostBtn} onClick={() => { setNoteFor(""); setNote(""); }}>Cancel</button>
+            <button style={primaryBtn} onClick={send}>{t("Send")}</button>
+            <button style={ghostBtn} onClick={() => { setNoteFor(""); setNote(""); }}>{t("Cancel")}</button>
           </div>
         </div>
       )}
@@ -593,16 +608,16 @@ function ExpenseForm({ expense, accounts, categories, approver, limit, onDone })
       const meta = await uploadAttachment(file, `finance-receipts/${f.expense_date.slice(0, 7)}`);
       setF((x) => ({ ...x, receipt_path: meta.path, receipt_name: meta.name }));
     } catch (e) {
-      setError("The receipt didn't upload. Check the connection and try again.");
+      setError(t("The receipt didn't upload. Check the connection and try again."));
     }
     setUploading(false);
   }
 
   async function save() {
     setError("");
-    if (!f.description.trim()) return setError("Say what was bought or paid.");
-    if (!amount) return setError("Enter the amount in FCFA.");
-    if (!f.category_id || !f.account_id) return setError("Choose a category and where it was paid from.");
+    if (!f.description.trim()) return setError(t("Say what was bought or paid."));
+    if (!amount) return setError(t("Enter the amount in FCFA."));
+    if (!f.category_id || !f.account_id) return setError(t("Choose a category and where it was paid from."));
     setSaving(true);
     const body = { ...f, description: f.description.trim(), supplier: f.supplier.trim() || null, amount };
     const res = expense
@@ -615,38 +630,38 @@ function ExpenseForm({ expense, accounts, categories, approver, limit, onDone })
 
   return (
     <section style={card}>
-      <h3 style={h3}>{expense ? "Edit expense" : "Record an expense"}</h3>
+      <h3 style={h3}>{expense ? t("Edit expense") : t("Record an expense")}</h3>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "0 16px" }}>
-        <div><label style={label} htmlFor="fx-date">Date paid</label><input id="fx-date" type="date" style={input} value={f.expense_date} onChange={set("expense_date")} /></div>
-        <div><label style={label} htmlFor="fx-amount">Amount (FCFA)</label><input id="fx-amount" inputMode="numeric" style={input} value={f.amount} onChange={set("amount")} placeholder="0" /></div>
-        <div style={{ gridColumn: "1 / -1" }}><label style={label} htmlFor="fx-desc">What was bought or paid</label><input id="fx-desc" style={input} value={f.description} onChange={set("description")} maxLength={300} placeholder="e.g. Diesel for the school bus" /></div>
+        <div><label style={label} htmlFor="fx-date">{t("Date paid")}</label><input id="fx-date" type="date" style={input} value={f.expense_date} onChange={set("expense_date")} /></div>
+        <div><label style={label} htmlFor="fx-amount">{t("Amount (FCFA)")}</label><input id="fx-amount" inputMode="numeric" style={input} value={f.amount} onChange={set("amount")} placeholder="0" /></div>
+        <div style={{ gridColumn: "1 / -1" }}><label style={label} htmlFor="fx-desc">{t("What was bought or paid")}</label><input id="fx-desc" style={input} value={f.description} onChange={set("description")} maxLength={300} placeholder="e.g. Diesel for the school bus" /></div>
         <div>
-          <label style={label} htmlFor="fx-cat">Category</label>
+          <label style={label} htmlFor="fx-cat">{t("Category")}</label>
           <select id="fx-cat" style={input} value={f.category_id} onChange={set("category_id")}>
-            {activeCats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            {activeCats.map((c) => <option key={c.id} value={c.id}>{t(c.name)}</option>)}
           </select>
           {cat?.account_code && <p style={{ ...small, marginTop: 4 }}>Account {cat.account_code}</p>}
         </div>
         <div>
-          <label style={label} htmlFor="fx-acc">Paid from</label>
+          <label style={label} htmlFor="fx-acc">{t("Paid from")}</label>
           <select id="fx-acc" style={input} value={f.account_id} onChange={set("account_id")}>
-            {activeAccs.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+            {activeAccs.map((a) => <option key={a.id} value={a.id}>{t(a.name)}</option>)}
           </select>
         </div>
-        <div style={{ gridColumn: "1 / -1" }}><label style={label} htmlFor="fx-sup">Supplier (optional)</label><input id="fx-sup" style={input} value={f.supplier} onChange={set("supplier")} maxLength={120} /></div>
+        <div style={{ gridColumn: "1 / -1" }}><label style={label} htmlFor="fx-sup">{t("Supplier (optional)")}</label><input id="fx-sup" style={input} value={f.supplier} onChange={set("supplier")} maxLength={120} /></div>
       </div>
       <div style={{ ...row, marginTop: 14 }}>
         <label style={{ ...ghostBtn, display: "inline-flex", alignItems: "center", gap: 6 }}>
-          <Paperclip size={14} /> {uploading ? "Uploading…" : f.receipt_path ? "Change receipt" : "Add receipt photo or PDF"}
+          <Paperclip size={14} /> {uploading ? t("Uploading…") : f.receipt_path ? t("Change receipt") : t("Add receipt photo or PDF")}
           <input type="file" accept="image/*,application/pdf" onChange={pickFile} style={{ display: "none" }} />
         </label>
         {f.receipt_name && <span style={small}>{f.receipt_name}</span>}
       </div>
-      {amount > limit && !approver && <p style={{ ...small, marginTop: 10, color: COLORS.warn }}>Over {money(limit)}: Ms Myriam will be asked to approve it.</p>}
+      {amount > limit && !approver && <p style={{ ...small, marginTop: 10, color: COLORS.warn }}>{tx(`Over ${money(limit)}: Ms Myriam will be asked to approve it.`, `Plus de ${money(limit)} : Mme Myriam devra l'approuver.`)}</p>}
       {error && <p style={{ ...small, marginTop: 10, color: COLORS.bad }}>{error}</p>}
       <div style={{ ...row, marginTop: 14 }}>
-        <button style={primaryBtn} disabled={saving || uploading} onClick={save}>{saving ? "Saving…" : "Save expense"}</button>
-        <button style={ghostBtn} onClick={onDone}>Cancel</button>
+        <button style={primaryBtn} disabled={saving || uploading} onClick={save}>{saving ? t("Saving…") : t("Save expense")}</button>
+        <button style={ghostBtn} onClick={onDone}>{t("Cancel")}</button>
       </div>
     </section>
   );
@@ -763,55 +778,55 @@ function Budget({ approver, categories }) {
     <>
       <div style={{ ...row, justifyContent: "space-between", marginBottom: 12 }}>
         <div style={row}>
-          <button style={ghostBtn} aria-label="Previous school year" onClick={() => setYear(`${y0 - 1}-${y0}`)}><ChevronLeft size={16} /></button>
+          <button style={ghostBtn} aria-label={t("Previous school year")} onClick={() => setYear(`${y0 - 1}-${y0}`)}><ChevronLeft size={16} /></button>
           <strong style={{ fontSize: 16, minWidth: 110, textAlign: "center" }}>{year}</strong>
-          <button style={ghostBtn} aria-label="Next school year" onClick={() => setYear(`${y0 + 1}-${y0 + 2}`)}><ChevronRight size={16} /></button>
+          <button style={ghostBtn} aria-label={t("Next school year")} onClick={() => setYear(`${y0 + 1}-${y0 + 2}`)}><ChevronRight size={16} /></button>
         </div>
-        {approver && !editing && <button style={primaryBtn} onClick={startEdit}>Edit budget</button>}
-        {editing && <div style={row}><button style={primaryBtn} disabled={saving} onClick={saveAll}>{saving ? "Saving…" : "Save budget"}</button><button style={ghostBtn} onClick={() => setEditing(false)}>Cancel</button></div>}
+        {approver && !editing && <button style={primaryBtn} onClick={startEdit}>{t("Edit budget")}</button>}
+        {editing && <div style={row}><button style={primaryBtn} disabled={saving} onClick={saveAll}>{saving ? t("Saving…") : t("Save budget")}</button><button style={ghostBtn} onClick={() => setEditing(false)}>{t("Cancel")}</button></div>}
       </div>
-      <p style={{ ...small, marginBottom: 12 }}>School year 1 September to 31 August. {pace > 0 && pace < 1 ? `${Math.round(pace * 100)}% of the year has passed: the black line shows where spending should be by now.` : ""}{!approver ? " Only Ms Myriam changes the budget." : ""}</p>
+      <p style={{ ...small, marginBottom: 12 }}>{tx("School year 1 September to 31 August. ", "Année scolaire du 1er septembre au 31 août. ")}{pace > 0 && pace < 1 ? tx(`${Math.round(pace * 100)}% of the year has passed: the black line shows where spending should be by now.`, `${Math.round(pace * 100)} % de l'année est passé : le trait noir montre où les dépenses devraient en être.`) : ""}{!approver ? tx(" Only Ms Myriam changes the budget.", " Seule Mme Myriam modifie le budget.") : ""}</p>
       {error && <p style={{ ...card, color: COLORS.bad }}>{error}</p>}
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12, marginBottom: 12 }}>
-        <div style={cardToken}><p style={small}>Income budgeted · received</p><p style={{ margin: "6px 0 0", fontSize: 18, fontWeight: 700 }}>{money(totalIncBudget)}</p><p style={{ ...small, marginTop: 2 }}>{money(totalReceived)} received ({pctText(totalReceived, totalIncBudget)})</p></div>
-        <div style={cardToken}><p style={small}>Spending budgeted · spent</p><p style={{ margin: "6px 0 0", fontSize: 18, fontWeight: 700 }}>{money(totalExpBudget)}</p><p style={{ ...small, marginTop: 2 }}>{money(totalSpent)} spent ({pctText(totalSpent, totalExpBudget)})</p></div>
-        <div style={cardToken}><p style={small}>Planned result for the year</p><p style={{ margin: "6px 0 0", fontSize: 18, fontWeight: 700, color: totalIncBudget - totalExpBudget >= 0 ? COLORS.ok : COLORS.bad }}>{money(totalIncBudget - totalExpBudget)}</p><p style={{ ...small, marginTop: 2 }}>Income budget minus spending budget</p></div>
+        <div style={cardToken}><p style={small}>{t("Income budgeted · received")}</p><p style={{ margin: "6px 0 0", fontSize: 18, fontWeight: 700 }}>{money(totalIncBudget)}</p><p style={{ ...small, marginTop: 2 }}>{money(totalReceived)} {tx("received", "reçu")} ({pctText(totalReceived, totalIncBudget)})</p></div>
+        <div style={cardToken}><p style={small}>{t("Spending budgeted · spent")}</p><p style={{ margin: "6px 0 0", fontSize: 18, fontWeight: 700 }}>{money(totalExpBudget)}</p><p style={{ ...small, marginTop: 2 }}>{money(totalSpent)} {tx("spent", "dépensé")} ({pctText(totalSpent, totalExpBudget)})</p></div>
+        <div style={cardToken}><p style={small}>{t("Planned result for the year")}</p><p style={{ margin: "6px 0 0", fontSize: 18, fontWeight: 700, color: totalIncBudget - totalExpBudget >= 0 ? COLORS.ok : COLORS.bad }}>{money(totalIncBudget - totalExpBudget)}</p><p style={{ ...small, marginTop: 2 }}>{t("Income budget minus spending budget")}</p></div>
       </div>
 
       <section style={{ ...card, padding: 0, overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead><tr><th style={th}>Spending line</th><th style={{ ...th, textAlign: "right" }}>Budget for the year</th><th style={{ ...th, textAlign: "right" }}>Spent so far</th><th style={th}>Used</th><th style={{ ...th, textAlign: "right" }}>%</th><th style={th}>Status</th></tr></thead>
+          <thead><tr><th style={th}>{t("Spending line")}</th><th style={{ ...th, textAlign: "right" }}>{t("Budget for the year")}</th><th style={{ ...th, textAlign: "right" }}>{t("Spent so far")}</th><th style={th}>{t("Used")}</th><th style={{ ...th, textAlign: "right" }}>%</th><th style={th}>{t("Status")}</th></tr></thead>
           <tbody>
             {cats.map((c) => {
               const b = expLine(c.id)?.amount || 0, u = spent[c.id] || 0, st = status(b, u);
               return (
                 <tr key={c.id}>
-                  <td style={{ ...td, fontWeight: 600 }}>{c.name}</td>
+                  <td style={{ ...td, fontWeight: 600 }}>{t(c.name)}</td>
                   <td style={num}>{editing
                     ? <input aria-label={`Budget for ${c.name}`} inputMode="numeric" style={{ ...input, maxWidth: 150, textAlign: "right" }} value={draft["e:" + c.id] || ""} onChange={(ev) => setDraft({ ...draft, ["e:" + c.id]: ev.target.value })} />
                     : (b ? money(b) : "—")}</td>
                   <td style={num}>{money(u)}</td>
                   <td style={td}>{b ? <Bar pct={u / b} pace={pace} tone={st?.tone} /> : null}</td>
                   <td style={num}>{pctText(u, b)}</td>
-                  <td style={td}>{st && <Pill tone={st.tone}>{st.label}</Pill>}</td>
+                  <td style={td}>{st && <Pill tone={st.tone}>{t(st.label)}</Pill>}</td>
                 </tr>
               );
             })}
-            <tr><td style={{ ...td, fontWeight: 700 }}>Total spending</td><td style={{ ...num, fontWeight: 700 }}>{money(totalExpBudget)}</td><td style={{ ...num, fontWeight: 700 }}>{money(totalSpent)}</td><td style={td}></td><td style={{ ...num, fontWeight: 700 }}>{pctText(totalSpent, totalExpBudget)}</td><td style={td}></td></tr>
+            <tr><td style={{ ...td, fontWeight: 700 }}>{t("Total spending")}</td><td style={{ ...num, fontWeight: 700 }}>{money(totalExpBudget)}</td><td style={{ ...num, fontWeight: 700 }}>{money(totalSpent)}</td><td style={td}></td><td style={{ ...num, fontWeight: 700 }}>{pctText(totalSpent, totalExpBudget)}</td><td style={td}></td></tr>
           </tbody>
         </table>
       </section>
 
       <section style={{ ...card, padding: 0, overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead><tr><th style={th}>Income line</th><th style={{ ...th, textAlign: "right" }}>Budget for the year</th><th style={{ ...th, textAlign: "right" }}>Received so far</th><th style={th}>Received</th><th style={{ ...th, textAlign: "right" }}>%</th></tr></thead>
+          <thead><tr><th style={th}>{t("Income line")}</th><th style={{ ...th, textAlign: "right" }}>{t("Budget for the year")}</th><th style={{ ...th, textAlign: "right" }}>{t("Received so far")}</th><th style={th}>{t("Received")}</th><th style={{ ...th, textAlign: "right" }}>%</th></tr></thead>
           <tbody>
             {INCOME_SOURCES.map((src) => {
               const b = incLine(src)?.amount || 0, r = received[src] || 0;
               return (
                 <tr key={src}>
-                  <td style={{ ...td, fontWeight: 600 }}>{src}</td>
+                  <td style={{ ...td, fontWeight: 600 }}>{t(src)}</td>
                   <td style={num}>{editing
                     ? <input aria-label={`Budget for ${src}`} inputMode="numeric" style={{ ...input, maxWidth: 150, textAlign: "right" }} value={draft["i:" + src] || ""} onChange={(ev) => setDraft({ ...draft, ["i:" + src]: ev.target.value })} />
                     : (b ? money(b) : "—")}</td>
@@ -821,11 +836,11 @@ function Budget({ approver, categories }) {
                 </tr>
               );
             })}
-            <tr><td style={{ ...td, fontWeight: 700 }}>Total income</td><td style={{ ...num, fontWeight: 700 }}>{money(totalIncBudget)}</td><td style={{ ...num, fontWeight: 700 }}>{money(totalReceived)}</td><td style={td}></td><td style={{ ...num, fontWeight: 700 }}>{pctText(totalReceived, totalIncBudget)}</td></tr>
+            <tr><td style={{ ...td, fontWeight: 700 }}>{t("Total income")}</td><td style={{ ...num, fontWeight: 700 }}>{money(totalIncBudget)}</td><td style={{ ...num, fontWeight: 700 }}>{money(totalReceived)}</td><td style={td}></td><td style={{ ...num, fontWeight: 700 }}>{pctText(totalReceived, totalIncBudget)}</td></tr>
           </tbody>
         </table>
       </section>
-      <p style={small}>Spent so far counts expenses recorded or approved{" "}and, once payroll runs are paid, salaries with the school's charges. Received comes from School fees receipts, Canteen and School bus payments.</p>
+      <p style={small}>{tx("Spent so far counts expenses recorded or approved and, once payroll runs are paid, salaries with the school's charges. Received comes from School fees receipts, Canteen and School bus payments.", "Dépensé à ce jour compte les dépenses enregistrées ou approuvées et, une fois la paie versée, les salaires avec les charges de l'école. Reçu vient des reçus de scolarité, des paiements de cantine et de car scolaire.")}</p>
     </>
   );
 }
@@ -844,18 +859,18 @@ function Accounts({ accounts, onChanged }) {
     setChecks(data || []);
   }
   useEffect(() => { load(); }, []);
-  const accName = Object.fromEntries(accounts.map((a) => [a.id, a.name]));
+  const accName = Object.fromEntries(accounts.map((a) => [a.id, t(a.name)]));
 
   async function addCheck() {
     setError("");
-    if (!form.account_id || String(form.balance).trim() === "") return setError("Choose the account and enter the balance.");
+    if (!form.account_id || String(form.balance).trim() === "") return setError(t("Choose the account and enter the balance."));
     const { error } = await supabase.from("finance_balance_checks").insert({ ...form, balance: digitsOnly(form.balance), note: form.note.trim() || null });
     if (error) return setError(error.message);
     setForm({ ...form, balance: "", note: "" });
     load();
   }
   async function removeCheck(c) {
-    if (!window.confirm("Delete this balance check?")) return;
+    if (!window.confirm(t("Delete this balance check?"))) return;
     const { error } = await supabase.from("finance_balance_checks").delete().eq("id", c.id);
     if (error) return alert(error.message);
     load();
@@ -876,52 +891,52 @@ function Accounts({ accounts, onChanged }) {
   return (
     <>
       <section style={card}>
-        <h3 style={h3}>Record a balance check</h3>
-        <p style={small}>The balance on the bank statement, the mobile money app, or counted in the cash box.</p>
+        <h3 style={h3}>{t("Record a balance check")}</h3>
+        <p style={small}>{t("The balance on the bank statement, the mobile money app, or counted in the cash box.")}</p>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "0 16px" }}>
-          <div><label style={label} htmlFor="bc-acc">Account</label>
+          <div><label style={label} htmlFor="bc-acc">{t("Account")}</label>
             <select id="bc-acc" style={input} value={form.account_id} onChange={(e) => setForm({ ...form, account_id: e.target.value })}>
-              {accounts.filter((a) => a.active).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+              {accounts.filter((a) => a.active).map((a) => <option key={a.id} value={a.id}>{t(a.name)}</option>)}
             </select></div>
-          <div><label style={label} htmlFor="bc-date">Date</label><input id="bc-date" type="date" style={input} value={form.checked_on} onChange={(e) => setForm({ ...form, checked_on: e.target.value })} /></div>
-          <div><label style={label} htmlFor="bc-bal">Balance (FCFA)</label><input id="bc-bal" inputMode="numeric" style={input} value={form.balance} onChange={(e) => setForm({ ...form, balance: e.target.value })} /></div>
-          <div><label style={label} htmlFor="bc-note">Note (optional)</label><input id="bc-note" style={input} value={form.note} maxLength={500} onChange={(e) => setForm({ ...form, note: e.target.value })} /></div>
+          <div><label style={label} htmlFor="bc-date">{t("Date")}</label><input id="bc-date" type="date" style={input} value={form.checked_on} onChange={(e) => setForm({ ...form, checked_on: e.target.value })} /></div>
+          <div><label style={label} htmlFor="bc-bal">{t("Balance (FCFA)")}</label><input id="bc-bal" inputMode="numeric" style={input} value={form.balance} onChange={(e) => setForm({ ...form, balance: e.target.value })} /></div>
+          <div><label style={label} htmlFor="bc-note">{t("Note (optional)")}</label><input id="bc-note" style={input} value={form.note} maxLength={500} onChange={(e) => setForm({ ...form, note: e.target.value })} /></div>
         </div>
         {error && <p style={{ ...small, marginTop: 8, color: COLORS.bad }}>{error}</p>}
-        <button style={{ ...primaryBtn, marginTop: 12 }} onClick={addCheck}>Save balance</button>
+        <button style={{ ...primaryBtn, marginTop: 12 }} onClick={addCheck}>{t("Save balance")}</button>
       </section>
 
       <section style={card}>
-        <h3 style={h3}>Balance checks</h3>
-        {checks.length === 0 && <p style={small}>None yet.</p>}
+        <h3 style={h3}>{t("Balance checks")}</h3>
+        {checks.length === 0 && <p style={small}>{t("None yet.")}</p>}
         {checks.map((c) => (
           <div key={c.id} style={line}>
             <span>{fmtDate(c.checked_on)} · {accName[c.account_id]}{c.note ? <span style={{ ...small, display: "block" }}>{c.note}</span> : null}</span>
-            <span style={row}><strong>{money(c.balance)}</strong><button style={{ ...ghostBtn, minHeight: 32, padding: "4px 10px" }} onClick={() => removeCheck(c)}>Delete</button></span>
+            <span style={row}><strong>{money(c.balance)}</strong><button style={{ ...ghostBtn, minHeight: 32, padding: "4px 10px" }} onClick={() => removeCheck(c)}>{t("Delete")}</button></span>
           </div>
         ))}
       </section>
 
       <section style={card}>
-        <h3 style={h3}>Accounts</h3>
+        <h3 style={h3}>{t("Accounts")}</h3>
         {accounts.map((a) => (
           <div key={a.id} style={line}>
-            <span><strong>{a.name}</strong> <span style={small}>{KIND_LABEL[a.kind]}{a.account_code ? ` · account ${a.account_code}` : ""}</span>{!a.active && <> <Pill tone="neutral">Switched off</Pill></>}</span>
+            <span><strong>{t(a.name)}</strong> <span style={small}>{t(KIND_LABEL[a.kind])}{a.account_code ? ` · ${tx("account", "compte")} ${a.account_code}` : ""}</span>{!a.active && <> <Pill tone="neutral">{t("Switched off")}</Pill></>}</span>
             <span style={row}>
-              <button style={{ ...ghostBtn, minHeight: 32, padding: "4px 10px" }} onClick={() => { const code = window.prompt("SYSCOHADA account number", a.account_code || ""); if (code !== null) updateAccount(a, { account_code: code.trim() || null }); }}>Account no.</button>
-              <button style={{ ...ghostBtn, minHeight: 32, padding: "4px 10px" }} onClick={() => updateAccount(a, { active: !a.active })}>{a.active ? "Switch off" : "Switch on"}</button>
+              <button style={{ ...ghostBtn, minHeight: 32, padding: "4px 10px" }} onClick={() => { const code = window.prompt(t("SYSCOHADA account number"), a.account_code || ""); if (code !== null) updateAccount(a, { account_code: code.trim() || null }); }}>{t("Account no.")}</button>
+              <button style={{ ...ghostBtn, minHeight: 32, padding: "4px 10px" }} onClick={() => updateAccount(a, { active: !a.active })}>{a.active ? t("Switch off") : t("Switch on")}</button>
             </span>
           </div>
         ))}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "0 12px", marginTop: 8 }}>
-          <div><label style={label} htmlFor="na-name">New account</label><input id="na-name" style={input} value={newAcc.name} placeholder="e.g. MTN MoMo" onChange={(e) => setNewAcc({ ...newAcc, name: e.target.value })} /></div>
-          <div><label style={label} htmlFor="na-kind">Type</label>
+          <div><label style={label} htmlFor="na-name">{t("New account")}</label><input id="na-name" style={input} value={newAcc.name} placeholder={tx("e.g. MTN MoMo", "ex. MTN MoMo")} onChange={(e) => setNewAcc({ ...newAcc, name: e.target.value })} /></div>
+          <div><label style={label} htmlFor="na-kind">{t("Type")}</label>
             <select id="na-kind" style={input} value={newAcc.kind} onChange={(e) => setNewAcc({ ...newAcc, kind: e.target.value })}>
-              <option value="bank">Bank</option><option value="cash">Cash</option><option value="mobile_money">Mobile money</option>
+              <option value="bank">{t("Bank")}</option><option value="cash">{t("Cash")}</option><option value="mobile_money">{t("Mobile money")}</option>
             </select></div>
-          <div><label style={label} htmlFor="na-code">Account no. (optional)</label><input id="na-code" style={input} value={newAcc.account_code} onChange={(e) => setNewAcc({ ...newAcc, account_code: e.target.value })} /></div>
+          <div><label style={label} htmlFor="na-code">{t("Account no. (optional)")}</label><input id="na-code" style={input} value={newAcc.account_code} onChange={(e) => setNewAcc({ ...newAcc, account_code: e.target.value })} /></div>
         </div>
-        <button style={{ ...ghostBtn, marginTop: 12 }} onClick={addAccount}>Add account</button>
+        <button style={{ ...ghostBtn, marginTop: 12 }} onClick={addAccount}>{t("Add account")}</button>
       </section>
     </>
   );
@@ -960,45 +975,45 @@ function Settings({ approver, settings, categories, onChanged }) {
     const r = h.new_row || h.old_row || {};
     const what = { finance_expenses: "Expense", finance_accounts: "Account", finance_categories: "Category", finance_balance_checks: "Balance check" }[h.table_name] || h.table_name;
     const label = r.description || r.name || (r.balance != null ? money(r.balance) : "");
-    return `${what} ${h.action === "insert" ? "added" : h.action === "delete" ? "deleted" : "changed"}${label ? `: ${label}` : ""}${r.amount ? ` (${money(r.amount)})` : ""}`;
+    return `${t(what)} ${h.action === "insert" ? tx("added", "ajouté(e)") : h.action === "delete" ? tx("deleted", "supprimé(e)") : tx("changed", "modifié(e)")}${label ? ` : ${t(label)}` : ""}${r.amount ? ` (${money(r.amount)})` : ""}`;
   };
 
   return (
     <>
       <section style={card}>
-        <h3 style={h3}>Approval limit</h3>
-        <p style={small}>Expenses over this amount wait for Ms Myriam's approval.</p>
+        <h3 style={h3}>{t("Approval limit")}</h3>
+        <p style={small}>{t("Expenses over this amount wait for Ms Myriam's approval.")}</p>
         <div style={{ ...row, marginTop: 10 }}>
-          <input aria-label="Approval limit in FCFA" inputMode="numeric" style={{ ...input, maxWidth: 200 }} value={limit} onChange={(e) => setLimit(e.target.value)} disabled={!approver} />
-          <span style={small}>FCFA</span>
-          {approver && <button style={primaryBtn} onClick={saveLimit}>Save</button>}
+          <input aria-label={t("Approval limit in FCFA")} inputMode="numeric" style={{ ...input, maxWidth: 200 }} value={limit} onChange={(e) => setLimit(e.target.value)} disabled={!approver} />
+          <span style={small}>{t("FCFA")}</span>
+          {approver && <button style={primaryBtn} onClick={saveLimit}>{t("Save")}</button>}
         </div>
       </section>
 
       <section style={card}>
-        <h3 style={h3}>Expense categories</h3>
-        <p style={small}>Each category is linked to a SYSCOHADA account number for the books. Mr Kouamé confirms the numbers.</p>
+        <h3 style={h3}>{t("Expense categories")}</h3>
+        <p style={small}>{t("Each category is linked to a SYSCOHADA account number for the books. Mr Kouamé confirms the numbers.")}</p>
         {categories.map((c) => (
           <div key={c.id} style={line}>
-            <span>{c.name} <span style={small}>{c.account_code ? `· ${c.account_code}` : "· no account no. yet"}</span>{!c.active && <> <Pill tone="neutral">Switched off</Pill></>}</span>
+            <span>{t(c.name)} <span style={small}>{c.account_code ? `· ${c.account_code}` : tx("· no account no. yet", "· pas encore de n° de compte")}</span>{!c.active && <> <Pill tone="neutral">{t("Switched off")}</Pill></>}</span>
             <span style={row}>
-              <button style={{ ...ghostBtn, minHeight: 32, padding: "4px 10px" }} onClick={() => { const code = window.prompt(`Account number for ${c.name}`, c.account_code || ""); if (code !== null) updateCat(c, { account_code: code.trim() || null }); }}>Account no.</button>
-              <button style={{ ...ghostBtn, minHeight: 32, padding: "4px 10px" }} onClick={() => updateCat(c, { active: !c.active })}>{c.active ? "Switch off" : "Switch on"}</button>
+              <button style={{ ...ghostBtn, minHeight: 32, padding: "4px 10px" }} onClick={() => { const code = window.prompt(tx(`Account number for ${c.name}`, `Numéro de compte pour ${t(c.name)}`), c.account_code || ""); if (code !== null) updateCat(c, { account_code: code.trim() || null }); }}>{t("Account no.")}</button>
+              <button style={{ ...ghostBtn, minHeight: 32, padding: "4px 10px" }} onClick={() => updateCat(c, { active: !c.active })}>{c.active ? t("Switch off") : t("Switch on")}</button>
             </span>
           </div>
         ))}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "0 12px", marginTop: 8 }}>
-          <div><label style={label} htmlFor="nc-name">New category</label><input id="nc-name" style={input} value={newCat.name} onChange={(e) => setNewCat({ ...newCat, name: e.target.value })} /></div>
-          <div><label style={label} htmlFor="nc-code">Account no. (optional)</label><input id="nc-code" style={input} value={newCat.account_code} onChange={(e) => setNewCat({ ...newCat, account_code: e.target.value })} /></div>
+          <div><label style={label} htmlFor="nc-name">{t("New category")}</label><input id="nc-name" style={input} value={newCat.name} onChange={(e) => setNewCat({ ...newCat, name: e.target.value })} /></div>
+          <div><label style={label} htmlFor="nc-code">{t("Account no. (optional)")}</label><input id="nc-code" style={input} value={newCat.account_code} onChange={(e) => setNewCat({ ...newCat, account_code: e.target.value })} /></div>
         </div>
-        <button style={{ ...ghostBtn, marginTop: 12 }} onClick={addCat}>Add category</button>
+        <button style={{ ...ghostBtn, marginTop: 12 }} onClick={addCat}>{t("Add category")}</button>
       </section>
 
       <section style={card}>
-        <h3 style={h3}>History</h3>
-        <p style={small}>Every change in Finance is kept. Latest 40.</p>
+        <h3 style={h3}>{t("History")}</h3>
+        <p style={small}>{t("Every change in Finance is kept. Latest 40.")}</p>
         {history.map((h) => (
-          <div key={h.id} style={line}><span>{describe(h)}</span><span style={small}>{new Date(h.changed_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span></div>
+          <div key={h.id} style={line}><span>{describe(h)}</span><span style={small}>{new Date(h.changed_at).toLocaleString(loc(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span></div>
         ))}
       </section>
     </>
