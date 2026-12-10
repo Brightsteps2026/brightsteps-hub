@@ -172,6 +172,7 @@ function RunView({ runId, approver, onBack }) {
     ]);
     if (r.error || l.error || s.error) setError((r.error || l.error || s.error).message);
     setRun(r.data); setLines(l.data || []); setSugs(s.data || []);
+    if (r.data?.pay_date) setPayDate(r.data.pay_date);
   }
   useEffect(() => { load(); }, [runId]);
   if (!run) return <p style={small}>Loading…</p>;
@@ -185,7 +186,7 @@ function RunView({ runId, approver, onBack }) {
 
   async function act(action) {
     setError(""); setBusy(true);
-    const { error } = await supabase.rpc("payroll_set_status", { p_run: runId, p_action: action, p_pay_date: action === "paid" ? payDate : null });
+    const { error } = await supabase.rpc("payroll_set_status", { p_run: runId, p_action: action, p_pay_date: action === "paid" || action === "paydate" ? payDate : null });
     setBusy(false);
     if (error) return setError(error.message);
     load();
@@ -246,6 +247,12 @@ function RunView({ runId, approver, onBack }) {
             <>
               <label style={{ ...small, display: "flex", alignItems: "center", gap: 6 }}>Paid on <input type="date" style={{ ...input, maxWidth: 170 }} value={payDate} onChange={(e) => setPayDate(e.target.value)} /></label>
               <button style={primaryBtn} disabled={busy} onClick={() => { if (window.confirm("Mark as paid? Each person will receive their payslip or statement on the Hub.")) act("paid"); }}>Mark as paid</button>
+            </>
+          )}
+          {run.status === "paid" && (
+            <>
+              <label style={{ ...small, display: "flex", alignItems: "center", gap: 6 }}>Payment date <input type="date" style={{ ...input, maxWidth: 170 }} value={payDate} onChange={(e) => setPayDate(e.target.value)} /></label>
+              <button style={ghostBtn} disabled={busy || payDate === run.pay_date} onClick={() => act("paydate")}>Change payment date</button>
             </>
           )}
           {run.status === "draft" && <button style={{ ...ghostBtn, color: COLORS.bad }} onClick={removeRun}>Delete</button>}

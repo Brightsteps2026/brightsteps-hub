@@ -2,8 +2,9 @@
 // Layout: 10 Dec 2026, Myri asked for little colour and a self-explanatory, professional payslip.
 // Black and grey with one maroon line: what you earn, what is taken from your pay, then net pay at the
 // bottom. Mr Kouamé chooses the rest (calculation column, school charges, year to date, signatures, note). DAF Expert codes kept in small print. Staff documents are English only.
-import { schoolLogoNow } from "./schoolLogo";
 
+// Payslip header: the logo with the school name beside the blocks (10 Dec 2026, Myri wanted it larger and elegant).
+const slipLogo = () => (typeof window !== "undefined" ? window.location.origin : "") + "/school-logo-side.png";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const n = (v) => (v || v === 0 ? Math.round(Number(v)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") : "");
 const nz = (v) => (Number(v) ? n(v) : "");
@@ -47,7 +48,7 @@ const STYLE = `
   .page { max-width: 182mm; margin: 0 auto; display: flex; flex-direction: column; gap: 9px; }
   .k { color: #6B6366; }
   .head { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 10px; border-bottom: 2px solid #5C1220; }
-  .head img { height: 56px; width: auto; }
+  .head img { height: 50px; width: auto; }
   h1 { margin: 0 0 4px; font-size: 22px; letter-spacing: .18em; font-weight: 700; text-align: right; }
   .meta { text-align: right; margin: 0; font-size: 11px; }
   .boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -79,7 +80,7 @@ const STYLE = `
 function header(title, line, run) {
   return `
   <div class="head">
-    <img src="${esc(schoolLogoNow())}" alt="BrightSteps International School">
+    <img src="${esc(slipLogo())}" alt="BrightSteps International School">
     <div>
       <h1>${title}</h1>
       <p class="meta"><span class="k">Month</span> <b>${esc(monthName(run.period))}</b></p>
