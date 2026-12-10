@@ -32,6 +32,45 @@ const METHOD = { bank: "Bank transfer", mobile_money: "Mobile money", cash: "Cas
 const th = { textAlign: "left", padding: "8px 8px", fontSize: 12, color: COLORS.muted, fontWeight: 600, whiteSpace: "nowrap" };
 const td = { padding: "8px 8px", borderTop: `1px solid ${COLORS.line}`, fontSize: 13.5, whiteSpace: "nowrap" };
 const tdn = { ...td, textAlign: "right", fontVariantNumeric: "tabular-nums" };
+const otherDed = (l) => Number(l.total_deductions) - Number(l.its) - Number(l.cnps_emp) - Number(l.cmu_emp);
+
+// Extra lines Mr Kouamé adds himself (10 Dec 2026): earnings, deductions or school charges.
+const EXTRA_TYPES = [
+  ["earning_taxed", "Earning (taxed)"], ["earning_untaxed", "Earning (not taxed)"],
+  ["deduction", "Deduction from pay"], ["school", "School charge (not from pay)"]
+];
+function ExtrasEditor({ value, onChange, title, hint }) {
+  const list = Array.isArray(value) ? value : [];
+  const set = (i, k, v) => onChange(list.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
+  return (
+    <div style={{ marginTop: 14 }}>
+      <p style={{ ...small, fontWeight: 600, color: COLORS.ink }}>{title}</p>
+      {hint && <p style={{ ...small, marginTop: 2 }}>{hint}</p>}
+      {list.map((x, i) => (
+        <div key={i} style={{ ...row, marginTop: 6 }}>
+          <input aria-label="Name of the line" style={{ ...input, flex: "1 1 160px", minHeight: 36 }} value={x.label || ""} maxLength={60} placeholder="e.g. Bonus, Housing, Loan" onChange={(e) => set(i, "label", e.target.value)} />
+          <select aria-label="Type" style={{ ...input, width: 200, minHeight: 36 }} value={x.type || "earning_taxed"} onChange={(e) => set(i, "type", e.target.value)}>
+            {EXTRA_TYPES.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+          </select>
+          <input aria-label="Amount (FCFA)" inputMode="numeric" style={{ ...input, width: 120, minHeight: 36 }} value={x.amount ?? ""} placeholder="FCFA" onChange={(e) => set(i, "amount", e.target.value)} />
+          <button style={{ ...ghostBtn, color: COLORS.bad, minHeight: 36 }} onClick={() => onChange(list.filter((_, j) => j !== i))}>Remove</button>
+        </div>
+      ))}
+      <button style={{ ...ghostBtn, marginTop: 8 }} onClick={() => onChange([...list, { label: "", type: "earning_taxed", amount: "" }])}>Add a line</button>
+    </div>
+  );
+}
+const cleanExtras = (list) => (list || []).filter((x) => (x.label || "").trim() && digitsOnly(x.amount))
+  .map((x) => ({ label: x.label.trim(), type: x.type || "earning_taxed", amount: digitsOnly(x.amount) }));
+
+// Amounts the database calculates, which Mr Kouamé can replace by hand for one month.
+const OVERRIDABLE = [
+  ["cat_paid", "Basic salary paid"], ["add_paid", "Additional salary paid"], ["transport_paid", "Transport allowance paid"], ["other_paid", "Other allowance paid"],
+  ["taxable", "Taxable pay"], ["gross", "Gross pay"], ["its_gross", "Salary tax (ITS)"], ["tax_credit", "Tax reduction for family parts"],
+  ["cnps_emp", "CNPS pension, employee"], ["cmu_emp", "CMU, employee"],
+  ["er_cnps", "CNPS pension, school"], ["er_pf", "Family benefits, school"], ["er_at", "Work accidents, school"],
+  ["er_is", "Employer salary tax"], ["er_ta", "FDFP apprenticeship tax"], ["er_tfc", "FDFP training tax"], ["er_cmu", "CMU, school"]
+];
 
 export default function PayrollSection({ approver, accounts }) {
   const [view, setView] = useState("months");
@@ -40,7 +79,7 @@ export default function PayrollSection({ approver, accounts }) {
   return (
     <>
       <div style={{ ...row, marginBottom: 12 }}>
-        {[["months", "Months"], ["people", "People and pay"], ["advances", "Salary advances"], ["rates", "Rates"]].map(([id, t]) => (
+        {[["months", "Months"], ["people", "People and pay"], ["advances", "Salary advances"], ["rates", "Rates and payslip"]].map(([id, t]) => (
           <button key={id} style={view === id ? chipOn : chip} onClick={() => setView(id)}>{t}</button>
         ))}
       </div>
@@ -176,8 +215,8 @@ function RunView({ runId, approver, onBack }) {
     load();
   }
   async function openSlip(l) {
-    const { data } = await supabase.rpc("payroll_ytd", { p_line: l.id });
-    showPayslip(l, run, (data || [])[0]);
+    const [{ data }, { data: opts }] = await Promise.all([supabase.rpc("payroll_ytd", { p_line: l.id }), supabase.rpc("payroll_slip_options")]);
+    showPayslip(l, run, (data || [])[0], opts || undefined);
   }
 
   if (editLine) return <LineForm line={editLine} onDone={() => { setEditLine(null); load(); }} />;
@@ -262,7 +301,7 @@ function RunView({ runId, approver, onBack }) {
                   <td style={tdn}>{num(l.its)}</td>
                   <td style={tdn}>{num(l.cnps_emp)}</td>
                   <td style={tdn}>{num(l.cmu_emp)}</td>
-                  <td style={tdn}>{num(Number(l.advance_recovered) + Number(l.other_deduction))}</td>
+                  <td style={tdn}>{num(otherDed(l))}</td>
                   <td style={{ ...tdn, fontWeight: 700 }}>{num(l.net)}</td>
                   <td style={tdn}>{num(l.er_total)}</td>
                   <td style={td}>{METHOD[l.pay_method]}</td>
@@ -278,7 +317,7 @@ function RunView({ runId, approver, onBack }) {
               <td style={{ ...td, fontWeight: 700 }}>Totals</td><td style={td}></td>
               <td style={{ ...tdn, fontWeight: 700 }}>{num(sum("gross"))}</td><td style={{ ...tdn, fontWeight: 700 }}>{num(sum("its"))}</td>
               <td style={{ ...tdn, fontWeight: 700 }}>{num(sum("cnps_emp"))}</td><td style={{ ...tdn, fontWeight: 700 }}>{num(sum("cmu_emp"))}</td>
-              <td style={{ ...tdn, fontWeight: 700 }}>{num(sum("advance_recovered") + sum("other_deduction"))}</td>
+              <td style={{ ...tdn, fontWeight: 700 }}>{num(lines.reduce((t, l) => t + otherDed(l), 0))}</td>
               <td style={{ ...tdn, fontWeight: 700 }}>{num(sum("net"))}</td><td style={{ ...tdn, fontWeight: 700 }}>{num(sum("er_total"))}</td><td style={td}></td><td style={td}></td>
             </tr>
           </tbody>
@@ -315,12 +354,17 @@ function LineForm({ line, onDone }) {
     advance_recovered: String(line.advance_recovered || ""), other_deduction: String(line.other_deduction || ""),
     other_deduction_label: line.other_deduction_label || ""
   });
+  const [extras, setExtras] = useState(line.extras || []);
+  const [ov, setOv] = useState(Object.fromEntries(Object.entries(line.overrides || {}).map(([k, v]) => [k, String(v)])));
+  const [showOv, setShowOv] = useState(Object.keys(line.overrides || {}).length > 0);
   const [error, setError] = useState("");
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   async function save() {
     const body = {
       advance_recovered: digitsOnly(f.advance_recovered), other_deduction: digitsOnly(f.other_deduction),
-      other_deduction_label: f.other_deduction_label.trim() || null
+      other_deduction_label: f.other_deduction_label.trim() || null,
+      extras: cleanExtras(extras),
+      overrides: Object.fromEntries(Object.entries(ov).filter(([, v]) => String(v).trim() !== "").map(([k, v]) => [k, digitsOnly(v)]))
     };
     if (isProvider) body.sessions = digitsOnly(f.sessions);
     else body.days_worked = Math.min(31, Number(String(f.days_worked).replace(",", ".")) || 0);
@@ -340,6 +384,24 @@ function LineForm({ line, onDone }) {
         <div><label style={label} htmlFor="pl-oth">Other deduction (FCFA)</label><input id="pl-oth" inputMode="numeric" style={input} value={f.other_deduction} onChange={set("other_deduction")} /></div>
         <div><label style={label} htmlFor="pl-othl">Other deduction, reason</label><input id="pl-othl" style={input} value={f.other_deduction_label} maxLength={80} onChange={set("other_deduction_label")} /></div>
       </div>
+      {(line.person_extras || []).length > 0 && <p style={{ ...small, marginTop: 12 }}>Regular lines from People and pay: {(line.person_extras || []).map((x) => `${x.label} ${num(x.amount)}`).join(" · ")}</p>}
+      <ExtrasEditor value={extras} onChange={setExtras} title="Extra lines for this month only" hint="For example a bonus, a one-off allowance or a deduction. They appear on this month's payslip." />
+      {!isProvider && (
+        <div style={{ marginTop: 14 }}>
+          <button style={ghostBtn} onClick={() => setShowOv(!showOv)}>{showOv ? "Hide" : "Change a calculated amount"}</button>
+          {showOv && (
+            <>
+              <p style={{ ...small, marginTop: 6 }}>Leave a box empty to keep the Hub's calculation. A number you type replaces it for this month only.</p>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "0 16px" }}>
+                {OVERRIDABLE.map(([k, t]) => (
+                  <div key={k}><label style={label} htmlFor={`ov-${k}`}>{t} <span style={{ fontWeight: 400 }}>(now {num(line[k])})</span></label>
+                    <input id={`ov-${k}`} inputMode="numeric" style={input} value={ov[k] ?? ""} placeholder="Automatic" onChange={(e) => setOv({ ...ov, [k]: e.target.value })} /></div>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      )}
       {!isProvider && <p style={{ ...small, marginTop: 8 }}>Days paid: 30 for a full month. A person who started during the month gets the days from their start date. Absences Ms Myriam keeps are taken off separately.</p>}
       {error && <p style={{ ...small, color: COLORS.bad, marginTop: 8 }}>{error}</p>}
       <div style={{ ...row, marginTop: 12 }}><button style={primaryBtn} onClick={save}>Save</button><button style={ghostBtn} onClick={onDone}>Cancel</button></div>
@@ -392,6 +454,7 @@ function People({ accounts }) {
 function PersonForm({ person, accounts, onDone }) {
   const s = (v) => (v === null || v === undefined ? "" : String(v));
   const [f, setF] = useState(Object.fromEntries(Object.entries({ ...EMPTY_PERSON, ...person }).map(([k, v]) => [k, typeof v === "boolean" ? v : s(v)])));
+  const [extras, setExtras] = useState(person.extras || []);
   const [error, setError] = useState("");
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const isProvider = f.kind === "provider";
@@ -405,7 +468,7 @@ function PersonForm({ person, accounts, onDone }) {
       session_rate: digitsOnly(f.session_rate), cnps_no: f.cnps_no.trim() || null,
       family_parts: Math.min(5, Math.max(1, Number(String(f.family_parts).replace(",", ".")) || 1)),
       contract_start: f.contract_start || null, pay_method: f.pay_method, pay_account_id: f.pay_account_id || null,
-      pay_details: f.pay_details.trim() || null, active: !!f.active, updated_at: new Date().toISOString()
+      pay_details: f.pay_details.trim() || null, active: !!f.active, extras: cleanExtras(extras), updated_at: new Date().toISOString()
     };
     const res = person.id ? await supabase.from("payroll_people").update(body).eq("id", person.id) : await supabase.from("payroll_people").insert(body);
     if (res.error) return setError(res.error.message);
@@ -444,6 +507,7 @@ function PersonForm({ person, accounts, onDone }) {
           </select></div>
         {field("pay_details", "Bank account or phone number (for Mr Kouamé)")}
       </div>
+      <ExtrasEditor value={extras} onChange={setExtras} title="Other lines every month" hint="For example a housing allowance, a loan repayment or a union fee. Added to each new month; press Update on a month already started." />
       <label style={{ ...small, display: "flex", gap: 8, alignItems: "center", marginTop: 12 }}>
         <input type="checkbox" checked={!!f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} /> Paid this month (untick for someone who has left)
       </label>
@@ -521,24 +585,90 @@ function Advances({ accounts }) {
 
 function Rates() {
   const [s, setS] = useState(null);
+  const [f, setF] = useState(null);
   const [error, setError] = useState("");
-  useEffect(() => { supabase.from("payroll_settings").select("*").eq("id", 1).single().then(({ data, error }) => { if (error) setError(error.message); setS(data); }); }, []);
-  if (!s) return <p style={small}>{error || "Loading…"}</p>;
-  const brackets = (s.its_brackets || []).map(([hi, rate], i, arr) => `${rate}% ${i === 0 ? "up to" : "from " + num(arr[i - 1][0] + 1) + (hi ? " to" : " and above")}${hi ? " " + num(hi) : ""}`);
-  const rows = [
-    ["CNPS pension, employee", `${s.cnps_emp_rate}% (ceiling ${num(s.cnps_ceiling)})`], ["CNPS pension, school", `${s.cnps_er_rate}%`],
-    ["Family benefits + maternity, school", `${s.pf_rate}% of the first ${num(s.small_ceiling)}`], ["Work accidents, school", `${s.at_rate}% of the first ${num(s.small_ceiling)}`],
-    ["Employer salary tax (IS)", `${s.is_er_rate}%`], ["FDFP", `${s.fdfp_ta_rate}% + ${s.fdfp_tfc_rate}%`],
-    ["CMU", `${num(s.cmu_emp)} employee + ${num(s.cmu_er)} school`], ["ITS tax credit", `${num(s.ricf_half_part)} per half part above 1 (max 5 parts)`],
-    ["Partial month", `days ÷ ${s.days_basis}`], ["Lateness", `monthly salary ÷ ${s.hours_basis} hours`]
-  ];
+  const [msg, setMsg] = useState("");
+  const load = () => supabase.from("payroll_settings").select("*").eq("id", 1).single().then(({ data, error }) => {
+    if (error) setError(error.message);
+    setS(data);
+    if (data) setF({ ...Object.fromEntries(Object.entries(data).map(([k, v]) => [k, typeof v === "number" ? String(v) : v])), its_brackets: (data.its_brackets || []).map(([hi, r]) => ({ hi: hi == null ? "" : String(hi), rate: String(r) })) });
+  });
+  useEffect(() => { load(); }, []);
+  if (!s || !f) return <p style={small}>{error || "Loading…"}</p>;
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const dec = (v) => Number(String(v).replace(",", ".")) || 0;
+  async function save() {
+    setError(""); setMsg("");
+    const br = f.its_brackets.filter((b) => b.rate !== "");
+    const body = {
+      cnps_emp_rate: dec(f.cnps_emp_rate), cnps_er_rate: dec(f.cnps_er_rate), cnps_ceiling: digitsOnly(f.cnps_ceiling),
+      pf_rate: dec(f.pf_rate), at_rate: dec(f.at_rate), small_ceiling: digitsOnly(f.small_ceiling), is_er_rate: dec(f.is_er_rate),
+      fdfp_ta_rate: dec(f.fdfp_ta_rate), fdfp_tfc_rate: dec(f.fdfp_tfc_rate), cmu_emp: digitsOnly(f.cmu_emp), cmu_er: digitsOnly(f.cmu_er),
+      ricf_half_part: digitsOnly(f.ricf_half_part), days_basis: dec(f.days_basis) || 30, hours_basis: dec(f.hours_basis) || 173.33,
+      its_brackets: br.map((b, i) => [i === br.length - 1 && b.hi === "" ? null : digitsOnly(b.hi), dec(b.rate)]),
+      slip_show_how: !!f.slip_show_how, slip_show_school: !!f.slip_show_school, slip_show_ytd: !!f.slip_show_ytd,
+      slip_show_signatures: !!f.slip_show_signatures, slip_note: (f.slip_note || "").trim() || null, updated_at: new Date().toISOString()
+    };
+    const { error } = await supabase.from("payroll_settings").update(body).eq("id", 1);
+    if (error) return setError(error.message);
+    setMsg("Saved. Months being prepared use the new rates after you press Update on them. Approved months do not change.");
+    load();
+  }
+  const fld = (k, t, unit) => (
+    <div><label style={label} htmlFor={`rt-${k}`}>{t}</label>
+      <div style={row}><input id={`rt-${k}`} inputMode="decimal" style={{ ...input, flex: 1 }} value={f[k] ?? ""} onChange={set(k)} /><span style={small}>{unit}</span></div></div>
+  );
+  const tick = (k, t) => (
+    <label style={{ ...row, fontSize: 14, padding: "6px 0" }}><input type="checkbox" checked={!!f[k]} onChange={(e) => setF({ ...f, [k]: e.target.checked })} /> {t}</label>
+  );
+  const setBr = (i, k, v) => setF({ ...f, its_brackets: f.its_brackets.map((b, j) => (j === i ? { ...b, [k]: v } : b)) });
   return (
-    <section style={card}>
-      <h3 style={h3}>Rates used</h3>
-      <p style={{ ...small, marginBottom: 8 }}>Matched to the school's DAF Expert payslip of September 2026. Tell Claude if a rate changes, so the calculation is updated and checked again.</p>
-      {rows.map(([a, b]) => <div key={a} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "7px 0", borderTop: `1px solid ${COLORS.line}`, fontSize: 14 }}><span>{a}</span><strong>{b}</strong></div>)}
-      <div style={{ padding: "7px 0", borderTop: `1px solid ${COLORS.line}`, fontSize: 14 }}><span>ITS scale (per month, on taxable pay)</span><p style={{ ...small, marginTop: 4 }}>{brackets.join(" · ")}</p></div>
-    </section>
+    <>
+      <section style={card}>
+        <h3 style={h3}>What the payslip shows</h3>
+        <p style={{ ...small, marginBottom: 6 }}>Earnings, deductions and net pay (at the bottom) are always shown.</p>
+        {tick("slip_show_how", "How each amount is worked out (rates and bases)")}
+        {tick("slip_show_school", "What the school pays on top of the salary (CNPS, taxes)")}
+        {tick("slip_show_ytd", "Totals since January (year to date)")}
+        {tick("slip_show_signatures", "Signature lines")}
+        <label style={label} htmlFor="rt-note">Note at the bottom of every payslip (optional)</label>
+        <input id="rt-note" style={input} value={f.slip_note || ""} maxLength={200} onChange={set("slip_note")} />
+      </section>
+      <section style={card}>
+        <h3 style={h3}>Rates</h3>
+        <p style={{ ...small, marginBottom: 8 }}>Mr Kouamé can change any rate. Check a payslip after a change.</p>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "0 16px" }}>
+          {fld("cnps_emp_rate", "CNPS pension, employee", "%")}
+          {fld("cnps_er_rate", "CNPS pension, school", "%")}
+          {fld("cnps_ceiling", "CNPS pension ceiling", "FCFA")}
+          {fld("pf_rate", "Family benefits + maternity, school", "%")}
+          {fld("at_rate", "Work accidents, school", "%")}
+          {fld("small_ceiling", "Ceiling for family benefits and work accidents", "FCFA")}
+          {fld("is_er_rate", "Employer salary tax (IS)", "%")}
+          {fld("fdfp_ta_rate", "FDFP apprenticeship tax", "%")}
+          {fld("fdfp_tfc_rate", "FDFP continuing training", "%")}
+          {fld("cmu_emp", "CMU, employee", "FCFA")}
+          {fld("cmu_er", "CMU, school", "FCFA")}
+          {fld("ricf_half_part", "ITS tax reduction per half part", "FCFA")}
+          {fld("days_basis", "Days in a full month", "days")}
+          {fld("hours_basis", "Hours in a month (lateness)", "hours")}
+        </div>
+        <p style={{ ...small, fontWeight: 600, color: COLORS.ink, marginTop: 14 }}>ITS scale (per month, on taxable pay)</p>
+        {f.its_brackets.map((b, i) => (
+          <div key={i} style={{ ...row, marginTop: 6 }}>
+            <span style={{ ...small, width: 90 }}>{i === 0 ? "From 0" : `From ${num(digitsOnly(f.its_brackets[i - 1].hi) + 1)}`}</span>
+            <input aria-label="Up to (FCFA)" inputMode="numeric" style={{ ...input, width: 140, minHeight: 36 }} value={b.hi} placeholder="and above" onChange={(e) => setBr(i, "hi", e.target.value)} />
+            <input aria-label="Rate (%)" inputMode="decimal" style={{ ...input, width: 80, minHeight: 36 }} value={b.rate} onChange={(e) => setBr(i, "rate", e.target.value)} /><span style={small}>%</span>
+            <button style={{ ...ghostBtn, color: COLORS.bad, minHeight: 36 }} onClick={() => setF({ ...f, its_brackets: f.its_brackets.filter((_, j) => j !== i) })}>Remove</button>
+          </div>
+        ))}
+        <button style={{ ...ghostBtn, marginTop: 8 }} onClick={() => setF({ ...f, its_brackets: [...f.its_brackets, { hi: "", rate: "" }] })}>Add a band</button>
+        <p style={{ ...small, marginTop: 4 }}>Leave "Up to" empty on the last band.</p>
+      </section>
+      {error && <p style={{ ...small, color: COLORS.bad, marginBottom: 8 }}>{error}</p>}
+      {msg && <p style={{ ...small, marginBottom: 8 }}>{msg}</p>}
+      <div style={row}><button style={primaryBtn} onClick={save}>Save</button><button style={ghostBtn} onClick={() => { setMsg(""); load(); }}>Undo changes</button></div>
+    </>
   );
 }
 
@@ -552,9 +682,9 @@ export function MyPayslips({ profile }) {
       .then(({ data }) => setItems((data || []).sort((a, b) => String(b.payroll_runs.period).localeCompare(String(a.payroll_runs.period)))));
   }, [profile?.id]);
   async function open(l) {
-    const { data } = await supabase.rpc("payroll_ytd", { p_line: l.id });
+    const [{ data }, { data: opts }] = await Promise.all([supabase.rpc("payroll_ytd", { p_line: l.id }), supabase.rpc("payroll_slip_options")]);
     supabase.rpc("payroll_mark_viewed", { p_line: l.id });
-    showPayslip(l, l.payroll_runs, (data || [])[0]);
+    showPayslip(l, l.payroll_runs, (data || [])[0], opts || undefined);
   }
   return (
     <div style={{ padding: "16px 16px 90px", maxWidth: 820, margin: "0 auto" }}>
