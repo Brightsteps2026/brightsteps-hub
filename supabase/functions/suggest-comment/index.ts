@@ -29,9 +29,16 @@ function json(body: unknown, status = 200) {
 const EARLY = ["Pre-N", "PreK", "Kindergarten", "Grade 1", "Grade 2"];
 
 const KINDS: Record<string, string> = {
-  line: "ONE sentence (max 25 words) for this subject on the report card: what STUDENT does well, or the next step.",
-  appreciation: "2 to 3 short sentences for this subject: what STUDENT enjoys, a skill STUDENT has shown, and one thing to work on next.",
-  general: "3 to 4 sentences for the homeroom teacher's general comment: how STUDENT is doing overall this term (learning and attitudes), one strength, and one clear next step.",
+  line: "ONE or TWO sentences (max 45 words) for this subject on the report card: the specific thing STUDENT does well in this subject, and the one specific next step.",
+  appreciation: "2 to 3 short sentences for this subject: a skill STUDENT has really shown, something STUDENT enjoys or engages with if the facts show it, and one specific thing to work on next.",
+  general: "3 to 4 sentences for the homeroom teacher's general comment: how STUDENT is doing overall this term (learning and attitudes), the clearest strength, and one clear next step.",
+};
+
+// What a continuation adds when the teacher has already started the comment.
+const CONTINUE: Record<string, string> = {
+  line: "ONE more sentence (max 25 words)",
+  appreciation: "1 or 2 more sentences",
+  general: "2 or 3 more sentences",
 };
 
 async function askClaude(prompt: string, maxTokens = 700) {
@@ -320,35 +327,43 @@ Deno.serve(async (req) => {
     }
     if (!KINDS[kind]) return json({ error: "Unknown comment type" }, 400);
 
+    // 10 Dec 2026 (Myri): drafts were generic and repeated the same phrases. Now:
+    // the teacher's own opening is kept word for word and continued; the draft must
+    // match the child's real level and name real topics from this term.
+    const started = String(current || "").trim();
+    const keep = body.continueFrom && started.length > 0;
     const prompt = [
-      `You are helping a teacher at BrightSteps International School (Côte d'Ivoire) write a Term ${term} report card comment for a child in ${grade}.`,
+      `You are an experienced teacher at BrightSteps International School (Côte d'Ivoire) helping a colleague write a Term ${term} report card comment for one child in ${grade}. Parents will read it.`,
       `The school uses inquiry-based learning. Early years levels: Emerging, Developing, Meeting, Exceeding. Skills are rated Rarely, Sometimes, Usually, Consistently.`,
       subject ? `Subject: ${subject}.` : "",
       EARLY.includes(grade)
-        ? `This is an early years class (${grade}): write for parents of a young child. Use simple, warm, everyday words; focus on growth, curiosity, independence, play, getting along with others and early language/number skills as shown in the results; describe next steps as gentle encouragement, never as a problem.`
-        : `Write for an upper primary / middle school pupil: you may mention study habits, thinking and responsibility as shown in the results.`,
-      `Write ${KINDS[kind]}`,
-      `Rules: warm, specific and professional; written to parents; American English spelling; call the child STUDENT and do not use he/she/him/her (write STUDENT again or rephrase); base it ONLY on the results below and never invent activities, events or numbers; do not quote grades, percentages or letters; no greeting, no sign-off.`,
+        ? `This is an early years class (${grade}): simple, warm, everyday words for parents of a young child; next steps as gentle encouragement.`
+        : `This is an upper primary / middle school student: you may mention study habits, thinking and responsibility where the facts show it.`,
+      "",
+      "BEFORE WRITING, study the facts and decide: (1) how well STUDENT is really doing overall (excellent, strong, uneven, or struggling), (2) the specific topic or skill where STUDENT did best, (3) the specific topic or skill that needs work, taken from the lowest results, the weakest skills checked, the trend and the teacher's notes.",
+      "The comment must match that real level. Do not praise a struggling student as 'strong' or make a top student sound average. A student who is struggling gets an honest, kind, concrete next step; a top student gets a real stretch goal, not 'keep it up'.",
+      "Name at least one real topic or skill from this term's assessments or skills checked (in everyday words, e.g. 'adding fractions', 'the verb être', 'finding the main idea'). The next step must say exactly what to practice and how (one concrete action).",
+      "It must be impossible to swap this comment with another child's. Write like a teacher who knows this child, not a template.",
+      "Never use these stock phrases or anything like them: 'solid grounding', 'to build on', 'demonstrates real strength', 'is building confidence', 'continues to grow', 'a pleasure to have in class', 'works hard', 'keep up the good work', 'will help STUDENT reach the next level', 'going forward', 'focus going forward'. Do not begin with 'STUDENT demonstrates', 'STUDENT has shown' or 'To build on'.",
+      keep
+        ? `THE TEACHER HAS ALREADY STARTED THIS COMMENT. Their words: "${started.slice(0, 800)}". Do NOT repeat, rephrase or contradict them. Write ONLY the continuation: ${CONTINUE[kind]} that follow naturally from their words, in the same voice and tone, adding what they have not said yet (usually the specific strength or the concrete next step).`
+        : `Write ${KINDS[kind]}`,
+      !keep && started ? `The teacher's notes (use their ideas): ${started.slice(0, 800)}` : "",
+      `Rules: American English spelling; say 'students', never 'learners'; call the child STUDENT and never use he/she/him/her (write STUDENT again or rephrase); use ONLY the facts below and never invent activities, events, numbers or results; do not quote grades, percentages, letters or level names; never mention attendance; no greeting, no sign-off.`,
       ``,
-      `Results this term:`,
-      String(facts || "No results recorded yet.").slice(0, 3000),
-      current ? `\nThe teacher's own notes or draft so far (keep their ideas): ${String(current).slice(0, 800)}` : "",
+      `Facts about STUDENT this term:`,
+      String(facts || "No results recorded yet.").slice(0, 5000),
       ``,
-      `Reply with the comment text only.`,
+      keep ? `Reply with the continuation only.` : `Reply with the comment text only.`,
     ].filter((x) => x !== "").join("\n");
 
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "x-api-key": Deno.env.get("ANTHROPIC_API_KEY") || "",
-        "anthropic-version": "2023-06-01",
-        "content-type": "application/json",
-      },
-      body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 400, messages: [{ role: "user", content: prompt }] }),
-    });
-    if (!res.ok) return json({ error: "The AI service did not answer: " + (await res.text()).slice(0, 300) }, 502);
-    const out = await res.json();
-    const text = (out?.content || []).map((c: { text?: string }) => c.text || "").join("").trim();
+    let text = await askClaude(prompt, 500);
+    text = text.replace(/^["“]|["”]$/g, "").trim();
+    if (keep) {
+      // Keep the teacher's words exactly, then the continuation.
+      const sep = /[.!?]$/.test(started) ? " " : ". ";
+      text = started + sep + text;
+    }
     return json({ draft: text });
   } catch (e) {
     return json({ error: String(e) }, 500);

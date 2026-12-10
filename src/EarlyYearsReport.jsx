@@ -665,7 +665,7 @@ export function EarlyYearsEditor({ report, data, onSave }) {
   // No name goes to the AI: the child is "STUDENT" and the first name is put back after.
   async function draft() {
     if (busy) return;
-    if ((ey.note || "").trim() && !window.confirm("Replace what is in the box with a new starter draft? Your words will be used as notes for it.")) return;
+    if ((ey.note || "").trim() && !window.confirm("Your words stay at the start, exactly as you wrote them, and the draft continues from them. Go ahead?")) return;
     const first = firstName(report.content?.student?.name) || "Your child";
     const lv = (id) => { const l = EY_LEVELS.concat(EY_STATUS, SPEC_LEVELS).find((x) => x.id === id); return l ? l.en : null; };
     const facts = [];
@@ -681,7 +681,7 @@ export function EarlyYearsEditor({ report, data, onSave }) {
     try {
       const notes = (ey.note || "").split(first).join("STUDENT");
       const { data: res, error } = await supabase.functions.invoke("suggest-comment", {
-        body: { kind: "general", grade, term: report.term, subject: null, facts: `Levels this term (Beginning, Growing, Secure):\n${facts.join("\n")}`, current: notes }
+        body: { kind: "general", grade, term: report.term, subject: null, facts: `Levels this term (Beginning, Growing, Secure):\n${facts.join("\n")}`, current: notes, continueFrom: true }
       });
       if (error || res?.error || !res?.draft) throw new Error(res?.error || error?.message || "No draft came back.");
       const text = res.draft.replace(/STUDENT/g, first);

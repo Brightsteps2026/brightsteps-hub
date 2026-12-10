@@ -1341,44 +1341,95 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
 // ---------- "Suggest a starter draft" (AI) ----------
 // Collects one child's results for the term as plain text. No name or ID goes
 // to the AI: the child is "STUDENT" and the first name is put back afterwards.
-async function commentFacts(studentId, grade, term, subject) {
-  let q = supabase.from("gb_assessments").select("id, title, subject, kind, grading, max_points, assess_type")
+// 10 Dec 2026 (Myri: drafts were too generic and repetitive): the facts now carry
+// each assessment's topic, date, result and the teacher's note on it, the standards
+// it checked, where the child is strongest and weakest, the trend over the term,
+// how the child compares with the class, and (general comment) what the subject
+// teachers already wrote about this child.
+const bandWords = (pct) => pct == null ? null
+  : pct >= 93 ? "excellent, among the very top" : pct >= 85 ? "strong" : pct >= 77 ? "good, with a few gaps"
+  : pct >= 70 ? "satisfactory but uneven" : pct >= 60 ? "inconsistent, needs regular support" : "well below expectations, needs close support";
+
+async function commentFacts(studentId, grade, term, subject, firstName) {
+  const hide = (t) => (firstName ? String(t || "").split(firstName).join("STUDENT") : String(t || ""));
+  let q = supabase.from("gb_assessments").select("id, title, subject, kind, grading, max_points, assess_type, assessed_on, created_at")
     .eq("grade", grade).eq("term", term).eq("school_year", SCHOOL_YEAR);
   if (subject) q = q.eq("subject", subject);
   const as = await q;
   if (as.error) throw as.error;
-  const list = as.data || [];
-  const marks = {};
-  if (list.length) {
-    const mk = await supabase.from("gb_marks").select("assessment_id, student_id, points, letter, level, excused")
-      .eq("student_id", studentId).in("assessment_id", list.map((a) => a.id));
+  const list = (as.data || []).slice().sort((a, b) => String(a.assessed_on || a.created_at).localeCompare(String(b.assessed_on || b.created_at)));
+  const ids = list.map((a) => a.id);
+  const marks = {}, classMarks = {};
+  let stdBy = {};
+  if (ids.length) {
+    const [mk, sl] = await Promise.all([
+      supabase.from("gb_marks").select("assessment_id, student_id, points, letter, level, excused, note").in("assessment_id", ids),
+      subject ? supabase.from("gb_assessment_standards").select("assessment_id, gb_standards(code, i_can, description)").in("assessment_id", ids) : Promise.resolve({ data: [] })
+    ]);
     if (mk.error) throw mk.error;
-    (mk.data || []).forEach((m) => { marks[`${m.assessment_id}:${m.student_id}`] = m; });
+    (mk.data || []).forEach((m) => {
+      const k = `${m.assessment_id}:${m.student_id}`;
+      classMarks[k] = m;
+      if (m.student_id === studentId) marks[k] = m;
+    });
+    (sl.data || []).forEach((r) => {
+      const st = r.gb_standards; if (!st) return;
+      (stdBy[r.assessment_id] = stdBy[r.assessment_id] || []).push(st.i_can || st.description || st.code);
+    });
   }
+  const classIds = Array.from(new Set(Object.values(classMarks).map((m) => m.student_id)));
+  const pctOf = (a, m) => (!m || m.excused) ? null : m.points != null && Number(a.max_points) > 0 ? Math.round((100 * Number(m.points)) / Number(a.max_points)) : null;
+
   const lines = [];
   const subjects = Array.from(new Set(list.map((a) => a.subject)));
   subjects.forEach((sub) => {
     const mine = list.filter((a) => a.subject === sub);
     const leveled = EARLY.includes(grade) || SPECIALS.includes(sub) || mine.some((a) => a.grading === "level");
-    const overall = leveled
-      ? levelOf(termLevelFor(studentId, mine, marks))?.label
-      : termFor(studentId, mine, marks, term).letter;
-    if (!overall && !subject) return;
-    lines.push(`${sub}: overall ${overall ? (leveled ? overall : "grade band " + overall.charAt(0)) : "not assessed yet"}`);
-    if (subject) {
-      mine.forEach((a) => {
-        const m = marks[`${a.id}:${studentId}`];
-        if (!m || m.excused) return;
-        const r = m.level ? levelOf(m.level)?.label : m.letter ? "band " + m.letter.charAt(0)
-          : m.points != null && a.max_points ? Math.round((100 * m.points) / a.max_points) >= 80 ? "strong" : Math.round((100 * m.points) / a.max_points) >= 65 ? "secure" : "still developing" : null;
-        if (r) lines.push(`- ${a.title || typeLabel(a.assess_type) || "Assessment"}${a.assess_type ? " (" + typeLabel(a.assess_type) + ")" : ""}: ${r}`);
-      });
+    if (leveled) {
+      const overall = levelOf(termLevelFor(studentId, mine, marks))?.label;
+      if (!overall && !subject) return;
+      lines.push(`${sub}: overall level ${overall || "not assessed yet"}`);
+    } else {
+      const r = termFor(studentId, mine, marks, term);
+      if (r.term == null && !subject) return;
+      const others = classIds.filter((id) => id !== studentId).map((id) => termFor(id, mine, classMarks, term).term).filter((v) => v != null);
+      const avg = others.length ? Math.round(others.reduce((n, v) => n + v, 0) / others.length) : null;
+      const cmp = r.term == null || avg == null ? "" : r.term >= avg + 5 ? "; above most of the class" : r.term <= avg - 5 ? "; below most of the class" : "; close to the class";
+      lines.push(`${sub}: term result ${r.term == null ? "not assessed yet" : `${r.term}% (${bandWords(r.term)})${cmp}`}`);
+    }
+    if (!subject) return;
+    // Every assessment, oldest first, with the teacher's note and the standards it checked.
+    const scored = [];
+    mine.forEach((a) => {
+      const m = marks[`${a.id}:${studentId}`];
+      if (!m) return;
+      if (m.excused) { lines.push(`- ${a.title || "Assessment"}: excused (not counted)`); return; }
+      const pct = pctOf(a, m);
+      const res = m.level ? levelOf(m.level)?.label : m.letter ? `letter ${m.letter}` : pct != null ? `${pct}%` : null;
+      if (!res) return;
+      if (pct != null) scored.push({ a, pct });
+      const std = (stdBy[a.id] || []).slice(0, 3);
+      lines.push(`- ${a.title || "Assessment"} (${[typeLabel(a.assess_type), a.kind === "summative" ? "summative" : null, a.assessed_on ? shortDate(a.assessed_on) : null].filter(Boolean).join(", ")}): ${res}`
+        + (std.length ? ` | skills checked: ${std.join("; ")}` : "")
+        + (m.note ? ` | teacher's note: ${hide(m.note).slice(0, 200)}` : ""));
+    });
+    if (scored.length >= 2) {
+      const best = scored.reduce((x, y) => (y.pct > x.pct ? y : x));
+      const worst = scored.reduce((x, y) => (y.pct < x.pct ? y : x));
+      if (best.pct - worst.pct >= 10) lines.push(`Strongest: ${best.a.title} (${best.pct}%). Weakest: ${worst.a.title} (${worst.pct}%).`);
+      if (scored.length >= 3) {
+        const half = Math.floor(scored.length / 2);
+        const avgOf = (xs) => xs.reduce((n, x) => n + x.pct, 0) / xs.length;
+        const early = avgOf(scored.slice(0, half)), late = avgOf(scored.slice(-half));
+        lines.push(late >= early + 8 ? "Trend: improving over the term." : late <= early - 8 ? "Trend: results dropped later in the term." : "Trend: steady over the term.");
+      }
     }
   });
   if (!subject) {
-    const [sk, rt] = await Promise.all([
+    const [sk, rt, sc] = await Promise.all([
       supabase.from("gb_skills").select("id, area, name_en").eq("active", true).order("sort"),
-      supabase.from("gb_skill_ratings").select("skill_id, rating").eq("student_id", studentId).eq("term", term).eq("school_year", SCHOOL_YEAR)
+      supabase.from("gb_skill_ratings").select("skill_id, rating").eq("student_id", studentId).eq("term", term).eq("school_year", SCHOOL_YEAR),
+      supabase.from("gb_subject_comments").select("subject, comment").eq("student_id", studentId).eq("term", term).eq("school_year", SCHOOL_YEAR).not("comment", "is", null)
     ]);
     const byId = {};
     (sk.data || []).forEach((k) => { byId[k.id] = k; });
@@ -1386,6 +1437,11 @@ async function commentFacts(studentId, grade, term, subject) {
     if (rated.length) {
       lines.push("Approaches to learning, social-emotional and life skills:");
       rated.forEach((r) => lines.push(`- ${byId[r.skill_id].name_en}: ${RATINGS.find((x) => x.id === r.rating)?.label || r.rating}`));
+    }
+    const written = (sc.data || []).filter((c) => (c.comment || "").trim());
+    if (written.length) {
+      lines.push("What the subject teachers wrote about STUDENT this term:");
+      written.forEach((c) => lines.push(`- ${c.subject}: ${hide(c.comment).slice(0, 300)}`));
     }
   }
   return lines.join("\n");
@@ -1396,13 +1452,13 @@ function SuggestDraft({ kind, grade, term, subject, student, current, onDraft })
   const [err, setErr] = useState("");
   async function go() {
     if (busy) return;
-    if ((current || "").trim() && !window.confirm("Replace what is in the box with a new starter draft? Your words will be used as notes for it.")) return;
+    if ((current || "").trim() && !window.confirm("Your words stay at the start, exactly as you wrote them, and the draft continues from them. Go ahead?")) return;
     setBusy(true); setErr("");
     try {
       const first = (student.full_name || "").trim().split(/\s+/)[0].replace(/[-,.]+$/, "") || "Your child";
-      const facts = await commentFacts(student.id, grade, term, subject);
+      const facts = await commentFacts(student.id, grade, term, subject, first);
       const notes = (current || "").split(first).join("STUDENT");
-      const { data: res, error } = await supabase.functions.invoke("suggest-comment", { body: { kind, grade, term, subject, facts, current: notes } });
+      const { data: res, error } = await supabase.functions.invoke("suggest-comment", { body: { kind, grade, term, subject, facts, current: notes, continueFrom: true } });
       if (error || res?.error || !res?.draft) throw new Error(res?.error || error?.message || "No draft came back.");
       onDraft(res.draft.replace(/STUDENT/g, first));
     } catch (e) {
