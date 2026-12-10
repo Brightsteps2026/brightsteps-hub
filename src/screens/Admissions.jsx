@@ -50,12 +50,13 @@ function AdmissionsTab({ data, persist }) {
         <button style={ghostBtn} onClick={() => { navigator.clipboard?.writeText(PUBLIC_URL); alert("Link copied: " + PUBLIC_URL); }}>Copy the public application link</button>
       </div>
       <div style={{ ...row, marginBottom: 14 }}>
-        {[["applications", "Applications"], ["started", "Started online"], ["seats", "Seats per class"], ["reenrol", "Re-enrollment"], ["visits", "Visits"], ["numbers", "Numbers"], ["settings", "Settings"]].map(([id, l]) => (
+        {[["applications", "Applications"], ["started", "Started online"], ["assistant", "Questions & assistant"], ["seats", "Seats per class"], ["reenrol", "Re-enrollment"], ["visits", "Visits"], ["numbers", "Numbers"], ["settings", "Settings"]].map(([id, l]) => (
           <button key={id} style={section === id ? chipOn : chip} onClick={() => setSection(id)}>{l}</button>
         ))}
       </div>
       {section === "applications" && <Applications year={year} data={data} persist={persist} />}
       {section === "started" && <Started />}
+      {section === "assistant" && <Assistant />}
       {section === "seats" && <Seats year={year} />}
       {section === "reenrol" && <Reenrol settings={settings} reload={loadSettings} />}
       {section === "visits" && <Visits />}
@@ -162,6 +163,88 @@ function Started() {
           </div>
         );
       })}
+    </>
+  );
+}
+
+// ---------- Questions & assistant (10 Dec 2026) ----------
+// Questions parents asked on the application form, and the approved facts the assistant answers from.
+function Assistant() {
+  const [qs, setQs] = useState(null);
+  const [filter, setFilter] = useState("reply");
+  const [cfg, setCfg] = useState(null);
+  const [editing, setEditing] = useState(false);
+  const [msg, setMsg] = useState("");
+  async function load() {
+    const [{ data: q }, { data: c }] = await Promise.all([
+      supabase.from("admission_questions").select("*").order("created_at", { ascending: false }).limit(300),
+      supabase.from("admission_assistant").select("*").eq("id", 1).single()
+    ]);
+    setQs(q || []);
+    setCfg(c);
+  }
+  useEffect(() => { load(); }, []);
+  async function handled(q) {
+    const { data: u } = await supabase.auth.getUser();
+    const { error } = await supabase.from("admission_questions").update({ handled_at: q.handled_at ? null : new Date().toISOString(), handled_by: q.handled_at ? null : u?.user?.id }).eq("id", q.id);
+    if (error) return alert(error.message);
+    load();
+  }
+  async function saveCfg() {
+    const { error } = await supabase.from("admission_assistant").update({ facts: cfg.facts, enabled: cfg.enabled, daily_limit: Number(cfg.daily_limit) || 300, updated_at: new Date().toISOString() }).eq("id", 1);
+    setMsg(error ? error.message : "Saved. The assistant uses these facts from now on.");
+    if (!error) setEditing(false);
+  }
+  if (!qs || !cfg) return <p style={small}>Loading…</p>;
+  const needs = qs.filter((q) => !q.answered && q.email && !q.handled_at);
+  const shown = filter === "reply" ? needs : filter === "unanswered" ? qs.filter((q) => !q.answered) : qs;
+  return (
+    <>
+      <div style={{ ...row, marginBottom: 10 }}>
+        <button style={filter === "reply" ? chipOn : chip} onClick={() => setFilter("reply")}>Needs a reply ({needs.length})</button>
+        <button style={filter === "unanswered" ? chipOn : chip} onClick={() => setFilter("unanswered")}>Not answered by the assistant</button>
+        <button style={filter === "all" ? chipOn : chip} onClick={() => setFilter("all")}>All questions ({qs.length})</button>
+      </div>
+      {shown.length === 0 && <p style={{ ...card, ...small }}>{filter === "reply" ? "No question is waiting for a reply." : "No questions yet."}</p>}
+      {shown.map((q) => (
+        <div key={q.id} style={card}>
+          <div style={{ ...row, justifyContent: "space-between" }}>
+            <span style={{ fontSize: 14, fontWeight: 600, color: COLORS.ink }}>{q.question}</span>
+            <span style={pill(q.answered ? "ok" : q.handled_at ? "neutral" : "warn")}>{q.answered ? "Answered by the assistant" : q.handled_at ? "Replied" : "Needs a reply"}</span>
+          </div>
+          {q.answer && <p style={{ ...small, marginTop: 4, whiteSpace: "pre-wrap" }}>Assistant: {q.answer}</p>}
+          <p style={small}>{fmtWhen(q.created_at)} · {q.language === "fr" ? "French" : "English"}{q.child_name ? ` · child: ${q.child_name}` : ""}{q.email ? ` · ${q.email}` : " · no email left"}</p>
+          {!q.answered && q.email && (
+            <div style={{ ...row, marginTop: 8 }}>
+              <a style={ghostBtn} href={`mailto:${q.email}?subject=${encodeURIComponent(q.language === "fr" ? "Votre question – BrightSteps" : "Your question – BrightSteps")}&body=${encodeURIComponent((q.language === "fr" ? "Votre question : " : "Your question: ") + q.question + "\n\n")}`}>Reply by email</a>
+              <button style={ghostBtn} onClick={() => handled(q)}>{q.handled_at ? "Mark as not replied" : "Mark as replied"}</button>
+            </div>
+          )}
+        </div>
+      ))}
+
+      <div style={{ ...card, marginTop: 18 }}>
+        <div style={{ ...row, justifyContent: "space-between" }}>
+          <p style={{ margin: 0, fontWeight: 600 }}>Approved facts</p>
+          <label style={{ ...row, fontSize: 13 }}>
+            <input type="checkbox" checked={cfg.enabled} disabled={!editing} onChange={(e) => setCfg({ ...cfg, enabled: e.target.checked })} /> Assistant on the application form
+          </label>
+        </div>
+        <p style={small}>The assistant answers only from this text. Anything not here, or marked "To confirm", is passed to you. Last changed {fmtWhen(cfg.updated_at)}.</p>
+        <textarea style={{ ...input, minHeight: editing ? 420 : 160, fontFamily: "inherit", fontSize: 13, lineHeight: 1.5, marginTop: 8 }} value={cfg.facts} readOnly={!editing} onChange={(e) => setCfg({ ...cfg, facts: e.target.value })} />
+        {editing && (
+          <div style={{ ...row, marginTop: 8 }}>
+            <span style={label}>Questions per day (whole school)</span>
+            <input style={{ ...input, width: 100 }} type="number" min="10" value={cfg.daily_limit} onChange={(e) => setCfg({ ...cfg, daily_limit: e.target.value })} />
+          </div>
+        )}
+        {msg && <p style={{ ...small, marginTop: 6 }}>{msg}</p>}
+        <div style={{ ...row, marginTop: 10 }}>
+          {editing
+            ? <><button style={primaryBtn} onClick={saveCfg}>Save</button><button style={ghostBtn} onClick={() => { setEditing(false); load(); }}>Cancel</button></>
+            : <button style={ghostBtn} onClick={() => { setEditing(true); setMsg(""); }}>Edit the facts</button>}
+        </div>
+      </div>
     </>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, UploadCloud, ArrowLeft, ArrowRight } from "lucide-react";
+import { Check, UploadCloud, ArrowLeft, ArrowRight, MessageCircle, X, Send } from "lucide-react";
 import { useSchoolLogo } from "./lib/schoolLogo";
 import "@fontsource/cormorant-garamond/latin-500.css";
 import "@fontsource/cormorant-garamond/latin-600.css";
@@ -51,6 +51,9 @@ const T = {
     draftGone: "This saved application is no longer available: it may have been sent already, or it is more than 60 days old. You can start a new one below.",
     lostAsk: "Already started an application?", lostLink: "Get your link again", lostSent: "If an application was saved with this email, we have sent the link again.",
     uploading: "Uploading…", stillUploading: "Please wait until your documents have finished uploading.",
+    askOpen: "Questions?", askTitle: "Ask a question", askLead: "Ask about our classes, fees, the school day or how to apply. Our assistant answers from the school's information.",
+    askPlaceholder: "Type your question…", askThinking: "…", askLeave: "Leave your email and our Admissions team will reply.", askLeaveBtn: "Send",
+    askWillReply: (e) => `Our team will reply to ${e}.`, askThanks: "Thank you. Our team will reply by email.", askError: "Sorry, something went wrong. Please try again.",
     introVisit: "Choose a time, and come and see the school with your child.",
     closed: "Online applications are closed for the moment. Please contact the school.",
     applyCard: ["Apply for a place", "Send your child's application and documents."],
@@ -99,6 +102,9 @@ const T = {
     draftGone: "Cette demande enregistrée n'est plus disponible : elle a peut-être déjà été envoyée, ou elle date de plus de 60 jours. Vous pouvez en commencer une nouvelle ci-dessous.",
     lostAsk: "Vous avez déjà commencé une demande ?", lostLink: "Recevoir à nouveau votre lien", lostSent: "Si une demande a été enregistrée avec cet e-mail, nous vous avons renvoyé le lien.",
     uploading: "Envoi…", stillUploading: "Merci de patienter jusqu'à la fin de l'envoi de vos documents.",
+    askOpen: "Une question ?", askTitle: "Poser une question", askLead: "Posez vos questions sur nos classes, les frais, la journée d'école ou l'inscription. Notre assistant répond à partir des informations de l'école.",
+    askPlaceholder: "Écrivez votre question…", askThinking: "…", askLeave: "Laissez votre e-mail : notre équipe des admissions vous répondra.", askLeaveBtn: "Envoyer",
+    askWillReply: (e) => `Notre équipe répondra à ${e}.`, askThanks: "Merci. Notre équipe vous répondra par e-mail.", askError: "Désolé, une erreur s'est produite. Merci de réessayer.",
     introVisit: "Choisissez un horaire et venez découvrir l'école avec votre enfant.",
     closed: "Les inscriptions en ligne sont fermées pour le moment. Merci de contacter l'école.",
     applyCard: ["Demander une place", "Envoyez la demande et les documents de votre enfant."],
@@ -149,7 +155,7 @@ const SERIF = "'Cormorant Garamond', Georgia, serif";
 const SANS = "'Inter', system-ui, sans-serif";
 
 const CSS = `
-.ap { min-height: 100vh; background: ${TINT}; color: ${INK}; font-family: ${SANS}; font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; padding: 0 0 48px; font-variant-numeric: lining-nums; }
+.ap { min-height: 100vh; background: ${TINT}; color: ${INK}; font-family: ${SANS}; font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; padding: 0 0 96px; font-variant-numeric: lining-nums; }
 .ap * { box-sizing: border-box; }
 .ap-bar { max-width: 860px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .ap-bar a { color: ${GREY}; font-size: 13px; text-decoration: none; letter-spacing: .02em; }
@@ -263,6 +269,22 @@ const CSS = `
 .ap-lost { margin: -18px 0 28px; font-size: 13px; color: ${GREY}; }
 .ap-lost .row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-top: 8px; }
 .ap-lost .row .ap-f { flex: 1; min-width: 200px; }
+.ask-fab { position: fixed; right: 18px; bottom: 18px; z-index: 40; display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 18px; border: 0; background: ${M}; color: #fff; font: 600 12px ${SANS}; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; box-shadow: 0 6px 20px rgba(30,27,28,.22); }
+.ask-panel { position: fixed; right: 18px; bottom: 18px; z-index: 41; width: min(380px, calc(100vw - 24px)); max-height: min(560px, calc(100vh - 36px)); display: flex; flex-direction: column; background: #fff; border: 1px solid ${SOFT}; box-shadow: 0 12px 40px rgba(30,27,28,.25); }
+@media (max-width: 480px) { .ask-panel { right: 12px; bottom: 12px; } }
+.ask-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid ${INK}; }
+.ask-head b { font: 600 20px ${SERIF}; color: ${INK}; }
+.ask-head button { background: none; border: 0; color: ${GREY}; cursor: pointer; padding: 4px; display: flex; }
+.ask-body { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.5; }
+.ask-lead { color: ${GREY}; margin: 0; font-size: 13px; }
+.ask-q { align-self: flex-end; max-width: 85%; background: ${M}; color: #fff; padding: 8px 12px; white-space: pre-wrap; }
+.ask-a { align-self: flex-start; max-width: 90%; background: ${TINT}; color: ${INK}; padding: 8px 12px; white-space: pre-wrap; }
+.ask-leave { display: flex; gap: 8px; align-items: flex-end; }
+.ask-leave input { flex: 1; }
+.ask-foot { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid ${SOFT}; }
+.ask-foot textarea { flex: 1; min-height: 44px; max-height: 120px; padding: 10px; font-size: 14px; }
+.ask-foot button { width: 44px; border: 0; background: ${M}; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.ask-foot button:disabled { opacity: .5; cursor: default; }
 .ap-foot { margin-top: 44px; display: flex; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; font-size: 12px; color: ${GREY}; border-top: 1px solid ${SOFT}; padding-top: 10px; }
 .ap-foot a { color: ${M}; }
 `;
@@ -762,7 +784,70 @@ function ApplyFlow({ t, lang, onLang, onYear, kind, setKind }) {
           <button type="button" className="ap-link" disabled={busy} onClick={saveLater}>{t.saveLater}</button>
         </div>
       )}
+      <AskWidget t={t} lang={lang} email={f.parent1_email} child={f.child_first_name} token={tokenRef.current} />
     </>
+  );
+}
+
+// Question box (10 Dec 2026): answers only from the approved facts (edge function admissions-assistant).
+function AskWidget({ t, lang, email, child, token }) {
+  const [open, setOpen] = useState(false);
+  const [msgs, setMsgs] = useState([]); // { q, a, answered, id, left }
+  const [q, setQ] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [leave, setLeave] = useState("");
+  const end = useRef(null);
+  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [msgs, open, busy]);
+  const known = validEmail(email) ? email.trim() : "";
+
+  async function ask() {
+    const question = q.trim();
+    if (!question || busy) return;
+    setQ("");
+    setBusy(true);
+    setMsgs((m) => [...m, { q: question }]);
+    const history = msgs.filter((m) => m.answered).slice(-3).map((m) => ({ q: m.q, a: m.a }));
+    const { data, error } = await supabase.functions.invoke("admissions-assistant", { body: { question, lang, email: known || undefined, child: child || undefined, draft_token: token || undefined, history } });
+    setMsgs((m) => m.map((x, i) => (i === m.length - 1 ? (error || !data?.answer ? { ...x, a: t.askError, answered: true } : { ...x, a: data.answer, answered: data.answered, id: data.id }) : x)));
+    setBusy(false);
+  }
+  async function leaveEmail(i) {
+    if (!validEmail(leave)) return;
+    const m = msgs[i];
+    await supabase.functions.invoke("admissions-assistant", { body: { question_id: m.id, email: leave.trim(), lang } });
+    setMsgs((all) => all.map((x, j) => (j === i ? { ...x, left: true } : x)));
+  }
+
+  if (!open) return <button className="ask-fab" onClick={() => setOpen(true)}><MessageCircle size={18} />{t.askOpen}</button>;
+  return (
+    <div className="ask-panel" role="dialog" aria-label={t.askTitle}>
+      <div className="ask-head"><b>{t.askTitle}</b><button onClick={() => setOpen(false)} aria-label="Close"><X size={18} /></button></div>
+      <div className="ask-body">
+        <p className="ask-lead">{t.askLead}</p>
+        {msgs.map((m, i) => (
+          <div key={i} style={{ display: "contents" }}>
+            <div className="ask-q">{m.q}</div>
+            {m.a ? <div className="ask-a">{m.a}</div> : <div className="ask-a">{t.askThinking}</div>}
+            {m.a && m.answered === false && m.id && (
+              known ? <p className="ask-lead">{t.askWillReply(known)}</p>
+              : m.left ? <p className="ask-lead">{t.askThanks}</p>
+              : (
+                <div className="ask-leave">
+                  <div className="ap-f" style={{ flex: 1 }}><label>{t.askLeave}</label><input type="email" value={leave} onChange={(e) => setLeave(e.target.value)} autoComplete="email" /></div>
+                  <button className="ap-btn line" style={{ minHeight: 40, padding: "0 14px" }} onClick={() => leaveEmail(i)}>{t.askLeaveBtn}</button>
+                </div>
+              )
+            )}
+          </div>
+        ))}
+        <div ref={end} />
+      </div>
+      <div className="ask-foot">
+        <textarea value={q} maxLength={500} placeholder={t.askPlaceholder} onChange={(e) => setQ(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(); } }} />
+        <button onClick={ask} disabled={busy || !q.trim()} aria-label={t.askOpen}><Send size={18} /></button>
+      </div>
+    </div>
   );
 }
 
