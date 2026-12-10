@@ -10,6 +10,12 @@ export const tx = (en, fr) => (LANG === "fr" ? fr : en);
 export const loc = () => (LANG === "fr" ? "fr-FR" : "en-GB");
 
 const FR = {
+  "Fixed": "Fixe",
+  "Variable": "Variable",
+  "Unplanned": "Imprévue",
+  "Same amount every month (from the fixed costs list)": "Même montant chaque mois (liste des charges fixes)",
+  "Expected, but the amount changes (food, fuel, supplies)": "Prévue, mais le montant varie (nourriture, carburant, fournitures)",
+  "Not planned: an emergency, a breakdown, an urgent repair": "Non prévue : une urgence, une panne, une réparation urgente",
   "1 · Prepared by Mr Kouamé": "1 · Préparé par M. Kouamé",
   "2 · Deductions reviewed": "2 · Retenues vérifiées",
   "3 · Approved by Ms Myriam": "3 · Approuvé par Mme Myriam",

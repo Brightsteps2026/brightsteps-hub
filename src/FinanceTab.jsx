@@ -40,6 +40,12 @@ const STATUS = {
   rejected: { label: "Not approved", tone: "bad" },
   query: { label: "Question from Ms Myriam", tone: "info" }
 };
+// Expense types (10 Dec 2026): fixed every month, variable (expected, amount changes), unplanned (emergency).
+const TYPES = {
+  fixed: { label: "Fixed", tone: "neutral", hint: "Same amount every month (from the fixed costs list)" },
+  variable: { label: "Variable", tone: "info", hint: "Expected, but the amount changes (food, fuel, supplies)" },
+  unplanned: { label: "Unplanned", tone: "warn", hint: "Not planned: an emergency, a breakdown, an urgent repair" }
+};
 const counts = (e) => e.status === "recorded" || e.status === "approved"; // money that has gone out
 const KIND_LABEL = { bank: "Bank", cash: "Cash", mobile_money: "Mobile money" };
 
@@ -127,6 +133,7 @@ function Overview({ month, accounts, categories, approver, onGo }) {
   const [checks, setChecks] = useState([]);
   const [sinceExpenses, setSinceExpenses] = useState([]);
   const [open, setOpen] = useState([]);
+  const [byType, setByType] = useState({});
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -139,7 +146,9 @@ function Overview({ month, accounts, categories, approver, onGo }) {
         supabase.from("finance_balance_checks").select("*").order("checked_on", { ascending: false }).order("created_at", { ascending: false }),
         supabase.from("finance_expenses").select("id, amount, status, description").in("status", ["pending", "query"])
       ]);
+      const ty = await supabase.from("finance_expenses").select("amount, status, expense_type").gte("expense_date", monthStart(month)).lte("expense_date", monthEnd(month));
       if (!live) return;
+      setByType((ty.data || []).filter(counts).reduce((a, e) => ({ ...a, [e.expense_type]: (a[e.expense_type] || 0) + Number(e.amount) }), {}));
       const err = mi.error || ex.error || ch.error || op.error;
       if (err) setError(err.message);
       setMoneyIn(mi.data || []);
@@ -212,6 +221,18 @@ function Overview({ month, accounts, categories, approver, onGo }) {
           {Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([id, amt]) => (
             <div key={id} style={line}><span>{catName[id] || t("Other")}</span><span>{money(amt)}</span></div>
           ))}
+          {outThis.length > 0 && (() => {
+            const payroll = Math.max(0, totalOut - Object.values(byType).reduce((a, v) => a + v, 0));
+            return (
+              <div style={{ marginTop: 10, padding: "8px 10px", background: COLORS.neutralBg, borderRadius: 8 }}>
+                <p style={{ ...small, fontWeight: 600, color: COLORS.ink, marginBottom: 4 }}>{tx("By type", "Par type")}</p>
+                {[["fixed", (byType.fixed || 0) + payroll], ["variable", byType.variable || 0], ["unplanned", byType.unplanned || 0]].map(([k, v]) => (
+                  <div key={k} style={{ ...line, borderBottom: 0, padding: "3px 0" }}><span><Pill tone={TYPES[k].tone}>{t(TYPES[k].label)}</Pill></span><span>{money(v)}</span></div>
+                ))}
+                {payroll > 0 && <p style={{ ...small, marginTop: 4 }}>{tx("Fixed includes salaries paid.", "Les charges fixes incluent les salaires versés.")}</p>}
+              </div>
+            );
+          })()}
           <p style={{ ...small, marginTop: 8 }}>{t("Expenses recorded or approved, and paid payroll (salaries with the school's charges). Waiting and not-approved expenses are left out.")}</p>
         </section>
       </div>
@@ -282,6 +303,7 @@ function Expenses({ month, accounts, categories, approver, limit }) {
   const catName = Object.fromEntries(categories.map((c) => [c.id, t(c.name)]));
   const accName = Object.fromEntries(accounts.map((a) => [a.id, t(a.name)]));
   const total = items.filter(counts).reduce((s, e) => s + Number(e.amount), 0);
+  const typeTotal = (k) => items.filter((e) => counts(e) && e.expense_type === k).reduce((s, e) => s + Number(e.amount), 0);
 
   async function decide(e, decision, note) {
     setBusy(e.id);
@@ -320,6 +342,14 @@ function Expenses({ month, accounts, categories, approver, limit }) {
       <div style={{ ...row, justifyContent: "space-between", marginBottom: 12 }}>
         <p style={small}>{tx(`Spent in ${monthLabel(month)}:`, `Dépensé en ${monthLabel(month)} :`)} <strong style={{ color: COLORS.ink }}>{money(total)}</strong> · {tx(`over ${money(limit)} waits for Ms Myriam`, `au-delà de ${money(limit)}, attend Mme Myriam`)}</p>
         <button style={primaryBtn} onClick={() => setEditing("new")}>{t("Record an expense")}</button>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 8, marginBottom: 12 }}>
+        {Object.entries(TYPES).map(([k, ty]) => (
+          <div key={k} style={{ ...cardToken, padding: "10px 12px" }} title={t(ty.hint)}>
+            <Pill tone={ty.tone}>{t(ty.label)}</Pill>
+            <p style={{ margin: "6px 0 0", fontSize: 17, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>{money(typeTotal(k))}</p>
+          </div>
+        ))}
       </div>
       <RegularCosts month={month} items={items} accounts={accounts} categories={categories} approver={approver} onChanged={load} onEdit={setEditing} />
       {open.length > 0 && (
@@ -377,7 +407,7 @@ function RegularCosts({ month, items, accounts, categories, approver, onChanged,
     setBusy(r.id);
     const { error } = await supabase.from("finance_expenses").insert({
       expense_date: payDateFor(month), description: `${r.name} – ${monthLabel(month)}`, category_id: r.category_id,
-      account_id: acc[r.id] || r.account_id || defaultAcc, amount: r.amount, supplier: r.supplier || null, recurring_id: r.id
+      account_id: acc[r.id] || r.account_id || defaultAcc, amount: r.amount, supplier: r.supplier || null, recurring_id: r.id, expense_type: "fixed"
     });
     setBusy("");
     if (error) return alert(error.message);
@@ -392,7 +422,7 @@ function RegularCosts({ month, items, accounts, categories, approver, onChanged,
     const label = new Date(week + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
     const { error } = await supabase.from("finance_expenses").insert({
       expense_date: week, week_of: week, description: `Canteen food – week of ${label}`, category_id: canteenCat.id,
-      account_id: chef[week]?.account_id || defaultAcc, amount, supplier: "Chef"
+      account_id: chef[week]?.account_id || defaultAcc, amount, supplier: "Chef", expense_type: "variable"
     });
     setBusy("");
     if (error) return alert(error.message);
@@ -547,7 +577,10 @@ function ExpenseRow({ e, cat, acc, approver, busy, onEdit, onDelete, onDecide, o
         </div>
         <div style={{ textAlign: "right" }}>
           <strong style={{ fontSize: 16, fontVariantNumeric: "tabular-nums" }}>{money(e.amount)}</strong>
-          <div style={{ marginTop: 4 }}><Pill tone={st.tone}>{t(st.label)}</Pill></div>
+          <div style={{ marginTop: 4, display: "flex", gap: 4, justifyContent: "flex-end", flexWrap: "wrap" }}>
+            {TYPES[e.expense_type] && <Pill tone={TYPES[e.expense_type].tone}>{t(TYPES[e.expense_type].label)}</Pill>}
+            <Pill tone={st.tone}>{t(st.label)}</Pill>
+          </div>
         </div>
       </div>
       {e.decision_note && <p style={{ ...small, marginTop: 8, color: COLORS.text2 }}>{e.decision_note.startsWith("Answer:") ? `${tx("Mr Kouamé", "M. Kouamé")} · ${e.decision_note}` : `${tx("Ms Myriam", "Mme Myriam")} : ${e.decision_note}`}</p>}
@@ -591,7 +624,8 @@ function ExpenseForm({ expense, accounts, categories, approver, limit, onDone })
     amount: expense?.amount ? String(expense.amount) : "",
     supplier: expense?.supplier || "",
     receipt_path: expense?.receipt_path || null,
-    receipt_name: expense?.receipt_name || null
+    receipt_name: expense?.receipt_name || null,
+    expense_type: expense?.expense_type || "variable"
   });
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -647,6 +681,19 @@ function ExpenseForm({ expense, accounts, categories, approver, limit, onDone })
           <select id="fx-acc" style={input} value={f.account_id} onChange={set("account_id")}>
             {activeAccs.map((a) => <option key={a.id} value={a.id}>{t(a.name)}</option>)}
           </select>
+        </div>
+        <div style={{ gridColumn: "1 / -1" }}>
+          <span style={label}>{tx("Type of expense", "Type de dépense")}</span>
+          {f.expense_type === "fixed"
+            ? <p style={small}><Pill tone="neutral">{t("Fixed")}</Pill> {t(TYPES.fixed.hint)}</p>
+            : (
+              <div style={row}>
+                {["variable", "unplanned"].map((k) => (
+                  <button key={k} type="button" style={f.expense_type === k ? chipOn : chip} onClick={() => setF({ ...f, expense_type: k })}>{t(TYPES[k].label)}</button>
+                ))}
+                <span style={small}>{t(TYPES[f.expense_type]?.hint || "")}</span>
+              </div>
+            )}
         </div>
         <div style={{ gridColumn: "1 / -1" }}><label style={label} htmlFor="fx-sup">{t("Supplier (optional)")}</label><input id="fx-sup" style={input} value={f.supplier} onChange={set("supplier")} maxLength={120} /></div>
       </div>
