@@ -50,11 +50,12 @@ function AdmissionsTab({ data, persist }) {
         <button style={ghostBtn} onClick={() => { navigator.clipboard?.writeText(PUBLIC_URL); alert("Link copied: " + PUBLIC_URL); }}>Copy the public application link</button>
       </div>
       <div style={{ ...row, marginBottom: 14 }}>
-        {[["applications", "Applications"], ["seats", "Seats per class"], ["reenrol", "Re-enrollment"], ["visits", "Visits"], ["numbers", "Numbers"], ["settings", "Settings"]].map(([id, l]) => (
+        {[["applications", "Applications"], ["started", "Started online"], ["seats", "Seats per class"], ["reenrol", "Re-enrollment"], ["visits", "Visits"], ["numbers", "Numbers"], ["settings", "Settings"]].map(([id, l]) => (
           <button key={id} style={section === id ? chipOn : chip} onClick={() => setSection(id)}>{l}</button>
         ))}
       </div>
       {section === "applications" && <Applications year={year} data={data} persist={persist} />}
+      {section === "started" && <Started />}
       {section === "seats" && <Seats year={year} />}
       {section === "reenrol" && <Reenrol settings={settings} reload={loadSettings} />}
       {section === "visits" && <Visits />}
@@ -109,6 +110,58 @@ function Applications({ year, data, persist }) {
           {a.follow_up_date && <p style={{ ...small, color: a.follow_up_date <= todayStr() ? COLORS.bad : COLORS.muted }}>Follow up {fmtDate(a.follow_up_date)}</p>}
         </button>
       ))}
+    </>
+  );
+}
+
+// ---------- Started online (unfinished applications, 10 Dec 2026) ----------
+// Families who began the public form but have not sent it yet. They get their private link
+// when they press "Save and finish later", and one reminder 3 days after their last save.
+// Unfinished drafts are deleted after 60 days.
+const DRAFT_STEPS = ["The student", "Parents", "Documents", "Review"];
+
+function Started() {
+  const [rows, setRows] = useState(null);
+  async function load() {
+    const { data: r } = await supabase.from("admission_drafts")
+      .select("id, email, data, step, created_at, updated_at, link_sent_at, reminder_sent_at")
+      .is("submitted_at", null).order("updated_at", { ascending: false });
+    setRows(r || []);
+  }
+  useEffect(() => { load(); }, []);
+  async function remove(d) {
+    if (!confirm("Delete this unfinished application? The family's link will stop working.")) return;
+    const { error } = await supabase.from("admission_drafts").delete().eq("id", d.id);
+    if (error) return alert(error.message);
+    load();
+  }
+  if (!rows) return <p style={small}>Loading…</p>;
+  return (
+    <>
+      <p style={{ ...small, marginBottom: 10 }}>Families who started the online form but have not sent it yet. They receive one reminder 3 days after they last saved. Unfinished applications are deleted after 60 days.</p>
+      {rows.length === 0 && <p style={{ ...card, ...small }}>No unfinished applications right now.</p>}
+      {rows.map((d) => {
+        const x = d.data || {};
+        const child = [x.child_first_name, x.child_last_name].filter(Boolean).join(" ") || "Child's name not given yet";
+        const docs = (x.documents || []).length;
+        return (
+          <div key={d.id} style={card}>
+            <div style={{ ...row, justifyContent: "space-between" }}>
+              <span style={{ fontSize: 15, fontWeight: 600, color: COLORS.ink }}>{child}</span>
+              <span style={pill("warn")}>Stopped at: {DRAFT_STEPS[d.step] || DRAFT_STEPS[0]}</span>
+            </div>
+            <p style={small}>{x.grade || "Class not given"} · {x.parent1_name || "Parent not given"} · {[x.parent1_phone, d.email].filter(Boolean).join(" · ") || "no contact yet"}</p>
+            <p style={small}>Started {fmtDate(d.created_at)} · last saved {fmtWhen(d.updated_at)} · {docs} document{docs === 1 ? "" : "s"}
+              {d.link_sent_at ? ` · link sent ${fmtDate(d.link_sent_at)}` : ""}{d.reminder_sent_at ? ` · reminder sent ${fmtDate(d.reminder_sent_at)}` : ""}</p>
+            {x.parent_message && <p style={{ ...small, color: COLORS.ink, marginTop: 4 }}>Message: {x.parent_message}</p>}
+            <div style={{ ...row, marginTop: 8 }}>
+              {x.parent1_phone && <a style={ghostBtn} href={`tel:${x.parent1_phone}`}>Call</a>}
+              {d.email && <a style={ghostBtn} href={`mailto:${d.email}`}>Email</a>}
+              <button style={ghostBtn} onClick={() => remove(d)}>Delete</button>
+            </div>
+          </div>
+        );
+      })}
     </>
   );
 }

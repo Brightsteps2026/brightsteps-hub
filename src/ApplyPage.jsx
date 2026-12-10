@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, UploadCloud, ArrowLeft, ArrowRight } from "lucide-react";
 import { useSchoolLogo } from "./lib/schoolLogo";
 import "@fontsource/cormorant-garamond/latin-500.css";
@@ -16,6 +16,8 @@ import { COUNTRIES, countryLabel, countriesSorted } from "./data/countries";
 // (white page, Cormorant Garamond titles, Inter text, numbered sections, underline fields, square boxes).
 // Step by step: Student · Parents · Documents · Review. One language at a time (EN/FR switch).
 // ?lang=fr|en sets the language, ?visit=1 opens on visit booking, ?offer=<token> shows an offer.
+// 10 Dec 2026: save and finish later. ?resume=<token> reopens a saved application (admission-drafts.sql).
+// The form saves itself once the parent's email is known; documents upload as soon as they are chosen.
 
 const GRADES = ["Pre-N", "PreK", "Kindergarten", "Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6", "Grade 7", "Grade 8"];
 const GRADE_LABEL = {
@@ -28,13 +30,27 @@ const SOURCES = {
 };
 const SOURCE_VALUES = ["Friend or family", "Facebook / Instagram", "Website", "Google", "School sign", "Real estate partner", "Event", "Other"];
 const DOCS = ["birth", "report", "photo", "vaccination"];
+const DRAFT_KEY = "bs-apply-draft";
+const store = {
+  get: () => { try { return localStorage.getItem(DRAFT_KEY); } catch { return null; } },
+  set: (v) => { try { localStorage.setItem(DRAFT_KEY, v); } catch { /* private mode */ } },
+  del: () => { try { localStorage.removeItem(DRAFT_KEY); } catch { /* private mode */ } }
+};
+const validEmail = (e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(e || "").trim());
 const ADDRESS = "Mockeyville, Grand-Bassam · admissions@bischoolci.org · +225 07 10 11 01 33";
 
 const T = {
   en: {
     admissions: (y) => `Admissions · ${y}`,
     titleApply: "Application Form", titleVisit: "School Visit", titleOffer: "Offer of a Place",
-    intro: "It takes about ten minutes. You can send your child's documents from your phone.",
+    intro: "It takes about ten minutes. You can send your child's documents from your phone, and save your application to finish it later.",
+    saveLater: "Save and finish later", savedAt: (h) => `Saved at ${h}`,
+    saveAsk: "Enter your email and we will send you a private link to finish your application later.", sendLink: "Send me the link", cancel: "Cancel",
+    savedTitle: "Application saved", savedText: (e) => `We have sent a private link to ${e}. Open it whenever you are ready to finish, on this phone or another device. The link works for 60 days.`,
+    keepGoing: "Continue now", restored: "Welcome back. Your saved application has been restored.", startOver: "Start a new application",
+    draftGone: "This saved application is no longer available: it may have been sent already, or it is more than 60 days old. You can start a new one below.",
+    lostAsk: "Already started an application?", lostLink: "Get your link again", lostSent: "If an application was saved with this email, we have sent the link again.",
+    uploading: "Uploading…", stillUploading: "Please wait until your documents have finished uploading.",
     introVisit: "Choose a time, and come and see the school with your child.",
     closed: "Online applications are closed for the moment. Please contact the school.",
     applyCard: ["Apply for a place", "Send your child's application and documents."],
@@ -75,7 +91,14 @@ const T = {
   fr: {
     admissions: (y) => `Admissions · ${y}`,
     titleApply: "Demande d'admission", titleVisit: "Visite de l'école", titleOffer: "Offre de place",
-    intro: "Comptez environ dix minutes. Vous pouvez envoyer les documents de votre enfant depuis votre téléphone.",
+    intro: "Comptez environ dix minutes. Vous pouvez envoyer les documents de votre enfant depuis votre téléphone, et enregistrer votre demande pour la terminer plus tard.",
+    saveLater: "Enregistrer et terminer plus tard", savedAt: (h) => `Enregistré à ${h}`,
+    saveAsk: "Indiquez votre e-mail : nous vous enverrons un lien personnel pour terminer votre demande plus tard.", sendLink: "M'envoyer le lien", cancel: "Annuler",
+    savedTitle: "Demande enregistrée", savedText: (e) => `Nous avons envoyé un lien personnel à ${e}. Ouvrez-le quand vous serez prêt(e) à terminer, sur ce téléphone ou un autre appareil. Le lien reste valable 60 jours.`,
+    keepGoing: "Continuer maintenant", restored: "Bon retour ! Votre demande enregistrée a été retrouvée.", startOver: "Commencer une nouvelle demande",
+    draftGone: "Cette demande enregistrée n'est plus disponible : elle a peut-être déjà été envoyée, ou elle date de plus de 60 jours. Vous pouvez en commencer une nouvelle ci-dessous.",
+    lostAsk: "Vous avez déjà commencé une demande ?", lostLink: "Recevoir à nouveau votre lien", lostSent: "Si une demande a été enregistrée avec cet e-mail, nous vous avons renvoyé le lien.",
+    uploading: "Envoi…", stillUploading: "Merci de patienter jusqu'à la fin de l'envoi de vos documents.",
     introVisit: "Choisissez un horaire et venez découvrir l'école avec votre enfant.",
     closed: "Les inscriptions en ligne sont fermées pour le moment. Merci de contacter l'école.",
     applyCard: ["Demander une place", "Envoyez la demande et les documents de votre enfant."],
@@ -235,6 +258,11 @@ const CSS = `
 .ap-next li::before { content: counter(s, decimal-leading-zero); font: 600 18px ${SERIF}; color: ${M}; width: 26px; }
 .ap-note { background: ${TINT}; padding: 14px 16px; font-size: 14px; color: ${INK}; margin: 0 0 18px; line-height: 1.55; }
 .ap-loading { color: ${GREY}; margin: 0; }
+.ap-later { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; font-size: 13px; color: ${GREY}; }
+.ap-link { background: none; border: 0; padding: 0; color: ${M}; font: 500 13px ${SANS}; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.ap-lost { margin: -18px 0 28px; font-size: 13px; color: ${GREY}; }
+.ap-lost .row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-top: 8px; }
+.ap-lost .row .ap-f { flex: 1; min-width: 200px; }
 .ap-foot { margin-top: 44px; display: flex; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; font-size: 12px; color: ${GREY}; border-top: 1px solid ${SOFT}; padding-top: 10px; }
 .ap-foot a { color: ${M}; }
 `;
@@ -284,7 +312,7 @@ export default function ApplyPage() {
           </div>
         </header>
         {!offer && <p className="ap-intro">{kind === "visit" ? t.introVisit : t.intro}</p>}
-        {offer ? <div style={{ marginTop: 30 }}><Offer token={offer} t={t} lang={lang} /></div> : <ApplyFlow t={t} lang={lang} onYear={setYear} kind={kind} setKind={setKind} />}
+        {offer ? <div style={{ marginTop: 30 }}><Offer token={offer} t={t} lang={lang} /></div> : <ApplyFlow t={t} lang={lang} onLang={setLang} onYear={setYear} kind={kind} setKind={setKind} />}
         <footer className="ap-foot">
           <span>{ADDRESS}</span>
           <a href={lang === "fr" ? "https://www.bischoolci.org/privacy-policy-fr.html" : "https://www.bischoolci.org/privacy-policy.html"}>{t.privacyLink}</a>
@@ -308,7 +336,7 @@ function Section({ n, title }) {
   return <div className="ap-sec"><span>{String(n).padStart(2, "0")}</span><h2>{title}</h2></div>;
 }
 
-function ApplyFlow({ t, lang, onYear, kind, setKind }) {
+function ApplyFlow({ t, lang, onLang, onYear, kind, setKind }) {
   const [info, setInfo] = useState(null);
   const [step, setStep] = useState(0);
   const [f, setF] = useState({});
@@ -318,12 +346,100 @@ function ApplyFlow({ t, lang, onYear, kind, setKind }) {
   const [err, setErr] = useState("");
   const [missing, setMissing] = useState([]);
   const [done, setDone] = useState(null);
+  // Save and finish later
+  const tokenRef = useRef(null);
+  const chain = useRef(Promise.resolve());
+  const [savedAt, setSavedAt] = useState(null);
+  const [restored, setRestored] = useState("");
+  const [saveBox, setSaveBox] = useState(false);
+  const [savedScreen, setSavedScreen] = useState(false);
+  const [lost, setLost] = useState("");
+  const [lostEmail, setLostEmail] = useState("");
+  const [folder] = useState(() => `applications/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`);
   useEffect(() => {
     supabase.rpc("adm_public_info").then(({ data }) => {
       setInfo(data || { open: false });
       if (data?.school_year) onYear(data.school_year);
     });
+    const qs = new URLSearchParams(window.location.search);
+    const fromLink = qs.get("resume");
+    const tk = fromLink || store.get();
+    if (!tk) return;
+    supabase.rpc("adm_draft_get", { p_token: tk }).then(({ data }) => {
+      if (!data) { if (!fromLink || store.get() === tk) store.del(); if (fromLink) setRestored("gone"); return; }
+      const { documents = [], ...rest } = data.data || {};
+      tokenRef.current = tk;
+      store.set(tk);
+      setKind("application");
+      setF(rest);
+      setFiles(Object.fromEntries(documents.filter((d) => d && d.kind && d.path).map((d) => [d.kind, d])));
+      setStep(Math.max(0, Math.min(Number(data.step) || 0, 3)));
+      setSavedAt(data.updated_at);
+      setRestored("ok");
+      if (!qs.get("lang") && (data.language === "fr" || data.language === "en")) onLang(data.language);
+    });
   }, []);
+
+  const payload = () => ({ ...f, documents: DOCS.filter((k) => files[k]?.path).map((k) => ({ kind: k, path: files[k].path, name: files[k].name })) });
+  // Saves run one after another, so two quick saves never create two drafts.
+  function saveDraft(sendLink = false) {
+    const p_data = payload();
+    const run = chain.current.catch(() => {}).then(async () => {
+      const { data, error } = await supabase.rpc("adm_draft_save", { p_token: tokenRef.current, p_data, p_step: step, p_lang: lang, p_send_link: sendLink });
+      if (error) throw error;
+      if (!tokenRef.current) { tokenRef.current = data.token; store.set(data.token); }
+      setSavedAt(new Date().toISOString());
+      return data.token;
+    });
+    chain.current = run;
+    return run;
+  }
+  useEffect(() => {
+    if (!info?.open || kind !== "application" || done || savedScreen) return;
+    if (!tokenRef.current && !(validEmail(f.parent1_email) && step >= 2)) return;
+    const h = setTimeout(() => { saveDraft().catch(() => {}); }, 2000);
+    return () => clearTimeout(h);
+  }, [f, files, step, kind, lang, info]);
+
+  async function saveLater() {
+    setErr("");
+    if (!validEmail(f.parent1_email)) { if (saveBox) setErr(t.emailBad); setSaveBox(true); return; }
+    setBusy(true);
+    try {
+      const tk = await saveDraft(true);
+      await supabase.functions.invoke("notify-admission-drafts", { body: { token: tk } });
+      setSaveBox(false);
+      setSavedScreen(true);
+      top();
+    } catch (e) {
+      setErr(e.message);
+    }
+    setBusy(false);
+  }
+  async function sendLost() {
+    setErr("");
+    if (!validEmail(lostEmail)) return setErr(t.emailBad);
+    await supabase.rpc("adm_draft_lost_link", { p_email: lostEmail.trim() });
+    supabase.functions.invoke("notify-admission-drafts", { body: { email: lostEmail.trim() } }).catch(() => {});
+    setLost("sent");
+  }
+  function startOver() {
+    tokenRef.current = null;
+    store.del();
+    setF({}); setFiles({}); setStep(0); setRestored(""); setSavedAt(null); setConsent(false); setErr(""); setMissing([]);
+  }
+  async function pickFile(k, file) {
+    if (!file) return;
+    setErr("");
+    setFiles((x) => ({ ...x, [k]: { kind: k, name: file.name, uploading: true } }));
+    try {
+      const up = await uploadAttachment(file, folder);
+      setFiles((x) => ({ ...x, [k]: { kind: k, path: up.path, name: file.name } }));
+    } catch (e) {
+      setFiles((x) => { const y = { ...x }; delete y[k]; return y; });
+      setErr(e.message);
+    }
+  }
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const txt = (k, type = "text", extra = {}) => <input type={type} value={f[k] || ""} onChange={set(k)} {...extra} />;
   const steps = kind === "application" ? t.stepsApply : t.stepsVisit;
@@ -332,6 +448,16 @@ function ApplyFlow({ t, lang, onYear, kind, setKind }) {
 
   if (!info) return <p className="ap-loading">…</p>;
   if (!info.open) return <p className="lead" style={{ margin: 0 }}>{t.closed}</p>;
+
+  if (savedScreen) {
+    return (
+      <div className="ap-done">
+        <Section n={"✓"} title={t.savedTitle} />
+        <p className="lead">{t.savedText(f.parent1_email)}</p>
+        <button className="ap-btn line" onClick={() => setSavedScreen(false)}>{t.keepGoing}<ArrowRight size={16} /></button>
+      </div>
+    );
+  }
 
   if (done) {
     return (
@@ -370,20 +496,14 @@ function ApplyFlow({ t, lang, onYear, kind, setKind }) {
   async function submit() {
     setErr("");
     if (!consent) return setErr(t.consentNeeded);
+    if (Object.values(files).some((x) => x?.uploading)) return setErr(t.stillUploading);
     setBusy(true);
     try {
-      const folder = `applications/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
-      const documents = [];
-      if (kind === "application") {
-        for (const k of DOCS) {
-          if (files[k]) {
-            const up = await uploadAttachment(files[k], folder);
-            documents.push({ kind: k, path: up.path, name: files[k].name });
-          }
-        }
-      }
-      const { data, error } = await supabase.rpc("adm_public_submit", { p: { ...f, kind, language: lang, documents } });
+      const documents = kind === "application" ? payload().documents : [];
+      await chain.current.catch(() => {});
+      const { data, error } = await supabase.rpc("adm_public_submit", { p: { ...f, kind, language: lang, documents, draft_token: kind === "application" ? tokenRef.current : null } });
       if (error) throw error;
+      store.del();
       supabase.functions.invoke("notify-admissions", { body: { id: data.id } }).catch(() => {});
       setDone(data);
       top();
@@ -539,12 +659,12 @@ function ApplyFlow({ t, lang, onYear, kind, setKind }) {
         <div className="ap-docs">
           {DOCS.map((k) => (
             <label key={k} className={`ap-doc${files[k] ? " has" : ""}`}>
-              <span className="ic">{files[k] ? <Check size={16} /> : <UploadCloud size={16} />}</span>
+              <span className="ic">{files[k]?.path ? <Check size={16} /> : <UploadCloud size={16} />}</span>
               <span style={{ minWidth: 0 }}>
                 <b>{t.docLabels[k]}</b>
-                <small>{files[k] ? files[k].name : t.upload}</small>
+                <small>{files[k] ? (files[k].uploading ? t.uploading : files[k].name) : t.upload}</small>
               </span>
-              <input type="file" accept="image/*,application/pdf" hidden onChange={(e) => setFiles({ ...files, [k]: e.target.files?.[0] })} />
+              <input type="file" accept="image/*,application/pdf" hidden onChange={(e) => { pickFile(k, e.target.files?.[0]); e.target.value = ""; }} />
             </label>
           ))}
         </div>
@@ -588,8 +708,23 @@ function ApplyFlow({ t, lang, onYear, kind, setKind }) {
     );
   }
 
+  const savedTime = savedAt ? new Date(savedAt).toLocaleTimeString(lang === "fr" ? "fr-FR" : "en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Abidjan" }) : "";
   return (
     <>
+      {restored === "ok" && <p className="ap-note">{t.restored} <button type="button" className="ap-link" onClick={startOver}>{t.startOver}</button></p>}
+      {restored === "gone" && <p className="ap-note">{t.draftGone}</p>}
+      {step === 0 && kind === "application" && !tokenRef.current && (
+        <div className="ap-lost">
+          {lost === "" && <>{t.lostAsk} <button type="button" className="ap-link" onClick={() => setLost("open")}>{t.lostLink}</button></>}
+          {lost === "open" && (
+            <div className="row">
+              <div className="ap-f"><label>{t.email}</label><input type="email" value={lostEmail} onChange={(e) => setLostEmail(e.target.value)} autoComplete="email" /></div>
+              <button type="button" className="ap-btn line" onClick={sendLost}>{t.sendLink}</button>
+            </div>
+          )}
+          {lost === "sent" && t.lostSent}
+        </div>
+      )}
       {step === 0 && (
         <div className="ap-choices">
           <button className={`ap-choice${kind === "application" ? " on" : ""}`} onClick={() => choose("application")}>
@@ -611,6 +746,22 @@ function ApplyFlow({ t, lang, onYear, kind, setKind }) {
           ? <button className="ap-btn" onClick={() => go(step + 1)}>{t.next}<ArrowRight size={16} /></button>
           : <button className="ap-btn" disabled={busy} onClick={submit}>{busy ? t.sending : kind === "visit" ? t.sendVisit : t.send}</button>}
       </div>
+      {kind === "application" && saveBox && (
+        <div className="ap-note" style={{ marginTop: 22 }}>
+          <p style={{ margin: "0 0 12px" }}>{t.saveAsk}</p>
+          <div className="ap-f"><label>{t.email}<em> *</em></label>{txt("parent1_email", "email", { autoComplete: "email" })}</div>
+          <div className="ap-nav" style={{ marginTop: 18 }}>
+            <button className="ap-btn ghost" onClick={() => { setSaveBox(false); setErr(""); }}>{t.cancel}</button>
+            <button className="ap-btn" disabled={busy} onClick={saveLater}>{t.sendLink}</button>
+          </div>
+        </div>
+      )}
+      {kind === "application" && !saveBox && (
+        <div className="ap-later">
+          <span>{savedTime ? t.savedAt(savedTime) : ""}</span>
+          <button type="button" className="ap-link" disabled={busy} onClick={saveLater}>{t.saveLater}</button>
+        </div>
+      )}
     </>
   );
 }
