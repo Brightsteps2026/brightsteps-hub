@@ -247,7 +247,7 @@ const CSS = `
 .ap-consent { display: flex; gap: 12px; align-items: flex-start; margin: 24px 0 4px; cursor: pointer; font: italic 500 17px/1.4 ${SERIF}; color: ${INK}; background: none; border: 0; padding: 0; text-align: left; }
 .ap-err { color: #B23A3A; font-size: 14px; margin: 16px 0 0; }
 .ap-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 36px; }
-.ap-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 28px; border-radius: 0; border: 1px solid ${M}; background: ${M}; color: #fff; font: 600 12px ${SANS}; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; transition: background .15s; }
+.ap-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 28px; border-radius: 8px; border: 1px solid ${M}; background: ${M}; color: #fff; font: 600 12px ${SANS}; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; transition: background .15s; }
 .ap-btn:hover { background: #3A0A14; }
 .ap-btn:disabled { opacity: .6; cursor: default; }
 .ap-btn.ghost { background: transparent; color: ${GREY}; border-color: transparent; padding: 0 2px; }
@@ -262,28 +262,28 @@ const CSS = `
 .ap-next { margin: 0; padding: 0; list-style: none; counter-reset: s; }
 .ap-next li { counter-increment: s; display: flex; gap: 14px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid ${SOFT}; font-size: 15px; }
 .ap-next li::before { content: counter(s, decimal-leading-zero); font: 600 18px ${SERIF}; color: ${M}; width: 26px; }
-.ap-note { background: ${TINT}; padding: 14px 16px; font-size: 14px; color: ${INK}; margin: 0 0 18px; line-height: 1.55; }
+.ap-note { background: ${TINT}; padding: 14px 16px; border-radius: 8px; font-size: 14px; color: ${INK}; margin: 0 0 18px; line-height: 1.55; }
 .ap-loading { color: ${GREY}; margin: 0; }
 .ap-later { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; font-size: 13px; color: ${GREY}; }
 .ap-link { background: none; border: 0; padding: 0; color: ${M}; font: 500 13px ${SANS}; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .ap-lost { margin: -18px 0 28px; font-size: 13px; color: ${GREY}; }
 .ap-lost .row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-top: 8px; }
 .ap-lost .row .ap-f { flex: 1; min-width: 200px; }
-.ask-fab { position: fixed; right: 18px; bottom: 18px; z-index: 40; display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 18px; border: 0; background: ${M}; color: #fff; font: 600 12px ${SANS}; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; box-shadow: 0 6px 20px rgba(30,27,28,.22); }
-.ask-panel { position: fixed; right: 18px; bottom: 18px; z-index: 41; width: min(380px, calc(100vw - 24px)); max-height: min(560px, calc(100vh - 36px)); display: flex; flex-direction: column; background: #fff; border: 1px solid ${SOFT}; box-shadow: 0 12px 40px rgba(30,27,28,.25); }
+.ask-fab { position: fixed; right: 18px; bottom: 18px; z-index: 40; display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 18px; border: 0; border-radius: 8px; background: ${M}; color: #fff; font: 600 12px ${SANS}; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; box-shadow: 0 6px 20px rgba(30,27,28,.22); }
+.ask-panel { position: fixed; right: 18px; bottom: 18px; z-index: 41; width: min(380px, calc(100vw - 24px)); max-height: min(560px, calc(100vh - 36px)); display: flex; flex-direction: column; overflow: hidden; border-radius: 12px; background: #fff; border: 1px solid ${SOFT}; box-shadow: 0 12px 40px rgba(30,27,28,.25); }
 @media (max-width: 480px) { .ask-panel { right: 12px; bottom: 12px; } }
 .ask-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid ${INK}; }
 .ask-head b { font: 600 20px ${SERIF}; color: ${INK}; }
 .ask-head button { background: none; border: 0; color: ${GREY}; cursor: pointer; padding: 4px; display: flex; }
 .ask-body { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.5; }
 .ask-lead { color: ${GREY}; margin: 0; font-size: 13px; }
-.ask-q { align-self: flex-end; max-width: 85%; background: ${M}; color: #fff; padding: 8px 12px; white-space: pre-wrap; }
-.ask-a { align-self: flex-start; max-width: 90%; background: ${TINT}; color: ${INK}; padding: 8px 12px; white-space: pre-wrap; }
+.ask-q { align-self: flex-end; max-width: 85%; background: ${M}; color: #fff; padding: 8px 12px; border-radius: 10px; white-space: pre-wrap; }
+.ask-a { align-self: flex-start; max-width: 90%; background: ${TINT}; color: ${INK}; padding: 8px 12px; border-radius: 10px; white-space: pre-wrap; }
 .ask-leave { display: flex; gap: 8px; align-items: flex-end; }
 .ask-leave input { flex: 1; }
 .ask-foot { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid ${SOFT}; }
-.ask-foot textarea { flex: 1; min-height: 44px; max-height: 120px; padding: 10px; font-size: 14px; }
-.ask-foot button { width: 44px; border: 0; background: ${M}; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.ask-foot textarea { flex: 1; min-height: 44px; max-height: 120px; padding: 10px; font-size: 14px; border-radius: 8px; }
+.ask-foot button { width: 44px; border: 0; border-radius: 8px; background: ${M}; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .ask-foot button:disabled { opacity: .5; cursor: default; }
 .ap-foot { margin-top: 44px; display: flex; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; font-size: 12px; color: ${GREY}; border-top: 1px solid ${SOFT}; padding-top: 10px; }
 .ap-foot a { color: ${M}; }
