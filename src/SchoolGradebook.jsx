@@ -69,7 +69,8 @@ const TYPES = [
   { id: "informal", label: "Informal assessment", kind: "formative" },
   { id: "project", label: "Project", kind: "summative" },
   { id: "presentation", label: "Presentation", kind: "summative" },
-  { id: "homework", label: "Homework", kind: "formative" }
+  { id: "homework", label: "Homework", kind: "formative" },
+  { id: "participation", label: "Participation", kind: "formative" }
 ];
 const typeLabel = (id) => TYPES.find((t) => t.id === id)?.label || "";
 
@@ -202,14 +203,23 @@ function LetterChip({ letter }) {
   );
 }
 
-// Grade 3–7 weighting (Myri, 15 Nov 2026). Homework is its own category,
+// Grade 3–7 weighting. Homework and participation are their own categories,
 // whatever "counts as" says. If a category has no marks yet, the others share its weight.
-const WEIGHTS = { s: 65, f: 30, h: 5 };
-const categoryOf = (a) => (a.assess_type === "homework" ? "h" : a.kind === "formative" ? "f" : "s");
+//   Term 1: summative 65 · formative 30 · homework 5 (Myri, 15 Nov 2026).
+//   Term 2 on: summative 60 · formative 30 · homework 5 · participation 5 (Myri, 10 Dec 2026).
+const PARTICIPATION_FROM_TERM = 2;
+const weightsFor = (term) => (Number(term) >= PARTICIPATION_FROM_TERM
+  ? { s: 60, f: 30, h: 5, p: 5 }
+  : { s: 65, f: 30, h: 5, p: 0 });
+const categoryOf = (a) => (a.assess_type === "homework" ? "h" : a.assess_type === "participation" ? "p" : a.kind === "formative" ? "f" : "s");
+// Types a teacher can pick for a given term (Participation starts in Term 2).
+const typesFor = (term) => TYPES.filter((t) => t.id !== "participation" || Number(term) >= PARTICIPATION_FROM_TERM);
 
-// Works out formative %, summative %, homework % and the term grade for one student.
-function termFor(studentId, assessments, marks) {
-  const pts = { s: 0, f: 0, h: 0 }, max = { s: 0, f: 0, h: 0 };
+// Works out formative %, summative %, homework %, participation % and the term grade for one student.
+// term decides the weighting; if not given, it is read from the assessments.
+function termFor(studentId, assessments, marks, forTerm) {
+  const WEIGHTS = weightsFor(forTerm ?? assessments.find((a) => a.term != null)?.term ?? 1);
+  const pts = { s: 0, f: 0, h: 0, p: 0 }, max = { s: 0, f: 0, h: 0, p: 0 };
   assessments.forEach((a) => {
     const m = marks[`${a.id}:${studentId}`];
     if (!m || m.points == null || m.excused) return;
@@ -217,12 +227,12 @@ function termFor(studentId, assessments, marks) {
     pts[c] += Number(m.points); max[c] += Number(a.max_points);
   });
   const pct = (c) => (max[c] > 0 ? (100 * pts[c]) / max[c] : null);
-  const f = pct("f"), s = pct("s"), h = pct("h");
+  const f = pct("f"), s = pct("s"), h = pct("h"), p = pct("p");
   let sum = 0, w = 0;
-  [["s", s], ["f", f], ["h", h]].forEach(([c, v]) => { if (v != null) { sum += WEIGHTS[c] * v; w += WEIGHTS[c]; } });
+  [["s", s], ["f", f], ["h", h], ["p", p]].forEach(([c, v]) => { if (v != null && WEIGHTS[c]) { sum += WEIGHTS[c] * v; w += WEIGHTS[c]; } });
   const term = w ? Math.round(sum / w) : null;
   const r = (v) => (v == null ? null : Math.round(v));
-  return { f: r(f), s: r(s), h: r(h), term, letter: letterFor(term) };
+  return { f: r(f), s: r(s), h: r(h), p: r(p), term, letter: letterFor(term) };
 }
 
 // The staff "Assessment" tab: gradebook, early-years levels, ATL · SEL · Life
@@ -634,18 +644,21 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
   const results = useMemo(() => {
     const r = {};
     students.forEach((s) => {
-      r[s.id] = early ? { level: termLevelFor(s.id, assessments, marks) || termNoLevelFor(s.id, assessments, marks) } : termFor(s.id, assessments, marks);
+      r[s.id] = early ? { level: termLevelFor(s.id, assessments, marks) || termNoLevelFor(s.id, assessments, marks) } : termFor(s.id, assessments, marks, term);
     });
     return r;
-  }, [students, assessments, marks, early]);
+  }, [students, assessments, marks, early, term]);
 
   // Summary numbers
   const withTerm = students.filter((s) => results[s.id]?.term != null);
   const classAvg = withTerm.length ? Math.round(withTerm.reduce((n, s) => n + results[s.id].term, 0) / withTerm.length) : null;
   const below70 = withTerm.filter((s) => results[s.id].term < 70).length;
+  const W8 = weightsFor(term);
+  const hasP = W8.p > 0;
   const nH = assessments.filter((a) => categoryOf(a) === "h").length;
+  const nP = assessments.filter((a) => categoryOf(a) === "p").length;
   const nF = assessments.filter((a) => categoryOf(a) === "f").length;
-  const nS = assessments.length - nF - nH;
+  const nS = assessments.length - nF - nH - nP;
   const nEmerging = early ? students.filter((s) => results[s.id]?.level === "emerging").length : 0;
   const nMeetingUp = early ? students.filter((s) => ["meeting", "exceeding"].includes(results[s.id]?.level)).length : 0;
 
@@ -858,14 +871,14 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
   function downloadCsv() {
     const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const head = ["Student", ...assessments.map((a) => `${a.title} (${columnSub(a)})`),
-      ...(early ? ["Term level"] : ["Summative %", "Formative %", "Homework %", "Term %", "Letter"])];
+      ...(early ? ["Term level"] : ["Summative %", "Formative %", "Homework %", ...(hasP ? ["Participation %"] : []), "Term %", "Letter"])];
     const lines = [head.map(q).join(",")];
     students.forEach((s) => {
       const r = results[s.id];
       lines.push([
         s.full_name,
         ...assessments.map((a) => cellText(a, s.id)),
-        ...(early ? [levelOf(r.level)?.label || ""] : [r.s ?? "", r.f ?? "", r.h ?? "", r.term ?? "", r.letter ?? ""])
+        ...(early ? [levelOf(r.level)?.label || ""] : [r.s ?? "", r.f ?? "", r.h ?? "", ...(hasP ? [r.p ?? ""] : []), r.term ?? "", r.letter ?? ""])
       ].map(q).join(","));
     });
     const blob = new Blob(["﻿" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
@@ -1041,7 +1054,7 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10, marginBottom: 14 }}>
           <div style={{ ...card, marginBottom: 0 }}>
             <div style={statLabel}>Weighting</div>
-            <div style={{ ...statValue, fontSize: 15 }}>Summative 65% · Formative 30% · Homework 5%</div>
+            <div style={{ ...statValue, fontSize: 15 }}>Summative {W8.s}% · Formative {W8.f}% · Homework {W8.h}%{hasP ? ` · Participation ${W8.p}%` : ""}</div>
           </div>
           <div style={{ ...card, marginBottom: 0 }}>
             <div style={statLabel}>Class average</div>
@@ -1053,7 +1066,7 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
           </div>
           <div style={{ ...card, marginBottom: 0 }}>
             <div style={statLabel}>Assessments</div>
-            <div style={{ ...statValue, fontSize: 15 }}>{nS} summative · {nF} formative · {nH} homework</div>
+            <div style={{ ...statValue, fontSize: 15 }}>{nS} summative · {nF} formative · {nH} homework{hasP ? ` · ${nP} participation` : ""}</div>
           </div>
         </div>
       )}
@@ -1068,7 +1081,7 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
 
           <label style={label}>Type</label>
           <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
-            {TYPES.map((t) => (
+            {typesFor(term).map((t) => (
               <button key={t.id} onClick={() => pickType(t.id)} style={form.assess_type === t.id ? chipOn : chip}>{t.label}</button>
             ))}
           </div>
@@ -1076,12 +1089,14 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
           {!early && (
             <>
               <label style={label}>Counts as</label>
-              {form.assess_type === "homework" ? (
-                <p style={{ margin: 0, fontSize: 13, color: COLORS.muted }}>Homework (5% of the term grade).</p>
+              {form.assess_type === "homework" || form.assess_type === "participation" ? (
+                <p style={{ margin: 0, fontSize: 13, color: COLORS.muted }}>
+                  {form.assess_type === "homework" ? `Homework (${W8.h}% of the term grade).` : `Participation (${W8.p}% of the term grade). Tip: grade it out of 4 (1 Rarely · 2 Sometimes · 3 Usually · 4 Consistently) every two or three weeks.`}
+                </p>
               ) : (
               <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
-                <button onClick={() => setForm({ ...form, kind: "formative" })} style={form.kind === "formative" ? chipOn : chip}>Formative (30%)</button>
-                <button onClick={() => setForm({ ...form, kind: "summative" })} style={form.kind === "summative" ? chipOn : chip}>Summative (65%)</button>
+                <button onClick={() => setForm({ ...form, kind: "formative" })} style={form.kind === "formative" ? chipOn : chip}>Formative ({W8.f}%)</button>
+                <button onClick={() => setForm({ ...form, kind: "summative" })} style={form.kind === "summative" ? chipOn : chip}>Summative ({W8.s}%)</button>
               </div>
               )}
 
@@ -1220,6 +1235,7 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
                         <th style={th}>Formative</th>
                         <th style={th}>Summative</th>
                         <th style={th}>Homework</th>
+                        {hasP && <th style={th}>Participation</th>}
                         <th style={th}>Term</th>
                       </>
                     )}
@@ -1268,6 +1284,7 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
                             <td style={{ ...td, color: COLORS.muted }}>{r.f == null ? "—" : `${r.f}%`}</td>
                             <td style={{ ...td, color: COLORS.muted }}>{r.s == null ? "—" : `${r.s}%`}</td>
                             <td style={{ ...td, color: COLORS.muted }}>{r.h == null ? "—" : `${r.h}%`}</td>
+                            {hasP && <td style={{ ...td, color: COLORS.muted }}>{r.p == null ? "—" : `${r.p}%`}</td>}
                             <td style={td}>
                               {termCell(s, (
                               <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
@@ -1335,7 +1352,7 @@ async function commentFacts(studentId, grade, term, subject) {
     const leveled = EARLY.includes(grade) || SPECIALS.includes(sub) || mine.some((a) => a.grading === "level");
     const overall = leveled
       ? levelOf(termLevelFor(studentId, mine, marks))?.label
-      : termFor(studentId, mine, marks).letter;
+      : termFor(studentId, mine, marks, term).letter;
     if (!overall && !subject) return;
     lines.push(`${sub}: overall ${overall ? (leveled ? overall : "grade band " + overall.charAt(0)) : "not assessed yet"}`);
     if (subject) {

@@ -29,7 +29,7 @@ const WORDS = {
     reportText: "The term grade for each subject is on the report card at the end of the term.",
     loading: "Loading…", failed: "Results could not be loaded right now. Please try again later.",
     excused: "Excused", term: (n) => `Term ${n}`, specials: "Specialist subjects",
-    types: { quiz: "Quiz", test: "Test", informal: "Informal assessment", project: "Project", presentation: "Presentation", homework: "Homework" },
+    types: { quiz: "Quiz", test: "Test", informal: "Informal assessment", project: "Project", presentation: "Presentation", homework: "Homework", participation: "Participation" },
     levels: { emerging: ["Emerging", "just starting"], developing: ["Developing", "on the way"], meeting: ["Meeting", "secure"], exceeding: ["Exceeding", "beyond"], nya: ["NYA", "not yet assessed"], ie: ["IE", "insufficient evidence"] },
     letters: [["A", "excellent"], ["B", "good"], ["C", "satisfactory"], ["D–F", "needs support"]],
     subjects: {},
@@ -50,7 +50,7 @@ const WORDS = {
     reportText: "La note du trimestre pour chaque matière figure sur le bulletin, à la fin du trimestre.",
     loading: "Chargement…", failed: "Les résultats n'ont pas pu être chargés pour le moment. Veuillez réessayer plus tard.",
     excused: "Dispensé(e)", term: (n) => `Trimestre ${n}`, specials: "Matières de spécialité",
-    types: { quiz: "Quiz", test: "Contrôle", informal: "Évaluation informelle", project: "Projet", presentation: "Présentation", homework: "Devoir" },
+    types: { quiz: "Quiz", test: "Contrôle", informal: "Évaluation informelle", project: "Projet", presentation: "Présentation", homework: "Devoir", participation: "Participation" },
     levels: { emerging: ["Émergent", "débute"], developing: ["En cours", "en progrès"], meeting: ["Atteint", "acquis"], exceeding: ["Dépassé", "au-delà"], nya: ["NYA", "pas encore évalué(e)"], ie: ["IE", "preuves insuffisantes"] },
     letters: [["A", "excellent"], ["B", "bien"], ["C", "satisfaisant"], ["D–F", "à soutenir"]],
     subjects: {

@@ -47,7 +47,7 @@ const W = {
     attLine: (a) => `${a.present} present · ${a.absent} absent${a.excused ? ` (${a.excused} excused)` : ""} · ${a.late} late`,
     core: "Achievement",
     specials: "Specialist subjects",
-    formSumm: (f, s, h) => [s != null ? `Summative ${s}%` : null, f != null ? `Formative ${f}%` : null, h != null ? `Homework ${h}%` : null].filter(Boolean).join(" · "),
+    formSumm: (f, s, h, p) => [s != null ? `Summative ${s}%` : null, f != null ? `Formative ${f}%` : null, h != null ? `Homework ${h}%` : null, p != null ? `Participation ${p}%` : null].filter(Boolean).join(" · "),
     skills: "Approaches to learning · SEL · Life skills",
     areas: { atl: "Approaches to learning", sel: "Social and emotional learning", life: "Life skills" },
     ratings: { rarely: "Rarely", sometimes: "Sometimes", usually: "Usually", consistently: "Consistently" },
@@ -58,6 +58,7 @@ const W = {
     homeroomSig: "Homeroom teacher",
     principalSig: "Principal",
     keyLetters: "Grades: A+ to A− 90–100 · B+ to B− 80–89 · C+ to C− 70–79 · D+ to D− 60–69 · F below 60. Term grades count summative work (tests, projects, presentations) 65%, formative work (quizzes, informal assessments) 30% and homework 5%.",
+    keyLetters2: "Grades: A+ to A− 90–100 · B+ to B− 80–89 · C+ to C− 70–79 · D+ to D− 60–69 · F below 60. Term grades count summative work (tests, projects, presentations) 60%, formative work (quizzes, informal assessments) 30%, homework 5% and participation 5%.",
     keyLevels: "Levels: Emerging (beginning to show the skill with support) · Developing (shows the skill with some support) · Meeting (shows the skill independently) · Exceeding (applies the skill confidently in new situations).",
     keyRatings: "Approaches to learning, SEL and Life skills are rated Rarely, Sometimes, Usually or Consistently.",
     status: { nya: "NYA", ie: "IE" },
@@ -78,7 +79,7 @@ const W = {
     attLine: (a) => `${a.present} présent(e) · ${a.absent} absent(e)${a.excused ? ` (dont ${a.excused} excusé(es))` : ""} · ${a.late} retard(s)`,
     core: "Résultats",
     specials: "Matières de spécialité",
-    formSumm: (f, s, h) => [s != null ? `Sommatif ${s} %` : null, f != null ? `Formatif ${f} %` : null, h != null ? `Devoirs ${h} %` : null].filter(Boolean).join(" · "),
+    formSumm: (f, s, h, p) => [s != null ? `Sommatif ${s} %` : null, f != null ? `Formatif ${f} %` : null, h != null ? `Devoirs ${h} %` : null, p != null ? `Participation ${p} %` : null].filter(Boolean).join(" · "),
     skills: "Méthodes d'apprentissage · Compétences socio-émotionnelles · Savoir-être",
     areas: { atl: "Méthodes d'apprentissage", sel: "Compétences socio-émotionnelles", life: "Savoir-être et autonomie" },
     ratings: { rarely: "Rarement", sometimes: "Parfois", usually: "Souvent", consistently: "Toujours" },
@@ -89,6 +90,7 @@ const W = {
     homeroomSig: "Enseignant(e) principal(e)",
     principalSig: "Directrice",
     keyLetters: "Notes : A+ à A− 90–100 · B+ à B− 80–89 · C+ à C− 70–79 · D+ à D− 60–69 · F moins de 60. La note du trimestre compte les évaluations sommatives (contrôles, projets, présentations) à 65 %, formatives (quiz, évaluations informelles) à 30 % et les devoirs à la maison à 5 %.",
+    keyLetters2: "Notes : A+ à A− 90–100 · B+ à B− 80–89 · C+ à C− 70–79 · D+ à D− 60–69 · F moins de 60. La note du trimestre compte les évaluations sommatives (contrôles, projets, présentations) à 60 %, formatives (quiz, évaluations informelles) à 30 %, les devoirs à la maison à 5 % et la participation à 5 %.",
     keyLevels: "Niveaux : Émergent (commence à montrer la compétence avec de l'aide) · En développement (montre la compétence avec un peu d'aide) · Atteint (montre la compétence seul(e)) · Dépassé (applique la compétence avec assurance dans de nouvelles situations).",
     keyRatings: "Les méthodes d'apprentissage, compétences socio-émotionnelles et savoir-être sont évalués : Rarement, Parfois, Souvent ou Toujours.",
     status: { nya: "NYA", ie: "IE" },
@@ -242,8 +244,8 @@ function buildContent(stu, grade, term, srcAll, data, keep, leavingOpt) {
         if (none) { delete row.level; row.status = none; }
       }
     } else {
-      const r = termFor(stu.id, list, src.marks);
-      Object.assign(row, { formative: r.f, summative: r.s, homework: r.h, percent: r.term, letter: r.letter });
+      const r = termFor(stu.id, list, src.marks, term);
+      Object.assign(row, { formative: r.f, summative: r.s, homework: r.h, ...(r.p != null ? { participation: r.p } : {}), percent: r.term, letter: r.letter });
     }
     const hasResult = row.status || row.level || row.letter || row.comment;
     if (!hasResult) return;
@@ -435,7 +437,7 @@ function StandardReportDocument({ report, lang, logoUrl }) {
                   <div style={{ fontFamily: serif, fontSize: 16, fontWeight: 500 }}>{subjectName(r.subject, lang)}</div>
                   {r.comment && <p style={{ margin: "3px 0 0", fontSize: 13, color: COLORS.text2, lineHeight: 1.5 }}>{r.comment}</p>}
                   {r.letter && (r.formative != null || r.summative != null || r.homework != null) && (
-                    <p style={{ margin: "3px 0 0", fontSize: 11, color: COLORS.faint }}>{w.formSumm(r.formative, r.summative, r.homework)}</p>
+                    <p style={{ margin: "3px 0 0", fontSize: 11, color: COLORS.faint }}>{w.formSumm(r.formative, r.summative, r.homework, r.participation)}</p>
                   )}
                 </div>
                 <ResultCell row={r} w={w} />
@@ -527,7 +529,7 @@ function StandardReportDocument({ report, lang, logoUrl }) {
 
         {/* Key */}
         <div className="bs-trc-section" style={{ borderTop: `1px solid ${COLORS.line}`, paddingTop: 10, fontSize: 11, color: COLORS.muted, lineHeight: 1.5 }}>
-          {hasLetters && <p style={{ margin: "0 0 4px" }}>{w.keyLetters}</p>}
+          {hasLetters && <p style={{ margin: "0 0 4px" }}>{report.term >= 2 ? w.keyLetters2 : w.keyLetters}</p>}
           {hasLevels && <p style={{ margin: "0 0 4px" }}>{w.keyLevels}</p>}
           {usedStatus.includes("nya") && <p style={{ margin: "0 0 4px" }}>{w.keyNya}</p>}
           {usedStatus.includes("ie") && <p style={{ margin: "0 0 4px" }}>{w.keyIe}</p>}
