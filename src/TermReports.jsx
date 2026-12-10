@@ -529,7 +529,7 @@ function StandardReportDocument({ report, lang, logoUrl }) {
 
         {/* Key */}
         <div className="bs-trc-section" style={{ borderTop: `1px solid ${COLORS.line}`, paddingTop: 10, fontSize: 11, color: COLORS.muted, lineHeight: 1.5 }}>
-          {hasLetters && <p style={{ margin: "0 0 4px" }}>{report.term >= 2 ? w.keyLetters2 : w.keyLetters}</p>}
+          {hasLetters && <p style={{ margin: "0 0 4px" }}>{(c.core || []).some((r) => r.participation != null) ? w.keyLetters2 : w.keyLetters}</p>}
           {hasLevels && <p style={{ margin: "0 0 4px" }}>{w.keyLevels}</p>}
           {usedStatus.includes("nya") && <p style={{ margin: "0 0 4px" }}>{w.keyNya}</p>}
           {usedStatus.includes("ie") && <p style={{ margin: "0 0 4px" }}>{w.keyIe}</p>}

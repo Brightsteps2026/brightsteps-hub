@@ -205,9 +205,10 @@ function LetterChip({ letter }) {
 
 // Grade 3–7 weighting. Homework and participation are their own categories,
 // whatever "counts as" says. If a category has no marks yet, the others share its weight.
-//   Term 1: summative 65 · formative 30 · homework 5 (Myri, 15 Nov 2026).
-//   Term 2 on: summative 60 · formative 30 · homework 5 · participation 5 (Myri, 10 Dec 2026).
-const PARTICIPATION_FROM_TERM = 2;
+//   Summative 60 · formative 30 · homework 5 · participation 5, every term (Myri, 10 Dec 2026).
+//   While a class has no participation grades, its 5% goes back to summative (65 · 30 · 5,
+//   as before), so grades already entered do not move until participation is added.
+const PARTICIPATION_FROM_TERM = 1;
 const weightsFor = (term) => (Number(term) >= PARTICIPATION_FROM_TERM
   ? { s: 60, f: 30, h: 5, p: 5 }
   : { s: 65, f: 30, h: 5, p: 0 });
@@ -228,6 +229,7 @@ function termFor(studentId, assessments, marks, forTerm) {
   });
   const pct = (c) => (max[c] > 0 ? (100 * pts[c]) / max[c] : null);
   const f = pct("f"), s = pct("s"), h = pct("h"), p = pct("p");
+  if (p == null && WEIGHTS.p) { WEIGHTS.s += WEIGHTS.p; WEIGHTS.p = 0; }
   let sum = 0, w = 0;
   [["s", s], ["f", f], ["h", h], ["p", p]].forEach(([c, v]) => { if (v != null && WEIGHTS[c]) { sum += WEIGHTS[c] * v; w += WEIGHTS[c]; } });
   const term = w ? Math.round(sum / w) : null;
