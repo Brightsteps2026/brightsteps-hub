@@ -140,6 +140,15 @@ function NoteIcon({ filled }) {
   );
 }
 
+// "Drop" a grade (10 Dec 2026): a crossed circle next to each box.
+function DropIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="9" /><path d="M5.6 5.6l12.8 12.8" />
+    </svg>
+  );
+}
+
 function LevelChip({ level }) {
   const l = levelOf(level);
   if (!l) return <span style={{ color: COLORS.muted }}>—</span>;
@@ -154,8 +163,9 @@ function LevelChip({ level }) {
 function termLevelFor(studentId, assessments, marks) {
   const count = {}, last = {};
   assessments.forEach((a, i) => {
-    const lv = marks[`${a.id}:${studentId}`]?.level;
-    if (!lv || isNoLevel(lv)) return;
+    const m = marks[`${a.id}:${studentId}`];
+    const lv = m?.level;
+    if (!lv || m.excused || isNoLevel(lv)) return;
     count[lv] = (count[lv] || 0) + 1;
     last[lv] = i;
   });
@@ -168,7 +178,7 @@ function termLevelFor(studentId, assessments, marks) {
 
 // When a child has no real level this term but was marked NYA or IE, the term shows that.
 function termNoLevelFor(studentId, assessments, marks) {
-  const got = assessments.map((a) => marks[`${a.id}:${studentId}`]?.level).filter(Boolean);
+  const got = assessments.map((a) => marks[`${a.id}:${studentId}`]).filter((m) => m && !m.excused).map((m) => m.level).filter(Boolean);
   if (!got.length || got.some((l) => !isNoLevel(l))) return null;
   return got.includes("nya") ? "nya" : "ie";
 }
@@ -726,6 +736,20 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
     setStatus("");
   }
 
+  // Drop a grade for one student (10 Dec 2026, Myri): the grade is kept but no longer
+  // counts in the term grade or on the report card. Families see "Excused". Undo restores it.
+  async function toggleDrop(a, s) {
+    const key = `${a.id}:${s.id}`;
+    const dropped = !!marks[key]?.excused;
+    if (!dropped && !window.confirm(`Drop ${s.full_name}'s grade for "${a.title}"?\n\nIt will not count in the term grade or on the report card. You can undo this at any time.`)) return;
+    const { error: err } = await supabase.from("gb_marks")
+      .upsert({ assessment_id: a.id, student_id: s.id, excused: !dropped }, { onConflict: "assessment_id,student_id" });
+    if (err) { setStatus(`Not saved: ${err.message}`); return; }
+    setMarks((m) => ({ ...m, [key]: { ...(m[key] || {}), assessment_id: a.id, student_id: s.id, excused: !dropped } }));
+    dropDraft(key);
+    setStatus("");
+  }
+
   const hasMarks = (id) => Object.values(marks).some((m) => m.assessment_id === id && (m.points != null || m.letter || m.level));
 
   function openNew() {
@@ -816,6 +840,7 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
   function cellText(a, studentId) {
     const m = marks[`${a.id}:${studentId}`];
     if (!m) return "";
+    if (m.excused) return "Dropped";
     if (a.grading === "letter") return m.letter || "";
     if (a.grading === "level") return levelOf(m.level)?.label || "";
     return m.points == null ? "" : String(Number(m.points));
@@ -876,6 +901,16 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
   function renderCell(a, s) {
     const key = `${a.id}:${s.id}`;
     const m = marks[key];
+
+    if (m?.excused) {
+      const was = a.rubric ? rubricResultText(a, m) : a.grading === "level" ? levelOf(m.level)?.short : a.grading === "letter" ? m.letter : m.points == null ? "" : String(Number(m.points));
+      return (
+        <span data-gb-col={a.id} title="Dropped: not counted in the term grade or on the report card"
+          style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 36, padding: "4px 10px", borderRadius: 10, background: "#F1ECEC", color: COLORS.muted, fontSize: 12, fontWeight: 700 }}>
+          Dropped{was ? <s style={{ fontWeight: 500 }}>{was}</s> : null}
+        </span>
+      );
+    }
 
     if (a.rubric) {
       const txt = rubricResultText(a, m);
@@ -1206,6 +1241,19 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
                                   style={{ background: "none", border: "none", padding: 6, cursor: "pointer", color: marks[`${a.id}:${s.id}`]?.note ? COLORS.brand : "#C9B5B8", display: "inline-flex" }}>
                                   <NoteIcon filled={!!marks[`${a.id}:${s.id}`]?.note} />
                                 </button>
+                              ) : null}
+                              {canEdit ? (
+                                marks[`${a.id}:${s.id}`]?.excused ? (
+                                  <button onClick={() => toggleDrop(a, s)} aria-label={`Count ${s.full_name}'s grade for ${a.title} again`} title="Undo: count this grade again"
+                                    style={{ background: "none", border: "none", padding: 6, cursor: "pointer", color: COLORS.brand, fontSize: 12, fontWeight: 700, textDecoration: "underline", fontFamily: "inherit" }}>
+                                    Undo
+                                  </button>
+                                ) : (
+                                  <button onClick={() => toggleDrop(a, s)} aria-label={`Drop ${s.full_name}'s grade for ${a.title}`} title="Drop this grade (not counted)"
+                                    style={{ background: "none", border: "none", padding: 6, cursor: "pointer", color: "#C9B5B8", display: "inline-flex" }}>
+                                    <DropIcon />
+                                  </button>
+                                )
                               ) : marks[`${a.id}:${s.id}`]?.note ? (
                                 <span title={marks[`${a.id}:${s.id}`].note} style={{ color: COLORS.brand, display: "inline-flex", padding: 6 }}><NoteIcon filled /></span>
                               ) : null}
@@ -1244,11 +1292,13 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
             {early ? (
               <p style={{ margin: "10px 0 0", fontSize: 12, color: COLORS.muted }}>
                 Pick a level in each box; it saves straight away. Leave it empty if the child wasn't assessed yet.
+                To drop one child's level, press the crossed circle next to the box (Undo brings it back).
                 The term level is the level the child got most often this term (a tie goes to the most recent).
               </p>
             ) : (
               <p style={{ margin: "10px 0 0", fontSize: 12, color: COLORS.muted }}>
                 Marks save when you leave the box; letters save as soon as you pick one. Leave a box empty if the work was not done yet; it is not counted.
+                To drop one student's grade, press the crossed circle next to their box: the grade stays on record but no longer counts (Undo brings it back).
                 A letter counts as the middle of its band (A+ 98 · A 95 · A− 91 · B+ 88 · B 85 · B− 81 · C+ 78 · C 75 · C− 71 · D+ 68 · D 65 · D− 61 · F 55).
                 Scale: A+ 97–100 · A 93–96 · A− 90–92 · B+ 87–89 · B 83–86 · B− 80–82 · C+ 77–79 · C 73–76 · C− 70–72 · D+ 67–69 · D 63–66 · D− 60–62 · F below 60.
               </p>
