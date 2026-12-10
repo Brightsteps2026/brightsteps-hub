@@ -1,7 +1,7 @@
 // Printable payslip (employees) and statement of sessions (part-time specialists).
-// Layout approved by Myri on 7 Dec 2026 (the "Payslip template" design): school logo,
-// employer and employee boxes, one table in the DAF Expert order with the school's share,
-// net pay, year to date, leave and signatures. Staff documents are English only.
+// Layout: 10 Dec 2026, Myri asked for little colour and a self-explanatory, professional payslip.
+// Black and grey with one maroon line; three parts: what you earn, what is taken from your pay,
+// what the school pays on top. DAF Expert codes kept in small print. Staff documents are English only.
 import { schoolLogoNow } from "./schoolLogo";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -41,34 +41,38 @@ function words(num) {
 }
 
 const STYLE = `
-  @page { size: A4; margin: 12mm; }
+  @page { size: A4; margin: 14mm; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: Inter, "Work Sans", Arial, sans-serif; color: #1B2A4A; font-size: 11.5px; }
-  .page { max-width: 186mm; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
-  .k { color: #5A6275; }
-  .head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 2px solid #801524; }
-  .head img { height: 74px; width: auto; }
-  h1 { margin: 0; font-size: 24px; letter-spacing: .14em; color: #801524; text-align: right; }
-  .meta { text-align: right; margin: 2px 0 0; }
-  .boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .box { border: 1px solid #DDE1E8; border-radius: 6px; overflow: hidden; }
-  .box h2 { margin: 0; padding: 5px 10px; background: #F1F3F7; font-size: 10px; letter-spacing: .08em; color: #801524; }
-  .box .in { padding: 7px 10px; display: grid; grid-template-columns: 110px 1fr; gap: 2px 8px; }
+  body { margin: 0; font-family: Inter, "Work Sans", Arial, sans-serif; color: #1E1B1C; font-size: 11.5px; line-height: 1.4; }
+  .page { max-width: 182mm; margin: 0 auto; display: flex; flex-direction: column; gap: 9px; }
+  .k { color: #6B6366; }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 10px; border-bottom: 2px solid #5C1220; }
+  .head img { height: 56px; width: auto; }
+  h1 { margin: 0 0 4px; font-size: 22px; letter-spacing: .18em; font-weight: 700; text-align: right; }
+  .meta { text-align: right; margin: 0; font-size: 11px; }
+  .boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .box { border: 1px solid #DDD6D8; border-radius: 6px; padding: 7px 12px; }
+  .box h2, .sec { margin: 0 0 6px; font-size: 9.5px; letter-spacing: .12em; font-weight: 700; color: #6B6366; text-transform: uppercase; }
+  .box .in { display: grid; grid-template-columns: 112px 1fr; gap: 2px 8px; }
   table { width: 100%; border-collapse: collapse; }
-  th { background: #1B2A4A; color: #fff; font-weight: 600; padding: 5px 6px; text-align: left; font-size: 10px; }
-  th.s { background: #801524; }
-  td { padding: 4px 6px; border-bottom: 1px solid #E4E6EC; }
-  .r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .tot td { font-weight: 700; background: #F1F3F7; }
-  .net { display: grid; grid-template-columns: 1fr 250px; gap: 10px; }
-  .netbox { background: #801524; color: #fff; border-radius: 6px; padding: 10px 14px; }
-  .netbox p { margin: 0; }
-  .netbox .v { font-size: 22px; font-weight: 700; text-align: right; }
-  .pay { border: 1px solid #DDE1E8; border-radius: 6px; padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; justify-content: center; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .sig { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .sig div { border: 1px solid #DDE1E8; border-radius: 6px; padding: 6px 8px; height: 62px; font-size: 10px; }
-  .foot { display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid #DDE1E8; padding-top: 6px; font-size: 9.5px; }
+  td { padding: 3px 0; border-bottom: 1px solid #EEE9EA; vertical-align: baseline; }
+  td.n { width: 120px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.c { width: 150px; color: #6B6366; font-size: 10.5px; }
+  .note { color: #6B6366; font-size: 10px; }
+  .sub td { font-weight: 700; border-bottom: 1.5px solid #1E1B1C; }
+  .sum { display: grid; grid-template-columns: 1fr 260px; gap: 12px; align-items: stretch; }
+  .calc { border: 1px solid #DDD6D8; border-radius: 6px; padding: 8px 12px; }
+  .calc div { display: flex; justify-content: space-between; padding: 3px 0; font-variant-numeric: tabular-nums; }
+  .calc .net { border-top: 1.5px solid #1E1B1C; margin-top: 4px; padding-top: 6px; font-weight: 700; font-size: 13px; }
+  .netbox { border: 1.5px solid #1E1B1C; border-radius: 6px; padding: 10px 14px; display: flex; flex-direction: column; justify-content: center; }
+  .netbox .l { font-size: 9.5px; letter-spacing: .14em; font-weight: 700; color: #5C1220; }
+  .netbox .v { font-size: 24px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+  .school td { color: #3E3A3B; }
+  .ytd td { text-align: right; font-variant-numeric: tabular-nums; border-bottom: 0; }
+  .ytd tr:first-child td { color: #6B6366; font-size: 9.5px; border-bottom: 1px solid #EEE9EA; }
+  .sig { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .sig div { border-top: 1px solid #1E1B1C; padding-top: 4px; font-size: 10px; color: #6B6366; margin-top: 34px; }
+  .foot { display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid #DDD6D8; padding-top: 6px; font-size: 9.5px; color: #6B6366; }
   @media print { .page { max-width: none; } }
 `;
 
@@ -78,84 +82,106 @@ function header(title, line, run) {
     <img src="${esc(schoolLogoNow())}" alt="BrightSteps International School">
     <div>
       <h1>${title}</h1>
-      <p class="meta k">No. <b style="color:#1B2A4A">${esc(line.slip_no || "")}</b></p>
-      <p class="meta k">Pay period <b style="color:#1B2A4A">${esc(monthName(run.period))}</b></p>
-      <p class="meta k">Payment date <b style="color:#1B2A4A">${esc(day(run.pay_date))}</b></p>
+      <p class="meta"><span class="k">Month</span> <b>${esc(monthName(run.period))}</b></p>
+      <p class="meta"><span class="k">Paid on</span> ${esc(day(run.pay_date)) || "—"} &nbsp; <span class="k">No.</span> ${esc(line.slip_no || "—")}</p>
     </div>
   </div>`;
 }
 
 function employerBox() {
   return `
-  <div class="box"><h2>EMPLOYER</h2><div style="padding:7px 10px;display:flex;flex-direction:column;gap:2px">
-    <b style="font-size:12.5px">${EMPLOYER.name}</b>
-    <span>${EMPLOYER.address}</span>
-    <span>Tel. ${EMPLOYER.phone}</span>
-    <span><span class="k">NCC</span> ${EMPLOYER.ncc} &nbsp; <span class="k">CNPS employer no.</span> ${EMPLOYER.cnps}</span>
-  </div></div>`;
+  <div class="box"><h2>Employer</h2>
+    <b>${EMPLOYER.name}</b><br>
+    ${EMPLOYER.address}<br>
+    Tel. ${EMPLOYER.phone}<br>
+    <span class="k">NCC</span> ${EMPLOYER.ncc} &nbsp; <span class="k">CNPS employer no.</span> ${EMPLOYER.cnps}
+  </div>`;
 }
+
+// One line of a table: label (+ small note), how it is worked out, amount.
+const tr = (label, how, amount, note) =>
+  `<tr><td>${label}${note ? ` <span class="note">${note}</span>` : ""}</td><td class="c">${how || ""}</td><td class="n">${amount}</td></tr>`;
 
 export function payslipHtml(line, run, ytd) {
   const y = ytd || {};
-  const isProvider = line.kind === "provider";
-  if (isProvider) return statementHtml(line, run);
+  if (line.kind === "provider") return statementHtml(line, run);
   const days = Number(line.days_worked) - Number(line.absence_days || 0);
-  const row = (code, label, base, d, rate, ded, earn, srate, spay) =>
-    `<tr><td>${code}</td><td>${label}</td><td class="r">${base}</td><td class="r">${d}</td><td class="r">${rate}</td><td class="r">${ded}</td><td class="r">${earn}</td><td class="r">${srate}</td><td class="r">${spay}</td></tr>`;
   const smallBase = Math.min(Number(line.taxable), 75000);
+  const pensionBase = Math.min(Number(line.taxable), 3375000);
+  const minus = (v) => "−" + n(v);
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Payslip ${esc(line.slip_no || "")} ${esc(line.full_name)}</title><style>${STYLE}</style></head><body><div class="page">
   ${header("PAYSLIP", line, run)}
   <div class="boxes">
     ${employerBox()}
-    <div class="box"><h2>EMPLOYEE</h2><div class="in">
+    <div class="box"><h2>Employee</h2><div class="in">
       <span class="k">Name</span><b>${esc(line.full_name)}</b>
-      <span class="k">Employee no.</span><span>${esc(line.employee_no || "")}</span>
       <span class="k">Position</span><span>${esc(line.position || "")}</span>
-      <span class="k">Category</span><span>${esc(line.category_label || "")}</span>
-      <span class="k">CNPS no.</span><span>${esc(line.cnps_no || "")}</span>
-      <span class="k">Contract start</span><span>${esc(day(line.contract_start))}</span>
-      <span class="k">Family parts · days</span><span>${esc(line.family_parts)} · ${esc(days)}</span>
+      <span class="k">Employee no.</span><span>${esc(line.employee_no || "—")}</span>
+      <span class="k">Category</span><span>${esc(line.category_label || "—")}</span>
+      <span class="k">CNPS no.</span><span>${esc(line.cnps_no || "—")}</span>
+      <span class="k">Started</span><span>${esc(day(line.contract_start)) || "—"}</span>
+      <span class="k">Days paid</span><span>${esc(days)} &nbsp;<span class="k">Family parts</span> ${esc(line.family_parts)}</span>
     </div></div>
   </div>
-  <table>
-    <thead><tr><th>Code</th><th>Item</th><th class="r">Base</th><th class="r">Days</th><th class="r">Rate</th><th class="r">Deduction</th><th class="r">Earning</th><th class="r s">School rate</th><th class="r s">School pays</th></tr></thead>
-    <tbody>
-      ${row("701", "Category salary", n(line.category_salary), days, "", "", n(line.cat_paid), "", "")}
-      ${row("702", "Additional salary (sursalaire)", n(line.additional_salary), days, "", "", n(line.add_paid), "", "")}
-      ${Number(line.transport) ? row("", 'Transport allowance <span class="k">(not taxed)</span>', n(line.transport), days, "", "", n(line.transport_paid), "", "") : ""}
-      ${Number(line.other_allowance) ? row("", esc(line.other_allowance_label || "Other allowance"), n(line.other_allowance), days, "", "", n(line.other_paid), "", "") : ""}
-      ${Number(line.late_deduction) ? row("", "Lateness deduction", "", "", "", n(line.late_deduction), "", "", "") : ""}
-      <tr class="tot"><td></td><td>Gross pay</td><td></td><td></td><td></td><td></td><td class="r">${n(line.gross)}</td><td></td><td></td></tr>
-      ${row("", '<span class="k">Taxable pay · social security pay</span>', n(line.taxable), "", "", "", "", "", "")}
-      ${row("600", "ITS (salary tax)", n(line.taxable), "", "Scale", n(line.its_gross), "", "1.2%", n(line.er_is))}
-      ${Number(line.tax_credit) ? row("601", "Tax credit (family parts)", "", "", "", "−" + n(line.tax_credit), "", "", "") : ""}
-      ${row("603", "CNPS pension", n(Math.min(Number(line.taxable), 3375000)), "", "6.3%", n(line.cnps_emp), "", "7.7%", n(line.er_cnps))}
-      ${row("604", "CNPS family benefits + maternity", n(smallBase), "", "", "", "", "5.75%", n(line.er_pf))}
-      ${row("605", "CNPS work accidents", n(smallBase), "", "", "", "", "3%", n(line.er_at))}
-      ${row("606", "FDFP apprenticeship tax", n(line.taxable), "", "", "", "", "0.4%", n(line.er_ta))}
-      ${row("607", "FDFP continuing training", n(line.taxable), "", "", "", "", "0.6%", n(line.er_tfc))}
-      ${row("608", "CMU health cover", "", "", "", n(line.cmu_emp), "", "", n(line.er_cmu))}
-      ${Number(line.advance_recovered) ? row("", "Salary advance recovered", "", "", "", n(line.advance_recovered), "", "", "") : ""}
-      ${Number(line.other_deduction) ? row("", esc(line.other_deduction_label || "Other deduction"), "", "", "", n(line.other_deduction), "", "", "") : ""}
-      <tr class="tot"><td></td><td>Totals</td><td></td><td></td><td></td><td class="r">${n(line.total_deductions)}</td><td class="r">${n(line.gross)}</td><td></td><td class="r">${n(line.er_total)}</td></tr>
-    </tbody>
-  </table>
-  <div class="net">
-    <div class="pay">
-      <span><span class="k">Paid by</span> ${esc(METHOD[line.pay_method] || "")}</span>
-      <span><span class="k">Amount in words</span> ${esc(words(line.net))} CFA francs</span>
-    </div>
-    <div class="netbox"><p style="font-size:10.5px;letter-spacing:.1em;font-weight:600">NET PAY</p><p class="v">${n(line.net)} FCFA</p></div>
+
+  <div>
+    <p class="sec">1 · What you earn this month</p>
+    <table>
+      ${tr("Basic salary", "Category salary (code 701)", n(line.cat_paid))}
+      ${tr("Additional salary", "Sursalaire (code 702)", n(line.add_paid))}
+      ${Number(line.transport) ? tr("Transport allowance", "Not taxed", n(line.transport_paid)) : ""}
+      ${Number(line.other_allowance) ? tr(esc(line.other_allowance_label || "Other allowance"), "", n(line.other_paid)) : ""}
+      ${Number(line.late_deduction) ? tr("Less: lateness", "From Hub check-in", minus(line.late_deduction)) : ""}
+      <tr class="sub"><td>Gross pay</td><td></td><td class="n">${n(line.gross)}</td></tr>
+    </table>
+    <p class="note" style="margin:4px 0 0">Taxable pay (gross pay without the transport allowance): ${n(line.taxable)}</p>
   </div>
-  <table>
-    <thead><tr><th colspan="7">Year to date</th></tr></thead>
-    <tbody>
-      <tr class="k" style="font-size:10px"><td>Gross pay</td><td>Taxable pay</td><td>ITS</td><td>CNPS pension</td><td>CMU</td><td>School charges</td><td>Net paid</td></tr>
-      <tr><td class="r">${n(y.gross)}</td><td class="r">${n(y.taxable)}</td><td class="r">${n(y.its)}</td><td class="r">${n(y.cnps_emp)}</td><td class="r">${n(y.cmu_emp)}</td><td class="r">${n(y.er_total)}</td><td class="r">${n(y.net)}</td></tr>
-    </tbody>
-  </table>
-  <div class="sig"><div class="k">Signature and stamp, school</div><div class="k">Employee signature</div></div>
-  <div class="foot k"><span>Confidential. Keep this payslip without time limit.</span><span>Amounts in FCFA · CNPS ceiling 3,375,000 · Family benefits and work accidents on 75,000</span></div>
+
+  <div>
+    <p class="sec">2 · Taken from your pay</p>
+    <table>
+      ${tr("Salary tax (ITS)", "Official scale, on taxable pay", n(line.its_gross))}
+      ${Number(line.tax_credit) ? tr("Tax reduction for family parts", "", minus(line.tax_credit)) : ""}
+      ${tr("CNPS retirement pension", `6.3% of ${n(pensionBase)}`, n(line.cnps_emp))}
+      ${tr("CMU health cover", "Fixed amount", n(line.cmu_emp))}
+      ${Number(line.advance_recovered) ? tr("Salary advance paid back", "", n(line.advance_recovered)) : ""}
+      ${Number(line.other_deduction) ? tr(esc(line.other_deduction_label || "Other deduction"), "", n(line.other_deduction)) : ""}
+      <tr class="sub"><td>Total taken from your pay</td><td></td><td class="n">${n(line.total_deductions)}</td></tr>
+    </table>
+  </div>
+
+  <div class="sum">
+    <div class="calc">
+      <div><span>Gross pay</span><span>${n(line.gross)}</span></div>
+      <div><span>Taken from your pay</span><span>${minus(line.total_deductions)}</span></div>
+      <div class="k" style="font-size:10px;display:block;margin-top:4px">In words: ${esc(words(line.net))} CFA francs · Paid by ${esc((METHOD[line.pay_method] || "—").toLowerCase())}</div>
+    </div>
+    <div class="netbox"><span class="l">NET PAY</span><span class="v">${n(line.net)} FCFA</span></div>
+  </div>
+
+  <div class="school">
+    <p class="sec">3 · Paid by the school on top of your salary <span style="text-transform:none;letter-spacing:0;font-weight:400">(not taken from your pay)</span></p>
+    <table>
+      ${tr("CNPS retirement pension", `7.7% of ${n(pensionBase)}`, n(line.er_cnps))}
+      ${tr("CNPS family benefits and maternity", `5.75% of ${n(smallBase)}`, n(line.er_pf))}
+      ${tr("CNPS work accident insurance", `3% of ${n(smallBase)}`, n(line.er_at))}
+      ${tr("Employer salary tax", `1.2% of ${n(line.taxable)}`, n(line.er_is))}
+      ${tr("FDFP training taxes", `1% of ${n(line.taxable)}`, n(Number(line.er_ta) + Number(line.er_tfc)))}
+      ${tr("CMU health cover", "Fixed amount", n(line.er_cmu))}
+      <tr class="sub"><td>Total paid by the school</td><td></td><td class="n">${n(line.er_total)}</td></tr>
+    </table>
+  </div>
+
+  <div>
+    <p class="sec">Since January (year to date)</p>
+    <table class="ytd">
+      <tr><td style="text-align:left">Gross pay</td><td>Taxable pay</td><td>Salary tax</td><td>CNPS pension</td><td>CMU</td><td>Net pay</td></tr>
+      <tr><td style="text-align:left">${n(y.gross)}</td><td>${n(y.taxable)}</td><td>${n(y.its)}</td><td>${n(y.cnps_emp)}</td><td>${n(y.cmu_emp)}</td><td>${n(y.net)}</td></tr>
+    </table>
+  </div>
+
+  <div class="sig"><div>For the school: signature and stamp</div><div>Employee signature</div></div>
+  <div class="foot"><span>Confidential. Keep this payslip with no time limit.</span><span>All amounts in FCFA</span></div>
   </div></body></html>`;
 }
 
@@ -164,29 +190,28 @@ export function statementHtml(line, run) {
   ${header("STATEMENT", line, run)}
   <div class="boxes">
     ${employerBox()}
-    <div class="box"><h2>SERVICE PROVIDER</h2><div class="in">
+    <div class="box"><h2>Service provider</h2><div class="in">
       <span class="k">Name</span><b>${esc(line.full_name)}</b>
       <span class="k">Service</span><span>${esc(line.position || "")}</span>
     </div></div>
   </div>
-  <table>
-    <thead><tr><th>Item</th><th class="r">Sessions</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead>
-    <tbody>
-      <tr><td>Sessions in ${esc(monthName(run.period))}</td><td class="r">${esc(line.sessions)}</td><td class="r">${n(line.session_rate)}</td><td class="r">${n(line.gross)}</td></tr>
-      ${Number(line.advance_recovered) ? `<tr><td>Advance recovered</td><td></td><td></td><td class="r">−${n(line.advance_recovered)}</td></tr>` : ""}
-      ${Number(line.other_deduction) ? `<tr><td>${esc(line.other_deduction_label || "Other deduction")}</td><td></td><td></td><td class="r">−${n(line.other_deduction)}</td></tr>` : ""}
-    </tbody>
-  </table>
-  <div class="net">
-    <div class="pay">
-      <span><span class="k">Paid by</span> ${esc(METHOD[line.pay_method] || "")}</span>
-      <span><span class="k">Amount in words</span> ${esc(words(line.net))} CFA francs</span>
-    </div>
-    <div class="netbox"><p style="font-size:10.5px;letter-spacing:.1em;font-weight:600">AMOUNT PAID</p><p class="v">${n(line.net)} FCFA</p></div>
+  <div>
+    <p class="sec">Sessions this month</p>
+    <table>
+      ${tr(`Sessions in ${esc(monthName(run.period))}`, `${esc(line.sessions)} × ${n(line.session_rate)}`, n(line.gross))}
+      ${Number(line.advance_recovered) ? tr("Advance paid back", "", "−" + n(line.advance_recovered)) : ""}
+      ${Number(line.other_deduction) ? tr(esc(line.other_deduction_label || "Other deduction"), "", "−" + n(line.other_deduction)) : ""}
+    </table>
   </div>
-  <p class="k" style="margin:0">Sessions are counted from Hub check-in and approved with the month's payroll. Paid as a service provider: nothing is withheld by the school.</p>
-  <div class="sig"><div class="k">For the school</div><div class="k">Received by</div></div>
-  <div class="foot k"><span>Confidential.</span><span>Amounts in FCFA</span></div>
+  <div class="sum">
+    <div class="calc">
+      <div class="k" style="display:block;font-size:10px">In words: ${esc(words(line.net))} CFA francs · Paid by ${esc((METHOD[line.pay_method] || "—").toLowerCase())}</div>
+      <div class="k" style="display:block;font-size:10px;margin-top:6px">Sessions are counted from Hub check-in and approved with the month's payroll. Paid as a service provider: nothing is withheld by the school.</div>
+    </div>
+    <div class="netbox"><span class="l">AMOUNT PAID</span><span class="v">${n(line.net)} FCFA</span></div>
+  </div>
+  <div class="sig"><div>For the school</div><div>Received by</div></div>
+  <div class="foot"><span>Confidential.</span><span>All amounts in FCFA</span></div>
   </div></body></html>`;
 }
 
