@@ -43,7 +43,7 @@ const T = {
   en: {
     admissions: (y) => `Admissions · ${y}`,
     titleApply: "Application Form", titleVisit: "School Visit", titleOffer: "Offer of a Place",
-    intro: "It takes about ten minutes. You can send your child's documents from your phone, and save your application to finish it later.",
+    intro: "You can save your application and finish it later.",
     saveLater: "Save and finish later", savedAt: (h) => `Saved at ${h}`,
     saveAsk: "Enter your email and we will send you a private link to finish your application later.", sendLink: "Send me the link", cancel: "Cancel",
     savedTitle: "Application saved", savedText: (e) => `We have sent a private link to ${e}. Open it whenever you are ready to finish, on this phone or another device. The link works for 60 days.`,
@@ -91,7 +91,7 @@ const T = {
   fr: {
     admissions: (y) => `Admissions · ${y}`,
     titleApply: "Demande d'admission", titleVisit: "Visite de l'école", titleOffer: "Offre de place",
-    intro: "Comptez environ dix minutes. Vous pouvez envoyer les documents de votre enfant depuis votre téléphone, et enregistrer votre demande pour la terminer plus tard.",
+    intro: "Vous pouvez enregistrer votre demande et la terminer plus tard.",
     saveLater: "Enregistrer et terminer plus tard", savedAt: (h) => `Enregistré à ${h}`,
     saveAsk: "Indiquez votre e-mail : nous vous enverrons un lien personnel pour terminer votre demande plus tard.", sendLink: "M'envoyer le lien", cancel: "Annuler",
     savedTitle: "Demande enregistrée", savedText: (e) => `Nous avons envoyé un lien personnel à ${e}. Ouvrez-le quand vous serez prêt(e) à terminer, sur ce téléphone ou un autre appareil. Le lien reste valable 60 jours.`,
