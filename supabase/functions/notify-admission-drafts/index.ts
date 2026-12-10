@@ -29,7 +29,7 @@ function email(d: Draft, kind: "link" | "reminder") {
   const child = String(d.data?.child_first_name || "").trim();
   const parent = String(d.data?.parent1_name || "").trim();
   const url = `${HUB}/apply?resume=${d.token}&lang=${d.language === "fr" ? "fr" : "en"}`;
-  const btn = (label: string) => `<p style="margin:22px 0"><a href="${url}" style="display:inline-block;background:${MAROON};color:#ffffff;text-decoration:none;padding:12px 22px;font:600 13px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase">${label}</a></p>`;
+  const btn = (label: string) => `<p style="margin:22px 0"><a href="${url}" style="display:inline-block;background:${MAROON};color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:8px;font:600 13px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase">${label}</a></p>`;
   const en = kind === "link"
     ? `<p>${parent ? `Dear ${esc(parent)},` : "Dear Parent,"}</p>
        <p>Your application${child ? ` for <strong>${esc(child)}</strong>` : ""} to BrightSteps International School has been saved. You can come back and finish it whenever you are ready, from your phone or a computer.</p>
