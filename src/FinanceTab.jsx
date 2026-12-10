@@ -306,6 +306,7 @@ function Expenses({ month, accounts, categories, approver, limit }) {
         <p style={small}>Spent in {monthLabel(month)}: <strong style={{ color: COLORS.ink }}>{money(total)}</strong> · over {money(limit)} waits for Ms Myriam</p>
         <button style={primaryBtn} onClick={() => setEditing("new")}>Record an expense</button>
       </div>
+      <RegularCosts month={month} items={items} accounts={accounts} categories={categories} approver={approver} onChanged={load} onEdit={setEditing} />
       {open.length > 0 && (
         <>
           <p style={{ ...small, fontWeight: 600, margin: "4px 0 8px" }}>Still open from other months</p>
@@ -315,6 +316,199 @@ function Expenses({ month, accounts, categories, approver, limit }) {
       {items.length === 0 && <p style={{ ...card, ...small }}>No expenses recorded for {monthLabel(month)}.</p>}
       {list(items)}
     </>
+  );
+}
+
+// ---------------------------------------------------------------- Regular costs (10 Dec 2026)
+// Fixed every month (set by Ms Myriam, finance_recurring) and the money sent to the chef each week.
+// Both are saved as normal expenses, so they appear in the list, the budget and the books.
+
+const dateOnly = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+// Mondays of the weeks that start in this month.
+function mondaysOf(key) {
+  const [y, m] = key.split("-").map(Number);
+  const d = new Date(y, m - 1, 1, 12);
+  while (d.getDay() !== 1) d.setDate(d.getDate() + 1);
+  const out = [];
+  while (d.getMonth() === m - 1) { out.push(dateOnly(d)); d.setDate(d.getDate() + 7); }
+  return out;
+}
+// The date to record a payment on: today in the current month, otherwise a day inside the shown month.
+function payDateFor(key) {
+  const today = todayStr();
+  if (today.slice(0, 7) === key) return today;
+  return today < monthStart(key) ? monthStart(key) : monthEnd(key);
+}
+
+function RegularCosts({ month, items, accounts, categories, approver, onChanged, onEdit }) {
+  const [fixed, setFixed] = useState([]);
+  const [editFixed, setEditFixed] = useState(false);
+  const [acc, setAcc] = useState({});
+  const [chef, setChef] = useState({});
+  const [busy, setBusy] = useState("");
+  const activeAccs = accounts.filter((a) => a.active);
+  const defaultAcc = activeAccs[0]?.id || "";
+  const accName = Object.fromEntries(accounts.map((a) => [a.id, a.name]));
+  const catName = Object.fromEntries(categories.map((c) => [c.id, c.name]));
+  const canteenCat = categories.find((c) => c.name === "Canteen food");
+
+  async function loadFixed() {
+    const { data } = await supabase.from("finance_recurring").select("*").order("sort").order("created_at");
+    setFixed(data || []);
+  }
+  useEffect(() => { loadFixed(); }, []);
+
+  async function markPaid(r) {
+    setBusy(r.id);
+    const { error } = await supabase.from("finance_expenses").insert({
+      expense_date: payDateFor(month), description: `${r.name} – ${monthLabel(month)}`, category_id: r.category_id,
+      account_id: acc[r.id] || r.account_id || defaultAcc, amount: r.amount, supplier: r.supplier || null, recurring_id: r.id
+    });
+    setBusy("");
+    if (error) return alert(error.message);
+    onChanged();
+  }
+
+  async function saveChef(week) {
+    const amount = digitsOnly(chef[week]?.amount);
+    if (!amount) return alert("Enter the amount sent to the chef.");
+    if (!canteenCat) return alert('The "Canteen food" category is missing in Settings.');
+    setBusy(week);
+    const label = new Date(week + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+    const { error } = await supabase.from("finance_expenses").insert({
+      expense_date: week, week_of: week, description: `Canteen food – week of ${label}`, category_id: canteenCat.id,
+      account_id: chef[week]?.account_id || defaultAcc, amount, supplier: "Chef"
+    });
+    setBusy("");
+    if (error) return alert(error.message);
+    setChef((c) => ({ ...c, [week]: {} }));
+    onChanged();
+  }
+
+  const active = fixed.filter((r) => r.active);
+  const paidFor = (r) => items.find((e) => e.recurring_id === r.id && e.status !== "rejected");
+  const fixedTotal = active.reduce((s, r) => s + Number(r.amount), 0);
+  const weeks = mondaysOf(month);
+  const chefRows = items.filter((e) => e.week_of);
+  const chefTotal = chefRows.filter(counts).reduce((s, e) => s + Number(e.amount), 0);
+
+  return (
+    <>
+      <section style={card}>
+        <div style={{ ...row, justifyContent: "space-between" }}>
+          <h3 style={{ ...h3, margin: 0 }}>Fixed every month</h3>
+          <span style={small}>{money(fixedTotal)} a month</span>
+        </div>
+        {editFixed
+          ? <FixedEditor fixed={fixed} categories={categories} accounts={activeAccs} onDone={() => { setEditFixed(false); loadFixed(); }} />
+          : (
+            <>
+              {active.length === 0 && <p style={{ ...small, marginTop: 8 }}>No fixed costs yet.</p>}
+              {active.map((r) => {
+                const paid = paidFor(r);
+                return (
+                  <div key={r.id} style={{ ...line, alignItems: "center", flexWrap: "wrap" }}>
+                    <span style={{ flex: "1 1 160px" }}><strong style={{ color: COLORS.ink }}>{r.name}</strong><br /><span style={small}>{catName[r.category_id]}</span></span>
+                    <strong>{money(r.amount)}</strong>
+                    {paid
+                      ? <span style={{ ...row, flex: "0 0 auto" }}><Pill tone="ok">Paid {fmtDate(paid.expense_date)} · {accName[paid.account_id] || ""}</Pill></span>
+                      : (
+                        <span style={{ ...row, flex: "0 0 auto" }}>
+                          <select aria-label={`Paid from, ${r.name}`} style={{ ...input, width: 150, minHeight: 36 }} value={acc[r.id] || r.account_id || defaultAcc} onChange={(ev) => setAcc({ ...acc, [r.id]: ev.target.value })}>
+                            {activeAccs.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+                          </select>
+                          <button style={primaryBtn} disabled={busy === r.id} onClick={() => markPaid(r)}>Mark as paid</button>
+                        </span>
+                      )}
+                  </div>
+                );
+              })}
+              {approver && <button style={{ ...ghostBtn, marginTop: 10 }} onClick={() => setEditFixed(true)}>Change fixed costs</button>}
+            </>
+          )}
+      </section>
+
+      <section style={card}>
+        <div style={{ ...row, justifyContent: "space-between" }}>
+          <h3 style={{ ...h3, margin: 0 }}>Canteen: money sent to the chef</h3>
+          <span style={small}>{monthLabel(month)}: {money(chefTotal)}</span>
+        </div>
+        <p style={{ ...small, margin: "4px 0 6px" }}>The amount changes with the menu. Enter what was sent each week.</p>
+        {weeks.map((w) => {
+          const done = chefRows.find((e) => e.week_of === w);
+          const wl = new Date(w + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+          return (
+            <div key={w} style={{ ...line, alignItems: "center", flexWrap: "wrap" }}>
+              <span style={{ flex: "1 1 120px" }}>Week of {wl}</span>
+              {done
+                ? (
+                  <span style={{ ...row, flex: "0 0 auto" }}>
+                    <strong>{money(done.amount)}</strong>
+                    <span style={small}>{accName[done.account_id]}</span>
+                    {done.status === "pending" && <Pill tone="warn">Waiting for Ms Myriam</Pill>}
+                    <button style={ghostBtn} onClick={() => onEdit(done)}>Edit</button>
+                  </span>
+                )
+                : (
+                  <span style={{ ...row, flex: "0 0 auto" }}>
+                    <input aria-label={`Amount, week of ${wl}`} inputMode="numeric" placeholder="Amount (FCFA)" style={{ ...input, width: 140, minHeight: 36 }}
+                      value={chef[w]?.amount || ""} onChange={(ev) => setChef({ ...chef, [w]: { ...chef[w], amount: ev.target.value } })} />
+                    <select aria-label={`Paid from, week of ${wl}`} style={{ ...input, width: 140, minHeight: 36 }} value={chef[w]?.account_id || defaultAcc}
+                      onChange={(ev) => setChef({ ...chef, [w]: { ...chef[w], account_id: ev.target.value } })}>
+                      {activeAccs.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+                    </select>
+                    <button style={primaryBtn} disabled={busy === w} onClick={() => saveChef(w)}>Save</button>
+                  </span>
+                )}
+            </div>
+          );
+        })}
+      </section>
+    </>
+  );
+}
+
+function FixedEditor({ fixed, categories, accounts, onDone }) {
+  const [rows, setRows] = useState(fixed.map((r) => ({ ...r, amount: String(r.amount) })));
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const set = (i, k, v) => setRows(rows.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
+  const add = () => setRows([...rows, { name: "", category_id: categories.find((c) => c.active)?.id || "", amount: "", account_id: null, active: true, sort: rows.length + 1 }]);
+  async function save() {
+    setError("");
+    for (const r of rows) if (!r.name.trim() || !digitsOnly(r.amount)) return setError("Each fixed cost needs a name and an amount.");
+    setSaving(true);
+    for (const [i, r] of rows.entries()) {
+      const body = { name: r.name.trim(), category_id: r.category_id, amount: digitsOnly(r.amount), account_id: r.account_id || null, active: r.active, sort: i + 1, updated_at: new Date().toISOString() };
+      const res = r.id ? await supabase.from("finance_recurring").update(body).eq("id", r.id) : await supabase.from("finance_recurring").insert(body);
+      if (res.error) { setSaving(false); return setError(res.error.message); }
+    }
+    setSaving(false);
+    onDone();
+  }
+  return (
+    <div style={{ marginTop: 8 }}>
+      {rows.map((r, i) => (
+        <div key={r.id || `new-${i}`} style={{ ...row, padding: "8px 0", borderBottom: `1px solid ${COLORS.line}` }}>
+          <input aria-label="Name" style={{ ...input, flex: "1 1 140px", minHeight: 36 }} value={r.name} onChange={(e) => set(i, "name", e.target.value)} placeholder="e.g. Internet" />
+          <input aria-label="Amount (FCFA)" inputMode="numeric" style={{ ...input, width: 120, minHeight: 36 }} value={r.amount} onChange={(e) => set(i, "amount", e.target.value)} placeholder="FCFA" />
+          <select aria-label="Category" style={{ ...input, width: 170, minHeight: 36 }} value={r.category_id} onChange={(e) => set(i, "category_id", e.target.value)}>
+            {categories.filter((c) => c.active || c.id === r.category_id).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+          <select aria-label="Usually paid from" style={{ ...input, width: 150, minHeight: 36 }} value={r.account_id || ""} onChange={(e) => set(i, "account_id", e.target.value || null)}>
+            <option value="">Paid from: choose each time</option>
+            {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+          </select>
+          <label style={{ ...row, fontSize: 13 }}><input type="checkbox" checked={r.active} onChange={(e) => set(i, "active", e.target.checked)} /> In use</label>
+        </div>
+      ))}
+      {error && <p style={{ ...small, color: COLORS.bad, marginTop: 8 }}>{error}</p>}
+      <div style={{ ...row, marginTop: 10 }}>
+        <button style={ghostBtn} onClick={add}>Add a fixed cost</button>
+        <button style={primaryBtn} disabled={saving} onClick={save}>{saving ? "Saving…" : "Save"}</button>
+        <button style={ghostBtn} onClick={onDone}>Cancel</button>
+      </div>
+    </div>
   );
 }
 
