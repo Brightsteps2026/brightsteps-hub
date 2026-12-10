@@ -844,7 +844,15 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
   async function deleteAssessment() {
     const a = assessments.find((x) => x.id === editingId);
     if (!a) return;
-    if (!window.confirm(`Delete "${a.title}" and all its marks? This cannot be undone.`)) return;
+    // 10 Dec 2026: a teacher deleted a whole assessment while trying to drop one grade.
+    const n = Object.values(marks).filter((m) => m.assessment_id === a.id && (m.points != null || m.letter || m.level)).length;
+    const typed = window.prompt(
+      `WARNING: this deletes "${a.title}" for the WHOLE CLASS` + (n ? ` and removes the grades of all ${n} student${n === 1 ? "" : "s"}` : "") + `. It cannot be undone.\n\n` +
+      `To remove ONE student's grade only, press Cancel and use the crossed circle next to that student's box (Drop).\n\n` +
+      `To delete the whole assessment, type DELETE below:`
+    );
+    if (typed === null) return;
+    if (typed.trim().toUpperCase() !== "DELETE") { setStatus("Not deleted. To delete the whole assessment, type DELETE."); return; }
     const { error: err } = await supabase.from("gb_assessments").delete().eq("id", a.id);
     if (err) { setStatus(`Not deleted: ${err.message}`); return; }
     setFormOpen(false);
@@ -1165,7 +1173,7 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
           <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
             <button style={primaryBtn} disabled={saving} onClick={saveAssessment}>{saving ? "Saving…" : "Save"}</button>
             <button style={secondaryBtn} onClick={() => { setFormOpen(false); setStatus(""); }}>Cancel</button>
-            {editingId && <button style={{ ...dangerBtn, marginLeft: "auto" }} onClick={deleteAssessment}>Delete</button>}
+            {editingId && <button style={{ ...dangerBtn, marginLeft: "auto" }} onClick={deleteAssessment}>Delete for the whole class</button>}
           </div>
         </div>
       )}
