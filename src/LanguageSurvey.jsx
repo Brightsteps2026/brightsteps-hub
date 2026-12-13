@@ -3,7 +3,10 @@ import { supabase } from "./lib/supabaseClient";
 import { useLanguage } from "./lib/i18n";
 import { COLORS, card as cardToken, chip, chipOn, primaryBtn, ghostBtn, input, label, pill } from "./ui/tokens";
 
-// Family language questionnaire + feedback on the Language Policy (Myri, 13 Dec 2026).
+// Family check-in (Myri, 13 Dec 2026): language questionnaire per child (named) + two anonymous parts,
+// opinion on the Language Policy and opinion of the school (recommend 0-10, best, improve). Tables: supabase/family-checkin.sql.
+// Anonymous parts store no parent id; names only when a parent volunteers (review group / contact to recommend).
+// First version: language questionnaire + policy feedback.
 // Evidence for the Language Policy (accreditation item pol1lang). Tables and rules: supabase/language-survey.sql.
 // Parent card on the Dashboard while the questionnaire is open (EN/FR toggle).
 // Office view on the Accreditation page (English only). Feedback is shown without names,
@@ -27,8 +30,29 @@ const langName = (id, lang) => (lang === "fr" ? LANGS.find((l) => l.id === id)?.
 
 const TXT = {
   en: {
-    title: "Your child's languages",
-    intro: (d) => `About 5 minutes. Your answers help teachers support each child's languages and help us finish the school's Language Policy${d ? `. Please answer by ${d}` : ""}.`,
+    title: "Family check-in",
+    intro: (d) => `About 8 minutes, in three short parts${d ? `. Please answer by ${d}` : ""}. Thank you!`,
+    part1: "1. Your child's languages",
+    part1Intro: "This part is about each child, so the teachers can use it. Your answers help them support your child's languages.",
+    part2: "2. Our Language Policy",
+    part3: "3. Your opinion of BrightSteps",
+    anonBox: "Parts 2 and 3 are anonymous. The school sees the answers without any name, so please answer honestly. You can answer each part once.",
+    score: "How likely are you to recommend BrightSteps to a friend or family member?",
+    scoreLow: "Not at all likely",
+    scoreHigh: "Very likely",
+    best: "What do we do best? (choose up to 2)",
+    improve: "What should we improve first? (choose up to 2)",
+    upTo2: "You can choose up to 2.",
+    comment: "Anything you would like to add? (optional)",
+    contact: "I am happy to recommend BrightSteps. The school may contact me about this.",
+    contactNote: "If you tick this, the school sees your name, but never your answers above.",
+    sendSchool: "Send my opinion",
+    needScore: "Please choose a number from 0 to 10.",
+    topics: {
+      teachers: "Teachers and the care for my child", learning: "What my child learns", english: "English", french: "French",
+      communication: "Communication with families", wellbeing: "Safety and well-being", activities: "Activities (sport, swimming, art, music)",
+      canteen: "Canteen", bus: "School bus", facilities: "Classrooms and facilities", value: "Value for the fees"
+    },
     first: (n) => `${n}'s first language (the language learned first)`,
     home: "Languages spoken at home",
     who: "Who speaks which language at home? (optional, e.g. Mum: Baoulé, Dad: French)",
@@ -61,14 +85,34 @@ const TXT = {
     fitsOpts: { yes: "Yes", mostly: "Mostly", no: "No" },
     missing: "Is anything missing, or would you change something? (optional)",
     join: "I would like to join the small group of parents and teachers who review this policy.",
-    anon: "Your answers to these questions reach the school without your name, unless you offer to join the group.",
+    anon: "If you tick this, the school sees your name, but never your answers above.",
     sendFb: "Send my opinion",
-    fbThanks: "Thank you for your opinion.",
-    fbAgain: "Change my opinion"
+    fbThanks: "Thank you, your opinion was sent."
   },
   fr: {
-    title: "Les langues de votre enfant",
-    intro: (d) => `Environ 5 minutes. Vos réponses aident les enseignants à accompagner les langues de chaque enfant et nous aident à finaliser la politique linguistique de l'école${d ? `. Merci de répondre avant le ${d}` : ""}.`,
+    title: "Questionnaire des familles",
+    intro: (d) => `Environ 8 minutes, en trois petites parties${d ? `. Merci de répondre avant le ${d}` : ""}. Merci !`,
+    part1: "1. Les langues de votre enfant",
+    part1Intro: "Cette partie concerne chaque enfant, pour que les enseignants puissent l'utiliser. Vos réponses les aident à accompagner les langues de votre enfant.",
+    part2: "2. Notre politique linguistique",
+    part3: "3. Votre avis sur BrightSteps",
+    anonBox: "Les parties 2 et 3 sont anonymes. L'école voit les réponses sans aucun nom : n'hésitez pas à répondre franchement. Vous pouvez répondre une fois à chaque partie.",
+    score: "Quelle est la probabilité que vous recommandiez BrightSteps à un ami ou à un proche ?",
+    scoreLow: "Pas du tout probable",
+    scoreHigh: "Très probable",
+    best: "Qu'est-ce que nous faisons le mieux ? (2 choix maximum)",
+    improve: "Que devrions-nous améliorer en premier ? (2 choix maximum)",
+    upTo2: "Vous pouvez choisir 2 réponses maximum.",
+    comment: "Autre chose à ajouter ? (facultatif)",
+    contact: "Je suis heureux de recommander BrightSteps. L'école peut me contacter à ce sujet.",
+    contactNote: "Si vous cochez cette case, l'école voit votre nom, mais jamais vos réponses ci-dessus.",
+    sendSchool: "Envoyer mon avis",
+    needScore: "Merci de choisir un chiffre de 0 à 10.",
+    topics: {
+      teachers: "Les enseignants et l'attention portée à mon enfant", learning: "Ce que mon enfant apprend", english: "L'anglais", french: "Le français",
+      communication: "La communication avec les familles", wellbeing: "La sécurité et le bien-être", activities: "Les activités (sport, natation, arts, musique)",
+      canteen: "La cantine", bus: "Le transport scolaire", facilities: "Les salles de classe et les locaux", value: "Le rapport qualité-prix"
+    },
     first: (n) => `Première langue de ${n} (la langue apprise en premier)`,
     home: "Langues parlées à la maison",
     who: "Qui parle quelle langue à la maison ? (facultatif, ex. maman : baoulé, papa : français)",
@@ -101,10 +145,9 @@ const TXT = {
     fitsOpts: { yes: "Oui", mostly: "En grande partie", no: "Non" },
     missing: "Manque-t-il quelque chose, ou changeriez-vous quelque chose ? (facultatif)",
     join: "J'aimerais faire partie du petit groupe de parents et d'enseignants qui relit cette politique.",
-    anon: "Vos réponses à ces questions arrivent à l'école sans votre nom, sauf si vous proposez de rejoindre le groupe.",
+    anon: "Si vous cochez cette case, l'école voit votre nom, mais jamais vos réponses ci-dessus.",
     sendFb: "Envoyer mon avis",
-    fbThanks: "Merci pour votre avis.",
-    fbAgain: "Modifier mon avis"
+    fbThanks: "Merci, votre avis a été envoyé."
   }
 };
 
@@ -208,15 +251,21 @@ export function LanguageSurveyCard() {
   const lang = language === "fr" ? "fr" : "en";
   const T = TXT[lang];
   const [kids, setKids] = useState([]);
+  const [done, setDone] = useState(null);
   const load = () => supabase.rpc("lang_survey_my_children").then(({ data }) => setKids(data || []));
-  useEffect(() => { load(); }, []);
+  const loadDone = () => supabase.rpc("checkin_mine").then(({ data }) => setDone((data || [])[0] || null));
+  useEffect(() => { load(); loadDone(); }, []);
   if (!kids.length || !kids[0].is_open) return null;
   return (
     <section className="bsf-card" style={{ ...card, borderColor: COLORS.brand }}>
       <h2 style={{ margin: "0 0 4px" }}>{T.title}</h2>
       <p style={{ margin: "0 0 4px", fontSize: 14, color: COLORS.muted }}>{T.intro(fmtDate(kids[0].deadline, lang))}</p>
+      <p style={{ margin: "8px 0", padding: "8px 10px", fontSize: 13, background: COLORS.infoBg, color: COLORS.text2, borderRadius: 8 }}>{T.anonBox}</p>
+      <h3 style={{ margin: "12px 0 2px", fontSize: 16 }}>{T.part1}</h3>
+      <p style={{ margin: "0 0 4px", fontSize: 13, color: COLORS.muted }}>{T.part1Intro}</p>
       {kids.map((k) => <ChildLang key={k.student_id} k={k} lang={lang} reload={load} />)}
-      <PolicyFeedback lang={lang} />
+      <PolicyFeedback lang={lang} done={done?.policy_done} onDone={loadDone} />
+      <SchoolSurvey lang={lang} done={done?.school_done} onDone={loadDone} />
     </section>
   );
 }
@@ -252,39 +301,42 @@ function ChildLang({ k, lang, reload }) {
   );
 }
 
-function PolicyFeedback({ lang }) {
+const partBox = { paddingTop: 12, borderTop: `1px solid ${COLORS.line}`, marginTop: 8 };
+
+function Topics({ value, onChange, T }) {
+  return (
+    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+      {Object.entries(T.topics).map(([id, l]) => {
+        const on = value.includes(id);
+        return (
+          <button type="button" key={id} style={on ? chipOn : chip}
+            onClick={() => onChange(on ? value.filter((v) => v !== id) : value.length >= 2 ? [value[1], id] : [...value, id])}>{l}</button>
+        );
+      })}
+    </div>
+  );
+}
+
+function PolicyFeedback({ lang, done, onDone }) {
   const T = TXT[lang];
-  const [mine, setMine] = useState(null);
   const [f, setF] = useState({ fits: "", missing: "", join_group: false });
-  const [editing, setEditing] = useState(true);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    supabase.rpc("lang_feedback_mine").then(({ data }) => {
-      const m = (data || [])[0];
-      if (m) { setMine(m); setF({ fits: m.fits || "", missing: m.missing || "", join_group: !!m.join_group }); setEditing(false); }
-    });
-  }, []);
   async function send() {
     if (!f.fits) return setErr(T.fits);
     setBusy(true); setErr("");
     const { error } = await supabase.rpc("lang_feedback_submit", { p: f });
     setBusy(false);
     if (error) return setErr(error.message);
-    setMine(f); setEditing(false);
+    onDone();
   }
   return (
-    <div style={{ paddingTop: 12, borderTop: `1px solid ${COLORS.line}`, marginTop: 4 }}>
-      <h3 style={{ margin: "0 0 6px", fontSize: 16 }}>{T.policyTitle}</h3>
+    <div style={partBox}>
+      <h3 style={{ margin: "0 0 6px", fontSize: 16 }}>{T.part2}</h3>
       <ul style={{ margin: "0 0 8px", paddingLeft: 20, fontSize: 14, color: COLORS.text2 }}>
         {T.policy.map((p) => <li key={p} style={{ marginBottom: 4 }}>{p}</li>)}
       </ul>
-      {!editing ? (
-        <div>
-          <p style={{ fontSize: 13, color: COLORS.ok, margin: "0 0 6px" }}>{T.fbThanks}</p>
-          <button type="button" style={chip} onClick={() => setEditing(true)}>{T.fbAgain}</button>
-        </div>
-      ) : (
+      {done ? <p style={{ fontSize: 13, color: COLORS.ok, margin: 0 }}>{T.fbThanks}</p> : (
         <div>
           <label style={label}>{T.fits}</label>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
@@ -300,10 +352,54 @@ function PolicyFeedback({ lang }) {
           </label>
           <p style={{ fontSize: 12, color: COLORS.muted, margin: "6px 0 0" }}>{T.anon}</p>
           {err && <p style={{ color: COLORS.bad, fontSize: 13, margin: "8px 0 0" }}>{err}</p>}
-          <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-            <button type="button" style={{ ...primaryBtn, opacity: busy ? 0.6 : 1 }} disabled={busy} onClick={send}>{T.sendFb}</button>
-            {mine && <button type="button" style={ghostBtn} onClick={() => setEditing(false)}>{T.cancel}</button>}
+          <button type="button" style={{ ...primaryBtn, marginTop: 10, opacity: busy ? 0.6 : 1 }} disabled={busy} onClick={send}>{T.sendFb}</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SchoolSurvey({ lang, done, onDone }) {
+  const T = TXT[lang];
+  const [f, setF] = useState({ score: null, best: [], improve: [], comment: "", contact: false });
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function send() {
+    if (f.score === null) return setErr(T.needScore);
+    setBusy(true); setErr("");
+    const { error } = await supabase.rpc("school_survey_submit", { p: f });
+    setBusy(false);
+    if (error) return setErr(error.message);
+    onDone();
+  }
+  return (
+    <div style={partBox}>
+      <h3 style={{ margin: "0 0 6px", fontSize: 16 }}>{T.part3}</h3>
+      {done ? <p style={{ fontSize: 13, color: COLORS.ok, margin: 0 }}>{T.fbThanks}</p> : (
+        <div>
+          <label style={{ ...label, marginTop: 0 }}>{T.score}</label>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(11, minmax(28px, 1fr))", gap: 4 }}>
+            {Array.from({ length: 11 }, (_, n) => (
+              <button type="button" key={n} aria-label={String(n)} onClick={() => setF({ ...f, score: n })}
+                style={{ ...(f.score === n ? chipOn : chip), padding: "8px 0", minWidth: 0, textAlign: "center" }}>{n}</button>
+            ))}
           </div>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: COLORS.muted, marginTop: 4 }}>
+            <span>0 · {T.scoreLow}</span><span>10 · {T.scoreHigh}</span>
+          </div>
+          <label style={label}>{T.best}</label>
+          <Topics value={f.best} onChange={(v) => setF({ ...f, best: v })} T={T} />
+          <label style={label}>{T.improve}</label>
+          <Topics value={f.improve} onChange={(v) => setF({ ...f, improve: v })} T={T} />
+          <label style={label}>{T.comment}</label>
+          <textarea style={{ ...input, minHeight: 60 }} value={f.comment} maxLength={1000} onChange={(e) => setF({ ...f, comment: e.target.value })} />
+          <label style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 14, marginTop: 10 }}>
+            <input type="checkbox" checked={f.contact} onChange={(e) => setF({ ...f, contact: e.target.checked })} style={{ marginTop: 3 }} />
+            {T.contact}
+          </label>
+          <p style={{ fontSize: 12, color: COLORS.muted, margin: "6px 0 0" }}>{T.contactNote}</p>
+          {err && <p style={{ color: COLORS.bad, fontSize: 13, margin: "8px 0 0" }}>{err}</p>}
+          <button type="button" style={{ ...primaryBtn, marginTop: 10, opacity: busy ? 0.6 : 1 }} disabled={busy} onClick={send}>{T.sendSchool}</button>
         </div>
       )}
     </div>
@@ -323,6 +419,9 @@ export function LanguageSurveyOffice() {
   const [students, setStudents] = useState([]);
   const [rows, setRows] = useState([]);
   const [fb, setFb] = useState([]);
+  const [school, setSchool] = useState([]);
+  const [vols, setVols] = useState([]);
+  const [counts, setCounts] = useState(null);
   const [deadline, setDeadline] = useState("");
   const [paper, setPaper] = useState(null);
   const [show, setShow] = useState(false);
@@ -336,9 +435,15 @@ export function LanguageSurveyOffice() {
       supabase.from("family_language_profiles").select("*"),
       supabase.rpc("lang_feedback_results")
     ]);
+    const [ss, vv, cc] = await Promise.all([supabase.rpc("school_survey_results"), supabase.rpc("checkin_volunteers"), supabase.rpc("checkin_counts")]);
     if (f.error) { setAllowed(false); return; }
     setSettings(st.data); setDeadline(st.data?.deadline || "");
-    setStudents(s.data || []); setRows(p.data || []); setFb(f.data || []);
+    const round = st.data?.round;
+    setStudents(s.data || []); setRows(p.data || []);
+    setFb((f.data || []).filter((x) => x.round === round));
+    setSchool((ss.data || []).filter((x) => x.round === round));
+    setVols((vv.data || []).filter((x) => x.round === round));
+    setCounts((cc.data || [])[0] || null);
   }
   useEffect(() => { load(); }, []);
 
@@ -351,9 +456,14 @@ export function LanguageSurveyOffice() {
   const pct = students.length ? Math.round((100 * answered.length) / students.length) : 0;
   const line = (pairs) => pairs.length ? pairs.map(([k, n]) => `${k} ${n}`).join(" · ") : "None yet";
   const frLabels = TXT.en.frOpts;
+  const topic = (id) => TXT.en.topics[id] || id;
+  const prom = school.filter((x) => x.score >= 9).length;
+  const det = school.filter((x) => x.score <= 6).length;
+  const nps = school.length ? Math.round((100 * (prom - det)) / school.length) : null;
+  const volsOf = (k) => vols.filter((v) => v.kind === k);
 
   async function toggle(openIt) {
-    if (openIt && !window.confirm("Open the questionnaire and send a notice to every parent?")) return;
+    if (openIt && !window.confirm("Open the family check-in and send a notice to every parent?")) return;
     const { data, error } = await supabase.rpc("lang_survey_open", { p_open: openIt, p_deadline: deadline || null });
     if (error) return window.alert(error.message);
     setMsg(openIt ? `Open. Notice sent to ${data} parents.` : "Closed.");
@@ -363,25 +473,35 @@ export function LanguageSurveyOffice() {
   return (
     <section className="bsf-card">
       <div className="bsf-row-head">
-        <h2>Family language questionnaire</h2>
+        <h2>Family check-in ({settings.round})</h2>
         <span style={pill(settings.is_open ? "ok" : "neutral")}>{settings.is_open ? "Open" : "Closed"}</span>
       </div>
       <p className="bsf-muted" style={{ margin: "0 0 8px" }}>
-        Evidence for the Language Policy. Parents answer for each child on their Dashboard, in English or French,
-        and give their opinion on the policy summary.
+        Parents answer on their Dashboard, in English or French: 1. each child's languages (named, evidence for the Language Policy),
+        2. their opinion of the Language Policy and 3. their opinion of the school. Parts 2 and 3 are anonymous: no names are stored with the answers.
       </p>
       <div style={{ display: "flex", gap: 8, alignItems: "flex-end", flexWrap: "wrap" }}>
         <label style={{ fontSize: 13, color: COLORS.muted }}>Answer by<br />
           <input type="date" style={input} value={deadline} onChange={(e) => setDeadline(e.target.value)} />
         </label>
         {settings.is_open
-          ? <button style={ghostBtn} onClick={() => toggle(false)}>Close the questionnaire</button>
+          ? <button style={ghostBtn} onClick={() => toggle(false)}>Close the check-in</button>
           : <button style={primaryBtn} onClick={() => toggle(true)}>Open and notify parents</button>}
       </div>
       {msg && <p style={{ fontSize: 13, color: COLORS.ok, margin: "6px 0 0" }}>{msg}</p>}
 
-      <p style={{ margin: "12px 0 4px", fontSize: 14 }}><strong>{answered.length} of {students.length} students</strong> answered ({pct}%)
-        · <strong>{fb.length}</strong> opinions on the policy</p>
+      <p style={{ margin: "12px 0 4px", fontSize: 14 }}>
+        Languages: <strong>{answered.length} of {students.length} students</strong> ({pct}%)
+        {counts && <> · Policy: <strong>{counts.policy} of {counts.parents} parents</strong> · School: <strong>{counts.school} of {counts.parents} parents</strong></>}
+      </p>
+      {school.length > 0 && (
+        <div style={{ fontSize: 13, color: COLORS.text2, display: "grid", gap: 3, margin: "6px 0" }}>
+          <div><strong>Would recommend:</strong> {prom} gave 9-10 · {school.length - prom - det} gave 7-8 · {det} gave 0-6
+            · <strong>score {nps > 0 ? "+" : ""}{nps}</strong> <span className="bsf-muted">(% of 9-10 minus % of 0-6, from -100 to +100)</span></div>
+          <div><strong>Best:</strong> {line(countBy(school, (x) => (x.best || []).map(topic)))}</div>
+          <div><strong>To improve:</strong> {line(countBy(school, (x) => (x.improve || []).map(topic)))}</div>
+        </div>
+      )}
       {rows.length > 0 && (
         <div style={{ fontSize: 13, color: COLORS.text2, display: "grid", gap: 3 }}>
           <div><strong>First language:</strong> {line(countBy(rows, (r) => r.first_language))}</div>
@@ -421,11 +541,25 @@ export function LanguageSurveyOffice() {
               </div>
             );
           })}
+          <h3 style={{ fontSize: 14, margin: "12px 0 4px" }}>Opinions of the school ({school.length})</h3>
+          {school.map((x, i) => (
+            <div key={i} style={{ padding: "6px 0", borderTop: `1px solid ${COLORS.line}`, fontSize: 13 }}>
+              <strong>{x.score}/10</strong>
+              {(x.best || []).length > 0 && <> · Best: {x.best.map(topic).join(", ")}</>}
+              {(x.improve || []).length > 0 && <> · Improve: {x.improve.map(topic).join(", ")}</>}
+              {x.comment && <div>{x.comment}</div>}
+            </div>
+          ))}
+          <h3 style={{ fontSize: 14, margin: "12px 0 4px" }}>Parents who gave their name</h3>
+          <div style={{ fontSize: 13 }}>
+            <div><strong>Happy to recommend, can be contacted:</strong> {volsOf("recommend_contact").map((v) => v.parent_name || v.email).join(", ") || "None yet"}</div>
+            <div><strong>Want to join the policy review group:</strong> {volsOf("policy_group").map((v) => v.parent_name || v.email).join(", ") || "None yet"}</div>
+          </div>
           <h3 style={{ fontSize: 14, margin: "12px 0 4px" }}>Opinions on the policy ({fb.length})</h3>
           {fb.length > 0 && <p style={{ fontSize: 13, margin: "0 0 4px" }}>{line(countBy(fb, (x) => TXT.en.fitsOpts[x.fits]))}</p>}
           {fb.map((x, i) => (
             <div key={i} style={{ padding: "6px 0", borderTop: `1px solid ${COLORS.line}`, fontSize: 13 }}>
-              <strong>{TXT.en.fitsOpts[x.fits]}</strong>{x.join_group ? ` · wants to join the review group: ${x.parent_name || "a parent"}` : ""}
+              <strong>{TXT.en.fitsOpts[x.fits]}</strong>
               {x.missing && <div>{x.missing}</div>}
             </div>
           ))}
