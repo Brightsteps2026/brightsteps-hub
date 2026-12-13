@@ -15,6 +15,7 @@ import { pending } from "../data/pending";
 import { ReenrolmentCard } from "../Reenrolment";
 import { BusRegistrationCard } from "../BusRegistration";
 import { CanteenRegistrationCard } from "../CanteenRegistration";
+import { LanguageSurveyCard } from "../LanguageSurvey";
 import GetTheApp from "../ui/GetTheApp";
 
 // Cards from bigger screens load only when shown.
@@ -334,6 +335,7 @@ const saveLunchMenu = async () => {
       {isParent && <ReenrolmentCard />}
       {isParent && <BusRegistrationCard />}
       {isParent && <CanteenRegistrationCard />}
+      {isParent && <LanguageSurveyCard />}
       {isParent && <Suspense fallback={null}><FeesDashboardCard /></Suspense>}
 
       {!isParent && <StaffToSignCard data={data} profile={profile} onNavigate={onNavigate} />}

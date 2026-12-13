@@ -3,6 +3,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { ACCRED_STATUSES, ACCRED_STATUS_COLOR, DEFAULT_MILESTONES } from "../data/constants";
 import { uid, safeLink } from "../lib/format";
 import { Field, Modal } from "../ui/common";
+import { LanguageSurveyOffice } from "../LanguageSurvey";
 
 // Accreditation tracker (admin and viewer). Staff screen, English only.
 // 13 Dec 2026 (Myri): the full IB authorization path, by phase (milestones) and by area
@@ -129,6 +130,8 @@ function AccreditationTab({ data, persist }) {
           <span style={{ fontSize: 14 }}><strong>Checklist</strong> <Progress done={clMet} total={checklist.length} /> <span className="bsf-muted">· {clDoing} in progress</span></span>
         </div>
       </section>
+
+      <LanguageSurveyOffice />
 
       <section className="bsf-card">
         <div className="bsf-row-head">
