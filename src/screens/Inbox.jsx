@@ -16,7 +16,7 @@ import { GRADES } from "../data/constants";
 // sees a "Staff · private" section and can start one from "New message".
 
 const POLL_MS = 30 * 1000;
-const THREAD_NAMES = { family: "Parents", student: "Student", office: "Office", director: "Director", staff: "Staff" };
+const THREAD_NAMES = { family: "Parents", student: "Student", office: "Office", director: "Director", staff: "Staff", transport: "Transport" };
 const DIRECTOR_ID = "c7938eac-08fb-4ac9-933d-0cb24d27082b";
 
 const initials = (name) =>
@@ -120,6 +120,7 @@ function InboxTab({ data, profile }) {
   const sections = [
     { key: "waiting", title: "Waiting for a reply", rows: waiting },
     { key: "director", title: "Director · private", rows: rest.filter((r) => r.thread === "director") },
+    { key: "transport", title: "Transport", rows: rest.filter((r) => r.thread === "transport") },
     { key: "office", title: "School office", rows: rest.filter((r) => r.thread === "office") },
     { key: "family", title: "Parents and teachers", rows: rest.filter((r) => r.thread === "family") },
     { key: "student", title: "Students", rows: rest.filter((r) => r.thread === "student") }
@@ -349,7 +350,7 @@ function InboxTab({ data, profile }) {
                   </span>
                   <span style={{ fontSize: 12, color: "#6B7578", whiteSpace: "nowrap" }}>{when(r.last_at)}</span>
                 </span>
-                <span style={{ display: "block", fontSize: 12, color: r.thread === "director" || r.thread === "office" ? "#801524" : "#6B7578" }}>{sub}</span>
+                <span style={{ display: "block", fontSize: 12, color: r.thread === "director" || r.thread === "office" || r.thread === "transport" ? "#801524" : "#6B7578" }}>{sub}</span>
                 <span style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                   <span style={{ fontSize: 13, color: isNew ? "var(--ink)" : "#6B7578", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{r.last_body}</span>
                   {isNew && (

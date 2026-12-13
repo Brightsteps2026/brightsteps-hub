@@ -4,6 +4,7 @@ import { useLanguage } from "./lib/i18n";
 import { COLORS, card as cardToken, chip, chipOn, primaryBtn, ghostBtn, input, pill } from "./ui/tokens";
 import BusRun from "./BusRun";
 import { BusRegistrationsOffice } from "./BusRegistration";
+import { BusAlertCard, TransportCoordinatorCard } from "./BusAlerts";
 const BusMap = lazy(() => import("./BusMap")); // Leaflet loads only when a map is shown
 export { useBusAccess } from "./lib/access";
 import { minsToTime } from "./lib/busTime";
@@ -343,6 +344,7 @@ function BusOfficeTabs() {
       </div>
       {view === "today" ? (
         <div style={{ padding: "12px 16px 90px" }}>
+          <BusAlertCard />
           <BusRun />
           <StopTimesCard />
           <div style={card}>
@@ -383,7 +385,7 @@ function BusOfficeTabs() {
             </div>
           )}
         </div>
-      ) : view === "reg" ? <BusRegistrationsOffice /> : <BusOffice />}
+      ) : view === "reg" ? <BusRegistrationsOffice /> : <><div style={{ padding: "12px 16px 0" }}><TransportCoordinatorCard /></div><BusOffice /></>}
     </div>
   );
 }

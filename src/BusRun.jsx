@@ -12,6 +12,7 @@ import { COLORS, chip, chipOn, primaryBtn, ghostBtn, pill } from "./ui/tokens";
 const BusMap = lazy(() => import("./BusMap")); // Leaflet loads only when a map is shown
 import { useSchoolLogo } from "./lib/schoolLogo";
 import { minsToTime } from "./lib/busTime";
+import { DriverProblemButton } from "./BusAlerts";
 
 const T = {
   en: {
@@ -441,6 +442,9 @@ export default function BusRun({ standalone = false, helper = false, onSignOut }
         <button style={{ ...(isMorning ? chipOn : chip), flex: 1 }} onClick={() => setTrip("morning")}>{L.morning}</button>
         <button style={{ ...(!isMorning ? chipOn : chip), flex: 1 }} onClick={() => setTrip("afternoon")}>{L.afternoon}</button>
       </div>
+
+      {/* Dec 2026: the driver tells the school about a problem; the transport coordinator alerts the families. */}
+      {standalone && <DriverProblemButton trip={trip} lang={lang} />}
 
       {doorGroup.length > 0 && (() => {
         const left = Math.max(0, 120 - Math.floor(doorElapsed));

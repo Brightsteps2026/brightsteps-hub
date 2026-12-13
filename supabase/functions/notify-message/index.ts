@@ -12,6 +12,8 @@
 //   * Parents get the email in English, then French.
 //   * Nov 2026: also the "office" and "director" threads. A parent's message there
 //     is emailed to the Director only; the Director's reply to the child's parents.
+//   * Dec 2026: the "transport" thread (parents and the transport coordinators): a
+//     parent's message is emailed to the coordinators; a coordinator's to the parents.
 //   * Dec 2026: the "staff" thread (a staff member and the Director, private).
 //     student_id is the staff member's user id. A staff member's message is emailed
 //     to the Director; the Director's message to that staff member.
@@ -89,7 +91,7 @@ Deno.serve(async (req) => {
       .eq("id", messageId).maybeSingle();
     if (!msg || msg.deleted_at) return json({ error: "Message not found" }, 404);
     if (msg.author_id !== who.user.id) return json({ error: "Not your message" }, 403);
-    if (!["family", "office", "director", "staff"].includes(msg.thread)) return json({ sent: [] });
+    if (!["family", "office", "director", "staff", "transport"].includes(msg.thread)) return json({ sent: [] });
     // Only for a message just sent (stops an old message being used to re-send emails).
     if (Date.now() - new Date(msg.created_at).getTime() > 10 * 60 * 1000) return json({ sent: [] });
 
@@ -120,7 +122,12 @@ Deno.serve(async (req) => {
     const grade = stu?.grade || null;
 
     let recipients: { id: string; email: string | null; full_name: string | null; role: string }[] = [];
-    if (fromFamily && (msg.thread === "office" || msg.thread === "director")) {
+    if (fromFamily && msg.thread === "transport") {
+      // Dec 2026: to the transport coordinators only.
+      const { data: ids } = await admin.rpc("bus_coordinator_ids");
+      const { data: coords } = await admin.from("profiles").select("id, email, full_name, role").in("id", ids || []);
+      recipients = coords || [];
+    } else if (fromFamily && (msg.thread === "office" || msg.thread === "director")) {
       // To the Director only.
       const { data: dirId } = await admin.rpc("hub_director_id");
       const { data: dir } = await admin.from("profiles").select("id, email, full_name, role").eq("id", dirId).maybeSingle();

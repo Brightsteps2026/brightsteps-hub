@@ -24,10 +24,27 @@ import { GRADES } from "../data/constants";
 const DIRECTOR_ID = "c7938eac-08fb-4ac9-933d-0cb24d27082b";
 
 const THREAD_LABELS = {
-  en: { family: "Teachers", office: "School office", director: "Director" },
-  fr: { family: "Enseignants", office: "Administration", director: "Directrice" }
+  en: { family: "Teachers", office: "School office", director: "Director", transport: "Transport" },
+  fr: { family: "Enseignants", office: "Administration", director: "Directrice", transport: "Transport scolaire" }
 };
-const STAFF_THREAD_LABELS = { family: "Parents", student: "Student", office: "Office", director: "Director", staff: "Director" };
+const STAFF_THREAD_LABELS = { family: "Parents", student: "Student", office: "Office", director: "Director", staff: "Director", transport: "Transport" };
+
+// Dec 2026: "transport": the child's parents and the transport coordinator(s) (for now
+// Ms Myriam; she can hand it over on the Transport page). Shown when the child rides
+// the school bus or the conversation already has messages
+// (see supabase/bus-family-alerts.sql).
+function useTransportThread(studentId, enabled) {
+  const [has, setHas] = useState(false);
+  useEffect(() => {
+    if (!enabled || !studentId) { setHas(false); return; }
+    let live = true;
+    supabase.rpc("hub_msg_has_transport", { p_student: studentId }).then(({ data, error }) => {
+      if (live && !error) setHas(!!data);
+    });
+    return () => { live = false; };
+  }, [studentId, enabled]);
+  return has;
+}
 
 // The Director's list of staff (name and role), for her inbox and the bell.
 // Everyone else gets an empty list from the database.
@@ -195,15 +212,18 @@ function StudentMessages({ student, initialThread = null, kind = "student" }) {
   const [pickedThread, setPickedThread] = useState(!!initialThread);
   const isAdminUser = role === "admin";
   const isDirector = profile?.id === DIRECTOR_ID;
+  const hasTransport = useTransportThread(student.id, !isStaffConv && !isStudentUser);
+  const tr = hasTransport ? ["transport"] : [];
   // The threads this person can switch between.
   const threadChoices = isStaffConv ? ["staff"]
     : isStudentUser ? ["student"]
-    : isParentUser ? ["family", "office", "director"]
-    : isAdminUser ? ["family", ...(hasStudentThread ? ["student"] : []), "office", ...(isDirector ? ["director"] : [])]
-    : hasStudentThread ? ["family", "student"] : ["family"];
+    : isParentUser ? ["family", "office", "director", ...tr]
+    : isAdminUser ? ["family", ...(hasStudentThread ? ["student"] : []), "office", ...(isDirector ? ["director"] : []), ...tr]
+    : hasStudentThread ? ["family", "student", ...tr] : ["family", ...tr];
   const thread = threadChoices.includes(staffThread) ? staffThread : threadChoices[0];
   const canPost = isStaffConv
     ? ["admin", "teacher", "learning_assistant", "accountant"].includes(role)
+    : thread === "transport" ? (isParentUser || hasTransport) && role !== "viewer"
     : role !== "viewer" && role !== "learning_assistant" && role !== "accountant"
       && (thread === "office" || thread === "director" ? (isParentUser || isDirector) : true);
   const { messages, setMessages, loading, error } = useThreadMessages(student.id, thread);
@@ -298,6 +318,8 @@ function StudentMessages({ student, initialThread = null, kind = "student" }) {
         ? `Parents of ${student.name} and the School office. ${isDirector ? "Teachers don't see it." : "You can read it; only Ms Myriam replies."}`
       : thread === "director"
         ? `Private between ${student.name}'s parents and you. Nobody else sees it.`
+      : thread === "transport"
+        ? `School bus conversation with ${student.name}'s parents. Only the transport coordinator${isDirector ? " and you" : ""} see it; teachers don't.`
       : isAssistantUser
         ? `The parents' thread about ${student.name}. You can read it; only teachers reply.`
       : thread === "student"
@@ -327,7 +349,16 @@ function StudentMessages({ student, initialThread = null, kind = "student" }) {
       )}
       {isParentUser && thread !== "family" && (
         <div style={{ background: "#F6F6F8", border: "1px solid var(--line)", borderRadius: 10, padding: "10px 12px", marginBottom: 10, fontSize: 13, lineHeight: 1.5, color: "var(--ink)" }}>
-          {thread === "director" ? (
+          {thread === "transport" ? (
+            <>
+              <strong>{fr ? "Pour le car scolaire." : "For the school bus."}</strong>
+              <span style={{ display: "block", color: "var(--muted, #6B7578)" }}>
+                {fr
+                  ? "Les messages du car (retards, problèmes) arrivent ici, et votre réponse va au responsable du transport scolaire. Les enseignants ne voient pas ces messages."
+                  : "Bus messages (delays, problems) arrive here, and your reply goes to the school transport coordinator. Teachers don't see these messages."}
+              </span>
+            </>
+          ) : thread === "director" ? (
             <>
               <strong>{fr ? "Privé : seule la Directrice, Ms Myriam, voit ce message. Les enseignants ne le voient pas." : "Private: only the Director, Ms Myriam, sees this message. Teachers don't see it."}</strong>
               <span style={{ display: "block", color: "var(--muted, #6B7578)" }}>
