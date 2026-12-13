@@ -1,0 +1,7 @@
+-- 13 Dec 2026: Myri (admin role) was missing from payroll. The first payroll list only took teacher,
+-- learning_assistant and accountant accounts. Applied directly:
+--   insert into payroll_people (profile_id, full_name, kind, position, transport)
+--   values ('c7938eac-08fb-4ac9-933d-0cb24d27082b', 'Myriam Aoussou', 'employee', 'Director', 30000);
+--   plus her line in the December 2026 draft run.
+-- payroll_refresh_run now also adds people who joined the payroll after a month was started
+-- (migration payroll_refresh_adds_new_people; same insert as payroll_create_run, limited to missing people).
