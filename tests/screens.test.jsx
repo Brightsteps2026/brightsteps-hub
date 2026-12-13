@@ -25,7 +25,8 @@ const sample = () => ({
     { id: "u2", title: "Ratios", grades: ["Grade 6"], globalContext: "Fairness and development", startDate: "2026-10-05", status: "submitted" }
   ],
   announcements: [{ id: "a1", title: "Welcome", body: "Hello", date: "2026-12-01" }],
-  events: [{ id: "e1", title: "Sports day", date: "2026-12-10", type: "Event" }],
+  // Always two weeks ahead, so screens that only show upcoming dates have something to show.
+  events: [{ id: "e1", title: "Sports day", date: new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10), type: "Event" }],
   attendance: { "2026-12-04": { s1: "present", s2: "absent" } }
 });
 
