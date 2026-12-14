@@ -1,0 +1,3 @@
+-- Class roster (14 Dec 2026). Applied as migration class_roster_extras.
+-- class_roster_extras(): for staff and viewers, the teachers and assistants (name, role, grades, subjects)
+-- and, for each student (by legacy_id), the homeroom teacher id and first language from the family check-in.

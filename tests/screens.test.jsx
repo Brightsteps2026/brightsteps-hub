@@ -65,6 +65,7 @@ const SCREENS = [
   ["Unit planner", () => import("../src/screens/UnitPlanner"), (d) => ({ plan: d.plans[0], data: d, onSave: () => {}, onClose: () => {}, initialStage: 1, onAddRubric: () => {} }), ["teacher"]],
   ["Leadership", () => import("../src/screens/Leadership"), () => ({ onNavigate: () => {} }), ["admin"]],
   ["Students", () => import("../src/screens/Students"), (d, p) => ({ __name: "StudentsTab", data: d, profile: p, persist: () => {} }), ["admin", "teacher"]],
+  ["Classes", () => import("../src/screens/Classes"), (d, p) => ({ __name: "ClassesTab", data: { ...d, classes: [{ id: "c1", name: "Grade 3/4", studentIds: ["s1"] }, { id: "c2", name: "Pre-N", studentIds: ["s2"] }] }, profile: p, persist: () => {} }), ["admin", "teacher"]],
   ["Calendar", () => import("../src/screens/Calendar"), (d, p) => ({ __name: "CalendarTab", data: d, profile: p, persist: () => {} }), ["admin", "parent"]],
   ["Professional development", () => import("../src/ProfessionalDevelopment"), (d, p) => ({ profile: p }), ["admin", "teacher"]],
   ["Staff deadlines", () => import("../src/StaffDeadlines"), (d, p) => ({ profile: p, events: d.events, onNavigate: () => {} }), ["admin", "teacher"]],
