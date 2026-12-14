@@ -633,7 +633,7 @@ function TermReportsStaff({ profile, data }) {
   };
   useEffect(() => { load(); setStatus(""); setOpenId(null); setLeavingForm(null); }, [grade, term, extra.grades.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Make or refresh drafts. Published report cards are never touched here.
+  // Make or refresh drafts. Final and published report cards are never touched here.
   // leaving: undefined = keep as is; { date } = make a leaving progress report; null = back to a normal term report.
   // silent: the automatic refresh when a class opens (8 Dec 2026). It only updates
   // report cards that already exist, says nothing unless something changed, and never makes new drafts.
@@ -652,7 +652,7 @@ function TermReportsStaff({ profile, data }) {
       const inserts = [];
       for (const s of targets) {
         const existing = latest[s.id] || reports[s.id];
-        if (existing?.status === "published") { skipped += 1; continue; }
+        if (existing?.status === "published" || existing?.status === "final") { skipped += 1; continue; }
         if (silent && !existing) continue;
         const content = buildContent(s, grade, term, src, data, existing?.content, onlyStudentId ? leaving : undefined);
         // Nothing new in the Gradebook: leave this report card as it is.
@@ -676,7 +676,7 @@ function TermReportsStaff({ profile, data }) {
       }
       await load();
       if (onlyStudentId && leaving) {
-        setStatus(skipped ? "This child's Term report card is already published. Unpublish it first." : "Leaving progress report ready. Print it from the report card.");
+        setStatus(skipped ? "This child's Term report card is already final or published. Reopen or unpublish it first." : "Leaving progress report ready. Print it from the report card.");
         const made = (await supabase.from("term_reports").select("id").eq("student_id", onlyStudentId).eq("term", term).eq("school_year", SCHOOL_YEAR).maybeSingle()).data;
         if (made && !skipped) setOpenId(made.id);
         return;
@@ -684,7 +684,7 @@ function TermReportsStaff({ profile, data }) {
       setStatus([
         made ? `${made} draft${made > 1 ? "s" : ""} made` : null,
         refreshed ? `${refreshed} refreshed from the Gradebook` : null,
-        skipped ? `${skipped} already published (unchanged)` : null
+        skipped ? `${skipped} final or published (unchanged)` : null
       ].filter(Boolean).join(" · ") || "Nothing to update.");
     } catch (e) {
       if (!silent) setError(e.message || String(e));
@@ -701,7 +701,7 @@ function TermReportsStaff({ profile, data }) {
     const key = `${grade}|${term}`;
     if (loading || busy || !canEdit || loadedKey !== key || autoDone.current === key) return;
     autoDone.current = key;
-    if (Object.values(reports).some((r) => r.status !== "published")) build(null, undefined, true);
+    if (Object.values(reports).some((r) => r.status !== "published" && r.status !== "final")) build(null, undefined, true);
   }, [loading, busy, loadedKey, grade, term, canEdit]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const setReportStatus = async (ids, next, note) => {
@@ -716,6 +716,8 @@ function TermReportsStaff({ profile, data }) {
       setStatus(`${ids.length} sent for review. Ms Myriam gets a notice.`);
     } else if (next === "changes") {
       setStatus("Sent back to the teacher with your note.");
+    } else if (next === "final") {
+      setStatus(`${ids.length} marked final. Not published: families can't see ${ids.length > 1 ? "them" : "it"} and nobody was notified.`);
     } else {
       // Email the families (once per report card): "the report card is ready on the Hub".
       const { data: res, error: mailErr } = await supabase.functions.invoke("notify-term-reports", { body: { ids } });
@@ -761,6 +763,8 @@ function TermReportsStaff({ profile, data }) {
   const active = Object.values(reports).filter((r) => !r.content?.leaving && !withdrawn.has(r.student_id));
   const waiting = active.filter((r) => r.status === "ready");
   const sentBack = active.filter((r) => r.status === "changes");
+  // Final (Myri, 14 Dec 2026): approved, but not published yet. Published later, all together.
+  const finals = active.filter((r) => r.status === "final");
   // Complete drafts (nothing missing) that a teacher can send for review in one go.
   const completeToSend = active.filter((r) => (r.status === "draft" || r.status === "changes") && reportGaps(r).length === 0);
   const notPublished = active.filter((r) => r.status !== "published");
@@ -811,10 +815,24 @@ function TermReportsStaff({ profile, data }) {
             )}
             {isAdmin && waiting.length > 0 && (
               <button style={primaryBtn} disabled={busy} onClick={() => {
-                if (window.confirm(`Approve and publish ${waiting.length} report card${waiting.length > 1 ? "s" : ""} waiting for review in ${grade}, Term ${term}? Each family gets a bell notice and an email.`)) {
+                if (window.confirm(`Mark ${waiting.length} report card${waiting.length > 1 ? "s" : ""} waiting for review in ${grade}, Term ${term} as final? They are NOT published: families can't see them and nobody is notified.`)) {
+                  setReportStatus(waiting.map((r) => r.id), "final");
+                }
+              }}>Mark {waiting.length} reviewed as final (don't publish)</button>
+            )}
+            {isAdmin && finals.length > 0 && (
+              <button style={primaryBtn} disabled={busy} onClick={() => {
+                if (window.confirm(`Publish ${finals.length} final report card${finals.length > 1 ? "s" : ""} for ${grade}, Term ${term}? Each family gets a bell notice and an email.`)) {
+                  setReportStatus(finals.map((r) => r.id), "published");
+                }
+              }}>Publish {finals.length} final</button>
+            )}
+            {isAdmin && waiting.length > 0 && (
+              <button style={ghostBtn} disabled={busy} onClick={() => {
+                if (window.confirm(`Approve and publish ${waiting.length} report card${waiting.length > 1 ? "s" : ""} waiting for review in ${grade}, Term ${term} right now? Each family gets a bell notice and an email.`)) {
                   setReportStatus(waiting.map((r) => r.id), "published");
                 }
-              }}>Approve and publish {waiting.length} reviewed</button>
+              }}>Approve and publish {waiting.length} now</button>
             )}
             {isAdmin && drafts.length > 0 && (
               <button style={ghostBtn} disabled={busy} onClick={() => {
@@ -867,7 +885,7 @@ function TermReportsStaff({ profile, data }) {
       <div style={card}>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: COLORS.muted, marginBottom: 6 }}>
           <span>{grade} · Term {term}</span>
-          <span>{drafts.length} draft · {waiting.length} waiting for review · {sentBack.length} sent back · {publishedCount} published{leavingCount ? ` · ${leavingCount} leaving` : ""}</span>
+          <span>{drafts.length} draft · {waiting.length} waiting for review · {sentBack.length} sent back · {finals.length} final · {publishedCount} published{leavingCount ? ` · ${leavingCount} leaving` : ""}</span>
         </div>
         {!loading && notPublished.length > 0 && (
           <p style={{ margin: "0 0 8px", fontSize: 13, color: missingCount ? COLORS.warn : COLORS.ok }}>
@@ -928,8 +946,9 @@ function StaffReportModal({ report, student, data, isAdmin, canEdit, busy, onClo
   const [view, setView] = useState("write");
   useEffect(() => { setView("write"); }, [report.id]);
   const published = report.status === "published";
+  const final = report.status === "final";
   const gaps = reportGaps(report);
-  const canWrite = canEdit && (!published || isAdmin);
+  const canWrite = canEdit && ((!published && !final) || isAdmin);
   const editable = canWrite && view === "write";
   const c = report.content || {};
   const leaving = !!c.leaving;
@@ -964,14 +983,14 @@ function StaffReportModal({ report, student, data, isAdmin, canEdit, busy, onClo
       )}
 
       <div className="bsf-noprint" style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}>
-        {editable && !published && <button style={ghostBtn} disabled={busy} onClick={onRefresh}>Refresh from Gradebook</button>}
+        {editable && !published && !final && <button style={ghostBtn} disabled={busy} onClick={onRefresh}>Refresh from Gradebook</button>}
         {editable && c.early && c.kind !== "early-years" && <button style={ghostBtn} onClick={() => setPicking((p) => !p)}>{picking ? "Done choosing photos" : "Choose photos"}</button>}
         <PrintableReport report={report} lang={lang} logoUrl={logoOf(data)} label={leaving ? "Print report only" : "Print"} />
         {leaving && isAdmin && <PrintableReport report={report} lang={lang} logoUrl={logoOf(data)} label="Print letter + report" style={primaryBtn} letter={letter} />}
         {isAdmin && leaving && !published && <button style={ghostBtn} disabled={busy} onClick={() => {
           if (window.confirm("Turn this back into a normal Term report card (whole term, can be published)?")) onNotLeaving();
         }}>Child is staying</button>}
-        {isAdmin && !published && !leaving && (
+        {isAdmin && !published && !final && !leaving && (
           <button style={ghostBtn} disabled={busy} onClick={() => {
             if (off || window.confirm("This child will get no report card this term: it can't be sent for review, published or printed with the class. Continue?")) onSave({ noReport: !off });
           }}>{off ? "Give a report card this term" : "No report card this term"}</button>
@@ -990,7 +1009,16 @@ function StaffReportModal({ report, student, data, isAdmin, canEdit, busy, onClo
             onStatus("changes", note.trim());
           }}>Send back</button>
         )}
-        {isAdmin && !published && !leaving && !off && <button style={primaryBtn} disabled={busy} onClick={() => onStatus("published")}>{report.emailed_at ? "Publish again (no new email)" : report.status === "ready" ? "Approve and publish" : "Publish and email family"}</button>}
+        {isAdmin && !published && !final && !leaving && !off && (
+          <button style={primaryBtn} disabled={busy} onClick={() => onStatus("final")}>Mark as final (don't publish)</button>
+        )}
+        {isAdmin && final && !leaving && !off && (
+          <button style={ghostBtn} disabled={busy} onClick={() => onStatus("ready")}>Reopen to make changes</button>
+        )}
+        {isAdmin && !published && !leaving && !off && <button style={final ? primaryBtn : ghostBtn} disabled={busy} onClick={() => {
+          if (!final && !report.emailed_at && !window.confirm("Publish now? The family gets a bell notice and an email straight away.")) return;
+          onStatus("published");
+        }}>{report.emailed_at ? "Publish again (no new email)" : report.status === "ready" ? "Approve and publish now" : "Publish and email family"}</button>}
         {isAdmin && published && <button style={ghostBtn} disabled={busy} onClick={() => onStatus("draft")}>Unpublish</button>}
       </div>
 
@@ -1011,6 +1039,11 @@ function StaffReportModal({ report, student, data, isAdmin, canEdit, busy, onClo
       )}
       {published && !isAdmin && (
         <p style={{ margin: "0 0 12px", fontSize: 13, color: COLORS.muted }}>This report card is published. Ask the office to unpublish it if something needs changing.</p>
+      )}
+      {final && (
+        <p className="bsf-noprint" style={{ margin: "0 0 12px", fontSize: 13, color: COLORS.muted }}>
+          {isAdmin ? "Final and approved, but not published: families can't see it yet. Publish it when you're ready, or reopen it to make changes." : "This report card is final. Ask the office to reopen it if something needs changing."}
+        </p>
       )}
 
       {leaving && isAdmin && <LeavingLetterEditor key={report.id} value={letter} onChange={(v) => onSave({ letter: v })} />}

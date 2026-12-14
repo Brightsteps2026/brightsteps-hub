@@ -35,5 +35,6 @@ export const STATUS_LABEL = {
   draft: { label: "Draft", tone: "warn" },
   ready: { label: "Waiting for review", tone: "info" },
   changes: { label: "Sent back", tone: "bad" },
+  final: { label: "Final · not published", tone: "ok" },
   published: { label: "Published", tone: "ok" }
 };

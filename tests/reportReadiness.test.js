@@ -15,6 +15,6 @@ describe("report card readiness", () => {
     expect(reportGaps({ content: { leaving: true } })).toEqual([]);
   });
   it("has a label for every status", () => {
-    for (const s of ["draft", "ready", "changes", "published"]) expect(STATUS_LABEL[s].label).toBeTruthy();
+    for (const s of ["draft", "ready", "changes", "final", "published"]) expect(STATUS_LABEL[s].label).toBeTruthy();
   });
 });
