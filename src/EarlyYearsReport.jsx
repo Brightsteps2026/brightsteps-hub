@@ -236,6 +236,11 @@ function Letterhead({ report, lang, logoUrl, urls, intro }) {
   );
 }
 
+// The signature image is cropped tight; its main letters sit about 60% of the
+// way down, so the line crosses there and the descender hangs just below it.
+// It sits to the right so the tail clears the "Principal" label.
+const SIG_IMG = { position: "absolute", right: 4, bottom: -17, height: 54, maxWidth: "none", objectFit: "contain", pointerEvents: "none" };
+
 export function EarlyYearsDocument({ report, lang, logoUrl }) {
   const signature = usePrincipalSignature();
   const w = T[lang] || T.en;
@@ -346,7 +351,7 @@ export function EarlyYearsDocument({ report, lang, logoUrl }) {
 
           <div className="bs-ey-keep" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 18, marginTop: 14, fontSize: 11, color: "#5A4447" }}>
             <div><div style={{ borderBottom: `1px solid ${COLORS.ink}`, height: 28 }} />{c.homeroom ? `${c.homeroom} · ` : ""}{w.sigTeacher}</div>
-            <div><div style={{ borderBottom: `1px solid ${COLORS.ink}`, height: 28, position: "relative" }}>{signature && <img src={signature} alt="" style={{ position: "absolute", left: 0, bottom: 1, height: 40, maxWidth: "100%", objectFit: "contain" }} />}</div>{w.sigPrincipal}</div>
+            <div><div style={{ borderBottom: `1px solid ${COLORS.ink}`, height: 28, position: "relative" }}>{signature && <img src={signature} alt="" style={SIG_IMG} />}</div>{w.sigPrincipal}</div>
             <div><div style={{ borderBottom: `1px solid ${COLORS.ink}`, height: 28 }} />{w.sigParent}</div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -513,7 +518,7 @@ export function EarlyYearsDocument({ report, lang, logoUrl }) {
 
         <div className="bs-ey-keep" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 18, marginTop: 14, fontSize: 11, color: "#5A4447" }}>
           <div><div style={{ borderBottom: `1px solid ${COLORS.ink}`, height: 28 }} />{c.homeroom ? `${c.homeroom} · ` : ""}{w.sigTeacher}</div>
-          <div><div style={{ borderBottom: `1px solid ${COLORS.ink}`, height: 28, position: "relative" }}>{signature && <img src={signature} alt="" style={{ position: "absolute", left: 0, bottom: 1, height: 40, maxWidth: "100%", objectFit: "contain" }} />}</div>{w.sigPrincipal}</div>
+          <div><div style={{ borderBottom: `1px solid ${COLORS.ink}`, height: 28, position: "relative" }}>{signature && <img src={signature} alt="" style={SIG_IMG} />}</div>{w.sigPrincipal}</div>
           <div><div style={{ borderBottom: `1px solid ${COLORS.ink}`, height: 28 }} />{w.sigParent}</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
