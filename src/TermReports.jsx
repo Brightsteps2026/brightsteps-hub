@@ -12,6 +12,7 @@ import { isEarlyYears } from "./data/earlyYears";
 import { EarlyYearsDocument, EarlyYearsEditor, earlyYearsDefaults, periodText } from "./EarlyYearsReport";
 import { LeavingLetter, LeavingLetterEditor, letterDefaults } from "./LeavingLetter";
 import { schoolLogoNow } from "./lib/schoolLogo";
+import { usePrincipalSignature } from "./lib/principalSignature";
 import { useExtraChildren, limitToExtra } from "./lib/extraChildren";
 import { reportGaps, STATUS_LABEL } from "./lib/reportReadiness";
 
@@ -379,6 +380,7 @@ function StandardReportDocument({ report, lang, logoUrl }) {
   const w = W[lang] || W.en;
   const c = report.content || {};
   const photos = usePhotoUrls([c.student?.photoPath, ...(c.highlights || []).map((h) => h.path)]);
+  const signature = usePrincipalSignature();
   const areas = ["atl", "sel", "life"].filter((a) => (c.skills || []).some((k) => k.area === a));
   const hasLetters = (c.core || []).some((r) => r.letter);
   const hasLevels = (c.core || []).concat(c.specials || []).some((r) => r.level);
@@ -518,12 +520,15 @@ function StandardReportDocument({ report, lang, logoUrl }) {
         )}
 
         {/* Signatures */}
-        <div className="bs-trc-section" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 24, marginTop: 28 }}>
+        <div className="bs-trc-section" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 24, marginTop: 28, alignItems: "end" }}>
           <div style={{ borderTop: `1px solid ${COLORS.text2}`, paddingTop: 5, fontSize: 12, color: COLORS.muted }}>
             {c.homeroom ? `${c.homeroom} · ` : ""}{w.homeroomSig}
           </div>
-          <div style={{ borderTop: `1px solid ${COLORS.text2}`, paddingTop: 5, fontSize: 12, color: COLORS.muted }}>
-            {PRINCIPAL} · {w.principalSig}
+          <div>
+            {signature && <img src={signature} alt="" style={{ display: "block", height: 44, maxWidth: "100%", objectFit: "contain", marginBottom: 2 }} />}
+            <div style={{ borderTop: `1px solid ${COLORS.text2}`, paddingTop: 5, fontSize: 12, color: COLORS.muted }}>
+              {PRINCIPAL} · {w.principalSig}
+            </div>
           </div>
         </div>
 

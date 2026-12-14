@@ -6,6 +6,7 @@ import { getAttachmentUrl, uploadAttachment, shrinkImage } from "./lib/attachmen
 import { gradeLabel } from "./lib/format";
 import { COLORS, chip, chipOn, ghostBtn, input } from "./ui/tokens";
 import { eyAreas, eyEnrichment, eyShortFormat, PLAY_WAYS, CARE, EY_LEVELS, MAX_AREA_PHOTOS } from "./data/earlyYears";
+import { usePrincipalSignature } from "./lib/principalSignature";
 
 // Early-years term report (Pre-Nursery, PreK, Kindergarten).
 //   EarlyYearsDocument: the report itself, on screen and on A4.
@@ -236,6 +237,7 @@ function Letterhead({ report, lang, logoUrl, urls, intro }) {
 }
 
 export function EarlyYearsDocument({ report, lang, logoUrl }) {
+  const signature = usePrincipalSignature();
   const w = T[lang] || T.en;
   const c = report.content || {};
   const ey = c.ey || {};
@@ -344,7 +346,7 @@ export function EarlyYearsDocument({ report, lang, logoUrl }) {
 
           <div className="bs-ey-keep" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 18, marginTop: 14, fontSize: 11, color: "#5A4447" }}>
             <div><div style={{ borderBottom: `1px solid ${COLORS.ink}`, height: 28 }} />{c.homeroom ? `${c.homeroom} · ` : ""}{w.sigTeacher}</div>
-            <div><div style={{ borderBottom: `1px solid ${COLORS.ink}`, height: 28 }} />{w.sigPrincipal}</div>
+            <div><div style={{ borderBottom: `1px solid ${COLORS.ink}`, height: 28, position: "relative" }}>{signature && <img src={signature} alt="" style={{ position: "absolute", left: 0, bottom: 1, height: 40, maxWidth: "100%", objectFit: "contain" }} />}</div>{w.sigPrincipal}</div>
             <div><div style={{ borderBottom: `1px solid ${COLORS.ink}`, height: 28 }} />{w.sigParent}</div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -511,7 +513,7 @@ export function EarlyYearsDocument({ report, lang, logoUrl }) {
 
         <div className="bs-ey-keep" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 18, marginTop: 14, fontSize: 11, color: "#5A4447" }}>
           <div><div style={{ borderBottom: `1px solid ${COLORS.ink}`, height: 28 }} />{c.homeroom ? `${c.homeroom} · ` : ""}{w.sigTeacher}</div>
-          <div><div style={{ borderBottom: `1px solid ${COLORS.ink}`, height: 28 }} />{w.sigPrincipal}</div>
+          <div><div style={{ borderBottom: `1px solid ${COLORS.ink}`, height: 28, position: "relative" }}>{signature && <img src={signature} alt="" style={{ position: "absolute", left: 0, bottom: 1, height: 40, maxWidth: "100%", objectFit: "contain" }} />}</div>{w.sigPrincipal}</div>
           <div><div style={{ borderBottom: `1px solid ${COLORS.ink}`, height: 28 }} />{w.sigParent}</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>

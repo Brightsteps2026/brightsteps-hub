@@ -4,6 +4,7 @@ import { useAuth } from "../LoginGate";
 import { useLanguage } from "../lib/i18n";
 import { supabase } from "../lib/supabaseClient";
 import { setSchoolLogo } from "../lib/schoolLogo";
+import { SIGNATURE_KEY, setPrincipalSignature, usePrincipalSignature } from "../lib/principalSignature";
 import { CORE_GRADES, DEFAULT_SETTINGS } from "../data/constants";
 import { COUNTRIES } from "../data/countries";
 import { Field, Modal } from "../ui/common";
@@ -37,7 +38,7 @@ function ListEditor({ label, items, onChange, placeholder }) {
   );
 }
 
-function LogoUploadField({ logoUrl, onChange }) {
+function LogoUploadField({ logoUrl, onChange, maxPx = 480, what = "logo" }) {
   const [error, setError] = useState("");
   const MAX_SIZE = 3 * 1024 * 1024; // 3MB, plenty for a logo, keeps the school's data light
 
@@ -61,7 +62,7 @@ function LogoUploadField({ logoUrl, onChange }) {
       const img = new Image();
       img.onerror = () => setError("Could not read that image. Please try another file.");
       img.onload = () => {
-        const k = Math.min(1, 480 / Math.max(img.width, img.height));
+        const k = Math.min(1, maxPx / Math.max(img.width, img.height));
         const c = document.createElement("canvas");
         c.width = Math.max(1, Math.round(img.width * k));
         c.height = Math.max(1, Math.round(img.height * k));
@@ -75,11 +76,11 @@ function LogoUploadField({ logoUrl, onChange }) {
 
   return (
     <div>
-      {logoUrl && <img src={logoUrl} alt="School logo preview" className="bsf-logo-preview" />}
+      {logoUrl && <img src={logoUrl} alt={`School ${what} preview`} className="bsf-logo-preview" />}
       <div style={{ display: "flex", gap: 8 }}>
         <label className="bsf-attachment-upload">
           <Plus size={16} />
-          <span>{logoUrl ? "Change logo" : "Upload logo"}</span>
+          <span>{logoUrl ? `Change ${what}` : `Upload ${what}`}</span>
           <input type="file" accept="image/*" hidden onChange={(e) => handleFile(e.target.files)} />
         </label>
         {logoUrl && (
@@ -91,6 +92,20 @@ function LogoUploadField({ logoUrl, onChange }) {
       {error && <p className="bsf-formerror">{error}</p>}
     </div>
   );
+}
+
+// The principal's signature on report cards (Myri, 14 Dec 2026). Saved in its
+// own row, readable only by signed-in people, so it is not part of the school data.
+function SignatureField() {
+  const signature = usePrincipalSignature();
+  const save = (dataUrl) => {
+    if (!window.storage) return;
+    const done = dataUrl ? window.storage.set(SIGNATURE_KEY, dataUrl, true) : window.storage.delete(SIGNATURE_KEY, true);
+    Promise.resolve(done)
+      .then(() => setPrincipalSignature(dataUrl))
+      .catch(() => alert("The signature could not be saved. Please try again."));
+  };
+  return <LogoUploadField logoUrl={signature} onChange={save} maxPx={600} what="signature" />;
 }
 
 function SettingsModal({ data, persist, onClose }) {
@@ -208,6 +223,9 @@ function SettingsModal({ data, persist, onClose }) {
           logoUrl={settings.branding.logoUrl}
           onChange={(dataUrl) => updateBranding({ logoUrl: dataUrl })}
         />
+      </Field>
+      <Field label="Principal's signature (shown on report cards)">
+        <SignatureField />
       </Field>
       <Field label="Mission statement">
         <textarea rows={2} value={settings.branding.mission} onChange={(e) => updateBranding({ mission: e.target.value })} />
