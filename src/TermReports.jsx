@@ -525,7 +525,11 @@ function StandardReportDocument({ report, lang, logoUrl }) {
             {c.homeroom ? `${c.homeroom} · ` : ""}{w.homeroomSig}
           </div>
           <div>
-            {signature && <img src={signature} alt="" style={{ display: "block", height: 44, maxWidth: "100%", objectFit: "contain", marginBottom: 2 }} />}
+            {signature && (
+              // Tight-cropped image: the line crosses ~60% down so the name sits on it,
+              // right-aligned so the descender clears the printed name below.
+              <img src={signature} alt="" style={{ display: "block", marginLeft: "auto", marginRight: 0, height: 56, maxWidth: "100%", objectFit: "contain", marginBottom: -19, position: "relative", zIndex: 1 }} />
+            )}
             <div style={{ borderTop: `1px solid ${COLORS.text2}`, paddingTop: 5, fontSize: 12, color: COLORS.muted }}>
               {PRINCIPAL} · {w.principalSig}
             </div>
