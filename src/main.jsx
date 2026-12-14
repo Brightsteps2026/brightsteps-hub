@@ -16,6 +16,7 @@ import LoginGate from "./LoginGate.jsx";
 const ApplyPage = lazy(() => import("./ApplyPage.jsx")); // public page, loads only on /apply
 import { registerServiceWorker } from "./lib/push";
 import { installErrorReporter } from "./lib/errorReporter";
+import UpdateBanner from "./lib/UpdateBanner.jsx";
 
 installErrorReporter();
 
@@ -26,6 +27,7 @@ const isApply = window.location.pathname.replace(/\/+$/, "") === "/apply";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
+    <UpdateBanner />
     {isApply ? <Suspense fallback={null}><ApplyPage /></Suspense> : (
       <LoginGate>
         <App />
