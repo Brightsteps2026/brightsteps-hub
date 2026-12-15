@@ -13,6 +13,7 @@ import { EarlyYearsDocument, EarlyYearsEditor, earlyYearsDefaults, periodText } 
 import { LeavingLetter, LeavingLetterEditor, letterDefaults } from "./LeavingLetter";
 import { schoolLogoNow } from "./lib/schoolLogo";
 import { usePrincipalSignature } from "./lib/principalSignature";
+import { SignatureOnLine, SIGNATURE_SPACE } from "./lib/SignatureOnLine";
 import { useExtraChildren, limitToExtra } from "./lib/extraChildren";
 import { reportGaps, STATUS_LABEL } from "./lib/reportReadiness";
 
@@ -519,17 +520,10 @@ function StandardReportDocument({ report, lang, logoUrl }) {
           </div>
         )}
 
-        {/* Signatures */}
-        <div className="bs-trc-section" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 24, marginTop: 28, alignItems: "end" }}>
-          <div style={{ borderTop: `1px solid ${COLORS.text2}`, paddingTop: 5, fontSize: 12, color: COLORS.muted }}>
-            {c.homeroom ? `${c.homeroom} · ` : ""}{w.homeroomSig}
-          </div>
-          <div>
-            {signature && (
-              // Tight-cropped image: the line crosses ~60% down so the name sits on it,
-              // right-aligned so the descender clears the printed name below.
-              <img src={signature} alt="" style={{ display: "block", marginLeft: "auto", marginRight: 0, height: 56, maxWidth: "100%", objectFit: "contain", marginBottom: -19, position: "relative", zIndex: 1 }} />
-            )}
+        {/* Signature: the principal only (Myri, 14 Dec 2026) */}
+        <div className="bs-trc-section" style={{ marginTop: 28, paddingTop: SIGNATURE_SPACE, display: "flex", justifyContent: "flex-end" }}>
+          <div style={{ width: "min(100%, 340px)" }}>
+            <SignatureOnLine src={signature} />
             <div style={{ borderTop: `1px solid ${COLORS.text2}`, paddingTop: 5, fontSize: 12, color: COLORS.muted }}>
               {PRINCIPAL} · {w.principalSig}
             </div>
