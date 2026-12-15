@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "./lib/supabaseClient";
 import { useLanguage } from "./lib/i18n";
 import { COLORS, FONT, input, label } from "./ui/tokens";
@@ -29,7 +29,7 @@ const box = { minHeight: 40, border: `1px solid ${COLORS.line}`, borderRadius: 1
 const boxOn = { ...box, borderColor: COLORS.brand, background: COLORS.tint };
 const fieldLabel = { ...label, margin: "14px 0 6px" };
 
-export function ReportAbsenceCard({ students }) {
+export function ReportAbsenceCard({ students, hideWhenIdle = false }) {
   const { language } = useLanguage();
   const fr = language === "fr";
   const today = todayLocal();
@@ -53,6 +53,14 @@ export function ReportAbsenceCard({ students }) {
     if (!err) setUpcoming(data || []);
   };
   useEffect(() => { loadUpcoming(); }, []);
+  // Parent Dashboard (15 Dec 2026): the "Report an absence" button at the top opens this form.
+  const startRef = useRef(null);
+  const cardRef = useRef(null);
+  useEffect(() => {
+    const go = () => { if (startRef.current) startRef.current(); setTimeout(() => cardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); };
+    window.addEventListener("bs-report-absence", go);
+    return () => window.removeEventListener("bs-report-absence", go);
+  }, []);
 
   if (!students || students.length === 0) return null;
 
@@ -61,6 +69,7 @@ export function ReportAbsenceCard({ students }) {
     setStart(today); setEnd(today); setReason(""); setNote(""); setError(""); setDone("");
     setOpen(true);
   };
+  startRef.current = startForm;
 
   const toggle = (id) => setPicked((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]));
 
@@ -82,11 +91,12 @@ export function ReportAbsenceCard({ students }) {
     loadUpcoming();
   };
 
+  if (hideWhenIdle && !open && !done && upcoming.length === 0) return <div ref={cardRef} />;
   return (
-    <div className="bsf-card" style={{ marginBottom: 14 }}>
+    <div className="bsf-card" style={{ marginBottom: 14 }} ref={cardRef}>
       {!open && (
         <>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+          <div style={{ display: hideWhenIdle ? "none" : "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
             <strong style={{ fontSize: 15 }}>{fr ? "Une absence à signaler ?" : "Will your child be absent?"}</strong>
             <button className="bsf-btn" onClick={startForm}>{fr ? "Signaler une absence" : "Report an absence"}</button>
           </div>

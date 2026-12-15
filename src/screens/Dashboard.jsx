@@ -17,9 +17,9 @@ import { BusRegistrationCard } from "../BusRegistration";
 import { CanteenRegistrationCard } from "../CanteenRegistration";
 import { LanguageSurveyCard } from "../LanguageSurvey";
 import GetTheApp from "../ui/GetTheApp";
+import { ParentChildCards, ParentComingUp, ParentNews, ParentLunch } from "../ParentHome";
 
 // Cards from bigger screens load only when shown.
-const WeeklyUpdateCard = lazy(() => import("../WeeklyUpdates").then((m) => ({ default: m.WeeklyUpdateCard })));
 const FeesDashboardCard = lazy(() => import("../FeesTab").then((m) => ({ default: m.FeesDashboardCard })));
 
 function Dashboard({ data, profile, persist, onNavigate }) {
@@ -283,13 +283,15 @@ const saveLunchMenu = async () => {
           <>
             <div className="bsf-welcome">
               <div className="bsf-welcome-glow" />
-              <div className="bsf-welcome-row">
+              <div className={`bsf-welcome-row${isParent ? " bsf-welcome-row-parent" : ""}`}>
                 <div>
                                     <p className="bsf-welcome-date">{isFr ? dateFrCap : dateEn}</p>
                                     <h1 className="bsf-welcome-title">{isFr ? greetFr : greetEn}{nameBit}</h1>
                   {!isParent && settings.branding.mission && <p className="bsf-welcome-mission">{settings.branding.mission}</p>}
                 </div>
-                {yearLabel && <span className="bsf-welcome-pill">{yearLabel}</span>}
+                {isParent && myStudents.length > 0
+                  ? <button type="button" className="bsf-welcome-action" onClick={() => window.dispatchEvent(new CustomEvent("bs-report-absence"))}>{isFr ? "Signaler une absence" : "Report an absence"}</button>
+                  : yearLabel && <span className="bsf-welcome-pill">{yearLabel}</span>}
               </div>
             </div>
             {!isParent && (
@@ -310,30 +312,19 @@ const saveLunchMenu = async () => {
                 </div>
               </div>
             )}
-            {isParent && myStudents.length > 0 && (
-              <div className="bsf-tiles">
-                {myStudents.map((s) => (
-                  <div key={s.id} className="bsf-tile bsf-child-tile bsf-clickable" role="button" tabIndex={0} style={{ cursor: "pointer" }} onClick={() => openChildProfile(s.id)} onKeyDown={(e) => { if (e.key === "Enter") openChildProfile(s.id); }}>
-                    <div className="bsf-child-photo"><StudentThumb photo={s.photo} /></div>
-                    <div>
-                      <p className="bsf-tile-value">{s.firstName || s.name.split(" ")[0]}</p>
-                                            <p className="bsf-tile-sub">{gradeLabel(s.grade, language)} · {gradeStaff[s.grade]?.homeroom_teacher || t("dash.toBeConfirmed")}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
           </>
         );
       })()}
 
-      <GetTheApp />
+      <GetTheApp slim={isParent} />
 
+      {/* Parents (15 Dec 2026): the absence form opens from the button at the top; the weekly update sits in each child's card. */}
+      {isParent && myStudents.length > 0 && <ReportAbsenceCard students={myStudents} hideWhenIdle />}
       {isParent && myStudents.length > 0 && (
-        <Suspense fallback={null}><WeeklyUpdateCard students={myStudents} language={language}
-          onOpen={(id) => { pending.scrollToWeekly = true; openChildProfile(id); }} /></Suspense>
+        <ParentChildCards data={data} students={myStudents} gradeStaff={gradeStaff}
+          onOpenChild={openChildProfile}
+          onOpenWeekly={(id) => { pending.scrollToWeekly = true; openChildProfile(id); }} />
       )}
-      {isParent && myStudents.length > 0 && <ReportAbsenceCard students={myStudents} />}
       {isParent && <ReenrolmentCard resources={data.resources} />}
       {isParent && <BusRegistrationCard />}
       {isParent && <CanteenRegistrationCard />}
@@ -423,43 +414,6 @@ const saveLunchMenu = async () => {
         </section>
       )}
 
-      {isParent && myStudents.map((s) => {
-        const attend = attendanceFor(s.id);
-        return (
-          <div key={s.id}>
-            <section className="bsf-card">
-              <div role="button" tabIndex={0} onClick={() => openChildProfile(s.id)} onKeyDown={(e) => { if (e.key === "Enter") openChildProfile(s.id); }} style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10, cursor: "pointer" }}>
-                <StudentThumb photo={s.photo} />
-                <div style={{ flex: 1 }}>
-                  <strong style={{ fontFamily: "'Fraunces', serif", fontSize: 17 }}>{s.name}</strong>
-                  <p className="bsf-muted" style={{ margin: 0 }}>
-                    {gradeLabel(s.grade, language)}{(s.nationalities && s.nationalities.length) ? ` · ${s.nationalities.join(" - ")}` : (s.nationality ? ` · ${s.nationality}` : "")}
-                  </p>
-                </div>
-                <span className="bsf-muted" style={{ fontSize: 13, whiteSpace: "nowrap" }}>{isFr ? "Voir le profil ›" : "View profile ›"}</span>
-              </div>
-                            <div style={{ borderTop: "0.5px solid var(--line)", paddingTop: 10, marginBottom: 6, fontSize: 13 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "4px 0" }}>
-                                    <span className="bsf-muted">{t("dash.homeroomTeacher")}</span>
-                  <strong style={{ textAlign: "right" }}>{gradeStaff[s.grade]?.homeroom_teacher || t("dash.toBeConfirmed")}</strong>
-                </div>
-                {gradeStaff[s.grade]?.learning_assistant && (
-                  <div style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "4px 0" }}>
-                                        <span className="bsf-muted">{t("dash.learningAssistant")}</span>
-                    <strong style={{ textAlign: "right" }}>{gradeStaff[s.grade].learning_assistant}</strong>
-                  </div>
-                )}
-              </div>
-              {s.allergies && <p className="bsf-alert-note">{t("dash.allergies")} {s.allergies}</p>}
-            </section>
-
-            <section className="bsf-card">
-              <h2>{t("dash.attendanceFor", { name: s.firstName || s.name.split(" ")[0] })}</h2>
-              <p className="bsf-muted">{t("dash.attendanceYear", attend)}</p>
-            </section>
-          </div>
-        );
-      })}
 
       {!isParent && (
         <section className="bsf-card bsf-stairs-card">
@@ -468,6 +422,16 @@ const saveLunchMenu = async () => {
         </section>
       )}
 
+      {isParent && (
+        <>
+          <ParentComingUp events={nextEvents} onCalendar={() => onNavigate && onNavigate("calendar")} />
+          <ParentNews announcements={visibleAnnouncements}
+            posts={[...data.announcements].filter((a) => !a.grades || a.grades.length === 0 || myStudents.some((k) => a.grades.includes(k.grade)))} />
+          {lunchIsThisWeek && <ParentLunch days={activeLunchDays} todayName={todayLunchName} dayNames={LUNCH_DAYS} dayLabels={LUNCH_DAY_LABELS[language] || LUNCH_DAY_LABELS.en} />}
+        </>
+      )}
+
+      {!isParent && (<>
       <div className="bsf-dashboard-grid">
         <section className="bsf-card">
           <h2>{isParent ? t("dash.nextUp") : "Next up"}</h2>
@@ -607,6 +571,8 @@ const saveLunchMenu = async () => {
           </button>
         )}
         </section>
+      </>)}
+      {!isParent && (
           <section className="bsf-card">
 <div className="bsf-row-head">
   <h2>{isParent ? t("dash.lunchMenu") : "Lunch Menu"}</h2>
@@ -628,6 +594,7 @@ const saveLunchMenu = async () => {
           </div>
         ))}
       </section>
+      )}
 
       {editingLunch && (
         <Modal title="Edit lunch menu" onClose={() => setEditingLunch(false)}>
@@ -679,7 +646,7 @@ const saveLunchMenu = async () => {
         </Modal>
       )}
 
-      <section className="bsf-card">
+      {(!isParent || recentPortfolio.length > 0) && <section className="bsf-card">
         <h2>{isParent ? t("dash.latestPortfolioChild") : "Latest portfolio entries"}</h2>
         {recentPortfolio.length === 0 && <p className="bsf-empty">{isParent ? t("dash.noEntries") : "No entries yet. Add one from the Portfolio tab."}</p>}
         {recentPortfolio.map((p) => {
@@ -697,7 +664,7 @@ const saveLunchMenu = async () => {
             </div>
           );
         })}
-      </section>
+      </section>}
     </div>
   );
 }

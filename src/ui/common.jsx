@@ -23,7 +23,7 @@ function EventRow({ event: e }) {
         {e.date <= todayStr() && (e.endDate || e.date) >= todayStr() && (
           <span className="bsf-now-pill">{language === "fr" ? "En cours" : "Happening now"}</span>
         )}
-        <p>{formatEventWhen(e, language)}<span className="bsf-eventrow-type" style={{ color }}> · {eventTypeLabel(t, e)}</span></p>
+        <p>{formatEventWhen(e, language)}{eventTypeLabel(t, e) && <span className="bsf-eventrow-type" style={{ color }}> · {eventTypeLabel(t, e)}</span>}</p>
       </div>
     </div>
   );

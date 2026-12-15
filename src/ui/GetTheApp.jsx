@@ -16,7 +16,7 @@ if (typeof window !== "undefined") {
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); window.__bsInstallPrompt = e; });
 }
 
-export default function GetTheApp() {
+export default function GetTheApp({ slim = false }) {
   const { language } = useLanguage();
   const fr = language === "fr";
   const [status, setStatus] = useState("loading");
@@ -25,6 +25,7 @@ export default function GetTheApp() {
   const [hidden, setHidden] = useState(() => {
     try { return Number(localStorage.getItem(HIDE_KEY) || 0) > Date.now(); } catch (e) { return false; }
   });
+  const [expanded, setExpanded] = useState(false);
   const [canInstall, setCanInstall] = useState(() => !!(typeof window !== "undefined" && window.__bsInstallPrompt));
 
   useEffect(() => {
@@ -84,6 +85,24 @@ export default function GetTheApp() {
       : ["Tap “Turn on notifications” below.",
          "When your phone asks, tap “Allow”.",
          "That's it: every new bell notification now also arrives on your phone."]);
+  // Parent Dashboard (15 Dec 2026): a one-line banner; the full steps open only when needed.
+  if (slim && !expanded) {
+    const direct = !ios && status === "off";
+    return (
+      <section aria-label={fr ? "Activer les notifications" : "Turn on notifications"}
+        style={{ border: "1px solid #E8D9A8", background: "#FDF8EC", borderRadius: 14, padding: "8px 8px 8px 12px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, marginBottom: 14 }}>
+        <Bell size={18} aria-hidden="true" style={{ color: "#A9740E", flexShrink: 0 }} />
+        <p style={{ margin: 0, fontSize: 13, flex: 1 }}>{fr ? "Recevez les nouvelles de l'école sur votre téléphone." : "Get school news on your phone."}</p>
+        <button type="button" className="bsf-btn" style={{ padding: "0 12px", minHeight: 36, fontSize: 12 }} disabled={busy}
+          onClick={() => (direct ? turnOn() : setExpanded(true))}>
+          {busy ? "…" : direct ? (fr ? "Activer" : "Turn on") : (fr ? "Comment ?" : "How?")}
+        </button>
+        <button type="button" onClick={later} aria-label={fr ? "Plus tard" : "Later"}
+          style={{ background: "none", border: 0, color: "#6B5E60", fontSize: 18, lineHeight: 1, cursor: "pointer", width: 32, height: 36 }}>×</button>
+        {msg && <p className="bsf-formerror" style={{ margin: 0, flexBasis: "100%" }}>{msg}</p>}
+      </section>
+    );
+  }
   return (
     <section className="bsf-card" style={{ borderLeft: "4px solid #801524" }} aria-label={fr ? "Activer les notifications" : "Turn on notifications"}>
       <h3 style={{ margin: "0 0 6px", display: "flex", alignItems: "center", gap: 8 }}>
