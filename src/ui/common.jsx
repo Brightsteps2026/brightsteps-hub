@@ -3,7 +3,7 @@ import { Users, X } from "lucide-react";
 import { getAttachmentUrl, getImageUrl } from "../lib/attachments";
 import { useLanguage } from "../lib/i18n";
 import { GRADES, EVENT_TYPE_COLOR, SHORT_GRADE_LABEL } from "../data/constants";
-import { formatEventWhen, tLabel, eventTypeLabel, todayStr } from "../lib/format";
+import { formatEventWhen, eventTitle, tLabel, eventTypeLabel, todayStr } from "../lib/format";
 import { handleScreenError } from "../lib/errorReporter";
 
 // One upcoming event: a small date chip, then the title and the dates.
@@ -19,7 +19,7 @@ function EventRow({ event: e }) {
         <span className="bsf-datechip-month">{start.toLocaleDateString(locale, { month: "short" }).replace(".", "")}</span>
       </div>
       <div className="bsf-eventrow-text">
-        <strong>{e.title}</strong>
+        <strong>{eventTitle(e, language)}</strong>
         {e.date <= todayStr() && (e.endDate || e.date) >= todayStr() && (
           <span className="bsf-now-pill">{language === "fr" ? "En cours" : "Happening now"}</span>
         )}

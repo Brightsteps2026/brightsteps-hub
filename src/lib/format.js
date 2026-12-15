@@ -17,6 +17,11 @@ function nextStudentIdNumber(existingIdNumbers) {
 }
 
 // Friendly event dates: "Mon 19 Oct", "Mon 19 – Fri 23 Oct", "Fri 30 Oct – Mon 2 Nov".
+// Event name in the family's language: the French name when there is one (15 Dec 2026).
+function eventTitle(e, language = "en") {
+  return language === "fr" && e?.titleFr ? e.titleFr : e?.title || "";
+}
+
 function formatEventWhen(e, language = "en") {
   if (!e?.date) return "";
   const locale = language === "fr" ? "fr-FR" : "en-GB";
@@ -270,4 +275,4 @@ function getUnreadMessageCount(data, profile) {
   return getUnreadThreads(data, profile).reduce((n, t) => n + t.count, 0);
 }
 
-export { uid, nextStudentIdNumber, formatEventWhen, safeLink, todayStr, lunchWeekLabel, isThisSchoolWeek, useTodayWeekday, formatCurrency, formatDateLong, formatTimestampDate, gradeLabel, tLabel, eventTypeLabel, computeFeeBreakdown, feeCategoryIcon, attendanceCountsForRange, isWeekendStr, lastSchoolDayStr, getUnreadThreads, getUnreadMessageCount };
+export { uid, nextStudentIdNumber, eventTitle, formatEventWhen, safeLink, todayStr, lunchWeekLabel, isThisSchoolWeek, useTodayWeekday, formatCurrency, formatDateLong, formatTimestampDate, gradeLabel, tLabel, eventTypeLabel, computeFeeBreakdown, feeCategoryIcon, attendanceCountsForRange, isWeekendStr, lastSchoolDayStr, getUnreadThreads, getUnreadMessageCount };

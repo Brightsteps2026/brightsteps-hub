@@ -3,7 +3,7 @@ import { Plus, Trash2, Calendar as CalendarIcon } from "lucide-react";
 import { useLanguage, pluralKey } from "../lib/i18n";
 import { supabase } from "../lib/supabaseClient";
 import { GRADES, DEFAULT_SETTINGS, EVENT_TYPES, EVENT_TYPE_COLOR, isStaffOnlyEvent } from "../data/constants";
-import { uid, formatEventWhen, todayStr, gradeLabel, tLabel, eventTypeLabel } from "../lib/format";
+import { uid, formatEventWhen, eventTitle, todayStr, gradeLabel, tLabel, eventTypeLabel } from "../lib/format";
 import { Field, Modal } from "../ui/common";
 
 const OFFICIAL_CALENDAR_2026_27 = [
@@ -90,7 +90,7 @@ function CalendarTab({ data, persist, profile }) {
       return;
     }
     const { repeatMonthly, ...base } = form;
-    const first = { id: uid(), ...base, title: base.title.trim() };
+    const first = { id: uid(), ...base, title: base.title.trim(), titleFr: (base.titleFr || "").trim() };
     const toAdd = [first];
 
     // Repeat on the same weekday of each following month (e.g. every 2nd Friday),
@@ -153,7 +153,8 @@ function CalendarTab({ data, persist, profile }) {
           {!isFamily && isStaffOnlyEvent(e) && <span className="bsf-status-pill bsf-staffonly-pill">Staff only</span>}
           <span className="bsf-muted">{formatEventWhen(e, language)}</span>
         </div>
-        <strong>{e.title}</strong>
+        <strong>{isFamily ? eventTitle(e, language) : e.title}</strong>
+        {!isFamily && e.titleFr && <p className="bsf-muted" style={{ margin: 0 }}>FR: {e.titleFr}</p>}
         <p className="bsf-muted">{e.grades && e.grades.length > 0 ? e.grades.map((g) => (isFamily ? gradeLabel(g, language) : g)).join(", ") : t("common.wholeSchool")}</p>
         {e.description && <p>{e.description}</p>}
       </div>
@@ -166,7 +167,7 @@ function CalendarTab({ data, persist, profile }) {
       <div className="bsf-hero">
         <p className="bsf-eyebrow">{t("nav.calendar")}</p>
         <h1>{t(pluralKey("calendar.upcomingCount", upcoming.length, language), { n: upcoming.length })}</h1>
-        {upcoming[0] && <p className="bsf-hero-sub">{t("common.nextPrefix")} {upcoming[0].title} · {formatEventWhen(upcoming[0], language)}</p>}
+        {upcoming[0] && <p className="bsf-hero-sub">{t("common.nextPrefix")} {isFamily ? eventTitle(upcoming[0], language) : upcoming[0].title} · {formatEventWhen(upcoming[0], language)}</p>}
       </div>
 
       <div className="bsf-screen-head" style={{ marginBottom: 0, gap: 8, flexWrap: "wrap" }}>
@@ -219,6 +220,11 @@ function CalendarTab({ data, persist, profile }) {
           <Field label="Title">
             <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="e.g. Welcome Coffee" />
           </Field>
+          {form.audience !== "staff" && (
+            <Field label="Title in French (what French-speaking families see)">
+              <input value={form.titleFr || ""} onChange={(e) => setForm({ ...form, titleFr: e.target.value })} placeholder="ex. Café de bienvenue" />
+            </Field>
+          )}
           <Field label="Who can see it?">
             <div className="bsf-two-col">
               <button type="button" className={`bsf-audience-btn ${form.audience !== "staff" ? "active" : ""}`} onClick={() => setForm({ ...form, audience: "everyone" })}>
