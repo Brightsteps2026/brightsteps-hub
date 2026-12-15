@@ -305,19 +305,43 @@ function buildContent(stu, grade, term, srcAll, data, keep, leavingOpt) {
 // A4 with the margins of @page below: 210 - 2 x 14 mm wide, 297 - 14 - 16 mm tall.
 const PRINT_WIDTH_MM = 182;
 const PAGE_HEIGHT_PX = (267 * 96) / 25.4;
-// A card may use at most two A4 pages (Myri, 15 Dec 2026). Blocks that must not split
-// across a page leave some space at the bottom of page 1, hence the 14% margin.
-const MAX_CARD_PX = 2 * PAGE_HEIGHT_PX * 0.86;
+// A card may use at most two A4 pages (Myri, 15 Dec 2026).
+const KEEP_SEL = ".bs-ey-keep, .bs-trc-section, .bs-trc-row";
 
-// Measures each card at print width and, if one is too long for two pages, scales
-// it down just enough to fit (text, levels and signature stay exactly as they are).
+// Works out how many A4 pages a card needs at a given zoom, the way the browser lays
+// it out: a block that must not split and would cross the end of a page moves to the
+// next page. Positions are measured once at full size; zoom z shrinks them by z.
+function pagesNeeded(el, z = 1) {
+  const H = PAGE_HEIGHT_PX / z;
+  const top0 = el.getBoundingClientRect().top;
+  const placed = [];
+  let shift = 0;
+  el.querySelectorAll(KEEP_SEL).forEach((b) => {
+    if (placed.some((p) => p.contains(b))) return;
+    const r = b.getBoundingClientRect();
+    const h = r.height;
+    if (!h || h > H) return; // too tall to keep whole: the blocks inside it count instead
+    const t = r.top - top0 + shift;
+    const pageEnd = (Math.floor(t / H) + 1) * H;
+    if (t + h > pageEnd) shift += pageEnd - t;
+    placed.push(b);
+  });
+  const total = (el.getBoundingClientRect().height + shift) * 1.03; // small margin for rounding
+  return Math.ceil(total / H);
+}
+
+// Measures each card at print width. Only a card that really needs a third page is
+// scaled down (CSS zoom), and only as much as it takes to fit on two; every other card
+// prints at full size. Text, levels and signature are unchanged.
 function fitToTwoPages(root) {
   if (!root) return;
   root.classList.add("bs-trc-measuring");
   root.querySelectorAll("[data-fit-card]").forEach((el) => {
     el.style.zoom = "";
-    const h = el.getBoundingClientRect().height;
-    if (h > MAX_CARD_PX) el.style.zoom = String(Math.floor((MAX_CARD_PX / h) * 1000) / 1000);
+    if (pagesNeeded(el) <= 2) return;
+    let z = 0.98;
+    while (z > 0.6 && pagesNeeded(el, z) > 2) z -= 0.02;
+    el.style.zoom = z.toFixed(2);
   });
   root.classList.remove("bs-trc-measuring");
 }
