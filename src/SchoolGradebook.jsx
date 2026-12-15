@@ -7,7 +7,7 @@ import { AssessmentTab } from "./screens/Assessment";
 import EarlyYearsAssessment from "./EarlyYearsAssessment";
 import { TermReportsStaff } from "./TermReports";
 import { EY_GRADES, eyEnrichment } from "./data/earlyYears";
-import { TermStandardsSection, useAssessmentStandards, StandardsChecklist } from "./TermStandards";
+import { useAssessmentStandards, StandardsChecklist } from "./TermStandards";
 import { useExtraChildren, ExtraChildrenContext, useScopeStudents } from "./lib/extraChildren";
 import RubricMarker, { rubricResultText } from "./RubricMarker";
 
@@ -274,7 +274,6 @@ export default function SchoolGradebook({ profile, data, persist }) {
     myEarly.length > 0 && { id: "early", label: "Levels · Grade 1–2" },
     myUpper.length > 0 && { id: "academic", label: "Gradebook · Grade 3–7" },
     isAdmin && { id: "adminspecial", label: "Specialist subjects" },
-    myAll.length > 0 && { id: "standards", label: "Standards" },
     myAll.length > 0 && { id: "skills", label: "ATL · SEL · Life skills" },
     myAll.length > 0 && { id: "reports", label: "Report cards" },
     hasNotes && { id: "notes", label: "Student notes" }
@@ -306,7 +305,6 @@ export default function SchoolGradebook({ profile, data, persist }) {
         <SpecialistTermResults grades={mySpecialGrades} editGrades={editGrades} subjects={ADMIN_SPECIALS} overview />
       )}
       {section === "eyspecial" && onlySubjects && myEY.length > 0 && <EYSpecialistComments grades={myEY} editGrades={editGrades} subjects={onlySubjects} />}
-      {!onlySubjects && section === "standards" && myAll.length > 0 && <TermStandardsSection grades={myAll} editGrades={editGrades} />}
       {!onlySubjects && section === "skills" && myAll.length > 0 && <SkillsGradebook grades={myAll} editGrades={editGrades} />}
       {!onlySubjects && section === "notes" && hasNotes && (
         <div style={{ margin: "0 -16px" }}>

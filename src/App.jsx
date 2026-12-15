@@ -178,7 +178,7 @@ function BrightStepsHubInner() {
     if (!isStudent && !isParent && tab === "gradebook") setTab("assessment");
     if (tab === "daily" && staffDailyGrades(profile).length === 0) setTab("dashboard");
     if (tab === "conferences" && meetingGrades(profile).length === 0) setTab("dashboard");
-    if (tab === "standards") setTab("assessment");
+    if (tab === "standards") setTab("planning"); // 15 Dec 2026: Standards now live in Curriculum
     if (tab === "reportcards" && (isAccountant || isStudent)) setTab("dashboard");
     if (tab === "stafffiles" && !isAdmin && !isAccountant) setTab("dashboard");
     if (tab === "appraisals" && !isAdmin && !isAccountant) setTab("dashboard");

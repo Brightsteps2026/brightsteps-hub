@@ -11,8 +11,8 @@ import { COLORS, FONT, TONES, card as cardToken, chip, chipOn, primaryBtn, ghost
 // progress per student comes from the gb_standard_progress view.
 
 const SCHOOL_YEAR = "2026-2027";
-export const STANDARD_SUBJECTS = ["English Language Arts", "Math", "French"];
-const SHORT = { "English Language Arts": "ELA", Math: "Math", French: "French" };
+export const STANDARD_SUBJECTS = ["English Language Arts", "Math", "French", "Unit of Inquiry"];
+const SHORT = { "English Language Arts": "ELA", Math: "Math", French: "French", "Unit of Inquiry": "Unit of Inquiry" };
 const TRACKS = [
   { id: "learner", label: "Learning French", hint: "ACTFL levels" },
   { id: "francophone", label: "French speakers", hint: "French national programme" }
@@ -35,7 +35,7 @@ function pctTone(p) {
 }
 
 // ---------------------------------------------------------------------------
-// The "Standards" section of the Assessment tab
+// The "Standards" view of the Curriculum tab (moved from Assessment, 15 Dec 2026)
 // ---------------------------------------------------------------------------
 export function TermStandardsSection({ grades, editGrades }) {
   const [grade, setGrade] = useState(grades[0]);

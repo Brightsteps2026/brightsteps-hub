@@ -8,6 +8,7 @@ import { Field, Modal } from "../ui/common";
 import { LoadCurriculumFiles, CurriculumStandards } from "./CurriculumExtras";
 import ProgramOfInquiry from "./ProgramOfInquiry";
 import { CurriculumOverview, YearPlan, AcrossGrades, termOf, TERMS } from "./CurriculumMaps";
+import { TermStandardsSection } from "../TermStandards";
 
 // "Whole school" documents appear in every grade.
 const WHOLE = "Whole school";
@@ -47,6 +48,13 @@ function PlanningTab({ data, persist, profile }) {
   // Teachers only work with their own grades' documents (plus Whole school ones, read only).
   const canEditDoc = (d) => isAdmin || (docGrades(d).length > 0 && docGrades(d).every((g) => myGrades.includes(g)));
   const docFormGrades = isAdmin ? [WHOLE, ...GRADES] : GRADES.filter((g) => myGrades.includes(g));
+
+  // Term standards (15 Dec 2026, Myri): moved from Assessment to Curriculum.
+  // Same rules as before: admin and viewer see every grade; teachers change their own
+  // grades; assistants see their grades read only.
+  const assistantOf = (Array.isArray(profile?.assistant_grades) ? profile.assistant_grades : []).filter((g) => GRADES.includes(g));
+  const stdEditGrades = isAdmin ? GRADES : profile?.role === "teacher" ? myGrades.filter((g) => !assistantOf.includes(g)) : [];
+  const stdGrades = seesAllGrades ? GRADES : GRADES.filter((g) => stdEditGrades.includes(g) || assistantOf.includes(g) || (profile?.role === "learning_assistant" && myGrades.includes(g)));
 
   const [curriculumView, setCurriculumView] = useState("overview");
   const [mapGrade, setMapGrade] = useState(null);
@@ -222,6 +230,11 @@ function PlanningTab({ data, persist, profile }) {
         ))}
       </div>
 
+      {curriculumView === "standards" && (
+        stdGrades.length > 0
+          ? <TermStandardsSection grades={stdGrades} editGrades={stdEditGrades} />
+          : <section className="bsf-card"><p className="bsf-muted" style={{ margin: 0 }}>No class is assigned to your account yet. Please ask the school office to add your grades.</p></section>
+      )}
       {curriculumView === "overview" && (
         <CurriculumOverview plans={data.plans || []} documents={documents} grades={mapGrades}
           onYearPlan={(g) => { setMapGrade(g); setCurriculumView("year"); }} />
@@ -454,6 +467,7 @@ const CURRICULUM_VIEWS = [
   { id: "across", label: "Across grades", title: "Across grades" },
   { id: "map", label: "Program of inquiry", title: "Program of inquiry" },
   { id: "units", label: "Units", title: "Unit plans" },
+  { id: "standards", label: "Standards", title: "Term standards" },
   { id: "documents", label: "Documents", title: "Curriculum documents" }
 ];
 
