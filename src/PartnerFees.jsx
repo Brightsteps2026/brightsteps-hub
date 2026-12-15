@@ -18,7 +18,7 @@ const TEXT = {
     billed: "Total fees billed",
     collected: "Already collected",
     remaining: "Still to collect from parents",
-    overdue: "of which overdue",
+    overdue: "of which overdue:",
     byMonth: "Still to collect, by due month",
     month: "Month due",
     left: "Still to collect",
@@ -37,7 +37,7 @@ const TEXT = {
     billed: "Total des frais facturés",
     collected: "Déjà encaissé",
     remaining: "Reste à encaisser auprès des parents",
-    overdue: "dont en retard",
+    overdue: "dont en retard :",
     byMonth: "Reste à encaisser, par mois d'échéance",
     month: "Mois d'échéance",
     left: "Reste à encaisser",
@@ -124,7 +124,7 @@ export default function PartnerFees({ onSignOut }) {
               <div style={{ fontSize: 14, color: MUTED }}>{t.remaining}</div>
               <div style={{ fontSize: 32, fontWeight: 700, color: BURGUNDY, marginTop: 4 }}>{cfa(data.remaining)}</div>
               {Number(data.overdue) > 0 && (
-                <div style={{ fontSize: 14, color: MUTED, marginTop: 4 }}>{t.overdue}: {cfa(data.overdue)}</div>
+                <div style={{ fontSize: 14, color: MUTED, marginTop: 4 }}>{t.overdue} {cfa(data.overdue)}</div>
               )}
             </div>
 
