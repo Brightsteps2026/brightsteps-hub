@@ -388,7 +388,8 @@ function BrightStepsHubInner() {
           <button className="bsf-iconbtn bsf-settingsbtn" onClick={() => setShowSettings(true)} aria-label={t("top.settings")}>
             <SettingsIcon size={18} />
           </button>
-          <button className="bsf-iconbtn bsf-settingsbtn" onClick={() => signOut()} aria-label={t("settings.signOut")} title={t("settings.signOut")}>
+          {/* Sign out lives in Settings (15 Dec 2026), so "BrightSteps Hub" fits on a phone. Kept here on wide screens. */}
+          <button className="bsf-iconbtn bsf-settingsbtn bsf-topsignout" onClick={() => signOut()} aria-label={t("settings.signOut")} title={t("settings.signOut")}>
             <LogOut size={18} />
           </button>
         </div>

@@ -206,11 +206,14 @@ function AttendanceTab({ data, patchLocal, profile }) {
 
       {(isSelfOnly || isStaffScoped) && myGrades.length > 1 && (
         <section className="bsf-card">
-          <h2>{t("reports.grade")}</h2>
+          {/* Parents pick by child name, not by class (Myri, 15 Dec 2026). */}
+          {!isParent && <h2>{t("reports.grade")}</h2>}
           <div className="bsf-chiprow">
             {myGrades.map((g) => (
               <button key={g} className={`bsf-chip ${activeGrade === g ? "active" : ""}`} onClick={() => setActiveGrade(g)}>
-                {isParent ? gradeLabel(g, language) : g}
+                {isParent
+                  ? data.students.filter((s) => linkedIds.includes(s.id) && s.grade === g).map((s) => s.firstName || (s.name || "").split(" ")[0]).join(language === "fr" ? " et " : " & ")
+                  : g}
               </button>
             ))}
           </div>

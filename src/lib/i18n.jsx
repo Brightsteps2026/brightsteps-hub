@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 // Structure: translations[key] = { en: "...", fr: "..." }
 const translations = {
   // Navigation
-  "nav.dashboard": { en: "Dashboard", fr: "Tableau de bord" },
+  "nav.dashboard": { en: "Dashboard", fr: "Accueil" },
   "nav.students": { en: "Students", fr: "Élèves" },
   "nav.messages": { en: "Messages", fr: "Messages" },
   "nav.classes": { en: "Classes", fr: "Classes" },

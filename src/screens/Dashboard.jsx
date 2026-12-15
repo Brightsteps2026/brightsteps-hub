@@ -271,6 +271,8 @@ const saveLunchMenu = async () => {
         const nameBit = firstName ? `, ${firstName}` : "";
         const dateEn = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
         const dateFr = now.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+        // Capital on the first word only: "Mardi 15 décembre", never "Mardi 15 Décembre" (15 Dec 2026).
+        const dateFrCap = dateFr.charAt(0).toUpperCase() + dateFr.slice(1);
         const startY = (settings.academicYear.startDate || "").slice(0, 4);
         const endY = (settings.academicYear.endDate || "").slice(0, 4);
         const yearLabel = startY && endY ? `${startY}–${endY}` : "";
@@ -283,7 +285,7 @@ const saveLunchMenu = async () => {
               <div className="bsf-welcome-glow" />
               <div className="bsf-welcome-row">
                 <div>
-                                    <p className="bsf-welcome-date">{isFr ? dateFr : dateEn}</p>
+                                    <p className="bsf-welcome-date">{isFr ? dateFrCap : dateEn}</p>
                                     <h1 className="bsf-welcome-title">{isFr ? greetFr : greetEn}{nameBit}</h1>
                   {!isParent && settings.branding.mission && <p className="bsf-welcome-mission">{settings.branding.mission}</p>}
                 </div>

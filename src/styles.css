@@ -24,6 +24,8 @@
           position: relative;
         }
         .bsf-app h1, .bsf-app h2 { font-family: 'Fraunces', serif; margin: 0; }
+        /* Buttons and form fields use the Hub's font, not the phone's default (15 Dec 2026). Zero specificity: any screen that sets its own font still wins. */
+        :where(button, input, select, textarea) { font-family: inherit; }
         .bsf-app * { box-sizing: border-box; }
 
         @media (min-width: 768px) {
@@ -56,6 +58,19 @@
         .bsf-savestate { font-size: 11px; color: var(--gold-dark); display: flex; align-items: center; gap: 5px; margin-right: 2px; }
         .bsf-savestate::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #2F7A5C; flex-shrink: 0; }
         @media (max-width: 520px) { .bsf-savestate { display: none; } }
+        @media (max-width: 520px) {
+          .bsf-topbar .bsf-topsignout { display: none !important; }
+          .bsf-topbar { padding-left: 12px; padding-right: 12px; }
+          .bsf-brand { gap: 7px; }
+          .bsf-topbar-logo { height: 28px; }
+          .bsf-wordmark { font-size: 16px; }
+        }
+        @media (max-width: 380px) {
+          .bsf-wordmark { font-size: 15px; }
+          .bsf-topbar-actions { gap: 4px; }
+          .bsf-brand { gap: 5px; }
+          .bsf-topbar-logo { height: 26px; }
+        }
         .bsf-savefail { background: #FCE8E8; color: #A32D2D; border: 1px solid #E8B4B4; border-radius: 999px; font-size: 12px; font-weight: 600; padding: 6px 12px; min-height: 34px; cursor: pointer; font-family: inherit; white-space: nowrap; }
         .bsf-topbar .bsf-settingsbtn { width: 34px; height: 34px; border-radius: 50%; background: var(--white); border: 0.5px solid var(--line); color: var(--teal); display: flex; align-items: center; justify-content: center; padding: 0; font-size: 11px; font-weight: 600; }
         .bsf-topbar .bsf-settingsbtn:hover { background: var(--sand-deep); }
@@ -64,7 +79,7 @@
         .bsf-welcome { position: relative; overflow: hidden; background: var(--teal); color: var(--white); border-radius: 18px; padding: 20px 22px; margin-bottom: 12px; box-shadow: var(--shadow-md); }
         .bsf-welcome-glow { position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%; background: rgba(201, 162, 39, 0.18); }
         .bsf-welcome-row { position: relative; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-        .bsf-welcome-date { margin: 0; font-size: 13px; color: #F0D9DD; text-transform: capitalize; }
+        .bsf-welcome-date { margin: 0; font-size: 13px; color: #F0D9DD; }
         .bsf-welcome-title { margin: 4px 0 0 !important; font-size: 26px; font-weight: 500; line-height: 1.2; color: var(--white); }
         .bsf-welcome-fr { margin: 2px 0 0; font-size: 14px; color: #F0D9DD; }
         .bsf-welcome-mission { margin: 6px 0 0; font-size: 13px; font-style: italic; color: #F0D9DD; }
