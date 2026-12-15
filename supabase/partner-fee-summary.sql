@@ -61,3 +61,22 @@ $$;
 
 revoke all on function public.partner_fee_summary() from public, anon;
 grant execute on function public.partner_fee_summary() to authenticated;
+
+-- 4. Update the same day (Myri): the partner sees the full School fees tab,
+--    read only, exactly like the accountant: every family, balance, schedule
+--    and receipt. Read policies only; a partner can change nothing.
+create policy tf_partner_read  on public.tuition_families        for select to authenticated using (hub_my_role() = 'partner');
+create policy tfs_partner_read on public.tuition_family_students for select to authenticated using (hub_my_role() = 'partner');
+create policy tr_partner_read  on public.tuition_receipts        for select to authenticated using (hub_my_role() = 'partner');
+create policy trf_partner_read on public.tuition_receipt_files   for select to authenticated using (hub_my_role() = 'partner');
+create policy ts_partner_read  on public.tuition_schedule        for select to authenticated using (hub_my_role() = 'partner');
+
+-- Children's first names and grades next to each family (as the accountant sees them).
+create or replace function public.tuition_family_kids()
+returns table(family_id text, full_name text, grade text)
+language sql stable security definer set search_path to 'public'
+as $function$
+  select x.family_id, s.full_name, s.grade
+  from public.tuition_family_students x join public.students s on s.id = x.student_id
+  where public.tuition_is_office() or public.hub_my_role() in ('accountant', 'partner');
+$function$;
