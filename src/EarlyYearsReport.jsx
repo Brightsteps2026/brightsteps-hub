@@ -7,6 +7,7 @@ import { gradeLabel } from "./lib/format";
 import { COLORS, chip, chipOn, ghostBtn, input } from "./ui/tokens";
 import { eyAreas, eyEnrichment, eyShortFormat, PLAY_WAYS, CARE, EY_LEVELS, MAX_AREA_PHOTOS } from "./data/earlyYears";
 import { usePrincipalSignature } from "./lib/principalSignature";
+import { SignatureOnLine, SIGNATURE_SPACE } from "./lib/SignatureOnLine";
 
 // Early-years term report (Pre-Nursery, PreK, Kindergarten).
 //   EarlyYearsDocument: the report itself, on screen and on A4.
@@ -236,11 +237,6 @@ function Letterhead({ report, lang, logoUrl, urls, intro }) {
   );
 }
 
-// The signature image is cropped tight; its main letters sit about 60% of the
-// way down, so the line crosses there and the descender hangs just below it.
-// It sits to the right so the tail clears the "Principal" label.
-const SIG_IMG = { position: "absolute", right: 4, bottom: -17, height: 54, maxWidth: "none", objectFit: "contain", pointerEvents: "none" };
-
 export function EarlyYearsDocument({ report, lang, logoUrl }) {
   const signature = usePrincipalSignature();
   const w = T[lang] || T.en;
@@ -349,10 +345,9 @@ export function EarlyYearsDocument({ report, lang, logoUrl }) {
             </section>
           )}
 
-          <div className="bs-ey-keep" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 18, marginTop: 14, fontSize: 11, color: "#5A4447" }}>
-            <div><div style={{ borderBottom: `1px solid ${COLORS.ink}`, height: 28 }} />{c.homeroom ? `${c.homeroom} · ` : ""}{w.sigTeacher}</div>
-            <div><div style={{ borderBottom: `1px solid ${COLORS.ink}`, height: 28, position: "relative" }}>{signature && <img src={signature} alt="" style={SIG_IMG} />}</div>{w.sigPrincipal}</div>
-            <div><div style={{ borderBottom: `1px solid ${COLORS.ink}`, height: 28 }} />{w.sigParent}</div>
+          <div className="bs-ey-keep" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 36, marginTop: 14, paddingTop: SIGNATURE_SPACE, fontSize: 11, color: "#5A4447" }}>
+            <div><SignatureOnLine src={signature} /><div style={{ borderTop: `1px solid ${COLORS.ink}`, paddingTop: 3 }}>{w.sigPrincipal}</div></div>
+            <div><div style={{ borderTop: `1px solid ${COLORS.ink}`, paddingTop: 3 }}>{w.sigParent}</div></div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             <TriLine h={3} />
@@ -516,10 +511,9 @@ export function EarlyYearsDocument({ report, lang, logoUrl }) {
           </section>
         )}
 
-        <div className="bs-ey-keep" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 18, marginTop: 14, fontSize: 11, color: "#5A4447" }}>
-          <div><div style={{ borderBottom: `1px solid ${COLORS.ink}`, height: 28 }} />{c.homeroom ? `${c.homeroom} · ` : ""}{w.sigTeacher}</div>
-          <div><div style={{ borderBottom: `1px solid ${COLORS.ink}`, height: 28, position: "relative" }}>{signature && <img src={signature} alt="" style={SIG_IMG} />}</div>{w.sigPrincipal}</div>
-          <div><div style={{ borderBottom: `1px solid ${COLORS.ink}`, height: 28 }} />{w.sigParent}</div>
+        <div className="bs-ey-keep" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 36, marginTop: 14, paddingTop: SIGNATURE_SPACE, fontSize: 11, color: "#5A4447" }}>
+          <div><SignatureOnLine src={signature} /><div style={{ borderTop: `1px solid ${COLORS.ink}`, paddingTop: 3 }}>{w.sigPrincipal}</div></div>
+          <div><div style={{ borderTop: `1px solid ${COLORS.ink}`, paddingTop: 3 }}>{w.sigParent}</div></div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
           <TriLine h={3} />
