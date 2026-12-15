@@ -114,11 +114,27 @@ const DOC_CSS = `
 .bs-ey-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .bs-ey-label { font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: ${GOLD}; }
 @media (max-width: 560px) { .bs-ey-grid3 { grid-template-columns: minmax(0, 1fr); } }
+/* The same print sizes while a card is measured off screen before printing (TermReports fitToTwoPages). */
+.bs-trc-print-root .bs-ey { font-size: 10.5pt; }
+.bs-trc-print-root .bs-ey-paper { border: none !important; padding: 0 !important; }
+.bs-trc-print-root .bs-ey-ph { max-height: 52mm; }
+.bs-trc-print-root .bs-ey-grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.bs-trc-print-root .bs-ey-short { gap: 12px !important; }
+.bs-trc-print-root .bs-ey-short .bs-ey-row { padding: 6px 0 !important; }
+.bs-trc-print-root .bs-ey-short .bs-ey-rowtext { font-size: 11.5px !important; line-height: 1.42 !important; margin-top: 2px !important; }
+.bs-trc-print-root .bs-ey-short .bs-ey-sub { font-size: 11px !important; margin-top: 1px !important; }
+.bs-trc-print-root .bs-ey-short .bs-ey-text { font-size: 12px; line-height: 1.5; }
 @media print {
   .bs-ey { font-size: 10.5pt; }
   .bs-ey-paper { border: none !important; padding: 0 !important; }
   .bs-ey-ph { max-height: 52mm; }
   .bs-ey-grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  /* Term 1 short format: a little tighter on paper so every card fits on two A4 pages (Myri, 15 Dec 2026). */
+  .bs-ey-short { gap: 12px !important; }
+  .bs-ey-short .bs-ey-row { padding: 6px 0 !important; }
+  .bs-ey-short .bs-ey-rowtext { font-size: 11.5px !important; line-height: 1.42 !important; margin-top: 2px !important; }
+  .bs-ey-short .bs-ey-sub { font-size: 11px !important; margin-top: 1px !important; }
+  .bs-ey-short .bs-ey-text { font-size: 12px; line-height: 1.5; }
 }`;
 
 function TriLine({ h = 4 }) {
@@ -271,13 +287,24 @@ export function EarlyYearsDocument({ report, lang, logoUrl }) {
     const filled = (x) => x && (x.level || (x.text || "").trim());
     const rowsAreas = areas.filter((a) => filled(ey.areas?.[a.id]));
     const rowsEnrich = enrich.filter((e) => filled(ey.enrich?.[e.id]));
+    // Specialist rows sit two to a line, so their level goes beside the title and the
+    // comment gets the full column width (keeps the card to two A4 pages, Myri 15 Dec 2026).
+    const specRow = (key, title, level, text) => (
+      <div key={key} className="bs-ey-keep bs-ey-row" style={{ padding: "8px 0", borderTop: `1px solid ${COLORS.line}` }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10 }}>
+          <div style={{ fontFamily: serif, fontWeight: 500, fontSize: 16 }}>{title}</div>
+          <LevelMark level={level} lang={lang} />
+        </div>
+        {(text || "").trim() && <div className="bs-ey-rowtext" style={{ fontSize: 12.5, lineHeight: 1.5, color: COLORS.ink, marginTop: 4 }}>{text}</div>}
+      </div>
+    );
     const row = (key, num, title, sub, level, text) => (
-      <div key={key} className="bs-ey-keep" style={{ display: "grid", gridTemplateColumns: num ? "30px minmax(0, 1fr) auto" : "minmax(0, 1fr) auto", gap: "0 12px", alignItems: "center", padding: "10px 0", borderTop: `1px solid ${COLORS.line}` }}>
+      <div key={key} className="bs-ey-keep bs-ey-row" style={{ display: "grid", gridTemplateColumns: num ? "30px minmax(0, 1fr) auto" : "minmax(0, 1fr) auto", gap: "0 12px", alignItems: "center", padding: "10px 0", borderTop: `1px solid ${COLORS.line}` }}>
         {num && <div style={{ fontFamily: serif, fontSize: 18, color: "#C9A9AE", lineHeight: 1 }}>{num}</div>}
         <div style={{ minWidth: 0 }}>
           <div style={{ fontFamily: serif, fontWeight: 500, fontSize: 16 }}>{title}</div>
-          {sub && <div style={{ fontSize: 12, lineHeight: 1.45, color: "#5A4447", marginTop: 2 }}>{sub}</div>}
-          {(text || "").trim() && <div style={{ fontSize: 12.5, lineHeight: 1.5, color: COLORS.ink, marginTop: 4 }}>{text}</div>}
+          {sub && <div className="bs-ey-sub" style={{ fontSize: 12, lineHeight: 1.45, color: "#5A4447", marginTop: 2 }}>{sub}</div>}
+          {(text || "").trim() && <div className="bs-ey-rowtext" style={{ fontSize: 12.5, lineHeight: 1.5, color: COLORS.ink, marginTop: 4 }}>{text}</div>}
         </div>
         <LevelMark level={level} lang={lang} />
       </div>
@@ -285,7 +312,7 @@ export function EarlyYearsDocument({ report, lang, logoUrl }) {
     return (
       <div className="bs-ey">
         <style>{DOC_CSS}</style>
-        <div className="bs-ey-paper" style={{ border: `1px solid ${COLORS.line}`, borderRadius: 6, padding: "26px 28px 22px", background: "#fff", display: "flex", flexDirection: "column", gap: 18 }}>
+        <div className="bs-ey-paper bs-ey-short" style={{ border: `1px solid ${COLORS.line}`, borderRadius: 6, padding: "26px 28px 22px", background: "#fff", display: "flex", flexDirection: "column", gap: 18 }}>
           <Letterhead report={report} lang={lang} logoUrl={logoUrl} urls={urls} intro={w.introShort} />
 
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", padding: "9px 14px", background: COLORS.bg, borderRadius: 10, fontSize: 11, color: "#3D2A2D" }}>
@@ -304,9 +331,17 @@ export function EarlyYearsDocument({ report, lang, logoUrl }) {
             <section className="bs-ey-keep">
               <h3 className="bs-ey-h" style={{ marginBottom: 4 }}>{preN ? w.enrichment : w.specials}</h3>
               <SpecKey lang={lang} />
-              <div className="bs-ey-grid2" style={{ gap: "0 22px" }}>
-                {rowsEnrich.map((e) => row(e.id, null, L(e), null, ey.enrich[e.id].level, ey.enrich[e.id].text))}
-              </div>
+              {/* Subjects with a comment two to a line; level-only subjects three to a line below them. */}
+              {rowsEnrich.some((e) => (ey.enrich[e.id].text || "").trim()) && (
+                <div className="bs-ey-grid2" style={{ gap: "0 22px" }}>
+                  {rowsEnrich.filter((e) => (ey.enrich[e.id].text || "").trim()).map((e) => specRow(e.id, L(e), ey.enrich[e.id].level, ey.enrich[e.id].text))}
+                </div>
+              )}
+              {rowsEnrich.some((e) => !(ey.enrich[e.id].text || "").trim()) && (
+                <div className="bs-ey-grid3" style={{ gap: "0 22px" }}>
+                  {rowsEnrich.filter((e) => !(ey.enrich[e.id].text || "").trim()).map((e) => specRow(e.id, L(e), ey.enrich[e.id].level, null))}
+                </div>
+              )}
             </section>
           )}
 
