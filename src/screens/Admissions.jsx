@@ -3,6 +3,8 @@ import { supabase } from "../lib/supabaseClient";
 import { getAttachmentUrl } from "../lib/attachments";
 import { uid, todayStr } from "../lib/format";
 import { COLORS, card as cardToken, chip, chipOn, primaryBtn, ghostBtn, input, label, pill } from "../ui/tokens";
+import { FeeSchedule } from "../enrollment/EnrollmentDocs";
+import { returningPlan, fcfa } from "../enrollment/feeMath";
 
 // Admissions (rebuilt 20 Nov 2026): applications from the public page hub.bischoolci.org/apply,
 // seats per class, re-enrollment, visits, numbers. Staff screen, English only.
@@ -50,7 +52,7 @@ function AdmissionsTab({ data, persist }) {
         <button style={ghostBtn} onClick={() => { navigator.clipboard?.writeText(PUBLIC_URL); alert("Link copied: " + PUBLIC_URL); }}>Copy the public application link</button>
       </div>
       <div style={{ ...row, marginBottom: 14 }}>
-        {[["applications", "Applications"], ["started", "Started online"], ["assistant", "Questions & assistant"], ["seats", "Seats per class"], ["reenrol", "Re-enrollment"], ["visits", "Visits"], ["numbers", "Numbers"], ["settings", "Settings"]].map(([id, l]) => (
+        {[["applications", "Applications"], ["started", "Started online"], ["assistant", "Questions & assistant"], ["seats", "Seats per class"], ["reenrol", "Re-enrollment"], ["fees", "Fee schedule"], ["visits", "Visits"], ["numbers", "Numbers"], ["settings", "Settings"]].map(([id, l]) => (
           <button key={id} style={section === id ? chipOn : chip} onClick={() => setSection(id)}>{l}</button>
         ))}
       </div>
@@ -59,9 +61,10 @@ function AdmissionsTab({ data, persist }) {
       {section === "assistant" && <Assistant />}
       {section === "seats" && <Seats year={year} />}
       {section === "reenrol" && <Reenrol settings={settings} reload={loadSettings} />}
+      {section === "fees" && <div style={card}><h3 style={{ margin: "0 0 4px", fontSize: 16 }}>Fee Schedule {year.replace("-", "–")}</h3><p style={small}>What families see in the re-enrollment form (in English or French). Amounts come from the fee_schedule table; installments are worked out from them.</p><FeeSchedule lang="en" registrationFee={settings.registration_fee_amount} reenrolFee={settings.reenrol_fee_amount} /></div>}
       {section === "visits" && <Visits />}
       {section === "numbers" && <Numbers year={year} />}
-      {section === "settings" && <Settings settings={settings} reload={loadSettings} />}
+      {section === "settings" && <Settings settings={settings} reload={loadSettings} resources={data?.resources} />}
     </div>
   );
 }
@@ -447,23 +450,40 @@ function Seats({ year }) {
   );
 }
 
-// ---------- Re-enrollment ----------
+// ---------- Re-enrollment tracker ----------
+// Spec 15 Dec 2026: each current student with returning yes / no / no answer, fee paid,
+// agreement signed; counts per grade for next year. Health changes are admin-only.
+
+const PLAN_LABEL = { full: "In full", 2: "2 installments", 3: "3 installments" };
+const yn = (v) => (v === true ? "Yes" : v === false ? "No" : "—");
 
 function Reenrol({ settings, reload }) {
   const [rows, setRows] = useState([]);
   const [deadline, setDeadline] = useState(settings.reenrol_deadline || "");
-  useEffect(() => {
-    (async () => {
-      const [s, r] = await Promise.all([
-        supabase.from("students").select("id, full_name, first_name, last_name, grade").is("withdrawn_on", null),
-        supabase.from("reenrolment").select("*").eq("school_year", settings.school_year)
-      ]);
-      const by = Object.fromEntries((r.data || []).map((x) => [x.student_id, x]));
-      setRows((s.data || []).map((st) => ({ ...st, r: by[st.id] })).sort((a, b) => GRADES.indexOf(a.grade) - GRADES.indexOf(b.grade)));
-    })();
-  }, [settings.school_year]);
+  const [filter, setFilter] = useState("all");
+  const [openId, setOpenId] = useState(null);
+  const year = settings.school_year;
+  async function load() {
+    const [s, r, a, c, f] = await Promise.all([
+      supabase.from("students").select("id, full_name, first_name, last_name, grade").is("withdrawn_on", null),
+      supabase.from("reenrolment").select("*").eq("school_year", year),
+      supabase.from("enrollment_agreements").select("id, signed_at, signer_name, agreement_version, handbook_title").eq("school_year", year),
+      supabase.from("reenrolment_changes").select("*").eq("school_year", year),
+      supabase.from("fee_schedule").select("grades, returning_rate").eq("school_year", year)
+    ]);
+    const by = Object.fromEntries((r.data || []).map((x) => [x.student_id, x]));
+    const ag = Object.fromEntries((a.data || []).map((x) => [x.id, x]));
+    const ch = Object.fromEntries((c.data || []).map((x) => [x.student_id, x]));
+    const rate = (g) => (f.data || []).find((x) => x.grades.includes(g))?.returning_rate;
+    setRows((s.data || []).map((st) => {
+      const rr = by[st.id];
+      return { ...st, name: [st.first_name, st.last_name].filter(Boolean).join(" ") || st.full_name, r: rr?.submitted_at ? rr : rr ? { ...rr, oldCard: true } : null, agreement: rr?.agreement_id ? ag[rr.agreement_id] : null, changes: ch[st.id], rate: rr ? rate(rr.next_grade) : null };
+    }).sort((a, b) => GRADES.indexOf(a.grade) - GRADES.indexOf(b.grade) || a.name.localeCompare(b.name)));
+  }
+  useEffect(() => { load(); }, [year]);
+
   async function openIt() {
-    if (!window.confirm("Open re-enrollment? Every parent gets a notification asking them to answer on their Dashboard.")) return;
+    if (!window.confirm("Open re-enrollment now? Every parent gets a notification asking them to fill in the form on their Dashboard.")) return;
     const { data, error } = await supabase.rpc("reenrol_open", { p_deadline: deadline || null });
     if (error) return alert(error.message);
     alert(`Re-enrollment is open. ${data} parent accounts were notified.`);
@@ -473,39 +493,138 @@ function Reenrol({ settings, reload }) {
     await supabase.from("admission_settings").update({ reenrol_open: false }).eq("id", 1);
     reload();
   }
-  const answered = rows.filter((x) => x.r).length;
-  const n = (i) => rows.filter((x) => x.r?.intent === i).length;
+  async function office(id, patch) {
+    const { error } = await supabase.rpc("reenrol_office_update", { p_student: id, p: patch });
+    if (error) return alert(error.message);
+    load();
+  }
+  async function changesDone(id) {
+    const { error } = await supabase.from("reenrolment_changes").update({ done_at: new Date().toISOString() }).eq("student_id", id).eq("school_year", year);
+    if (error) return alert(error.message);
+    load();
+  }
+
+  const status = (x) => (!x.r || x.r.oldCard ? "none" : x.r.intent);
+  const held = (x) => status(x) === "returning" && x.r.fee_paid && x.agreement;
+  const count = (fn) => rows.filter(fn).length;
+  const FILTERS = [
+    ["all", "All", rows.length],
+    ["none", "No form yet", count((x) => status(x) === "none")],
+    ["returning", "Returning", count((x) => status(x) === "returning")],
+    ["leaving", "Not returning", count((x) => status(x) === "leaving")],
+    ["unpaid", "Fee not paid", count((x) => status(x) === "returning" && !x.r.fee_paid)],
+    ["changes", "Changes to copy", count((x) => x.changes && !x.changes.done_at)]
+  ];
+  const shown = rows.filter((x) =>
+    filter === "all" ? true : filter === "unpaid" ? status(x) === "returning" && !x.r.fee_paid : filter === "changes" ? x.changes && !x.changes.done_at : status(x) === filter);
+
+  // Next year's classes: returning students grouped by their 2027–2028 grade.
+  const nextGrades = GRADES.concat(["Leaving (end of Grade 8)"]);
+  const perGrade = nextGrades.map((g) => {
+    const list = rows.filter((x) => x.r && !x.r.oldCard && x.r.next_grade === g && x.r.intent === "returning");
+    return { g, returning: list.length, held: list.filter(held).length };
+  }).filter((x) => x.returning);
+
+  function csv() {
+    const head = ["Student", "Grade now", "Grade 2027-2028", "Answer", "Transport", "Lunch", "Plan", "Photos", "First aid", "Info changed", "Agreement signed", "Signed by", "Fee paid", "Receipt no.", "Class", "Reason (if leaving)"];
+    const lines = rows.map((x) => [x.name, x.grade, x.r?.next_grade || "", { none: "No form yet", returning: "Returning", leaving: "Not returning" }[status(x)],
+      x.r?.transport || "", x.r?.lunch || "", PLAN_LABEL[x.r?.payment_option] || "", yn(x.r?.photo_ok), yn(x.r?.first_aid_ok), yn(x.r?.info_changed),
+      x.agreement ? fmtDate(x.agreement.signed_at) : "", x.agreement?.signer_name || "", x.r?.fee_paid ? "Yes" : "No", x.r?.receipt_no || "", x.r?.class_assigned || "", x.r?.intent === "leaving" ? x.r?.note || "" : ""]);
+    const text = [head, ...lines].map((l) => l.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["﻿" + text], { type: "text/csv" }));
+    a.download = `re-enrollment-${year}.csv`;
+    a.click();
+  }
+
+  const fmtLong = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   return (
     <>
       <div style={{ ...card, ...row, justifyContent: "space-between" }}>
         <div>
           <p style={{ margin: 0, fontWeight: 600 }}>{settings.reenrol_open ? "Re-enrollment is open" : "Re-enrollment is closed"}</p>
           {!settings.reenrol_open && settings.reenrol_opens_on && !settings.reenrol_opened_at && (
-            <p style={small}>Opens by itself on {new Date(settings.reenrol_opens_on + "T12:00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })} at 8:00 and notifies parents{settings.reenrol_deadline ? ` · answers by ${new Date(settings.reenrol_deadline + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}` : ""} · reminders go to families who have not answered, halfway and 3 days before.</p>
+            <p style={small}>Opens by itself on {fmtLong(settings.reenrol_opens_on)} at 8:00 and notifies parents{settings.reenrol_deadline ? ` · forms by ${fmtLong(settings.reenrol_deadline)}` : ""} · reminders go to families who have not sent the form, halfway and 3 days before.</p>
           )}
-          <p style={small}>{answered} of {rows.length} students answered · {n("returning")} returning · {n("unsure")} unsure · {n("leaving")} leaving</p>
+          {!settings.handbook_resource_id && <p style={{ ...small, color: COLORS.bad, fontWeight: 600, marginTop: 4 }}>The Parent and Student Handbook 2027–2028 is not linked yet, so families cannot sign. Link it in Settings.</p>}
         </div>
         <span style={row}>
-          {!settings.reenrol_open && <><span style={small}>Answer by</span><input type="date" style={{ ...input, width: 160, minHeight: 36 }} value={deadline} onChange={(e) => setDeadline(e.target.value)} /><button style={primaryBtn} onClick={openIt}>Open and notify parents</button></>}
+          {!settings.reenrol_open && <><span style={small}>Forms by</span><input type="date" style={{ ...input, width: 160, minHeight: 36 }} value={deadline} onChange={(e) => setDeadline(e.target.value)} /><button style={primaryBtn} onClick={openIt}>Open now and notify parents</button></>}
           {settings.reenrol_open && <button style={ghostBtn} onClick={closeIt}>Close re-enrollment</button>}
+          <button style={ghostBtn} onClick={csv}>Download list (CSV)</button>
         </span>
       </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 8, marginBottom: 12 }}>
+        {[["Forms received", `${count((x) => status(x) !== "none")} / ${rows.length}`], ["Returning", count((x) => status(x) === "returning")], ["Not returning", count((x) => status(x) === "leaving")], ["Places held (fee + agreement)", count(held)]].map(([l, v]) => (
+          <div key={l} style={{ background: COLORS.neutralBg, borderRadius: 10, padding: "10px 12px" }}>
+            <p style={{ margin: 0, fontSize: 12, color: COLORS.muted }}>{l}</p>
+            <p style={{ margin: 0, fontSize: 22, fontWeight: 600 }}>{v}</p>
+          </div>
+        ))}
+      </div>
+
+      {perGrade.length > 0 && (
+        <div style={card}>
+          <p style={{ margin: "0 0 6px", fontWeight: 600 }}>{year.replace("-", "–")} classes so far</p>
+          <div style={row}>{perGrade.map((x) => <span key={x.g} style={pill("info")}>{x.g}: {x.returning} returning · {x.held} held</span>)}</div>
+        </div>
+      )}
+
+      <div style={{ ...row, marginBottom: 8 }}>
+        {FILTERS.map(([id, l, n]) => <button key={id} style={filter === id ? chipOn : chip} onClick={() => setFilter(id)}>{l} ({n})</button>)}
+      </div>
+
       <div style={{ ...card, padding: 0, overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead><tr><th style={th}>Student</th><th style={th}>Now</th><th style={th}>Next year</th><th style={th}>Answer</th><th style={th}>Note</th></tr></thead>
+          <thead><tr><th style={th}>Student</th><th style={th}>Now → {year.slice(0, 4)}–{year.slice(7)}</th><th style={th}>Form</th><th style={th}>Agreement</th><th style={th}>Fee paid</th><th style={th}>Receipt no.</th><th style={th}>Class</th><th style={th} /></tr></thead>
           <tbody>
-            {rows.map((x) => (
-              <tr key={x.id}>
-                <td style={{ ...td, fontWeight: 600 }}>{[x.first_name, x.last_name].filter(Boolean).join(" ") || x.full_name}</td>
-                <td style={td}>{x.grade}</td>
-                <td style={td}>{x.r?.next_grade || ""}</td>
-                <td style={td}>{x.r ? <span style={pill(x.r.intent === "returning" ? "ok" : x.r.intent === "leaving" ? "bad" : "warn")}>{{ returning: "Returning", leaving: "Leaving", unsure: "Unsure" }[x.r.intent]}</span> : <span style={pill("neutral")}>No answer</span>}</td>
-                <td style={td}>{x.r?.note || ""}</td>
-              </tr>
-            ))}
+            {shown.map((x) => {
+              const st = status(x);
+              const open = openId === x.id;
+              return [
+                <tr key={x.id}>
+                  <td style={{ ...td, fontWeight: 600 }}>{x.name}{x.changes && !x.changes.done_at && <span style={{ ...pill("warn"), marginLeft: 6 }}>changes</span>}</td>
+                  <td style={td}>{x.grade}{x.r?.next_grade ? ` → ${x.r.next_grade}` : ""}</td>
+                  <td style={td}><span style={pill(st === "returning" ? "ok" : st === "leaving" ? "bad" : "neutral")}>{{ none: "No form yet", returning: "Returning", leaving: "Not returning" }[st]}</span></td>
+                  <td style={td}>{x.agreement ? <span style={pill("ok")}>Signed {fmtDate(x.agreement.signed_at)}</span> : st === "returning" ? <span style={pill("bad")}>Not signed</span> : ""}</td>
+                  <td style={td}>{st === "returning" && <label style={{ ...row, gap: 6 }}><input type="checkbox" checked={!!x.r.fee_paid} onChange={(e) => office(x.id, { fee_paid: e.target.checked })} style={{ width: 18, height: 18 }} />{x.r.fee_paid_on ? fmtDate(x.r.fee_paid_on) : ""}</label>}</td>
+                  <td style={td}>{st === "returning" && <input style={{ ...input, minHeight: 32, width: 110, padding: "5px 8px" }} defaultValue={x.r.receipt_no || ""} onBlur={(e) => e.target.value !== (x.r.receipt_no || "") && office(x.id, { receipt_no: e.target.value })} />}</td>
+                  <td style={td}>{st === "returning" && <input style={{ ...input, minHeight: 32, width: 110, padding: "5px 8px" }} defaultValue={x.r.class_assigned || ""} placeholder={x.r.next_grade} onBlur={(e) => e.target.value !== (x.r.class_assigned || "") && office(x.id, { class_assigned: e.target.value })} />}</td>
+                  <td style={td}>{x.r && !x.r.oldCard && <button style={{ ...ghostBtn, minHeight: 32, padding: "4px 10px" }} onClick={() => setOpenId(open ? null : x.id)}>{open ? "Hide" : "Details"}</button>}</td>
+                </tr>,
+                open && (
+                  <tr key={x.id + "-d"}>
+                    <td colSpan={8} style={{ ...td, background: COLORS.surface2 }}>
+                      {st === "returning" ? (
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "4px 16px" }}>
+                          <span>Transport: <strong>{x.r.transport === "bus" ? "School bus" : "Family"}</strong></span>
+                          <span>Lunch: <strong>{x.r.lunch === "canteen" ? "School canteen" : "From home"}</strong></span>
+                          <span>Tuition: <strong>{PLAN_LABEL[x.r.payment_option]}</strong>{x.rate ? ` · ${returningPlan(x.rate, x.r.payment_option).map(fcfa).join(" + ")}` : ""}</span>
+                          <span>Photos: <strong>{yn(x.r.photo_ok)}</strong> · First aid and clinic: <strong>{yn(x.r.first_aid_ok)}</strong></span>
+                          <span>Signed by <strong>{x.agreement?.signer_name}</strong> on {x.agreement && fmtWhen(x.agreement.signed_at)} · {x.agreement?.agreement_version}{x.agreement?.handbook_title ? ` · ${x.agreement.handbook_title}` : ""}</span>
+                          <span>Information changed: <strong>{yn(x.r.info_changed)}</strong></span>
+                        </div>
+                      ) : (
+                        <p style={{ margin: 0 }}>Reason given: {x.r.note || "none"}</p>
+                      )}
+                      {x.changes && (
+                        <div style={{ marginTop: 8, padding: 8, background: COLORS.surface, borderRadius: 8 }}>
+                          <p style={{ margin: "0 0 4px", fontWeight: 600 }}>Changes to copy into the records {x.changes.done_at ? <span style={pill("ok")}>Copied {fmtDate(x.changes.done_at)}</span> : ""}</p>
+                          {[["Phone / email", "contact"], ["Home address", "address"], ["Emergency contact", "emergency"], ["People allowed to collect", "pickup"], ["Health or allergies", "health"]].filter(([, k]) => x.changes[k]).map(([l, k]) => <p key={k} style={{ margin: "2px 0" }}>{l}: <strong>{x.changes[k]}</strong></p>)}
+                          {!x.changes.done_at && <button style={{ ...ghostBtn, marginTop: 6 }} onClick={() => changesDone(x.id)}>Mark as copied into the records</button>}
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                )
+              ];
+            })}
+            {!shown.length && <tr><td colSpan={8} style={{ ...td, color: COLORS.muted }}>Nobody here.</td></tr>}
           </tbody>
         </table>
       </div>
+      <p style={small}>A place is held once the form is sent with the agreement signed and the {fcfa(settings.reenrol_fee_amount)} re-enrollment fee is paid, by {settings.reenrol_deadline ? fmtLong(settings.reenrol_deadline) : "the deadline"}. Ticking "Fee paid" is for the office (admin or accountant).</p>
     </>
   );
 }
@@ -603,10 +722,12 @@ function Numbers({ year }) {
 
 // ---------- Settings ----------
 
-function Settings({ settings, reload }) {
+function Settings({ settings, reload, resources }) {
   const [f, setF] = useState(settings);
+  const parentDocs = (resources || []).filter((r) => r.visibleToParents).sort((a, b) => a.title.localeCompare(b.title));
   async function save() {
-    const { error } = await supabase.from("admission_settings").update({ school_year: f.school_year, applications_open: f.applications_open, registration_fee: f.registration_fee || null, updated_at: new Date().toISOString() }).eq("id", 1);
+    const hb = parentDocs.find((r) => r.id === f.handbook_resource_id);
+    const { error } = await supabase.from("admission_settings").update({ school_year: f.school_year, applications_open: f.applications_open, registration_fee: f.registration_fee || null, handbook_resource_id: hb ? hb.id : null, handbook_title: hb ? hb.title : null, updated_at: new Date().toISOString() }).eq("id", 1);
     if (error) return alert(error.message);
     reload(); alert("Saved");
   }
@@ -619,6 +740,13 @@ function Settings({ settings, reload }) {
         <button style={f.applications_open ? chipOn : chip} onClick={() => setF({ ...f, applications_open: true })}>Open</button>
         <button style={!f.applications_open ? chipOn : chip} onClick={() => setF({ ...f, applications_open: false })}>Closed</button>
       </div>
+      <span style={label}>Parent and Student Handbook {f.school_year.replace("-", "–")} (families sign the Enrollment Agreement with it)</span>
+      <select style={input} value={f.handbook_resource_id || ""} onChange={(e) => setF({ ...f, handbook_resource_id: e.target.value || null })}>
+        <option value="">Not linked yet: nobody can sign the agreement</option>
+        {parentDocs.map((r) => <option key={r.id} value={r.id}>{r.title}</option>)}
+      </select>
+      <p style={{ ...small, marginTop: 4 }}>Upload the new handbook in Resources first (visible to parents, English and French files), then choose it here. Signatures record which handbook was linked.</p>
+      {f.handbook_resource_id && !/2027/.test(parentDocs.find((r) => r.id === f.handbook_resource_id)?.title || "") && <p style={{ ...small, color: COLORS.bad, marginTop: 4 }}>This title does not mention 2027–2028. Check it is the new handbook.</p>}
       <span style={label}>Registration fee shown on the offer page (optional)</span>
       <input style={input} value={f.registration_fee || ""} onChange={(e) => setF({ ...f, registration_fee: e.target.value })} placeholder="Amount, and when it must be paid" />
       <p style={{ ...small, marginTop: 10 }}>Public link for the website and social media: {PUBLIC_URL} (add ?lang=fr to open it in French).</p>

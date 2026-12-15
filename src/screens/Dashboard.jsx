@@ -332,7 +332,7 @@ const saveLunchMenu = async () => {
           onOpen={(id) => { pending.scrollToWeekly = true; openChildProfile(id); }} /></Suspense>
       )}
       {isParent && myStudents.length > 0 && <ReportAbsenceCard students={myStudents} />}
-      {isParent && <ReenrolmentCard />}
+      {isParent && <ReenrolmentCard resources={data.resources} />}
       {isParent && <BusRegistrationCard />}
       {isParent && <CanteenRegistrationCard />}
       {isParent && <LanguageSurveyCard />}
