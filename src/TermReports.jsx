@@ -306,6 +306,26 @@ function buildContent(stu, grade, term, srcAll, data, keep, leavingOpt) {
 // The report card itself (screen and A4 print)
 // ---------------------------------------------------------------------------
 
+// A4 with the margins of @page below: 210 - 2 x 14 mm wide, 297 - 14 - 16 mm tall.
+const PRINT_WIDTH_MM = 182;
+const PAGE_HEIGHT_PX = (267 * 96) / 25.4;
+// A card may use at most two A4 pages (Myri, 15 Dec 2026). Blocks that must not split
+// across a page leave some space at the bottom of page 1, hence the 14% margin.
+const MAX_CARD_PX = 2 * PAGE_HEIGHT_PX * 0.86;
+
+// Measures each card at print width and, if one is too long for two pages, scales
+// it down just enough to fit (text, levels and signature stay exactly as they are).
+function fitToTwoPages(root) {
+  if (!root) return;
+  root.classList.add("bs-trc-measuring");
+  root.querySelectorAll("[data-fit-card]").forEach((el) => {
+    el.style.zoom = "";
+    const h = el.getBoundingClientRect().height;
+    if (h > MAX_CARD_PX) el.style.zoom = String(Math.floor((MAX_CARD_PX / h) * 1000) / 1000);
+  });
+  root.classList.remove("bs-trc-measuring");
+}
+
 const PRINT_CSS = `
 .bs-trc { font-family: 'Work Sans', sans-serif; color: ${COLORS.ink}; background: #fff; }
 .bs-trc h2, .bs-trc h3 { margin: 0; }
@@ -317,6 +337,11 @@ const PRINT_CSS = `
 .bs-trc-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .bs-trc-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; display: block; }
 .bs-trc-print-root { display: none; }
+/* Print sizes also apply off screen while a card is measured before printing (see fitToTwoPages). */
+.bs-trc-print-root.bs-trc-measuring { display: block; position: absolute; left: -10000px; top: 0; width: ${PRINT_WIDTH_MM}mm; visibility: hidden; }
+.bs-trc-print-root .bs-trc { font-size: 10.5pt; }
+.bs-trc-print-root .bs-trc-paper { border: none !important; box-shadow: none !important; padding: 0 !important; }
+.bs-trc-print-root .bs-trc-photos img { max-height: 48mm; }
 @media print {
   @page { size: A4; margin: 14mm 14mm 16mm; }
   body.bs-trc-printing > *:not(.bs-trc-print-root) { display: none !important; }
@@ -549,19 +574,20 @@ function StandardReportDocument({ report, lang, logoUrl }) {
 function PrintableReport({ report, reports, lang, logoUrl, label, style = ghostBtn, disabled = false, letter = null }) {
   const list = reports || (report ? [report] : []);
   const [printing, setPrinting] = useState(false);
+  const rootRef = useRef(null);
   useEffect(() => {
     if (!printing) return;
     document.body.classList.add("bs-trc-printing");
     const done = () => { document.body.classList.remove("bs-trc-printing"); setPrinting(false); };
     window.addEventListener("afterprint", done, { once: true });
-    const id = setTimeout(() => window.print(), 400 + 150 * list.length); // let the photos load
+    const id = setTimeout(() => { fitToTwoPages(rootRef.current); window.print(); }, 400 + 150 * list.length); // let the photos load
     return () => { clearTimeout(id); window.removeEventListener("afterprint", done); document.body.classList.remove("bs-trc-printing"); };
   }, [printing]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       <button style={style} disabled={disabled || !list.length} onClick={() => setPrinting(true)}>{label}</button>
       {printing && createPortal(
-        <div className="bs-trc-print-root bsf-printable">
+        <div ref={rootRef} className="bs-trc-print-root bsf-printable">
           {letter && list[0] && (
             <>
               <div><LeavingLetter report={list[0]} letter={letter} lang="en" logoUrl={logoUrl} /></div>
@@ -569,7 +595,7 @@ function PrintableReport({ report, reports, lang, logoUrl, label, style = ghostB
             </>
           )}
           {list.map((r, i) => (
-            <div key={r.id} style={i > 0 || letter ? { breakBefore: "page", pageBreakBefore: "always" } : undefined}>
+            <div key={r.id} data-fit-card="" style={i > 0 || letter ? { breakBefore: "page", pageBreakBefore: "always" } : undefined}>
               <TermReportDocument report={r} lang={lang} logoUrl={logoUrl} />
             </div>
           ))}
