@@ -52,12 +52,18 @@ async function flushQueue() {
   }
 }
 
+// How many links are still being fetched. Printing waits for this to reach 0 (15 Dec 2026).
+let pendingLinks = 0;
+export function attachmentLinksPending() { return pendingLinks; }
+
 export function getAttachmentUrl(path) {
   const cached = urlCache.get(path);
   if (cached && cached.expires > Date.now()) return Promise.resolve(cached.url);
+  pendingLinks += 1;
+  const settle = (fn) => (v) => { pendingLinks -= 1; fn(v); };
   return new Promise((resolve, reject) => {
     if (!queue.has(path)) queue.set(path, []);
-    queue.get(path).push({ resolve, reject });
+    queue.get(path).push({ resolve: settle(resolve), reject: settle(reject) });
     if (!queueTimer) queueTimer = setTimeout(flushQueue, 30);
   });
 }

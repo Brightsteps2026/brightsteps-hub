@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { supabase } from "./lib/supabaseClient";
 import { useAutosaveValue } from "./lib/autosave";
-import { getAttachmentUrl } from "./lib/attachments";
+import { getAttachmentUrl, attachmentLinksPending } from "./lib/attachments";
 import { useLanguage } from "./lib/i18n";
 import { gradeLabel } from "./lib/format";
 import { Modal } from "./ui/common";
@@ -322,6 +322,24 @@ function fitToTwoPages(root) {
   root.classList.remove("bs-trc-measuring");
 }
 
+// Waits until every photo on the cards has its link and has finished downloading, so a
+// printed card never shows an empty photo (full phone photos are 2-4 MB; a fixed short
+// wait printed only the small ones, Myri 15 Dec 2026). Gives up after maxMs and prints anyway.
+function waitForPhotos(root, maxMs = 30000) {
+  const start = Date.now();
+  let calm = 0;
+  return new Promise((resolve) => {
+    const tick = () => {
+      const imgs = root ? [...root.querySelectorAll("img")] : [];
+      const ready = attachmentLinksPending() === 0 && imgs.every((i) => i.complete);
+      calm = ready ? calm + 1 : 0;
+      if (calm >= 3 || Date.now() - start > maxMs) resolve();
+      else setTimeout(tick, 250);
+    };
+    setTimeout(tick, 300);
+  });
+}
+
 const PRINT_CSS = `
 .bs-trc { font-family: 'Work Sans', sans-serif; color: ${COLORS.ink}; background: #fff; }
 .bs-trc h2, .bs-trc h3 { margin: 0; }
@@ -574,12 +592,13 @@ function PrintableReport({ report, reports, lang, logoUrl, label, style = ghostB
     document.body.classList.add("bs-trc-printing");
     const done = () => { document.body.classList.remove("bs-trc-printing"); setPrinting(false); };
     window.addEventListener("afterprint", done, { once: true });
-    const id = setTimeout(() => { fitToTwoPages(rootRef.current); window.print(); }, 400 + 150 * list.length); // let the photos load
-    return () => { clearTimeout(id); window.removeEventListener("afterprint", done); document.body.classList.remove("bs-trc-printing"); };
+    let alive = true;
+    waitForPhotos(rootRef.current).then(() => { if (alive) { fitToTwoPages(rootRef.current); window.print(); } });
+    return () => { alive = false; window.removeEventListener("afterprint", done); document.body.classList.remove("bs-trc-printing"); };
   }, [printing]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
-      <button style={style} disabled={disabled || !list.length} onClick={() => setPrinting(true)}>{label}</button>
+      <button style={style} disabled={disabled || !list.length || printing} onClick={() => setPrinting(true)}>{printing ? "Loading photos…" : label}</button>
       {printing && createPortal(
         <div ref={rootRef} className="bs-trc-print-root bsf-printable">
           {letter && list[0] && (
