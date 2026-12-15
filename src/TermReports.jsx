@@ -323,7 +323,7 @@ function fitToTwoPages(root) {
 }
 
 const PRINT_CSS = `
-.bs-trc { font-family: 'Work Sans', sans-serif; color: ${COLORS.ink}; background: #fff; }
+.bs-trc { font-family: 'Work Sans', sans-serif; color: ${COLORS.ink}; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; } /* keep filled skill dots and level pills when "Background graphics" is off */
 .bs-trc h2, .bs-trc h3 { margin: 0; }
 .bs-trc-label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: ${COLORS.muted}; font-weight: 600; margin: 0 0 6px; }
 .bs-trc-section { margin-top: 18px; break-inside: avoid; page-break-inside: avoid; }
