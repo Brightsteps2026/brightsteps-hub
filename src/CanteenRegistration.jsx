@@ -14,7 +14,7 @@ const PAY_TO = "07 10 11 01 33";
 const TXT = {
   en: {
     title: (y) => `Canteen ${y}: registration`,
-    intro: (y, d) => `Register your child for school lunch for ${y}${d ? ` by ${d}` : ""}. The fee covers lunch every school day, from the first day (25 August 2027) to the last day.`,
+    intro: (y, d) => `Register your child for school lunch for ${y}${d ? ` by ${d}` : ""}. The fee covers lunch every school day, from the first day (23 August 2027) to the last day.`,
     year: "per school year",
     plan: "Payment plan: 4 equal payments",
     due: "Due by",
@@ -50,7 +50,7 @@ const TXT = {
   },
   fr: {
     title: (y) => `Cantine ${y} : inscription`,
-    intro: (y, d) => `Inscrivez votre enfant à la cantine pour ${y}${d ? ` avant le ${d}` : ""}. Le tarif couvre le déjeuner de chaque jour d'école, du premier jour (25 août 2027) au dernier jour.`,
+    intro: (y, d) => `Inscrivez votre enfant à la cantine pour ${y}${d ? ` avant le ${d}` : ""}. Le tarif couvre le déjeuner de chaque jour d'école, du premier jour (23 août 2027) au dernier jour.`,
     year: "par année scolaire",
     plan: "Paiement : 4 versements égaux",
     due: "À payer au plus tard le",

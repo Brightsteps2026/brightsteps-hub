@@ -28,7 +28,7 @@ const coordsFrom = (text) => {
 const TXT = {
   en: {
     title: (y) => `School bus ${y}: registration`,
-    intro: (y, d) => `Register your child for the school bus for ${y}${d ? ` by ${d}` : ""}. The fee covers the whole school year, from the first day (25 August 2027) to the last day, morning and afternoon.`,
+    intro: (y, d) => `Register your child for the school bus for ${y}${d ? ` by ${d}` : ""}. The fee covers the whole school year, from the first day (23 August 2027) to the last day, morning and afternoon.`,
     area: "Area",
     year: "per school year",
     plan: "Payment plan: 4 equal payments",
@@ -72,7 +72,7 @@ const TXT = {
   },
   fr: {
     title: (y) => `Transport scolaire ${y} : inscription`,
-    intro: (y, d) => `Inscrivez votre enfant au transport scolaire pour ${y}${d ? ` avant le ${d}` : ""}. Le tarif couvre toute l'année scolaire, du premier jour (25 août 2027) au dernier jour, matin et après-midi.`,
+    intro: (y, d) => `Inscrivez votre enfant au transport scolaire pour ${y}${d ? ` avant le ${d}` : ""}. Le tarif couvre toute l'année scolaire, du premier jour (23 août 2027) au dernier jour, matin et après-midi.`,
     area: "Zone",
     year: "par année scolaire",
     plan: "Paiement : 4 versements égaux",

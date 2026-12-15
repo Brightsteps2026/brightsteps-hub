@@ -67,7 +67,7 @@ insert into public.admission_assistant (id, facts) values (1, $facts$
 ## The school day
 - Class starts at 8:00 and ends at 15:00, Monday to Friday. Students arriving after 8:00 are marked late.
 - A typical day: students feed the school animals (a rabbit, a cockatiel and tortoises) and water the garden, then morning circle, core lessons, snack and recess, specialist subjects, lunch and recess (the youngest also nap), then the unit of inquiry.
-- 2027–2028 starts on 25 August 2027. The year has three terms.
+- 2027–2028 starts on Monday 23 August 2027. The year has three terms.
 - To confirm: the full 2027–2028 calendar (term dates and holidays).
 
 ## Fees
