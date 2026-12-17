@@ -25,6 +25,8 @@ const SPECIALIST_GRADE_COUNT = 5;
 // The grades a teacher plans units for: profiles.unit_grades when the office has
 // set it (e.g. Maryliz: Grade 6–7 only), otherwise their usual grades.
 export function unitGradesOf(profile) {
+  // Specialists (swimming, PE, art, music) do no unit planning this school year (Myri, 17 Dec 2026).
+  if (profile?.curriculum_exempt) return [];
   const list = Array.isArray(profile?.unit_grades) && profile.unit_grades.length > 0 ? profile.unit_grades : profile?.grades_assigned;
   return (Array.isArray(list) ? list : []).filter((g) => GRADES.includes(g));
 }
