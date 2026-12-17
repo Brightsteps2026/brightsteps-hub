@@ -81,7 +81,7 @@ function BrightStepsHubInner() {
   const { t, language, canSwitch, setLanguage } = useLanguage();
   const schoolLogo = useSchoolLogo();
   // Mr Christophe (viewer) only has Students (Myri, 17 Dec 2026), so he lands there.
-  const [tab, setTab] = useState(profile?.role === "viewer" ? "students" : "dashboard");
+  const [tab, setTab] = useState(profile?.role === "viewer" || profile?.role === "dsl" ? "students" : "dashboard");
   useEffect(() => { setErrorScreen(tab); }, [tab]);
   const [showSettings, setShowSettings] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
@@ -97,8 +97,8 @@ function BrightStepsHubInner() {
   // impossible for anything they do to actually save, no matter which button,
   // form, or screen they're on. This is enforced once, centrally, rather than
   // trying to individually lock every Add/Edit/Delete control across the app.
-  const persist = isViewer
-    ? () => { window.alert("Viewer accounts can see everything, but can't make any changes."); return Promise.resolve(false); }
+  const persist = isViewer || isDsl
+    ? () => { window.alert("This account can look, but can't make any changes."); return Promise.resolve(false); }
     : (newData) => {
         const changedAreas = Object.keys(newData)
           .filter((key) => key !== "activityLog" && newData[key] !== data[key])
@@ -128,7 +128,8 @@ function BrightStepsHubInner() {
   // 17 Dec 2026 (Myri): Mr Kouamé only sees payroll, leave requests, absences and advance requests
   // (plus his own payslips). Finance opens on Payroll only for him.
   const ACCOUNTANT_ALLOWED_TABS = ["dashboard", "finance", "leave", "checkin", "advance", "payslips"];
-  const DSL_ALLOWED_TABS = ["dashboard", "incidents"];
+  // 17 Dec 2026 (evening, Myri): Mr Patrick sees Students (read only) and Incidents as the DSL.
+  const DSL_ALLOWED_TABS = ["students", "incidents"];
   const VIEWER_ALLOWED_TABS = ["students"];
   const RESTRICTED_TEACHER_TABS = ["advance", "payslips", "pickup", "pd", "reportcards", "messages", "bus", "daily", "conferences", "weekly", "checkin", "leave", "stafffiles", "dashboard", "students", "canteen", "attendance", "portfolio", "assessment", "planning", "assignments", "timetable", "standards", "reports", "calendar", "incidents", "updates", "resources"];
   // Set per teacher by the admin in the database (profiles.limited_access).
@@ -181,7 +182,7 @@ function BrightStepsHubInner() {
     if (tab === "weekly" && isSpecialist) setTab("dashboard");
     if (isLearningAssistant && !LEARNING_ASSISTANT_ALLOWED_TABS.includes(tab)) setTab("dashboard");
     if (isAccountant && !ACCOUNTANT_ALLOWED_TABS.includes(tab)) setTab("dashboard");
-    if (isDsl && !DSL_ALLOWED_TABS.includes(tab)) setTab("dashboard");
+    if (isDsl && !DSL_ALLOWED_TABS.includes(tab)) setTab("students");
     if (isViewer && !VIEWER_ALLOWED_TABS.includes(tab)) setTab("students");
     if (isRestrictedTeacher && !RESTRICTED_TEACHER_TABS.includes(tab)) setTab("dashboard");
     if (isStudent && !STUDENT_ALLOWED_TABS.includes(tab)) setTab("portfolio");
@@ -305,7 +306,7 @@ function BrightStepsHubInner() {
     : isAccountant
     ? ["dashboard", "finance", "leave", "checkin"] // 17 Dec 2026: payroll, leave, absences; advances in the menu
     : isDsl
-    ? ["dashboard", "incidents"]
+    ? ["students", "incidents"]
     : isViewer
     ? ["students"]
     : allSuspended
