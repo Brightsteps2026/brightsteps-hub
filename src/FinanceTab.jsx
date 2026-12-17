@@ -54,8 +54,9 @@ async function openFile(path) {
   catch (e) { alert(tx("Couldn't open the receipt: ", "Impossible d'ouvrir le reçu : ") + e.message); }
 }
 
-export default function FinanceTab({ approver }) {
-  const [section, setSection] = useState("overview");
+export default function FinanceTab({ approver, payrollOnly = false }) {
+  // Mr Kouamé sees Payroll only (Myri, 17 Dec 2026).
+  const [section, setSection] = useState(payrollOnly ? "payroll" : "overview");
   // French or English screens (Mr Kouamé: French by default). Remembered on this device.
   const [lang, setLangState] = useState(() => {
     try { const v = localStorage.getItem("bs-finance-lang") || localStorage.getItem("bs-payroll-lang"); if (v === "fr" || v === "en") return v; } catch { /* no storage */ }
@@ -88,20 +89,20 @@ export default function FinanceTab({ approver }) {
   if (!loaded) return <div style={wrap}><p style={small}>{t("Loading…")}</p></div>;
   if (error) return <div style={wrap}><p style={{ ...card, color: COLORS.bad }}>{tx("Couldn't load Finance:", "Impossible de charger Finances :")} {error}</p></div>;
 
-  const sections = [["overview", "Overview"], ["expenses", "Expenses"], ["budget", "Budget"], ["payroll", "Payroll"], ["books", "Books"], ["accounts", "Money accounts"], ["settings", "Settings"]];
+  const sections = payrollOnly ? [["payroll", "Payroll"]] : [["overview", "Overview"], ["expenses", "Expenses"], ["budget", "Budget"], ["payroll", "Payroll"], ["books", "Books"], ["accounts", "Money accounts"], ["settings", "Settings"]];
   return (
     <div style={wrap}>
-      <p className="bsf-eyebrow">{t("Finance")}</p>
-      <h2 style={heading}>{t("Finance")}</h2>
+      <p className="bsf-eyebrow">{t(payrollOnly ? "Payroll" : "Finance")}</p>
+      <h2 style={heading}>{t(payrollOnly ? "Payroll" : "Finance")}</h2>
       <div style={{ ...row, justifyContent: "space-between", marginBottom: 12 }}>
-        <p style={small}>{t("Only Ms Myriam and Mr Kouamé see this page.")}</p>
+        {!payrollOnly && <p style={small}>{t("Only Ms Myriam and Mr Kouamé see this page.")}</p>}
         <div style={row} role="group" aria-label="Language / Langue">
           <button style={lang === "fr" ? chipOn : chip} onClick={() => setLang("fr")}>Français</button>
           <button style={lang === "en" ? chipOn : chip} onClick={() => setLang("en")}>English</button>
         </div>
       </div>
       {section === "payroll" && <p style={{ ...small, marginTop: -6, marginBottom: 12 }}>{t("Payslips are always sent to staff in English.")}</p>}
-      <div style={{ ...row, marginBottom: 14 }}>
+      <div style={{ ...row, marginBottom: 14, display: payrollOnly ? "none" : undefined }}>
         {sections.map(([id, text]) => (
           <button key={id} style={section === id ? chipOn : chip} onClick={() => setSection(id)}>{t(text)}</button>
         ))}

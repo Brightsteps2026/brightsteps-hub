@@ -3,6 +3,7 @@ import { usePickupOn } from "./PickupTab";
 import { useSchoolLogo } from "./lib/schoolLogo";
 import { LayoutDashboard, Users, BookOpen, ClipboardList, Megaphone, CheckSquare, ClipboardCheck, Settings as SettingsIcon, Calendar as CalendarIcon, UserCheck, Menu as MenuIcon, UserPlus, FileText, FileCheck, Percent, Briefcase, FolderOpen, Award, LogOut, Utensils, Bus, Banknote, NotebookPen, Clock3, Target, Baby, Handshake, MessageSquare, ScrollText, Gauge, HeartPulse as IncidentsIcon, CalendarOff as LeaveIcon, FolderLock as StaffFilesIcon, GraduationCap as PdIcon, ClipboardSignature as AppraisalsIcon, MapPin as CheckinIcon, DoorOpen as PickupIcon, Landmark as FinanceIcon, ReceiptText as PayslipIcon, HandCoins as AdvanceIcon } from "lucide-react";
 import { useAuth } from "./LoginGate";
+import { supabase } from "./lib/supabaseClient";
 import { useFeesAccess, useBusAccess, useFinanceAccess, useHasPayslips, staffDailyGrades, meetingGrades } from "./lib/access";
 import { setErrorScreen } from "./lib/errorReporter";
 import { LanguageProvider, useLanguage } from "./lib/i18n";
@@ -79,7 +80,8 @@ function BrightStepsHubInner() {
   const { data, persist: rawPersist, loaded, saving, loadError, saveError, retrySave, patchLocal } = useSchoolData();
   const { t, language, canSwitch, setLanguage } = useLanguage();
   const schoolLogo = useSchoolLogo();
-  const [tab, setTab] = useState("dashboard");
+  // Mr Christophe (viewer) only has Students (Myri, 17 Dec 2026), so he lands there.
+  const [tab, setTab] = useState(profile?.role === "viewer" ? "students" : "dashboard");
   useEffect(() => { setErrorScreen(tab); }, [tab]);
   const [showSettings, setShowSettings] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
@@ -87,6 +89,8 @@ function BrightStepsHubInner() {
   const isAdmin = profile?.role === "admin";
   const isLearningAssistant = profile?.role === "learning_assistant";
   const isAccountant = profile?.role === "accountant";
+  // DSL account (Mr Patrick, 17 Dec 2026): number of students, incidents and safeguarding only.
+  const isDsl = profile?.role === "dsl";
   const isViewer = profile?.role === "viewer";
   const isStudent = profile?.role === "student";
   // A Viewer can open and browse every screen in the app, but this makes it
@@ -121,7 +125,11 @@ function BrightStepsHubInner() {
   const LEARNING_ASSISTANT_ALLOWED_TABS = ["advance", "payslips", "pickup", "pd", "reportcards", "messages", "bus", "daily", "conferences", "weekly", "checkin", "leave", "gradebook", "dashboard", "students", "canteen", "attendance", "portfolio", "assessment", "classes", "calendar", "timetable", "standards", "assignments", "updates", "resources"];
   // An accountant only ever needs billing, nothing about students' academic
   // records, behavior, or staff information.
-  const ACCOUNTANT_ALLOWED_TABS = ["advance", "messages", "pickup", "dashboard", "finance", "payslips", "checkin", "leave", "stafffiles", "pd", "appraisals", "bus", "fees"]; // Billing tab removed 4 Nov 2026 (Myri)
+  // 17 Dec 2026 (Myri): Mr Kouamé only sees payroll, leave requests, absences and advance requests
+  // (plus his own payslips). Finance opens on Payroll only for him.
+  const ACCOUNTANT_ALLOWED_TABS = ["dashboard", "finance", "leave", "checkin", "advance", "payslips"];
+  const DSL_ALLOWED_TABS = ["dashboard", "incidents"];
+  const VIEWER_ALLOWED_TABS = ["students"];
   const RESTRICTED_TEACHER_TABS = ["advance", "payslips", "pickup", "pd", "reportcards", "messages", "bus", "daily", "conferences", "weekly", "checkin", "leave", "stafffiles", "dashboard", "students", "canteen", "attendance", "portfolio", "assessment", "planning", "assignments", "timetable", "standards", "reports", "calendar", "incidents", "updates", "resources"];
   // Set per teacher by the admin in the database (profiles.limited_access).
   const isRestrictedTeacher = profile?.role === "teacher" && profile?.limited_access === true;
@@ -173,6 +181,8 @@ function BrightStepsHubInner() {
     if (tab === "weekly" && isSpecialist) setTab("dashboard");
     if (isLearningAssistant && !LEARNING_ASSISTANT_ALLOWED_TABS.includes(tab)) setTab("dashboard");
     if (isAccountant && !ACCOUNTANT_ALLOWED_TABS.includes(tab)) setTab("dashboard");
+    if (isDsl && !DSL_ALLOWED_TABS.includes(tab)) setTab("dashboard");
+    if (isViewer && !VIEWER_ALLOWED_TABS.includes(tab)) setTab("students");
     if (isRestrictedTeacher && !RESTRICTED_TEACHER_TABS.includes(tab)) setTab("dashboard");
     if (isStudent && !STUDENT_ALLOWED_TABS.includes(tab)) setTab("portfolio");
     if (!isStudent && !isParent && tab === "gradebook") setTab("assessment");
@@ -189,7 +199,7 @@ function BrightStepsHubInner() {
     if (tab === "payslips" && !canSeePayslips) setTab("dashboard");
     if (tab === "bus" && !canSeeBus) setTab("dashboard");
     if (tab === "pickup" && !canSeePickup) setTab("dashboard");
-  }, [isParent, isAdmin, isLearningAssistant, isAccountant, isStudent, tab, profile, canSeeFees, canSeeBus, canSeePickup, canSeeFinance, canSeePayslips, allSuspended]);
+  }, [isParent, isAdmin, isLearningAssistant, isAccountant, isDsl, isViewer, isStudent, tab, profile, canSeeFees, canSeeBus, canSeePickup, canSeeFinance, canSeePayslips, allSuspended]);
 
   if (loadError) {
     return (
@@ -266,7 +276,7 @@ function BrightStepsHubInner() {
     { id: "reports", label: "Reports", navKey: "nav.reports", icon: FileCheck, category: "compliance" },
     { id: "resources", label: "Resources", navKey: "nav.resources", icon: FolderOpen, category: "compliance" },
     { id: "accreditation", label: "Accreditation", navKey: "nav.accreditation", icon: Award, category: "compliance" },
-    { id: "finance", label: "Finance", navKey: "nav.finance", icon: FinanceIcon, category: "finance", hidden: !canSeeFinance },
+    { id: "finance", label: "Finance", navKey: isAccountant ? "nav.payroll" : "nav.finance", icon: FinanceIcon, category: "finance", hidden: !canSeeFinance },
     { id: "fees", label: "School fees", navKey: "nav.fees", icon: Banknote, category: "office" },
     { id: "bus", label: "School bus", navKey: "nav.bus", icon: Bus, category: "office" },
     { id: "pickup", label: "Pick-up", navKey: "nav.pickup", icon: PickupIcon, category: "office", hidden: !canSeePickup },
@@ -284,14 +294,20 @@ function BrightStepsHubInner() {
     .filter((s) => s.id !== "weekly" || !isSpecialist)
     .filter((s) => !isLearningAssistant || LEARNING_ASSISTANT_ALLOWED_TABS.includes(s.id))
     .filter((s) => !isAccountant || ACCOUNTANT_ALLOWED_TABS.includes(s.id))
+    .filter((s) => !isDsl || DSL_ALLOWED_TABS.includes(s.id))
+    .filter((s) => !isViewer || VIEWER_ALLOWED_TABS.includes(s.id))
     .filter((s) => !isRestrictedTeacher || RESTRICTED_TEACHER_TABS.includes(s.id))
     .filter((s) => !isStudent || STUDENT_ALLOWED_TABS.includes(s.id));
 
-  const canInbox = !isStudent && !isAccountant && !isViewer;
+  const canInbox = !isStudent && !isAccountant && !isViewer && !isDsl;
   const primaryIds = isStudent
     ? STUDENT_ALLOWED_TABS.filter((id) => id !== "messages")
     : isAccountant
-    ? ["dashboard", "finance", "stafffiles", "leave"] // Dec 2026: Finance added; the rest stays in the menu
+    ? ["dashboard", "finance", "leave", "checkin"] // 17 Dec 2026: payroll, leave, absences; advances in the menu
+    : isDsl
+    ? ["dashboard", "incidents"]
+    : isViewer
+    ? ["students"]
     : allSuspended
     ? ["dashboard", "students", "fees"]
     : isParent
@@ -369,7 +385,7 @@ function BrightStepsHubInner() {
           {(!isStudent || isUpperStudent) && (
             <NotificationBell
               profile={profile}
-              unreadThreads={isLearningAssistant || isAccountant ? unreadThreads.filter((t) => t.staff) : unreadThreads}
+              unreadThreads={isDsl || isViewer ? [] : isLearningAssistant || isAccountant ? unreadThreads.filter((t) => t.staff) : unreadThreads}
               unreadNoticeCount={unreadNoticeCount}
               onOpenThread={(studentId) => {
                 if (isStudent) { goTo("messages"); return; }
@@ -399,9 +415,11 @@ function BrightStepsHubInner() {
       <Suspense fallback={<p className="bsf-muted" style={{ padding: 24 }}>Loading…</p>}>
       {suspendedKids.length > 0 && <FeeSuspendedBanner kids={suspendedKids} language={language} canSeeFees={canSeeFees} onFees={() => goTo("fees")} />}
       {isParent && busAccess.family && tab !== "bus" && !allSuspended && <Suspense fallback={null}><BusLiveBanner onOpen={() => goTo("bus")} style={{ padding: "12px 16px 0", maxWidth: 960, marginLeft: "auto", marginRight: "auto" }} /></Suspense>}
-      {tab === "dashboard" && !isParent && !isStudent && <Suspense fallback={null}><CheckinBanner profile={profile} onOpen={() => goTo("checkin")} /></Suspense>}
+      {tab === "dashboard" && !isParent && !isStudent && !isDsl && <Suspense fallback={null}><CheckinBanner profile={profile} onOpen={() => goTo("checkin")} /></Suspense>}
       {tab === "leadership" && isAdmin && <Leadership onNavigate={goTo} />}
-      {tab === "dashboard" && <Dashboard data={data} profile={profile} persist={persist} onNavigate={goTo} />}
+      {tab === "dashboard" && (isDsl || isAccountant
+        ? <LimitedHome profile={profile} isDsl={isDsl} sections={allSections.filter((s) => s.id !== "dashboard")} onNavigate={goTo} t={t} language={language} />
+        : <Dashboard data={data} profile={profile} persist={persist} onNavigate={goTo} />)}
       {tab === "students" && (isParent ? <ParentStudentView data={data} persist={persist} profile={profile} /> : <StudentsTab data={data} persist={persist} profile={profile} />)}
       {tab === "classes" && !isParent && <ClassesTab data={data} persist={persist} profile={profile} />}
       {tab === "staff" && !isParent && !isLearningAssistant && <StaffTab data={data} persist={persist} />}
@@ -434,7 +452,7 @@ function BrightStepsHubInner() {
       {tab === "planning" && !isParent && !isLearningAssistant && <PlanningTab data={data} persist={persist} profile={profile} />}
       {tab === "calendar" && <CalendarTab data={data} persist={persist} profile={profile} />}
       {tab === "canteen" && <CanteenTab profile={profile} />}
-      {tab === "finance" && canSeeFinance && <FinanceTab approver={financeAccess.approver} />}
+      {tab === "finance" && canSeeFinance && <FinanceTab approver={financeAccess.approver} payrollOnly={isAccountant} />}
       {tab === "payslips" && canSeePayslips && <MyPayslips profile={profile} />}
       {tab === "advance" && !isParent && !isStudent && <SalaryAdvance />}
       {tab === "fees" && canSeeFees && <FeesTab office={feesAccess.office} readOnly={!!feesAccess.readOnly} />}
@@ -508,6 +526,58 @@ function BrightStepsHubInner() {
           </button>
         )}
       </nav>
+    </div>
+  );
+}
+
+// Home screen for limited accounts (17 Dec 2026): the DSL account sees only the number
+// of students (no names); the accountant gets shortcuts to his sections.
+function LimitedHome({ profile, isDsl, sections, onNavigate, t, language }) {
+  const [counts, setCounts] = useState(null);
+  useEffect(() => {
+    if (!isDsl) return;
+    let live = true;
+    supabase.rpc("hub_student_counts").then(({ data }) => { if (live) setCounts(data || []); });
+    return () => { live = false; };
+  }, [isDsl]);
+  const fr = language === "fr";
+  const firstName = (profile?.full_name || "").split(" ")[0];
+  const total = (counts || []).reduce((n, c) => n + (c.students || 0), 0);
+  const byGrade = [...(counts || [])].sort((a, b) => GRADES.indexOf(a.grade) - GRADES.indexOf(b.grade));
+  return (
+    <div className="bsf-screen">
+      <div className="bsf-welcome">
+        <div className="bsf-welcome-glow" />
+        <div className="bsf-welcome-row">
+          <div>
+            <h1 className="bsf-welcome-title">{fr ? "Bonjour" : "Hello"}{firstName ? `, ${firstName}` : ""}</h1>
+          </div>
+        </div>
+      </div>
+      {isDsl && (
+        <section className="bsf-card">
+          <p className="bsf-tile-label"><Users size={14} /> Students</p>
+          <p className="bsf-tile-number">{counts ? total : "…"}</p>
+          {byGrade.length > 0 && (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(130px, 1fr))", gap: 8, marginTop: 10 }}>
+              {byGrade.map((c) => (
+                <div key={c.grade} style={{ border: "1px solid #E6E1DC", borderRadius: 12, padding: "8px 12px" }}>
+                  <div style={{ fontSize: 13, color: "#5F6B6D" }}>{c.grade}</div>
+                  <div style={{ fontSize: 20, fontWeight: 700 }}>{c.students}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+      <div className="bsf-tilegrid" style={{ marginTop: 14 }}>
+        {sections.map(({ id, navKey, icon: Icon }) => (
+          <button key={id} className="bsf-navtile" onClick={() => onNavigate(id)}>
+            <span className="bsf-tile-icon"><Icon size={19} /></span>
+            <span>{t(navKey)}</span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

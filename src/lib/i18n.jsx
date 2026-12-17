@@ -39,6 +39,7 @@ const translations = {
   "nav.canteen": { en: "Canteen", fr: "Cantine" },
   "nav.fees": { en: "School fees", fr: "Frais de scolarité" },
   "nav.finance": { en: "Finance", fr: "Finances" },
+  "nav.payroll": { en: "Payroll", fr: "Paie" },
   "nav.payslips": { en: "My payslips", fr: "Mes bulletins de paie" },
   "nav.advance": { en: "Salary advance", fr: "Avance sur salaire" },
   "nav.bus": { en: "School bus", fr: "Transport scolaire" },

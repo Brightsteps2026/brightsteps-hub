@@ -211,7 +211,7 @@ export default function IncidentsTab({ profile }) {
   const role = profile?.role;
 
   if (role === "parent") return <ParentView tr={tr} locale={locale} />;
-  if (role === "admin" || role === "teacher") return <StaffView profile={profile} tr={tr} locale={locale} />;
+  if (role === "admin" || role === "dsl" || role === "teacher") return <StaffView profile={profile} tr={tr} locale={locale} />;
   return <div style={wrap}><div style={card}>{tr("noAccess")}</div></div>;
 }
 
@@ -288,7 +288,8 @@ function ParentView({ tr, locale }) {
 }
 
 function StaffView({ profile, tr, locale }) {
-  const isAdmin = profile?.role === "admin";
+  // The DSL account (Mr Patrick, 17 Dec 2026) works here like the admin.
+  const isAdmin = profile?.role === "admin" || profile?.role === "dsl";
   const [students, setStudents] = useState([]);
   const [names, setNames] = useState({});
   const [incidents, setIncidents] = useState([]);
