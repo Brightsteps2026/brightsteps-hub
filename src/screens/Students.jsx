@@ -5,7 +5,8 @@ import { GRADES, behaviorGradesFor, GENDERS } from "../data/constants";
 import { COUNTRIES } from "../data/countries";
 import { uid, nextStudentIdNumber } from "../lib/format";
 import { schoolLogoNow } from "../lib/schoolLogo";
-import { Field, Modal, EnrollmentStairs, AvatarStack, StudentThumb } from "../ui/common";
+import { Field, Modal, StudentThumb } from "../ui/common";
+import { getImageUrl } from "../lib/attachments";
 import { FamilyViewModal } from "./ParentStudentView";
 import { StudentMessages } from "./Messages";
 import { StudentBehavior } from "./Behavior";
@@ -22,6 +23,91 @@ const emptyStudentForm = {
   emergencyContactName: "", emergencyContactPhone: "", emergencyContactRelationship: "",
   enrollmentDate: "", previousSchool: "", homeAddress: ""
 };
+
+// Students overview (17 Dec 2026, Myri: "make it look better"): big number, who they are,
+// photos (initials when there is no photo), and one tile per grade to filter the list.
+const AVATAR_COLORS = ["#801524", "#2E86C9", "#C98A12", "#5B3A8C", "#2F7D5B"];
+const initialsOf = (s) => {
+  const first = (s.firstName || s.name || "").trim().split(/\s+/)[0] || "";
+  const last = (s.lastName || "").trim() || ((s.name || "").trim().split(/\s+/).slice(-1)[0] || "");
+  return ((first[0] || "") + (last[0] || "")).toUpperCase() || "?";
+};
+
+function OverviewAvatar({ student, index }) {
+  const [url, setUrl] = useState("");
+  const path = student.photo && student.photo.path;
+  useEffect(() => {
+    let live = true;
+    if (!path) { setUrl(""); return; }
+    getImageUrl(path, 120).then((u) => { if (live) setUrl(u); }).catch(() => {});
+    return () => { live = false; };
+  }, [path]);
+  return (
+    <span className="bsf-ov-avatar" style={{ zIndex: 20 - index, background: url ? "#fff" : AVATAR_COLORS[index % AVATAR_COLORS.length] }} title={student.name}>
+      {url ? <img src={url} alt="" loading="lazy" /> : initialsOf(student)}
+    </span>
+  );
+}
+
+function EnrollmentOverview({ students, counts, recent, activeGrade, onSelect, yearLabel }) {
+  const total = students.length;
+  const today = new Date().toISOString().slice(0, 10);
+  const girls = students.filter((s) => /^f/i.test(s.gender || "")).length;
+  const boys = students.filter((s) => /^m/i.test(s.gender || "")).length;
+  const joining = students.filter((s) => s.enrollmentDate && s.enrollmentDate > today).length;
+  const grades = GRADES.filter((g) => counts[g] || g === activeGrade);
+  const max = Math.max(1, ...grades.map((g) => counts[g] || 0));
+  // Photos first, so the row looks like the school rather than a row of placeholders.
+  const faces = [...students].sort((a, b) => (b.photo && b.photo.path ? 1 : 0) - (a.photo && a.photo.path ? 1 : 0) || (b.studentIdNumber || "").localeCompare(a.studentIdNumber || "")).slice(0, 7);
+  const more = total - faces.length;
+  const facts = [
+    `${grades.length} grade${grades.length === 1 ? "" : "s"}`,
+    girls + boys > 0 ? `${girls} girl${girls === 1 ? "" : "s"} · ${boys} boy${boys === 1 ? "" : "s"}` : "",
+    joining > 0 ? `${joining} joining soon` : ""
+  ].filter(Boolean);
+  return (
+    <section className="bsf-ov">
+      <div className="bsf-ov-top">
+        <div>
+          <p className="bsf-eyebrow">Students{yearLabel ? ` · ${yearLabel}` : ""}</p>
+          <div className="bsf-ov-count">
+            <span className="bsf-ov-number">{total}</span>
+            <span className="bsf-ov-unit">student{total === 1 ? "" : "s"}<br />enrolled</span>
+          </div>
+          <div className="bsf-ov-facts">
+            {facts.map((f) => <span key={f} className="bsf-ov-fact">{f}</span>)}
+          </div>
+        </div>
+        {faces.length > 0 && (
+          <div className="bsf-ov-faces" aria-hidden="true">
+            {faces.map((st, i) => <OverviewAvatar key={st.id} student={st} index={i} />)}
+            {more > 0 && <span className="bsf-ov-avatar bsf-ov-more" style={{ zIndex: 1 }}>+{more}</span>}
+          </div>
+        )}
+      </div>
+
+      <div className="bsf-ov-gradeshead">
+        <span>{activeGrade ? `Showing ${activeGrade}` : "By grade"}</span>
+        {activeGrade
+          ? <button type="button" className="bsf-ov-clear" onClick={() => onSelect(null)}>Show all</button>
+          : <span className="bsf-ov-hint">Tap a grade to filter</span>}
+      </div>
+      <div className="bsf-ov-grades">
+        {grades.map((g) => {
+          const n = counts[g] || 0;
+          const on = activeGrade === g;
+          return (
+            <button key={g} type="button" className={`bsf-ov-grade${on ? " active" : ""}`} onClick={() => onSelect(on ? null : g)} aria-pressed={on}>
+              <span className="bsf-ov-grade-name">{g === "Kindergarten" ? "KG" : g}</span>
+              <span className="bsf-ov-grade-n">{n}</span>
+              <span className="bsf-ov-grade-track"><span style={{ width: `${Math.max(8, (n / max) * 100)}%` }} /></span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
 
 const fullName = (p) => [p.firstName, p.middleName, p.lastName].filter((x) => x && x.trim()).join(" ");
 
@@ -229,6 +315,11 @@ function StudentsTab({ data, persist, profile }) {
   const withdrawingStudent = data.students.find((s) => s.id === withdrawingId);
 
   const editingStudent = data.students.find((s) => s.id === editingId);
+  const yearLabel = (() => {
+    const ay = (data.settings && data.settings.academicYear) || {};
+    const a1 = (ay.startDate || "").slice(0, 4), a2 = (ay.endDate || "").slice(0, 4);
+    return a1 && a2 ? `${a1}–${a2}` : "";
+  })();
   const total = visibleStudents.length;
   const recentStudents = [...visibleStudents].sort((a, b) => (b.studentIdNumber || "").localeCompare(a.studentIdNumber || "")).slice(0, 6);
 
@@ -266,15 +357,8 @@ function StudentsTab({ data, persist, profile }) {
 
   return (
     <div className="bsf-screen">
-      <div className="bsf-hero">
-        <p className="bsf-eyebrow">Students</p>
-        <h1>{total} student{total === 1 ? "" : "s"} enrolled</h1>
-        {recentStudents.length > 0 && (
-          <div style={{ marginTop: 14 }}>
-            <AvatarStack students={recentStudents} />
-          </div>
-        )}
-      </div>
+      <EnrollmentOverview students={visibleStudents} counts={counts} recent={recentStudents}
+        activeGrade={activeGrade} onSelect={setActiveGrade} yearLabel={yearLabel} />
 
       <div className="bsf-screen-head" style={{ marginBottom: 0 }}>
         <span />
@@ -285,11 +369,6 @@ function StudentsTab({ data, persist, profile }) {
           </div>
         )}
       </div>
-
-      <section className="bsf-card bsf-stairs-card">
-        <h2>{activeGrade ? `Showing ${activeGrade}` : "Tap a grade to filter"}</h2>
-        <EnrollmentStairs counts={counts} activeGrade={activeGrade} onSelect={setActiveGrade} />
-      </section>
 
       {filtered.length === 0 && <p className="bsf-empty">No students in this view yet.</p>}
 
