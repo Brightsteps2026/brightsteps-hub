@@ -55,16 +55,17 @@ export function useFeesAccess(profile) {
 
 // Finance (Myri, 7 Dec 2026): only people in finance_office (Ms Myriam approves, Mr Kouamé records).
 export function useFinanceAccess(profile) {
-  const [access, setAccess] = useState({ office: false, approver: false });
+  const [access, setAccess] = useState({ office: false, approver: false, payrollOnly: false });
   useEffect(() => {
     let live = true;
     if (!profile?.id || !["admin", "accountant"].includes(profile.role)) {
-      setAccess({ office: false, approver: false });
+      setAccess({ office: false, approver: false, payrollOnly: false });
       return;
     }
     (async () => {
-      const { data } = await supabase.from("finance_office").select("approver").eq("user_id", profile.id).maybeSingle();
-      if (live) setAccess({ office: !!data, approver: !!data?.approver });
+      // payroll_only (Mr Patrick, 17 Dec 2026): sees Payroll, not the rest of Finance.
+      const { data } = await supabase.from("finance_office").select("approver, payroll_only").eq("user_id", profile.id).maybeSingle();
+      if (live) setAccess({ office: !!data, approver: !!data?.approver, payrollOnly: !!data?.payroll_only });
     })();
     return () => { live = false; };
   }, [profile?.id, profile?.role]);
