@@ -15,7 +15,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Volume2, Lightbulb, PenLine, Camera, CheckCircle2, XCircle, ArrowLeft, Milestone, Mic, Square, Loader2,
   Pencil, BookOpen, Backpack, Scissors, Ruler, Eraser, Laptop, Clock, Armchair, Calculator,
-  Sun, Moon, Fish, Dog, Bus, Cat, Key, Pen, Heart, Leaf, Rabbit, Gift, Ship, Shell, Cherry, ThumbsUp, Bed, Map, Bell, Cake, Star, Bike, Book, Ear, CupSoda
+  Sun, Moon, Fish, Dog, Bus, Cat, Key, Pen, Heart, Leaf, Rabbit, Gift, Ship, Shell, Cherry, ThumbsUp, Bed, Map, Bell, Cake, Star, Bike, Book, Ear, CupSoda,
+  Circle, Triangle, RectangleHorizontal
 } from "lucide-react";
 import { supabase } from "./lib/supabaseClient";
 import { useLanguage } from "./lib/i18n";
@@ -29,7 +30,8 @@ const small = { fontSize: 13, color: COLORS.muted };
 const wrap = { maxWidth: 960, margin: "0 auto" };
 
 const ICONS = { Pencil, BookOpen, Backpack, Scissors, Ruler, Eraser, Laptop, Clock, Armchair, Calculator,
-  Sun, Moon, Fish, Dog, Bus, Cat, Key, Pen, Heart, Leaf, Rabbit, Gift, Ship, Shell, Cherry, ThumbsUp, Bed, Map, Bell, Cake, Star, Bike, Book, Ear, CupSoda };
+  Sun, Moon, Fish, Dog, Bus, Cat, Key, Pen, Heart, Leaf, Rabbit, Gift, Ship, Shell, Cherry, ThumbsUp, Bed, Map, Bell, Cake, Star, Bike, Book, Ear, CupSoda,
+  Circle, Square, Triangle, RectangleHorizontal };
 
 export const SUBJECTS = [
   { id: "math", label: "Math", fr: "Mathématiques", color: COLORS.brand, bg: COLORS.tint },

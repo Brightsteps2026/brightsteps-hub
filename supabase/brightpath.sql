@@ -659,3 +659,7 @@ end $function$
 -- phonics questions (drafts). Applied as a one-off data change; from now on the rule is enforced:
 alter table public.bp_skills drop constraint if exists bp_skills_one_grade;
 alter table public.bp_skills add constraint bp_skills_one_grade check (cardinality(grades) = 1);
+
+-- 7. Number answers (20 Dec 2026) --------------------------------------------------------------
+-- Number answers are compared as numbers: 0.3 = 0.30, 4,25 (French decimal comma) = 4.25,
+-- 8,000 = 8000, and the minus sign − is the same as -. Function bp_num(text); bp_answer uses it.

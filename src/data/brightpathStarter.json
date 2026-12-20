@@ -1,5 +1,5 @@
 {
- "version": "2026-12-20c",
+ "version": "2026-12-20d",
  "note": "Every standard belongs to exactly one grade. Mirrors the database on 20 Dec 2026.",
  "skills": [
   {
@@ -5741,6 +5741,6052 @@
    ],
    "strand": "Fluency",
    "subject": "phonics"
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "PreK"
+   ],
+   "code": "BS.PK.M.8",
+   "title": "Count up to 10 objects",
+   "i_can": "I can count objects and tell how many.",
+   "strand": "Counting",
+   "sort": 0,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "How many dots? Touch each dot as you count.",
+     "audio_text": null,
+     "visual": {
+      "type": "array",
+      "rows": 1,
+      "cols": 3
+     },
+     "choices": [],
+     "answer": [
+      "3"
+     ],
+     "hint": "Touch each dot once and count: 1, 2, 3…",
+     "explanation": "There are 3 dots.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "How many dots? Touch each dot as you count.",
+     "audio_text": null,
+     "visual": {
+      "type": "array",
+      "rows": 1,
+      "cols": 5
+     },
+     "choices": [],
+     "answer": [
+      "5"
+     ],
+     "hint": "Count slowly, one dot at a time.",
+     "explanation": "There are 5 dots.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "How many dots?",
+     "audio_text": null,
+     "visual": {
+      "type": "array",
+      "rows": 2,
+      "cols": 2
+     },
+     "choices": [],
+     "answer": [
+      "4"
+     ],
+     "hint": "Count the top row, then the bottom row.",
+     "explanation": "2 on top and 2 below: 4 dots.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "How many dots?",
+     "audio_text": null,
+     "visual": {
+      "type": "array",
+      "rows": 2,
+      "cols": 3
+     },
+     "choices": [],
+     "answer": [
+      "6"
+     ],
+     "hint": "Count each row: 3 and 3 more.",
+     "explanation": "1, 2, 3, 4, 5, 6. There are 6 dots.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "How many dots?",
+     "audio_text": null,
+     "visual": {
+      "type": "array",
+      "rows": 2,
+      "cols": 4
+     },
+     "choices": [],
+     "answer": [
+      "8"
+     ],
+     "hint": "Count the top row first.",
+     "explanation": "4 on top and 4 below: 8 dots.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "How many dots?",
+     "audio_text": null,
+     "visual": {
+      "type": "array",
+      "rows": 2,
+      "cols": 5
+     },
+     "choices": [],
+     "answer": [
+      "10"
+     ],
+     "hint": "Count all the dots. The last number you say is how many.",
+     "explanation": "5 and 5 make 10 dots.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 5
+    },
+    {
+     "kind": "number",
+     "prompt": "How many dots?",
+     "audio_text": null,
+     "visual": {
+      "type": "array",
+      "rows": 1,
+      "cols": 7
+     },
+     "choices": [],
+     "answer": [
+      "7"
+     ],
+     "hint": "Count slowly and do not skip any.",
+     "explanation": "There are 7 dots.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 6
+    },
+    {
+     "kind": "number",
+     "prompt": "How many dots?",
+     "audio_text": null,
+     "visual": {
+      "type": "array",
+      "rows": 3,
+      "cols": 3
+     },
+     "choices": [],
+     "answer": [
+      "9"
+     ],
+     "hint": "Count each row: 3, 3 and 3.",
+     "explanation": "3 rows of 3 dots: 9 dots.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "PreK"
+   ],
+   "code": "BS.PK.M.4",
+   "title": "Name shapes",
+   "i_can": "I can name a circle, square, triangle and rectangle.",
+   "strand": "Shapes",
+   "sort": 1,
+   "items": [
+    {
+     "kind": "choice",
+     "prompt": "What is the name of this shape?",
+     "audio_text": null,
+     "visual": {
+      "type": "icon",
+      "name": "Circle"
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "circle"
+      },
+      {
+       "id": "b",
+       "label": "square"
+      },
+      {
+       "id": "c",
+       "label": "triangle"
+      },
+      {
+       "id": "d",
+       "label": "rectangle"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Count the sides and corners.",
+     "explanation": "This shape is a circle.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "choice",
+     "prompt": "What is the name of this shape?",
+     "audio_text": null,
+     "visual": {
+      "type": "icon",
+      "name": "Square"
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "square"
+      },
+      {
+       "id": "b",
+       "label": "triangle"
+      },
+      {
+       "id": "c",
+       "label": "rectangle"
+      },
+      {
+       "id": "d",
+       "label": "circle"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Count the sides and corners.",
+     "explanation": "This shape is a square.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "choice",
+     "prompt": "What is the name of this shape?",
+     "audio_text": null,
+     "visual": {
+      "type": "icon",
+      "name": "Triangle"
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "triangle"
+      },
+      {
+       "id": "b",
+       "label": "rectangle"
+      },
+      {
+       "id": "c",
+       "label": "circle"
+      },
+      {
+       "id": "d",
+       "label": "square"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Count the sides and corners.",
+     "explanation": "This shape is a triangle.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "choice",
+     "prompt": "What is the name of this shape?",
+     "audio_text": null,
+     "visual": {
+      "type": "icon",
+      "name": "RectangleHorizontal"
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "rectangle"
+      },
+      {
+       "id": "b",
+       "label": "circle"
+      },
+      {
+       "id": "c",
+       "label": "square"
+      },
+      {
+       "id": "d",
+       "label": "triangle"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Count the sides and corners.",
+     "explanation": "This shape is a rectangle.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which shape has 3 sides?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "triangle",
+       "icon": "Triangle"
+      },
+      {
+       "id": "b",
+       "label": "square",
+       "icon": "Square"
+      },
+      {
+       "id": "c",
+       "label": "circle",
+       "icon": "Circle"
+      },
+      {
+       "id": "d",
+       "label": "rectangle",
+       "icon": "RectangleHorizontal"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Count the sides of each shape.",
+     "explanation": "A triangle has 3 sides and 3 corners.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which shape has no corners?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "circle",
+       "icon": "Circle"
+      },
+      {
+       "id": "b",
+       "label": "square",
+       "icon": "Square"
+      },
+      {
+       "id": "c",
+       "label": "triangle",
+       "icon": "Triangle"
+      },
+      {
+       "id": "d",
+       "label": "rectangle",
+       "icon": "RectangleHorizontal"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Run your finger around the shape. Does it stop at a corner?",
+     "explanation": "A circle is round. It has no sides and no corners.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 5
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which shape has 4 sides that are all the same?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "square",
+       "icon": "Square"
+      },
+      {
+       "id": "b",
+       "label": "rectangle",
+       "icon": "RectangleHorizontal"
+      },
+      {
+       "id": "c",
+       "label": "triangle",
+       "icon": "Triangle"
+      },
+      {
+       "id": "d",
+       "label": "circle",
+       "icon": "Circle"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Two shapes have 4 sides. Which one has all sides the same?",
+     "explanation": "A square has 4 equal sides. A rectangle has 2 long and 2 short sides.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 6
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "PreK"
+   ],
+   "code": "BS.PK.M.5",
+   "title": "More, fewer, same",
+   "i_can": "I can tell which group has more.",
+   "strand": "Comparing",
+   "sort": 2,
+   "items": [
+    {
+     "kind": "choice",
+     "prompt": "Group A has 3 dots. Group B has 5 dots. Which group has more?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "Group B"
+      },
+      {
+       "id": "b",
+       "label": "Group A"
+      },
+      {
+       "id": "c",
+       "label": "They are the same"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Count each group.",
+     "explanation": "5 is more than 3, so Group B has more.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "choice",
+     "prompt": "Ama has 2 mangoes. Kofi has 4 mangoes. Who has fewer?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "Ama"
+      },
+      {
+       "id": "b",
+       "label": "Kofi"
+      },
+      {
+       "id": "c",
+       "label": "The same"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Fewer means less.",
+     "explanation": "2 is fewer than 4, so Ama has fewer mangoes.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "choice",
+     "prompt": "Group A has 4 dots. Group B has 4 dots. What can you say?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "They are the same"
+      },
+      {
+       "id": "b",
+       "label": "Group A has more"
+      },
+      {
+       "id": "c",
+       "label": "Group B has more"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Count both groups.",
+     "explanation": "4 and 4 are the same number.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which number is more: 6 or 2?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "6"
+      },
+      {
+       "id": "b",
+       "label": "2"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Count to 6. Do you say 2 before 6?",
+     "explanation": "6 comes after 2 when we count, so 6 is more.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "choice",
+     "prompt": "There are 5 children and 3 chairs. Are there more children or more chairs?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "More children"
+      },
+      {
+       "id": "b",
+       "label": "More chairs"
+      },
+      {
+       "id": "c",
+       "label": "The same"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Can every child sit on a chair?",
+     "explanation": "5 is more than 3: there are more children than chairs, so 2 children have no chair.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which number is fewer: 7 or 9?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "7"
+      },
+      {
+       "id": "b",
+       "label": "9"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Which comes first when you count?",
+     "explanation": "7 comes before 9, so 7 is fewer.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 5
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Kindergarten"
+   ],
+   "code": "K.CC.5",
+   "title": "Count to answer how many",
+   "i_can": "I can count up to 20 objects.",
+   "strand": "Counting",
+   "sort": 103,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "How many dots?",
+     "audio_text": null,
+     "visual": {
+      "type": "array",
+      "rows": 2,
+      "cols": 4
+     },
+     "choices": [],
+     "answer": [
+      "8"
+     ],
+     "hint": "Count each row.",
+     "explanation": "2 rows of 4: 8 dots.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "How many dots?",
+     "audio_text": null,
+     "visual": {
+      "type": "array",
+      "rows": 3,
+      "cols": 4
+     },
+     "choices": [],
+     "answer": [
+      "12"
+     ],
+     "hint": "Count by rows: 4, 8, 12.",
+     "explanation": "3 rows of 4 dots: 12 dots.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "How many dots?",
+     "audio_text": null,
+     "visual": {
+      "type": "array",
+      "rows": 3,
+      "cols": 5
+     },
+     "choices": [],
+     "answer": [
+      "15"
+     ],
+     "hint": "Count each row of 5.",
+     "explanation": "5, 10, 15: there are 15 dots.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "How many dots?",
+     "audio_text": null,
+     "visual": {
+      "type": "array",
+      "rows": 4,
+      "cols": 5
+     },
+     "choices": [],
+     "answer": [
+      "20"
+     ],
+     "hint": "Count by fives.",
+     "explanation": "4 rows of 5: 5, 10, 15, 20.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "How many dots?",
+     "audio_text": null,
+     "visual": {
+      "type": "array",
+      "rows": 3,
+      "cols": 3
+     },
+     "choices": [],
+     "answer": [
+      "9"
+     ],
+     "hint": "Count each row of 3.",
+     "explanation": "3, 6, 9: 9 dots.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "How many dots?",
+     "audio_text": null,
+     "visual": {
+      "type": "array",
+      "rows": 2,
+      "cols": 7
+     },
+     "choices": [],
+     "answer": [
+      "14"
+     ],
+     "hint": "Count the top row, then keep counting.",
+     "explanation": "7 and 7 make 14 dots.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 5
+    },
+    {
+     "kind": "number",
+     "prompt": "What number comes after 13?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "14"
+     ],
+     "hint": "Count: 11, 12, 13…",
+     "explanation": "After 13 comes 14.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 6
+    },
+    {
+     "kind": "number",
+     "prompt": "What number comes before 10?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "9"
+     ],
+     "hint": "Count: 7, 8, 9, 10.",
+     "explanation": "9 comes just before 10.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Kindergarten"
+   ],
+   "code": "K.OA.5",
+   "title": "Add and subtract within 5",
+   "i_can": "I can add and subtract within 5 quickly.",
+   "strand": "Operations",
+   "sort": 104,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "2 + 1 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "3"
+     ],
+     "hint": "Start at 2 and count 1 more.",
+     "explanation": "2 and 1 more is 3.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "3 + 2 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "5"
+     ],
+     "hint": "Start at 3 and count on 2.",
+     "explanation": "3, 4, 5: 3 + 2 = 5.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "4 − 1 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "3"
+     ],
+     "hint": "Start at 4 and count back 1.",
+     "explanation": "4 take away 1 is 3.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "5 − 2 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "3"
+     ],
+     "hint": "Hold up 5 fingers and put 2 down.",
+     "explanation": "5 − 2 = 3.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "1 + 4 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "5"
+     ],
+     "hint": "Start with the bigger number, 4.",
+     "explanation": "4 + 1 = 5, and 1 + 4 is the same.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "5 − 5 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "0"
+     ],
+     "hint": "If you take all of them away, how many are left?",
+     "explanation": "5 − 5 = 0. Nothing is left.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "number",
+     "prompt": "Ama has 3 bananas. She eats 1. How many are left?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "2"
+     ],
+     "hint": "Eating one means taking one away.",
+     "explanation": "3 − 1 = 2 bananas.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 6
+    },
+    {
+     "kind": "number",
+     "prompt": "There are 2 birds. 2 more come. How many birds now?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "4"
+     ],
+     "hint": "More birds come: add.",
+     "explanation": "2 + 2 = 4 birds.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Kindergarten"
+   ],
+   "code": "K.OA.4",
+   "title": "Make 10",
+   "i_can": "I can find the number that makes 10.",
+   "strand": "Operations",
+   "sort": 105,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "7 + ? = 10",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "3"
+     ],
+     "hint": "Count up from 7 to 10.",
+     "explanation": "8, 9, 10 is 3 more. 7 + 3 = 10.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "5 + ? = 10",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "5"
+     ],
+     "hint": "Think of your two hands.",
+     "explanation": "5 fingers and 5 fingers make 10.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "9 + ? = 10",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "1"
+     ],
+     "hint": "Just one more.",
+     "explanation": "9 + 1 = 10.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "2 + ? = 10",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "8"
+     ],
+     "hint": "Count up from 2 to 10.",
+     "explanation": "2 + 8 = 10.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "4 + ? = 10",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "6"
+     ],
+     "hint": "Count up from 4.",
+     "explanation": "4 + 6 = 10.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "? + 3 = 10",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "7"
+     ],
+     "hint": "What goes with 3 to make 10?",
+     "explanation": "7 + 3 = 10.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "number",
+     "prompt": "There are 6 children. How many more make 10?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "4"
+     ],
+     "hint": "Count up from 6 to 10.",
+     "explanation": "7, 8, 9, 10: 4 more children.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 6
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Kindergarten"
+   ],
+   "code": "K.CC.7",
+   "title": "Compare numbers to 10",
+   "i_can": "I can tell which number is bigger.",
+   "strand": "Comparing",
+   "sort": 106,
+   "items": [
+    {
+     "kind": "choice",
+     "prompt": "Which number is bigger?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "8"
+      },
+      {
+       "id": "b",
+       "label": "5"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Which comes later when you count?",
+     "explanation": "8 comes after 5, so 8 is bigger.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which number is smaller?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "3"
+      },
+      {
+       "id": "b",
+       "label": "6"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Which comes first when you count?",
+     "explanation": "3 comes before 6, so 3 is smaller.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which number is bigger?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "10"
+      },
+      {
+       "id": "b",
+       "label": "9"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Count: … 8, 9, 10.",
+     "explanation": "10 comes after 9.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which number is between 4 and 6?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "5"
+      },
+      {
+       "id": "b",
+       "label": "3"
+      },
+      {
+       "id": "c",
+       "label": "7"
+      },
+      {
+       "id": "d",
+       "label": "8"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Count: 4, ?, 6.",
+     "explanation": "4, 5, 6: 5 is between them.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which group is the biggest?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "7"
+      },
+      {
+       "id": "b",
+       "label": "2"
+      },
+      {
+       "id": "c",
+       "label": "4"
+      },
+      {
+       "id": "d",
+       "label": "6"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Find the number you say last when you count.",
+     "explanation": "7 is the biggest of these numbers.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which number is smaller?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "1"
+      },
+      {
+       "id": "b",
+       "label": "0"
+      }
+     ],
+     "answer": [
+      "b"
+     ],
+     "hint": "0 means nothing.",
+     "explanation": "0 is smaller than 1.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 5
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 1"
+   ],
+   "code": "1.OA.6",
+   "title": "Add and subtract within 20",
+   "i_can": "I can add and subtract within 20; I know my facts within 10.",
+   "strand": "Operations",
+   "sort": 207,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "6 + 4 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "10"
+     ],
+     "hint": "6 and 4 are a pair that makes 10.",
+     "explanation": "6 + 4 = 10.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "9 − 3 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "6"
+     ],
+     "hint": "Count back 3 from 9.",
+     "explanation": "9, 8, 7, 6: 9 − 3 = 6.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "8 + 5 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "13"
+     ],
+     "hint": "Make 10: 8 + 2, then 3 more.",
+     "explanation": "8 + 2 = 10, 10 + 3 = 13.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "12 − 4 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "8"
+     ],
+     "hint": "Take 2 to reach 10, then 2 more.",
+     "explanation": "12 − 2 = 10, 10 − 2 = 8.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "7 + 7 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "14"
+     ],
+     "hint": "It is a double.",
+     "explanation": "7 + 7 = 14.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "15 − 6 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "9"
+     ],
+     "hint": "Think: 6 + ? = 15.",
+     "explanation": "6 + 9 = 15, so 15 − 6 = 9.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "number",
+     "prompt": "9 + 8 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "17"
+     ],
+     "hint": "Use 9 + 9 = 18, then 1 less.",
+     "explanation": "9 + 9 = 18, so 9 + 8 = 17.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 6
+    },
+    {
+     "kind": "number",
+     "prompt": "10 − 7 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "3"
+     ],
+     "hint": "What goes with 7 to make 10?",
+     "explanation": "7 + 3 = 10, so 10 − 7 = 3.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 1"
+   ],
+   "code": "1.NBT.2",
+   "title": "Tens and ones",
+   "i_can": "I can say how many tens and ones are in a two-digit number.",
+   "strand": "Place value",
+   "sort": 208,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "How many tens are in 34?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "3"
+     ],
+     "hint": "The first digit tells the tens.",
+     "explanation": "34 = 3 tens and 4 ones.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "How many ones are in 58?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "8"
+     ],
+     "hint": "The last digit tells the ones.",
+     "explanation": "58 = 5 tens and 8 ones.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "4 tens and 6 ones make what number?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "46"
+     ],
+     "hint": "4 tens is 40.",
+     "explanation": "40 + 6 = 46.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "7 tens and 0 ones make what number?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "70"
+     ],
+     "hint": "0 ones means nothing extra.",
+     "explanation": "7 tens = 70.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "1 ten and 9 ones make what number?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "19"
+     ],
+     "hint": "1 ten is 10.",
+     "explanation": "10 + 9 = 19.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "How many tens are in 90?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "9"
+     ],
+     "hint": "90 is 9 groups of 10.",
+     "explanation": "90 = 9 tens.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which number has 2 tens and 5 ones?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "25"
+      },
+      {
+       "id": "b",
+       "label": "52"
+      },
+      {
+       "id": "c",
+       "label": "205"
+      },
+      {
+       "id": "d",
+       "label": "7"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Tens come first, then ones.",
+     "explanation": "2 tens and 5 ones is 25. 52 has 5 tens.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 6
+    },
+    {
+     "kind": "number",
+     "prompt": "12 ones make 1 ten and how many ones?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "2"
+     ],
+     "hint": "Make a ten from the 12 ones.",
+     "explanation": "12 = 10 + 2: 1 ten and 2 ones.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 1"
+   ],
+   "code": "1.NBT.5",
+   "title": "10 more and 10 less",
+   "i_can": "I can find 10 more or 10 less than a number in my head.",
+   "strand": "Place value",
+   "sort": 209,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "What is 10 more than 23?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "33"
+     ],
+     "hint": "Only the tens change.",
+     "explanation": "23 + 10 = 33: the tens go from 2 to 3.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "What is 10 less than 56?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "46"
+     ],
+     "hint": "Take away one ten.",
+     "explanation": "56 − 10 = 46.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "What is 10 more than 80?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "90"
+     ],
+     "hint": "8 tens and 1 more ten.",
+     "explanation": "80 + 10 = 90.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "What is 10 less than 15?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "5"
+     ],
+     "hint": "15 is 1 ten and 5 ones.",
+     "explanation": "15 − 10 = 5.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "What is 10 more than 47?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "57"
+     ],
+     "hint": "The ones stay the same.",
+     "explanation": "47 + 10 = 57.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "What is 10 less than 100?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "90"
+     ],
+     "hint": "100 is 10 tens.",
+     "explanation": "100 − 10 = 90.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "number",
+     "prompt": "62 is 10 more than what number?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "52"
+     ],
+     "hint": "Go back one ten.",
+     "explanation": "52 + 10 = 62.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 6
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 1"
+   ],
+   "code": "1.OA.1",
+   "title": "Word problems within 20",
+   "i_can": "I can solve word problems with adding and subtracting.",
+   "strand": "Operations",
+   "sort": 210,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "Kofi has 8 marbles. He finds 5 more. How many does he have now?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "13"
+     ],
+     "hint": "He gets more: add.",
+     "explanation": "8 + 5 = 13 marbles.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "There are 12 birds in a tree. 4 fly away. How many are left?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "8"
+     ],
+     "hint": "Some go away: subtract.",
+     "explanation": "12 − 4 = 8 birds.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "Ama has 6 pencils. Yao has 9. How many more pencils does Yao have?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "3"
+     ],
+     "hint": "Compare: 6 + ? = 9.",
+     "explanation": "9 − 6 = 3 more pencils.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "There are 7 red balls and some blue balls. There are 15 balls in all. How many are blue?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "8"
+     ],
+     "hint": "7 + ? = 15.",
+     "explanation": "15 − 7 = 8 blue balls.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "Mama buys 10 oranges. The family eats 3 in the morning and 2 at night. How many are left?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "5"
+     ],
+     "hint": "Two steps: take away 3, then 2.",
+     "explanation": "10 − 3 = 7, then 7 − 2 = 5 oranges.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "A class has 9 girls and 9 boys. How many children?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "18"
+     ],
+     "hint": "It is a double.",
+     "explanation": "9 + 9 = 18 children.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 5
+    }
+   ]
+  },
+  {
+   "subject": "phonics",
+   "grades": [
+    "Grade 2"
+   ],
+   "code": "RF.2.3b",
+   "title": "Vowel teams: ai, ay, ee, ea, oa, ow",
+   "i_can": "I can read words with vowel teams.",
+   "strand": "Phonics",
+   "sort": 311,
+   "items": [
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which word did you hear?",
+     "audio_text": "rain",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "rain"
+      },
+      {
+       "id": "b",
+       "label": "ran"
+      },
+      {
+       "id": "c",
+       "label": "rein"
+      },
+      {
+       "id": "d",
+       "label": "run"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Listen for the vowel sound in the middle.",
+     "explanation": "You heard \"rain\". ai says the long a sound.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which word did you hear?",
+     "audio_text": "play",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "play"
+      },
+      {
+       "id": "b",
+       "label": "plea"
+      },
+      {
+       "id": "c",
+       "label": "ply"
+      },
+      {
+       "id": "d",
+       "label": "pal"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Listen for the vowel sound in the middle.",
+     "explanation": "You heard \"play\". ay says the long a sound at the end of a word.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which word did you hear?",
+     "audio_text": "tree",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "tree"
+      },
+      {
+       "id": "b",
+       "label": "try"
+      },
+      {
+       "id": "c",
+       "label": "tray"
+      },
+      {
+       "id": "d",
+       "label": "true"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Listen for the vowel sound in the middle.",
+     "explanation": "You heard \"tree\". ee says the long e sound.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which word did you hear?",
+     "audio_text": "boat",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "boat"
+      },
+      {
+       "id": "b",
+       "label": "bat"
+      },
+      {
+       "id": "c",
+       "label": "boot"
+      },
+      {
+       "id": "d",
+       "label": "beat"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Listen for the vowel sound in the middle.",
+     "explanation": "You heard \"boat\". oa says the long o sound.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which word did you hear?",
+     "audio_text": "read",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "read"
+      },
+      {
+       "id": "b",
+       "label": "red"
+      },
+      {
+       "id": "c",
+       "label": "road"
+      },
+      {
+       "id": "d",
+       "label": "rid"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Listen for the vowel sound in the middle.",
+     "explanation": "You heard \"read\". ea can say the long e sound.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which word did you hear?",
+     "audio_text": "snow",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "snow"
+      },
+      {
+       "id": "b",
+       "label": "snore"
+      },
+      {
+       "id": "c",
+       "label": "sew"
+      },
+      {
+       "id": "d",
+       "label": "now"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Listen for the vowel sound in the middle.",
+     "explanation": "You heard \"snow\". ow can say the long o sound.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 5
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which word has the same vowel sound as \"rain\"?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "day"
+      },
+      {
+       "id": "b",
+       "label": "ran"
+      },
+      {
+       "id": "c",
+       "label": "ten"
+      },
+      {
+       "id": "d",
+       "label": "sun"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Listen for the long a sound.",
+     "explanation": "rain (ai) and day (ay) both have the long a sound.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 6
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which word is spelled correctly?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "boat"
+      },
+      {
+       "id": "b",
+       "label": "bote"
+      },
+      {
+       "id": "c",
+       "label": "boet"
+      },
+      {
+       "id": "d",
+       "label": "bowt"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "The long o sound in the middle is often spelled oa.",
+     "explanation": "boat uses the vowel team oa.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 7
+    },
+    {
+     "kind": "text",
+     "prompt": "Listen and write the word you hear.",
+     "audio_text": "feet",
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "feet"
+     ],
+     "hint": "The long e sound is spelled with two e's.",
+     "explanation": "The word is \"feet\": f-ee-t.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 8
+    },
+    {
+     "kind": "text",
+     "prompt": "Listen and write the word you hear.",
+     "audio_text": "train",
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "train"
+     ],
+     "hint": "It starts with tr. The long a sound in the middle is ai.",
+     "explanation": "The word is \"train\": t-r-ai-n.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 9
+    }
+   ]
+  },
+  {
+   "subject": "phonics",
+   "grades": [
+    "Grade 2"
+   ],
+   "code": "RF.2.3a",
+   "title": "Long or short vowel?",
+   "i_can": "I can tell long and short vowels apart in one-syllable words.",
+   "strand": "Phonics",
+   "sort": 312,
+   "items": [
+    {
+     "kind": "choice",
+     "prompt": "Does \"cake\" have a long or a short vowel?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "long"
+      },
+      {
+       "id": "b",
+       "label": "short"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Does the a say its name?",
+     "explanation": "In cake the a says its name (silent e): long vowel.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "choice",
+     "prompt": "Does \"cat\" have a long or a short vowel?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "short"
+      },
+      {
+       "id": "b",
+       "label": "long"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Does the a say its name?",
+     "explanation": "In cat the a is short, as in apple.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "choice",
+     "prompt": "Does \"green\" have a long or a short vowel?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "long"
+      },
+      {
+       "id": "b",
+       "label": "short"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "ee is a vowel team.",
+     "explanation": "ee says the long e sound: long vowel.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "choice",
+     "prompt": "Does \"fish\" have a long or a short vowel?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "short"
+      },
+      {
+       "id": "b",
+       "label": "long"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Say it slowly.",
+     "explanation": "The i in fish is short.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which word has a short o?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "hot"
+      },
+      {
+       "id": "b",
+       "label": "home"
+      },
+      {
+       "id": "c",
+       "label": "boat"
+      },
+      {
+       "id": "d",
+       "label": "go"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Short o sounds like in octopus.",
+     "explanation": "hot has a short o. home, boat and go have a long o.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which word has a long i?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "bike"
+      },
+      {
+       "id": "b",
+       "label": "big"
+      },
+      {
+       "id": "c",
+       "label": "sit"
+      },
+      {
+       "id": "d",
+       "label": "fin"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Look for a silent e.",
+     "explanation": "bike has a silent e, so the i is long.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 5
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which word has a long u?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "cute"
+      },
+      {
+       "id": "b",
+       "label": "cup"
+      },
+      {
+       "id": "c",
+       "label": "bus"
+      },
+      {
+       "id": "d",
+       "label": "run"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Long u says its name, like 'you'.",
+     "explanation": "cute has a long u (silent e).",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 6
+    }
+   ]
+  },
+  {
+   "subject": "esl",
+   "grades": [
+    "Grade 3"
+   ],
+   "code": "L.3.4a",
+   "title": "Context clues",
+   "i_can": "I can use the sentence to work out what a new word means.",
+   "strand": "Vocabulary",
+   "sort": 413,
+   "items": [
+    {
+     "kind": "choice",
+     "prompt": "\"The soup was so scalding that I had to wait before I could eat it.\" What does scalding mean?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "very hot"
+      },
+      {
+       "id": "b",
+       "label": "very cold"
+      },
+      {
+       "id": "c",
+       "label": "very salty"
+      },
+      {
+       "id": "d",
+       "label": "very small"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Why did the person have to wait?",
+     "explanation": "You wait before eating soup that is very hot, so scalding means very hot.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "choice",
+     "prompt": "\"Kofi was famished after football, so he ate two plates of rice.\" What does famished mean?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "very hungry"
+      },
+      {
+       "id": "b",
+       "label": "very tired"
+      },
+      {
+       "id": "c",
+       "label": "very happy"
+      },
+      {
+       "id": "d",
+       "label": "very late"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "What did he do after football?",
+     "explanation": "Eating two plates shows he was very hungry.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "choice",
+     "prompt": "\"The path was narrow, so we had to walk one behind the other.\" What does narrow mean?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "not wide"
+      },
+      {
+       "id": "b",
+       "label": "very long"
+      },
+      {
+       "id": "c",
+       "label": "dirty"
+      },
+      {
+       "id": "d",
+       "label": "steep"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Why could they not walk side by side?",
+     "explanation": "Only one person could fit, so narrow means not wide.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "choice",
+     "prompt": "\"Ama was elated when she won the prize. She jumped and laughed.\" What does elated mean?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "very happy"
+      },
+      {
+       "id": "b",
+       "label": "scared"
+      },
+      {
+       "id": "c",
+       "label": "angry"
+      },
+      {
+       "id": "d",
+       "label": "bored"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "What did Ama do?",
+     "explanation": "Jumping and laughing show she was very happy.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "choice",
+     "prompt": "\"The old bridge was fragile, so only one person crossed at a time.\" What does fragile mean?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "easy to break"
+      },
+      {
+       "id": "b",
+       "label": "very strong"
+      },
+      {
+       "id": "c",
+       "label": "very new"
+      },
+      {
+       "id": "d",
+       "label": "very wide"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Why only one person at a time?",
+     "explanation": "People were careful because it could break: fragile means easy to break.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "choice",
+     "prompt": "\"The classroom was silent; you could hear a pencil drop.\" What does silent mean?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "very quiet"
+      },
+      {
+       "id": "b",
+       "label": "very noisy"
+      },
+      {
+       "id": "c",
+       "label": "very dark"
+      },
+      {
+       "id": "d",
+       "label": "very full"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "What could you hear?",
+     "explanation": "If you can hear a pencil drop, the room is very quiet.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 5
+    },
+    {
+     "kind": "choice",
+     "prompt": "\"After the rain, the ground was soggy and our shoes got wet.\" What does soggy mean?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "full of water"
+      },
+      {
+       "id": "b",
+       "label": "very dry"
+      },
+      {
+       "id": "c",
+       "label": "very hot"
+      },
+      {
+       "id": "d",
+       "label": "hard"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "What happened to their shoes?",
+     "explanation": "Wet shoes after rain: soggy means full of water.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 6
+    },
+    {
+     "kind": "choice",
+     "prompt": "\"The baby was drowsy, so Mama put her to bed.\" What does drowsy mean?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "sleepy"
+      },
+      {
+       "id": "b",
+       "label": "hungry"
+      },
+      {
+       "id": "c",
+       "label": "noisy"
+      },
+      {
+       "id": "d",
+       "label": "sick"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Why do we put a baby to bed?",
+     "explanation": "Going to bed shows the baby was sleepy.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "esl",
+   "grades": [
+    "Grade 3"
+   ],
+   "code": "L.3.1i",
+   "title": "Simple, compound and complex sentences",
+   "i_can": "I can build simple, compound and complex sentences.",
+   "strand": "Grammar",
+   "sort": 414,
+   "items": [
+    {
+     "kind": "choice",
+     "prompt": "Which is a compound sentence?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "I like mangoes, and my sister likes pineapples."
+      },
+      {
+       "id": "b",
+       "label": "I like mangoes."
+      },
+      {
+       "id": "c",
+       "label": "Mangoes and pineapples."
+      },
+      {
+       "id": "d",
+       "label": "Because I like mangoes."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "A compound sentence joins two complete sentences with and, but or so.",
+     "explanation": "Two complete sentences are joined with \", and\".",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "choice",
+     "prompt": "Choose the best word: \"It was raining, ___ we stayed inside.\"",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "so"
+      },
+      {
+       "id": "b",
+       "label": "but"
+      },
+      {
+       "id": "c",
+       "label": "because"
+      },
+      {
+       "id": "d",
+       "label": "or"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "What happened as a result of the rain?",
+     "explanation": "\"so\" shows a result: it rained, so we stayed inside.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "choice",
+     "prompt": "Choose the best word: \"I wanted to play, ___ I had to do my homework.\"",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "but"
+      },
+      {
+       "id": "b",
+       "label": "so"
+      },
+      {
+       "id": "c",
+       "label": "and"
+      },
+      {
+       "id": "d",
+       "label": "because"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "The second part is different from what she wanted.",
+     "explanation": "\"but\" shows a contrast.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which is a complex sentence?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "We went home because it was late."
+      },
+      {
+       "id": "b",
+       "label": "We went home."
+      },
+      {
+       "id": "c",
+       "label": "We went home, and we ate."
+      },
+      {
+       "id": "d",
+       "label": "Home late."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "A complex sentence has a part that cannot stand alone, starting with because, when or if.",
+     "explanation": "\"because it was late\" cannot stand alone, so this is a complex sentence.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which is NOT a complete sentence?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "When the bell rang."
+      },
+      {
+       "id": "b",
+       "label": "The bell rang."
+      },
+      {
+       "id": "c",
+       "label": "The bell rang, and we ran out."
+      },
+      {
+       "id": "d",
+       "label": "We ran out when the bell rang."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Does it tell a complete idea?",
+     "explanation": "\"When the bell rang.\" leaves us waiting: what happened? It is not complete.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "choice",
+     "prompt": "Join the sentences: \"Yao is tall. His brother is short.\"",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "Yao is tall, but his brother is short."
+      },
+      {
+       "id": "b",
+       "label": "Yao is tall because his brother is short."
+      },
+      {
+       "id": "c",
+       "label": "Yao is tall so short."
+      },
+      {
+       "id": "d",
+       "label": "Yao tall brother short."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "The two ideas are different.",
+     "explanation": "\", but\" joins two different ideas.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 5
+    }
+   ]
+  },
+  {
+   "subject": "esl",
+   "grades": [
+    "Grade 4"
+   ],
+   "code": "L.4.5b",
+   "title": "Idioms and sayings",
+   "i_can": "I can explain common idioms and sayings.",
+   "strand": "Vocabulary",
+   "sort": 515,
+   "items": [
+    {
+     "kind": "choice",
+     "prompt": "\"It's raining cats and dogs.\" What does it mean?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "It is raining very hard."
+      },
+      {
+       "id": "b",
+       "label": "Animals are falling."
+      },
+      {
+       "id": "c",
+       "label": "It is a little cloudy."
+      },
+      {
+       "id": "d",
+       "label": "The rain is stopping."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Idioms do not mean exactly what the words say.",
+     "explanation": "\"Raining cats and dogs\" means raining very heavily.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "choice",
+     "prompt": "\"This test was a piece of cake.\" What does it mean?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "It was very easy."
+      },
+      {
+       "id": "b",
+       "label": "It was about food."
+      },
+      {
+       "id": "c",
+       "label": "It was very long."
+      },
+      {
+       "id": "d",
+       "label": "It was very hard."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Is eating cake hard or easy?",
+     "explanation": "\"A piece of cake\" means something very easy.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "choice",
+     "prompt": "\"Break a leg!\" means…",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "Good luck!"
+      },
+      {
+       "id": "b",
+       "label": "Be careful!"
+      },
+      {
+       "id": "c",
+       "label": "Run fast!"
+      },
+      {
+       "id": "d",
+       "label": "Stop now!"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "People say it before a show or performance.",
+     "explanation": "It is a friendly way to say good luck.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "choice",
+     "prompt": "\"I'm feeling under the weather.\" What does it mean?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "I feel a little sick."
+      },
+      {
+       "id": "b",
+       "label": "I am outside in the rain."
+      },
+      {
+       "id": "c",
+       "label": "I am very happy."
+      },
+      {
+       "id": "d",
+       "label": "I am cold."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "How does someone feel when they say it?",
+     "explanation": "\"Under the weather\" means feeling ill.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "choice",
+     "prompt": "\"Hit the books\" means…",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "study hard"
+      },
+      {
+       "id": "b",
+       "label": "throw books"
+      },
+      {
+       "id": "c",
+       "label": "close the books"
+      },
+      {
+       "id": "d",
+       "label": "buy books"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "What do you do with books before a test?",
+     "explanation": "\"Hit the books\" means to study.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "choice",
+     "prompt": "\"Practice makes perfect\" means…",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "You get better when you practice often."
+      },
+      {
+       "id": "b",
+       "label": "You are already perfect."
+      },
+      {
+       "id": "c",
+       "label": "Practice is boring."
+      },
+      {
+       "id": "d",
+       "label": "Do not practice."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "It is an adage: a wise saying.",
+     "explanation": "This saying means repeated practice improves skill.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 5
+    },
+    {
+     "kind": "choice",
+     "prompt": "\"Don't count your chickens before they hatch\" means…",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "Don't be sure of something before it happens."
+      },
+      {
+       "id": "b",
+       "label": "Count your chickens carefully."
+      },
+      {
+       "id": "c",
+       "label": "Buy more chickens."
+      },
+      {
+       "id": "d",
+       "label": "Eggs are better than chickens."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "What if the eggs do not hatch?",
+     "explanation": "It is a proverb: don't depend on something that has not happened yet.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 6
+    }
+   ]
+  },
+  {
+   "subject": "esl",
+   "grades": [
+    "Grade 4"
+   ],
+   "code": "L.4.1f",
+   "title": "Fragments and run-ons",
+   "i_can": "I can write complete sentences and fix fragments and run-ons.",
+   "strand": "Grammar",
+   "sort": 516,
+   "items": [
+    {
+     "kind": "choice",
+     "prompt": "Which is a complete sentence?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "The students sang a song."
+      },
+      {
+       "id": "b",
+       "label": "Sang a song."
+      },
+      {
+       "id": "c",
+       "label": "The students in the hall."
+      },
+      {
+       "id": "d",
+       "label": "Because the students sang."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "A sentence needs a subject and a verb and a complete idea.",
+     "explanation": "\"The students\" (subject) \"sang\" (verb): complete idea.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "choice",
+     "prompt": "\"Running to the bus.\" What is wrong?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "It is a fragment: who is running?"
+      },
+      {
+       "id": "b",
+       "label": "It is a run-on."
+      },
+      {
+       "id": "c",
+       "label": "Nothing is wrong."
+      },
+      {
+       "id": "d",
+       "label": "It needs a question mark."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Is there a subject?",
+     "explanation": "There is no subject, so it is a fragment. Fix: \"Kofi is running to the bus.\"",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which is a run-on sentence?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "I finished my work I went outside."
+      },
+      {
+       "id": "b",
+       "label": "I finished my work, and I went outside."
+      },
+      {
+       "id": "c",
+       "label": "I finished my work. I went outside."
+      },
+      {
+       "id": "d",
+       "label": "After I finished my work, I went outside."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "A run-on joins two sentences with no punctuation or joining word.",
+     "explanation": "Two sentences are stuck together. Fix it with a period or \", and\".",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "choice",
+     "prompt": "Fix the run-on: \"It was hot we went to the beach.\"",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "It was hot, so we went to the beach."
+      },
+      {
+       "id": "b",
+       "label": "It was hot we, went to the beach."
+      },
+      {
+       "id": "c",
+       "label": "It was hot. we went to the beach"
+      },
+      {
+       "id": "d",
+       "label": "It was hot we went. To the beach."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Use a comma and a joining word.",
+     "explanation": "\", so\" correctly joins the two sentences.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which group of words is a fragment?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "After the long rainy season."
+      },
+      {
+       "id": "b",
+       "label": "The rainy season was long."
+      },
+      {
+       "id": "c",
+       "label": "We waited for the dry season."
+      },
+      {
+       "id": "d",
+       "label": "It rained every day."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Which one does not tell a complete idea?",
+     "explanation": "\"After the long rainy season\" leaves the idea unfinished.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which sentence is punctuated correctly?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "My cousin lives in Abidjan, but I live in Grand-Bassam."
+      },
+      {
+       "id": "b",
+       "label": "My cousin lives in Abidjan but, I live in Grand-Bassam."
+      },
+      {
+       "id": "c",
+       "label": "My cousin lives in Abidjan I live in Grand-Bassam."
+      },
+      {
+       "id": "d",
+       "label": "My cousin, lives in Abidjan but I live in Grand-Bassam."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "The comma goes before the joining word.",
+     "explanation": "Two complete sentences: comma, then \"but\".",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 5
+    }
+   ]
+  },
+  {
+   "subject": "esl",
+   "grades": [
+    "Grade 5"
+   ],
+   "code": "L.5.5a",
+   "title": "Similes and metaphors",
+   "i_can": "I can explain similes and metaphors.",
+   "strand": "Figurative language",
+   "sort": 617,
+   "items": [
+    {
+     "kind": "choice",
+     "prompt": "\"Her smile was as bright as the sun.\" This is a…",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "simile"
+      },
+      {
+       "id": "b",
+       "label": "metaphor"
+      },
+      {
+       "id": "c",
+       "label": "question"
+      },
+      {
+       "id": "d",
+       "label": "fact"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Look for the words like or as.",
+     "explanation": "It compares using \"as… as\", so it is a simile.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "choice",
+     "prompt": "\"The classroom was a zoo.\" This is a…",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "metaphor"
+      },
+      {
+       "id": "b",
+       "label": "simile"
+      },
+      {
+       "id": "c",
+       "label": "fact"
+      },
+      {
+       "id": "d",
+       "label": "rhyme"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Is there 'like' or 'as'?",
+     "explanation": "It says the class IS a zoo, without like or as: a metaphor.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "choice",
+     "prompt": "\"The classroom was a zoo.\" What does it mean?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "The classroom was very noisy and wild."
+      },
+      {
+       "id": "b",
+       "label": "There were animals in the class."
+      },
+      {
+       "id": "c",
+       "label": "The class visited a zoo."
+      },
+      {
+       "id": "d",
+       "label": "The class was quiet."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "What is a zoo like?",
+     "explanation": "The metaphor means the class was loud and disorderly, like a zoo.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "choice",
+     "prompt": "\"He runs like the wind.\" What does it mean?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "He runs very fast."
+      },
+      {
+       "id": "b",
+       "label": "He runs outside."
+      },
+      {
+       "id": "c",
+       "label": "He is cold."
+      },
+      {
+       "id": "d",
+       "label": "He is tired."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "How does the wind move?",
+     "explanation": "The simile compares his speed to the fast wind.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which is a simile?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "The pillow was as soft as a cloud."
+      },
+      {
+       "id": "b",
+       "label": "The pillow was a cloud."
+      },
+      {
+       "id": "c",
+       "label": "The pillow was soft."
+      },
+      {
+       "id": "d",
+       "label": "I have a pillow."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Find the comparison with like or as.",
+     "explanation": "\"as soft as a cloud\" compares using as: a simile.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "choice",
+     "prompt": "\"Time is money.\" What does this metaphor mean?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "Time is valuable, so don't waste it."
+      },
+      {
+       "id": "b",
+       "label": "You can buy time."
+      },
+      {
+       "id": "c",
+       "label": "Money is a clock."
+      },
+      {
+       "id": "d",
+       "label": "Work is boring."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "What do we do with money?",
+     "explanation": "Like money, time is valuable and should not be wasted.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 5
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which is a metaphor?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "My brother is a night owl."
+      },
+      {
+       "id": "b",
+       "label": "My brother sleeps like a log."
+      },
+      {
+       "id": "c",
+       "label": "My brother is as quiet as a mouse."
+      },
+      {
+       "id": "d",
+       "label": "My brother is tall."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "No like or as, but a comparison.",
+     "explanation": "He is called a night owl (he stays up late) without like or as.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 6
+    }
+   ]
+  },
+  {
+   "subject": "esl",
+   "grades": [
+    "Grade 5"
+   ],
+   "code": "L.5.1d",
+   "title": "Keep verb tenses consistent",
+   "i_can": "I can spot and fix wrong shifts in verb tense.",
+   "strand": "Grammar",
+   "sort": 618,
+   "items": [
+    {
+     "kind": "choice",
+     "prompt": "Choose the correct verb: \"Yesterday we walked to the market and ___ fish.\"",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "bought"
+      },
+      {
+       "id": "b",
+       "label": "buy"
+      },
+      {
+       "id": "c",
+       "label": "buys"
+      },
+      {
+       "id": "d",
+       "label": "will buy"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "\"Yesterday\" tells us the time.",
+     "explanation": "Both actions are in the past: walked… bought.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "choice",
+     "prompt": "Choose the correct verb: \"Every morning Ama wakes up and ___ her teeth.\"",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "brushes"
+      },
+      {
+       "id": "b",
+       "label": "brushed"
+      },
+      {
+       "id": "c",
+       "label": "will brush"
+      },
+      {
+       "id": "d",
+       "label": "brushing"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Every morning is a habit: present tense.",
+     "explanation": "wakes… brushes: both in the present.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which sentence has a wrong tense shift?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "Kofi opened the door and sees his friend."
+      },
+      {
+       "id": "b",
+       "label": "Kofi opened the door and saw his friend."
+      },
+      {
+       "id": "c",
+       "label": "Kofi opens the door and sees his friend."
+      },
+      {
+       "id": "d",
+       "label": "Kofi will open the door and see his friend."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Do both verbs show the same time?",
+     "explanation": "\"opened\" is past but \"sees\" is present. It should be \"saw\".",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "choice",
+     "prompt": "Fix the sentence: \"Tomorrow we go to Abidjan and visited our aunt.\"",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "Tomorrow we will go to Abidjan and visit our aunt."
+      },
+      {
+       "id": "b",
+       "label": "Tomorrow we went to Abidjan and visited our aunt."
+      },
+      {
+       "id": "c",
+       "label": "Tomorrow we go to Abidjan and visited our aunt."
+      },
+      {
+       "id": "d",
+       "label": "Tomorrow we going to Abidjan and visit our aunt."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "\"Tomorrow\" is the future.",
+     "explanation": "Future: will go… visit.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "choice",
+     "prompt": "Choose the correct verb: \"While I was reading, my sister ___ the radio.\"",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "turned on"
+      },
+      {
+       "id": "b",
+       "label": "turns on"
+      },
+      {
+       "id": "c",
+       "label": "will turn on"
+      },
+      {
+       "id": "d",
+       "label": "turn on"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "\"was reading\" is in the past.",
+     "explanation": "Both actions happened in the past.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which paragraph keeps the same tense?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "The rain started. We ran inside and closed the windows."
+      },
+      {
+       "id": "b",
+       "label": "The rain started. We run inside and closed the windows."
+      },
+      {
+       "id": "c",
+       "label": "The rain starts. We ran inside and close the windows."
+      },
+      {
+       "id": "d",
+       "label": "The rain started. We will run inside and closes the windows."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Check every verb.",
+     "explanation": "started, ran, closed: all past.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 5
+    }
+   ]
+  },
+  {
+   "subject": "esl",
+   "grades": [
+    "Grade 6"
+   ],
+   "code": "L.6.1c",
+   "title": "Pronoun shifts",
+   "i_can": "I can keep pronouns consistent in number and person.",
+   "strand": "Grammar",
+   "sort": 719,
+   "items": [
+    {
+     "kind": "choice",
+     "prompt": "Choose the correct pronoun: \"Each student must bring ___ own notebook.\"",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "their"
+      },
+      {
+       "id": "b",
+       "label": "our"
+      },
+      {
+       "id": "c",
+       "label": "your"
+      },
+      {
+       "id": "d",
+       "label": "its"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Who owns the notebook?",
+     "explanation": "\"their\" refers to each student (singular they is accepted in modern English).",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which sentence has a pronoun shift?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "When you study hard, we get good results."
+      },
+      {
+       "id": "b",
+       "label": "When you study hard, you get good results."
+      },
+      {
+       "id": "c",
+       "label": "When we study hard, we get good results."
+      },
+      {
+       "id": "d",
+       "label": "When students study hard, they get good results."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Does the sentence switch from one person to another?",
+     "explanation": "It shifts from \"you\" to \"we\". Keep the same person.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "choice",
+     "prompt": "Fix: \"If a person wants to succeed, you must work hard.\"",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "If a person wants to succeed, they must work hard."
+      },
+      {
+       "id": "b",
+       "label": "If a person wants to succeed, we must work hard."
+      },
+      {
+       "id": "c",
+       "label": "If you wants to succeed, a person must work hard."
+      },
+      {
+       "id": "d",
+       "label": "If a person wants to succeed, it must work hard."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "\"a person\" is third person.",
+     "explanation": "Keep third person: a person… they.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "choice",
+     "prompt": "Choose the correct pronoun: \"The team celebrated ___ victory.\"",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "its"
+      },
+      {
+       "id": "b",
+       "label": "their's"
+      },
+      {
+       "id": "c",
+       "label": "it's"
+      },
+      {
+       "id": "d",
+       "label": "his"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "\"team\" is one group. Watch out for it's (= it is).",
+     "explanation": "\"its\" (no apostrophe) shows the team owns the victory.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which sentence is correct?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "My friends and I finished our project."
+      },
+      {
+       "id": "b",
+       "label": "My friends and I finished their project."
+      },
+      {
+       "id": "c",
+       "label": "Me and my friends finished our project."
+      },
+      {
+       "id": "d",
+       "label": "My friends and me finished our project."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Use I as a subject; 'our' includes you.",
+     "explanation": "\"My friends and I\" is the subject, and \"our\" matches it.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "choice",
+     "prompt": "Fix the shift: \"Students should check their work before you hand it in.\"",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "Students should check their work before they hand it in."
+      },
+      {
+       "id": "b",
+       "label": "Students should check your work before you hand it in."
+      },
+      {
+       "id": "c",
+       "label": "Students should check their work before we hand it in."
+      },
+      {
+       "id": "d",
+       "label": "Students should check his work before you hand it in."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Who hands in the work?",
+     "explanation": "Keep \"students… their… they\".",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 5
+    }
+   ]
+  },
+  {
+   "subject": "esl",
+   "grades": [
+    "Grade 6"
+   ],
+   "code": "L.6.4a",
+   "title": "Context clues for harder words",
+   "i_can": "I can use context to work out the meaning of words and phrases.",
+   "strand": "Vocabulary",
+   "sort": 720,
+   "items": [
+    {
+     "kind": "choice",
+     "prompt": "\"The scientist was meticulous; she checked every number three times.\" Meticulous means…",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "very careful"
+      },
+      {
+       "id": "b",
+       "label": "very fast"
+      },
+      {
+       "id": "c",
+       "label": "very tired"
+      },
+      {
+       "id": "d",
+       "label": "careless"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "What did she do with every number?",
+     "explanation": "Checking three times shows great care.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "choice",
+     "prompt": "\"Unlike his gregarious sister, Yao prefers to stay home with a book.\" Gregarious means…",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "sociable, enjoys company"
+      },
+      {
+       "id": "b",
+       "label": "shy"
+      },
+      {
+       "id": "c",
+       "label": "angry"
+      },
+      {
+       "id": "d",
+       "label": "lazy"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "\"Unlike\" tells you she is the opposite of Yao.",
+     "explanation": "Yao is quiet, so his sister likes being with people.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "choice",
+     "prompt": "\"The instructions were ambiguous, so half the class did the wrong task.\" Ambiguous means…",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "unclear"
+      },
+      {
+       "id": "b",
+       "label": "very short"
+      },
+      {
+       "id": "c",
+       "label": "very easy"
+      },
+      {
+       "id": "d",
+       "label": "written in French"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Why did half the class get it wrong?",
+     "explanation": "Instructions that can be understood in two ways are ambiguous (unclear).",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "choice",
+     "prompt": "\"The drought lasted months; the river dried up and crops failed.\" Drought means…",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "a long time without rain"
+      },
+      {
+       "id": "b",
+       "label": "a big storm"
+      },
+      {
+       "id": "c",
+       "label": "a flood"
+      },
+      {
+       "id": "d",
+       "label": "a cold season"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "What happened to the river?",
+     "explanation": "A river drying up shows there was no rain for a long time.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "choice",
+     "prompt": "\"She was reluctant to speak, but she finally raised her hand.\" Reluctant means…",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "not willing, hesitant"
+      },
+      {
+       "id": "b",
+       "label": "excited"
+      },
+      {
+       "id": "c",
+       "label": "loud"
+      },
+      {
+       "id": "d",
+       "label": "angry"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Look at the word \"but finally\".",
+     "explanation": "She did not want to at first: reluctant means unwilling.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "choice",
+     "prompt": "\"The coach's praise bolstered the team's confidence before the final.\" Bolstered means…",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "made stronger"
+      },
+      {
+       "id": "b",
+       "label": "destroyed"
+      },
+      {
+       "id": "c",
+       "label": "hid"
+      },
+      {
+       "id": "d",
+       "label": "measured"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "What does praise usually do to confidence?",
+     "explanation": "Praise supports and strengthens confidence.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 5
+    }
+   ]
+  },
+  {
+   "subject": "esl",
+   "grades": [
+    "Grade 7"
+   ],
+   "code": "L.7.5a",
+   "title": "Figures of speech and allusions",
+   "i_can": "I can interpret figures of speech, including allusions.",
+   "strand": "Figurative language",
+   "sort": 821,
+   "items": [
+    {
+     "kind": "choice",
+     "prompt": "\"The wind whispered through the trees.\" This is an example of…",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "personification"
+      },
+      {
+       "id": "b",
+       "label": "simile"
+      },
+      {
+       "id": "c",
+       "label": "allusion"
+      },
+      {
+       "id": "d",
+       "label": "hyperbole"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Can the wind really whisper?",
+     "explanation": "Giving the wind a human action (whispering) is personification.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "choice",
+     "prompt": "\"I've told you a million times!\" This is…",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "hyperbole"
+      },
+      {
+       "id": "b",
+       "label": "personification"
+      },
+      {
+       "id": "c",
+       "label": "simile"
+      },
+      {
+       "id": "d",
+       "label": "allusion"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Is it really a million times?",
+     "explanation": "An exaggeration for effect is hyperbole.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "choice",
+     "prompt": "\"Getting a ticket was like finding a needle in a haystack.\" What does it mean?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "It was extremely hard."
+      },
+      {
+       "id": "b",
+       "label": "It was very easy."
+      },
+      {
+       "id": "c",
+       "label": "It was sharp."
+      },
+      {
+       "id": "d",
+       "label": "It was on a farm."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "How easy is it to find a needle in hay?",
+     "explanation": "The simile means the task was nearly impossible.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "choice",
+     "prompt": "\"He has the patience of a saint.\" This allusion means he is…",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "extremely patient"
+      },
+      {
+       "id": "b",
+       "label": "very religious"
+      },
+      {
+       "id": "c",
+       "label": "impatient"
+      },
+      {
+       "id": "d",
+       "label": "very old"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "An allusion refers to a well-known figure or story.",
+     "explanation": "Saints are famous for patience, so he is extremely patient.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "choice",
+     "prompt": "\"The project became our Achilles' heel.\" What does it mean?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "It was our weak point."
+      },
+      {
+       "id": "b",
+       "label": "It was our best success."
+      },
+      {
+       "id": "c",
+       "label": "It hurt our feet."
+      },
+      {
+       "id": "d",
+       "label": "It was very fast."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "In the Greek story, Achilles was strong except for his heel.",
+     "explanation": "An Achilles' heel is a small but fatal weakness.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "choice",
+     "prompt": "\"The city never sleeps.\" What does it mean?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "The city is busy day and night."
+      },
+      {
+       "id": "b",
+       "label": "People in the city are tired."
+      },
+      {
+       "id": "c",
+       "label": "The city is closed at night."
+      },
+      {
+       "id": "d",
+       "label": "The city is quiet."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Can a city sleep?",
+     "explanation": "Personification: there is activity all the time.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 5
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which is an example of an oxymoron?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "a deafening silence"
+      },
+      {
+       "id": "b",
+       "label": "as quiet as a mouse"
+      },
+      {
+       "id": "c",
+       "label": "the sun smiled"
+      },
+      {
+       "id": "d",
+       "label": "a million tears"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "An oxymoron puts two opposite ideas together.",
+     "explanation": "\"deafening\" and \"silence\" are opposites placed together.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 6
+    }
+   ]
+  },
+  {
+   "subject": "esl",
+   "grades": [
+    "Grade 7"
+   ],
+   "code": "L.7.1b",
+   "title": "Choosing sentence types",
+   "i_can": "I can choose simple, compound, complex and compound-complex sentences to show relationships between ideas.",
+   "strand": "Grammar",
+   "sort": 822,
+   "items": [
+    {
+     "kind": "choice",
+     "prompt": "Which sentence shows cause and effect best?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "Because the road was flooded, the bus arrived late."
+      },
+      {
+       "id": "b",
+       "label": "The road was flooded. The bus arrived late."
+      },
+      {
+       "id": "c",
+       "label": "The road and the bus."
+      },
+      {
+       "id": "d",
+       "label": "The bus arrived late, and the road was long."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Which joining word shows a reason?",
+     "explanation": "\"Because\" makes the cause-effect link clear (complex sentence).",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which is a compound-complex sentence?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "When the bell rang, the students left, but the teacher stayed."
+      },
+      {
+       "id": "b",
+       "label": "The students left."
+      },
+      {
+       "id": "c",
+       "label": "The students left, and the teacher stayed."
+      },
+      {
+       "id": "d",
+       "label": "When the bell rang, the students left."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "It needs two main clauses and at least one dependent clause.",
+     "explanation": "Dependent: \"When the bell rang\"; two main clauses joined by \", but\".",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "choice",
+     "prompt": "Combine to show contrast: \"Kofi studied hard. He failed the test.\"",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "Although Kofi studied hard, he failed the test."
+      },
+      {
+       "id": "b",
+       "label": "Because Kofi studied hard, he failed the test."
+      },
+      {
+       "id": "c",
+       "label": "Kofi studied hard, so he failed the test."
+      },
+      {
+       "id": "d",
+       "label": "Kofi studied hard and he failed the test because."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "The result is the opposite of what we expect.",
+     "explanation": "\"Although\" shows contrast.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "choice",
+     "prompt": "Choose the best word: \"We can take the bus, ___ we can walk to school.\"",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "or"
+      },
+      {
+       "id": "b",
+       "label": "because"
+      },
+      {
+       "id": "c",
+       "label": "although"
+      },
+      {
+       "id": "d",
+       "label": "so"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "There are two choices.",
+     "explanation": "\"or\" shows a choice between two options.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which word introduces a dependent clause?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "unless"
+      },
+      {
+       "id": "b",
+       "label": "and"
+      },
+      {
+       "id": "c",
+       "label": "but"
+      },
+      {
+       "id": "d",
+       "label": "or"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Coordinating conjunctions (and, but, or) join equal clauses.",
+     "explanation": "\"unless\" starts a dependent clause: \"unless it rains\".",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which sentence is a simple sentence?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "The students in Grade 7 planted trees near the beach."
+      },
+      {
+       "id": "b",
+       "label": "The students planted trees, and the teachers helped."
+      },
+      {
+       "id": "c",
+       "label": "When it stopped raining, the students planted trees."
+      },
+      {
+       "id": "d",
+       "label": "The students planted trees because the beach was bare."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "A simple sentence has one main clause.",
+     "explanation": "One subject (students), one verb (planted): a simple sentence, even if it is long.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 5
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 5"
+   ],
+   "code": "5.OA.1",
+   "title": "Parentheses and order of operations",
+   "i_can": "I can use parentheses and brackets and evaluate expressions.",
+   "strand": "Operations and algebraic thinking",
+   "sort": 623,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "(3 + 5) × 2 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "16"
+     ],
+     "hint": "Parentheses first.",
+     "explanation": "3 + 5 = 8, then 8 × 2 = 16.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "3 + 5 × 2 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "13"
+     ],
+     "hint": "Multiply before you add.",
+     "explanation": "5 × 2 = 10, then 3 + 10 = 13.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "20 − (4 + 6) = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "10"
+     ],
+     "hint": "Work inside the parentheses first.",
+     "explanation": "4 + 6 = 10, then 20 − 10 = 10.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "2 × [5 + (3 × 4)] = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "34"
+     ],
+     "hint": "Innermost first: 3 × 4.",
+     "explanation": "3 × 4 = 12, 5 + 12 = 17, 2 × 17 = 34.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "48 ÷ (2 × 4) = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "6"
+     ],
+     "hint": "Parentheses first.",
+     "explanation": "2 × 4 = 8, then 48 ÷ 8 = 6.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which expression means \"add 7 and 3, then multiply by 5\"?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "(7 + 3) × 5"
+      },
+      {
+       "id": "b",
+       "label": "7 + 3 × 5"
+      },
+      {
+       "id": "c",
+       "label": "7 × 3 + 5"
+      },
+      {
+       "id": "d",
+       "label": "5 + 7 × 3"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Parentheses show what to do first.",
+     "explanation": "The sum must be found first, so it goes in parentheses: (7 + 3) × 5 = 50.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "number",
+     "prompt": "100 − 4 × (6 + 9) = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "40"
+     ],
+     "hint": "Parentheses, then multiply, then subtract.",
+     "explanation": "6 + 9 = 15, 4 × 15 = 60, 100 − 60 = 40.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 6
+    },
+    {
+     "kind": "number",
+     "prompt": "(18 − 6) ÷ 3 + 2 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "6"
+     ],
+     "hint": "Parentheses, then divide, then add.",
+     "explanation": "18 − 6 = 12, 12 ÷ 3 = 4, 4 + 2 = 6.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 5"
+   ],
+   "code": "5.NF.1",
+   "title": "Add and subtract fractions with unlike denominators",
+   "i_can": "I can add and subtract fractions with different denominators.",
+   "strand": "Fractions",
+   "sort": 624,
+   "items": [
+    {
+     "kind": "text",
+     "prompt": "1/2 + 1/4 = ? Write your answer as a fraction, like 3/8.",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "3/4"
+     ],
+     "hint": "Change 1/2 into fourths.",
+     "explanation": "1/2 = 2/4. 2/4 + 1/4 = 3/4.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "text",
+     "prompt": "2/3 + 1/6 = ? Write it as a fraction.",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "5/6"
+     ],
+     "hint": "Change 2/3 into sixths.",
+     "explanation": "2/3 = 4/6. 4/6 + 1/6 = 5/6.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "text",
+     "prompt": "3/4 − 1/3 = ? Write it as a fraction.",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "5/12"
+     ],
+     "hint": "A common denominator for 4 and 3 is 12.",
+     "explanation": "3/4 = 9/12, 1/3 = 4/12. 9/12 − 4/12 = 5/12.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "text",
+     "prompt": "1/2 + 1/3 = ? Write it as a fraction.",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "5/6"
+     ],
+     "hint": "Use sixths.",
+     "explanation": "1/2 = 3/6, 1/3 = 2/6. 3/6 + 2/6 = 5/6.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "text",
+     "prompt": "5/6 − 1/2 = ? Write it in simplest form.",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "1/3",
+      "2/6"
+     ],
+     "hint": "Change 1/2 into sixths, then simplify.",
+     "explanation": "1/2 = 3/6. 5/6 − 3/6 = 2/6 = 1/3.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "text",
+     "prompt": "2/5 + 1/2 = ? Write it as a fraction.",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "9/10"
+     ],
+     "hint": "A common denominator for 5 and 2 is 10.",
+     "explanation": "2/5 = 4/10, 1/2 = 5/10. 4/10 + 5/10 = 9/10.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "choice",
+     "prompt": "Ama ate 1/4 of a pizza and Kofi ate 3/8. How much did they eat together?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "5/8"
+      },
+      {
+       "id": "b",
+       "label": "4/12"
+      },
+      {
+       "id": "c",
+       "label": "4/8"
+      },
+      {
+       "id": "d",
+       "label": "1/2"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Change 1/4 into eighths.",
+     "explanation": "1/4 = 2/8. 2/8 + 3/8 = 5/8 of the pizza.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 6
+    },
+    {
+     "kind": "text",
+     "prompt": "3/4 + 2/3 = ? Write it as a mixed number, like 1 1/2.",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "1 5/12",
+      "17/12"
+     ],
+     "hint": "Use twelfths. The answer is more than 1.",
+     "explanation": "3/4 = 9/12, 2/3 = 8/12. 9/12 + 8/12 = 17/12 = 1 5/12.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 5"
+   ],
+   "code": "5.NBT.7",
+   "title": "Operations with decimals",
+   "i_can": "I can add, subtract, multiply and divide decimals to hundredths.",
+   "strand": "Number and operations in base ten",
+   "sort": 625,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "2.5 + 1.75 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "4.25"
+     ],
+     "hint": "Line up the decimal points.",
+     "explanation": "2.50 + 1.75 = 4.25.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "6.4 − 2.85 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "3.55"
+     ],
+     "hint": "Write 6.4 as 6.40.",
+     "explanation": "6.40 − 2.85 = 3.55.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "0.6 × 4 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "2.4"
+     ],
+     "hint": "6 × 4 = 24, then place the decimal.",
+     "explanation": "6 tenths × 4 = 24 tenths = 2.4.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "1.5 × 0.2 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "0.3",
+      ".3",
+      "0.30"
+     ],
+     "hint": "15 × 2 = 30, then count decimal places: 2.",
+     "explanation": "15 × 2 = 30 → 0.30 = 0.3.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "7.2 ÷ 3 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "2.4"
+     ],
+     "hint": "72 ÷ 3 = 24.",
+     "explanation": "7.2 ÷ 3 = 2.4.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "A notebook costs 1.25 dollars. How much do 4 notebooks cost?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "5",
+      "5.00",
+      "5.0"
+     ],
+     "hint": "1.25 × 4.",
+     "explanation": "1.25 × 4 = 5.00 dollars.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "number",
+     "prompt": "4.8 ÷ 0.4 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "12"
+     ],
+     "hint": "Multiply both numbers by 10: 48 ÷ 4.",
+     "explanation": "4.8 ÷ 0.4 = 48 ÷ 4 = 12.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 6
+    },
+    {
+     "kind": "number",
+     "prompt": "Kofi runs 3.6 km on Monday and 2.75 km on Tuesday. How many km in all?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "6.35"
+     ],
+     "hint": "Add with the decimal points lined up.",
+     "explanation": "3.60 + 2.75 = 6.35 km.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 5"
+   ],
+   "code": "5.MD.5",
+   "title": "Volume of rectangular prisms",
+   "i_can": "I can find the volume of a box with V = l × w × h.",
+   "strand": "Measurement",
+   "sort": 626,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "A box is 4 cm long, 3 cm wide and 2 cm high. What is its volume in cubic cm?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "24"
+     ],
+     "hint": "V = length × width × height.",
+     "explanation": "4 × 3 × 2 = 24 cubic cm.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "A box is 5 cm by 5 cm by 5 cm. What is its volume in cubic cm?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "125"
+     ],
+     "hint": "Multiply all three.",
+     "explanation": "5 × 5 × 5 = 125 cubic cm.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "A water tank is 10 m long, 2 m wide and 3 m high. What is its volume in cubic m?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "60"
+     ],
+     "hint": "l × w × h.",
+     "explanation": "10 × 2 × 3 = 60 cubic m.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "A box has a volume of 48 cubic cm. It is 4 cm long and 3 cm wide. How high is it?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "4"
+     ],
+     "hint": "4 × 3 × ? = 48.",
+     "explanation": "4 × 3 = 12. 48 ÷ 12 = 4 cm.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "The base of a prism has an area of 15 square cm. It is 6 cm high. What is its volume?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "90"
+     ],
+     "hint": "V = base area × height.",
+     "explanation": "15 × 6 = 90 cubic cm.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "Two boxes: one is 2 × 3 × 4 cm, the other is 1 × 5 × 2 cm. What is their total volume in cubic cm?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "34"
+     ],
+     "hint": "Find each volume, then add.",
+     "explanation": "2 × 3 × 4 = 24 and 1 × 5 × 2 = 10. 24 + 10 = 34 cubic cm.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 5
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 6"
+   ],
+   "code": "6.RP.3",
+   "title": "Ratios and unit rates",
+   "i_can": "I can use ratios and unit rates to solve problems.",
+   "strand": "Ratios and proportional relationships",
+   "sort": 727,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "3 mangoes cost 600 francs. What is the price of 1 mango?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "200"
+     ],
+     "hint": "Find the unit rate: divide.",
+     "explanation": "600 ÷ 3 = 200 francs per mango.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "A car travels 240 km in 3 hours. What is its speed in km per hour?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "80"
+     ],
+     "hint": "Distance ÷ time.",
+     "explanation": "240 ÷ 3 = 80 km per hour.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "The ratio of girls to boys is 2 : 3. There are 12 girls. How many boys are there?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "18"
+     ],
+     "hint": "12 is 2 × 6.",
+     "explanation": "Multiply both parts by 6: 2 : 3 = 12 : 18. 18 boys.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "A recipe uses 2 cups of rice for 5 people. How many cups for 15 people?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "6"
+     ],
+     "hint": "15 is 3 times 5.",
+     "explanation": "Multiply by 3: 2 × 3 = 6 cups.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which is the better buy?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "5 pens for 1,000 francs"
+      },
+      {
+       "id": "b",
+       "label": "3 pens for 750 francs"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Find the price of one pen in each.",
+     "explanation": "1,000 ÷ 5 = 200 per pen; 750 ÷ 3 = 250 per pen. 200 is cheaper.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "In a class, the ratio of students to computers is 4 : 1. There are 28 students. How many computers?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "7"
+     ],
+     "hint": "Divide 28 by 4.",
+     "explanation": "28 ÷ 4 = 7 computers.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "number",
+     "prompt": "Ama reads 45 pages in 1.5 hours. How many pages per hour?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "30"
+     ],
+     "hint": "Pages ÷ hours.",
+     "explanation": "45 ÷ 1.5 = 30 pages per hour.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 6
+    },
+    {
+     "kind": "number",
+     "prompt": "A map scale is 1 cm : 5 km. Two towns are 7 cm apart on the map. How far apart are they in km?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "35"
+     ],
+     "hint": "Each cm is 5 km.",
+     "explanation": "7 × 5 = 35 km.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 6"
+   ],
+   "code": "6.EE.7",
+   "title": "One-step equations",
+   "i_can": "I can solve one-step equations.",
+   "strand": "Expressions and equations",
+   "sort": 728,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "x + 7 = 15. What is x?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "8"
+     ],
+     "hint": "Subtract 7 from both sides.",
+     "explanation": "x = 15 − 7 = 8.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "y − 4 = 10. What is y?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "14"
+     ],
+     "hint": "Add 4 to both sides.",
+     "explanation": "y = 10 + 4 = 14.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "3n = 27. What is n?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "9"
+     ],
+     "hint": "Divide both sides by 3.",
+     "explanation": "n = 27 ÷ 3 = 9.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "m ÷ 5 = 6. What is m?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "30"
+     ],
+     "hint": "Multiply both sides by 5.",
+     "explanation": "m = 6 × 5 = 30.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "x + 2.5 = 7. What is x?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "4.5"
+     ],
+     "hint": "Subtract 2.5.",
+     "explanation": "x = 7 − 2.5 = 4.5.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "1/2 × k = 9. What is k?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "18"
+     ],
+     "hint": "Multiply both sides by 2.",
+     "explanation": "k = 9 × 2 = 18.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "choice",
+     "prompt": "A pencil and an eraser cost 350 francs. The pencil costs 200 francs. Which equation finds the price e of the eraser?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "200 + e = 350"
+      },
+      {
+       "id": "b",
+       "label": "e − 200 = 350"
+      },
+      {
+       "id": "c",
+       "label": "200e = 350"
+      },
+      {
+       "id": "d",
+       "label": "e + 350 = 200"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Pencil + eraser = total.",
+     "explanation": "200 + e = 350, so e = 150 francs.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 6
+    },
+    {
+     "kind": "number",
+     "prompt": "4w = 2.8. What is w?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "0.7",
+      ".7"
+     ],
+     "hint": "Divide by 4.",
+     "explanation": "w = 2.8 ÷ 4 = 0.7.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 6"
+   ],
+   "code": "6.NS.4",
+   "title": "Greatest common factor and least common multiple",
+   "i_can": "I can find the GCF and the LCM of two numbers.",
+   "strand": "The number system",
+   "sort": 729,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "What is the greatest common factor of 12 and 18?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "6"
+     ],
+     "hint": "List the factors of each.",
+     "explanation": "Factors of 12: 1, 2, 3, 4, 6, 12. Factors of 18: 1, 2, 3, 6, 9, 18. The greatest common one is 6.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "What is the least common multiple of 4 and 6?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "12"
+     ],
+     "hint": "List multiples: 4, 8, 12… and 6, 12…",
+     "explanation": "12 is the first multiple they share.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "What is the GCF of 24 and 36?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "12"
+     ],
+     "hint": "Try 12: does it divide both?",
+     "explanation": "24 = 12 × 2 and 36 = 12 × 3. GCF = 12.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "What is the LCM of 8 and 12?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "24"
+     ],
+     "hint": "Multiples of 12: 12, 24…",
+     "explanation": "24 is the first multiple of 12 that 8 also divides.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "Buses leave every 15 minutes and taxis every 10 minutes. Both leave at 8:00. In how many minutes will they leave together again?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "30"
+     ],
+     "hint": "This is an LCM problem.",
+     "explanation": "LCM of 15 and 10 is 30 minutes (8:30).",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "Ms Agnes has 20 pencils and 30 erasers. She makes identical packs with nothing left over. What is the greatest number of packs?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "10"
+     ],
+     "hint": "This is a GCF problem.",
+     "explanation": "GCF of 20 and 30 is 10 packs (2 pencils and 3 erasers each).",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "text",
+     "prompt": "Use the GCF to rewrite 36 + 48 as a product, like 6(5 + 7).",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "12(3+4)",
+      "12(3 + 4)",
+      "12 (3 + 4)",
+      "12×(3+4)",
+      "12 × (3 + 4)"
+     ],
+     "hint": "The GCF of 36 and 48 is 12.",
+     "explanation": "36 + 48 = 12 × 3 + 12 × 4 = 12(3 + 4).",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 6
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 6"
+   ],
+   "code": "6.EE.2",
+   "title": "Expressions with variables",
+   "i_can": "I can write and evaluate expressions with variables.",
+   "strand": "Expressions and equations",
+   "sort": 730,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "If x = 4, what is 3x + 2?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "14"
+     ],
+     "hint": "Replace x with 4.",
+     "explanation": "3 × 4 + 2 = 12 + 2 = 14.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "If a = 5 and b = 2, what is a² − b?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "23"
+     ],
+     "hint": "a² means a × a.",
+     "explanation": "5 × 5 = 25, 25 − 2 = 23.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which expression means \"5 less than a number n\"?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "n − 5"
+      },
+      {
+       "id": "b",
+       "label": "5 − n"
+      },
+      {
+       "id": "c",
+       "label": "5n"
+      },
+      {
+       "id": "d",
+       "label": "n + 5"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Start with n, then take 5 away.",
+     "explanation": "\"5 less than n\" is n − 5.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which expression means \"twice a number plus 7\"?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "2n + 7"
+      },
+      {
+       "id": "b",
+       "label": "2(n + 7)"
+      },
+      {
+       "id": "c",
+       "label": "n + 2 + 7"
+      },
+      {
+       "id": "d",
+       "label": "7n + 2"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Twice means × 2.",
+     "explanation": "Twice n is 2n, plus 7: 2n + 7.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "If y = 6, what is (y + 4) ÷ 2?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "5"
+     ],
+     "hint": "Parentheses first.",
+     "explanation": "6 + 4 = 10, 10 ÷ 2 = 5.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "A taxi costs 500 francs plus 200 francs per km: 500 + 200k. How much for 6 km?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "1700"
+     ],
+     "hint": "Replace k with 6.",
+     "explanation": "500 + 200 × 6 = 500 + 1,200 = 1,700 francs.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which expression is equivalent to 3(x + 4)?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "3x + 12"
+      },
+      {
+       "id": "b",
+       "label": "3x + 4"
+      },
+      {
+       "id": "c",
+       "label": "x + 12"
+      },
+      {
+       "id": "d",
+       "label": "3x + 7"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Multiply 3 by each term inside.",
+     "explanation": "Distribute: 3 × x + 3 × 4 = 3x + 12.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 6
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 7"
+   ],
+   "code": "7.NS.1",
+   "title": "Add and subtract integers and rational numbers",
+   "i_can": "I can add and subtract positive and negative numbers.",
+   "strand": "The number system",
+   "sort": 831,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "−5 + 8 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "3"
+     ],
+     "hint": "Start at −5 on the number line and move 8 to the right.",
+     "explanation": "−5 + 8 = 3.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "−7 − 4 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "-11",
+      "−11"
+     ],
+     "hint": "Subtracting moves further left.",
+     "explanation": "−7 − 4 = −11.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "6 − (−3) = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "9"
+     ],
+     "hint": "Subtracting a negative is the same as adding.",
+     "explanation": "6 − (−3) = 6 + 3 = 9.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "−12 + (−6) = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "-18",
+      "−18"
+     ],
+     "hint": "Two negatives: add the sizes, keep the negative sign.",
+     "explanation": "−12 + (−6) = −18.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "The temperature was −3 °C at night and rose 10 degrees by noon. What was it at noon?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "7"
+     ],
+     "hint": "−3 + 10.",
+     "explanation": "−3 + 10 = 7 °C.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "−2.5 + 4.75 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "2.25"
+     ],
+     "hint": "Find the difference of the sizes; the larger one is positive.",
+     "explanation": "4.75 − 2.5 = 2.25, positive.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "number",
+     "prompt": "A diver is at −15 m and goes up 6 m. Where is she now?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "-9",
+      "−9"
+     ],
+     "hint": "Going up means adding.",
+     "explanation": "−15 + 6 = −9 m.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 6
+    },
+    {
+     "kind": "text",
+     "prompt": "−1/2 + 3/4 = ? Write it as a fraction.",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "1/4"
+     ],
+     "hint": "Change −1/2 into quarters.",
+     "explanation": "−2/4 + 3/4 = 1/4.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 7"
+   ],
+   "code": "7.RP.3",
+   "title": "Percent problems",
+   "i_can": "I can solve percent problems: discount, tax, increase and decrease.",
+   "strand": "Ratios and proportional relationships",
+   "sort": 832,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "What is 25% of 800?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "200"
+     ],
+     "hint": "25% is one quarter.",
+     "explanation": "800 ÷ 4 = 200.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "A shirt costs 10,000 francs. It has a 20% discount. What is the new price?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "8000"
+     ],
+     "hint": "Find 20% first, then subtract.",
+     "explanation": "20% of 10,000 = 2,000. 10,000 − 2,000 = 8,000 francs.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "A meal costs 5,000 francs plus 18% tax. What is the total?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "5900"
+     ],
+     "hint": "Find 18% of 5,000, then add.",
+     "explanation": "18% of 5,000 = 900. 5,000 + 900 = 5,900 francs.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "A school had 40 students and now has 50. By what percent did it increase?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "25"
+     ],
+     "hint": "Increase ÷ original × 100.",
+     "explanation": "Increase = 10. 10 ÷ 40 = 0.25 = 25%.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "Kofi scored 18 out of 24 on a test. What percent is that?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "75"
+     ],
+     "hint": "18 ÷ 24 × 100.",
+     "explanation": "18 ÷ 24 = 0.75 = 75%.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "A bike costs 60,000 francs. The price goes down by 15%. What is the new price?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "51000"
+     ],
+     "hint": "15% of 60,000 first.",
+     "explanation": "15% of 60,000 = 9,000. 60,000 − 9,000 = 51,000 francs.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "number",
+     "prompt": "30% of a number is 45. What is the number?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "150"
+     ],
+     "hint": "If 30% is 45, find 10% first.",
+     "explanation": "10% = 15, so 100% = 150.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 6
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 7"
+   ],
+   "code": "7.EE.4",
+   "title": "Two-step equations and inequalities",
+   "i_can": "I can write and solve equations and inequalities for word problems.",
+   "strand": "Expressions and equations",
+   "sort": 833,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "2x + 5 = 17. What is x?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "6"
+     ],
+     "hint": "Subtract 5, then divide by 2.",
+     "explanation": "2x = 12, x = 6.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "3n − 4 = 11. What is n?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "5"
+     ],
+     "hint": "Add 4, then divide by 3.",
+     "explanation": "3n = 15, n = 5.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "x/4 + 3 = 8. What is x?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "20"
+     ],
+     "hint": "Subtract 3, then multiply by 4.",
+     "explanation": "x/4 = 5, x = 20.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "5(y − 2) = 30. What is y?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "8"
+     ],
+     "hint": "Divide by 5 first.",
+     "explanation": "y − 2 = 6, y = 8.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "A phone plan costs 2,000 francs plus 50 francs per minute. The bill is 3,500 francs. How many minutes were used?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "30"
+     ],
+     "hint": "2,000 + 50m = 3,500.",
+     "explanation": "50m = 1,500, m = 30 minutes.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which values solve 2x + 1 > 9?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "x > 4"
+      },
+      {
+       "id": "b",
+       "label": "x < 4"
+      },
+      {
+       "id": "c",
+       "label": "x > 5"
+      },
+      {
+       "id": "d",
+       "label": "x = 4"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Solve it like an equation.",
+     "explanation": "2x > 8, so x > 4.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "number",
+     "prompt": "Ama has 4,000 francs. She buys a book for 1,500 francs and some pens at 250 francs each. She spends all her money. How many pens?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "10"
+     ],
+     "hint": "1,500 + 250p = 4,000.",
+     "explanation": "250p = 2,500, p = 10 pens.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 6
+    },
+    {
+     "kind": "number",
+     "prompt": "−3x + 7 = −8. What is x?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "5"
+     ],
+     "hint": "Subtract 7, then divide by −3.",
+     "explanation": "−3x = −15, x = 5.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 7"
+   ],
+   "code": "7.G.4",
+   "title": "Area and circumference of circles",
+   "i_can": "I can use the formulas for the area and circumference of a circle.",
+   "strand": "Geometry",
+   "sort": 834,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "A circle has a radius of 5 cm. Using π = 3.14, what is its circumference in cm?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "31.4"
+     ],
+     "hint": "C = 2 × π × r.",
+     "explanation": "C = 2 × 3.14 × 5 = 31.4 cm.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "A circle has a radius of 10 cm. Using π = 3.14, what is its area in square cm?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "314"
+     ],
+     "hint": "A = π × r × r.",
+     "explanation": "A = 3.14 × 10 × 10 = 314 square cm.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "A circle has a diameter of 8 cm. Using π = 3.14, what is its circumference?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "25.12"
+     ],
+     "hint": "C = π × d.",
+     "explanation": "C = 3.14 × 8 = 25.12 cm.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "A round table has a diameter of 2 m. Using π = 3.14, what is its area in square m?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "3.14"
+     ],
+     "hint": "First find the radius.",
+     "explanation": "r = 1 m. A = 3.14 × 1 × 1 = 3.14 square m.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "A bicycle wheel has a radius of 30 cm. Using π = 3.14, how far does it go in one full turn, in cm?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "188.4"
+     ],
+     "hint": "One turn is the circumference.",
+     "explanation": "C = 2 × 3.14 × 30 = 188.4 cm.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "A circle has a circumference of 62.8 cm. Using π = 3.14, what is its radius?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "10"
+     ],
+     "hint": "C = 2πr, so r = C ÷ (2π).",
+     "explanation": "62.8 ÷ 6.28 = 10 cm.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "number",
+     "prompt": "A round garden has a radius of 3 m. Using π = 3.14, what is its area in square m?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "28.26"
+     ],
+     "hint": "A = π × r².",
+     "explanation": "A = 3.14 × 9 = 28.26 square m.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 6
+    }
+   ]
   }
  ]
 }
