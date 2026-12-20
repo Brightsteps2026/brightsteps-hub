@@ -19,6 +19,8 @@ src/
   CanteenTab.jsx, IncidentsTab.jsx, LeaveTab.jsx, StaffCheckinTab.jsx,
   SchoolGradebook.jsx, AbsenceReport.jsx,
   TermReports.jsx                        newer screens with their own database tables
+  BrightPath.jsx                         BrightPath student practice (Math, ESL): supabase/brightpath.sql,
+                                         first content in data/brightpathStarter.json
                                          (TermReports: term report cards built from the Gradebook)
   data/                   constants (grades, defaults), loading/saving the school data, country list
   lib/                    Supabase connection, translations (i18n.jsx), small helpers (format.js), attachments

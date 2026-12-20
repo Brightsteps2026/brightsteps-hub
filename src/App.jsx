@@ -1,7 +1,8 @@
 import { useState, useEffect, lazy, Suspense } from "react";
 import { usePickupOn } from "./PickupTab";
+import { useBrightPathOn } from "./lib/brightpathOn";
 import { useSchoolLogo } from "./lib/schoolLogo";
-import { LayoutDashboard, Users, BookOpen, ClipboardList, Megaphone, CheckSquare, ClipboardCheck, Settings as SettingsIcon, Calendar as CalendarIcon, UserCheck, Menu as MenuIcon, UserPlus, FileText, FileCheck, Percent, Briefcase, FolderOpen, Award, LogOut, Utensils, Bus, Banknote, NotebookPen, Clock3, Target, Baby, Handshake, MessageSquare, ScrollText, Gauge, HeartPulse as IncidentsIcon, CalendarOff as LeaveIcon, FolderLock as StaffFilesIcon, GraduationCap as PdIcon, ClipboardSignature as AppraisalsIcon, MapPin as CheckinIcon, DoorOpen as PickupIcon, Landmark as FinanceIcon, ReceiptText as PayslipIcon, HandCoins as AdvanceIcon } from "lucide-react";
+import { LayoutDashboard, Users, BookOpen, ClipboardList, Megaphone, CheckSquare, ClipboardCheck, Settings as SettingsIcon, Calendar as CalendarIcon, UserCheck, Menu as MenuIcon, UserPlus, FileText, FileCheck, Percent, Briefcase, FolderOpen, Award, LogOut, Utensils, Bus, Banknote, NotebookPen, Clock3, Target, Baby, Handshake, MessageSquare, ScrollText, Gauge, HeartPulse as IncidentsIcon, CalendarOff as LeaveIcon, FolderLock as StaffFilesIcon, GraduationCap as PdIcon, ClipboardSignature as AppraisalsIcon, MapPin as CheckinIcon, DoorOpen as PickupIcon, Landmark as FinanceIcon, ReceiptText as PayslipIcon, HandCoins as AdvanceIcon, Milestone as BrightPathIcon } from "lucide-react";
 import { useAuth } from "./LoginGate";
 import { supabase } from "./lib/supabaseClient";
 import { useFeesAccess, useBusAccess, useFinanceAccess, useHasPayslips, staffDailyGrades, meetingGrades } from "./lib/access";
@@ -63,6 +64,7 @@ const TermReportsStaff = lazyNamed(() => import("./TermReports"), "TermReportsSt
 const Leadership = lazy(() => import("./screens/Leadership"));
 const WeeklyUpdatesTab = lazy(() => import("./WeeklyUpdates"));
 const CanteenTab = lazy(() => import("./CanteenTab"));
+const BrightPathTab = lazy(() => import("./BrightPath"));
 // The Hub's styles live in styles.css; they are added on the page below, in the same place as before.
 import appStyles from "./styles.css?raw";
 
@@ -122,7 +124,7 @@ function BrightStepsHubInner() {
   const ADMIN_ONLY_TABS = ["accreditation","staff","admissions"];
   // A learning assistant supports specific grades day to day; they don't need
   // enrollment, staffing, or school-wide admin tools, just the classroom-facing ones.
-  const LEARNING_ASSISTANT_ALLOWED_TABS = ["advance", "payslips", "pickup", "pd", "reportcards", "messages", "bus", "daily", "conferences", "weekly", "checkin", "leave", "gradebook", "dashboard", "students", "canteen", "attendance", "portfolio", "assessment", "classes", "calendar", "timetable", "standards", "assignments", "updates", "resources"];
+  const LEARNING_ASSISTANT_ALLOWED_TABS = ["brightpath", "advance", "payslips", "pickup", "pd", "reportcards", "messages", "bus", "daily", "conferences", "weekly", "checkin", "leave", "gradebook", "dashboard", "students", "canteen", "attendance", "portfolio", "assessment", "classes", "calendar", "timetable", "standards", "assignments", "updates", "resources"];
   // An accountant only ever needs billing, nothing about students' academic
   // records, behavior, or staff information.
   // 17 Dec 2026 (Myri): Mr Kouamé only sees payroll, leave requests, absences and advance requests
@@ -131,7 +133,7 @@ function BrightStepsHubInner() {
   // 17 Dec 2026 (evening, Myri): Mr Patrick sees Students (read only) and Incidents as the DSL.
   const DSL_ALLOWED_TABS = ["students", "incidents"];
   const VIEWER_ALLOWED_TABS = ["students"];
-  const RESTRICTED_TEACHER_TABS = ["advance", "payslips", "pickup", "pd", "reportcards", "messages", "bus", "daily", "conferences", "weekly", "checkin", "leave", "stafffiles", "dashboard", "students", "canteen", "attendance", "portfolio", "assessment", "planning", "assignments", "timetable", "standards", "reports", "calendar", "incidents", "updates", "resources"];
+  const RESTRICTED_TEACHER_TABS = ["brightpath", "advance", "payslips", "pickup", "pd", "reportcards", "messages", "bus", "daily", "conferences", "weekly", "checkin", "leave", "stafffiles", "dashboard", "students", "canteen", "attendance", "portfolio", "assessment", "planning", "assignments", "timetable", "standards", "reports", "calendar", "incidents", "updates", "resources"];
   // Set per teacher by the admin in the database (profiles.limited_access).
   const isRestrictedTeacher = profile?.role === "teacher" && profile?.limited_access === true;
   // Specialist teachers (swimming, PE, music...) don't write weekly updates (Myri, 4 Nov 2026).
@@ -140,7 +142,9 @@ function BrightStepsHubInner() {
   const isSpecialist = (profile?.role === "teacher" && Array.isArray(profile?.subjects) && profile.subjects.length > 0) || profile?.weekly_exempt === true;
   // Pre-N through Grade 2: reflections only. Grade 3 and up: can also see (not edit)
   // their own attendance and grades.
-  const STUDENT_ALLOWED_TABS = isUpperStudent ? ["portfolio", "attendance", "gradebook", "assignments", "assessment", "messages"] : ["portfolio"];
+  // BrightPath (20 Dec 2026): every student, once the admin opens it to families.
+  const brightPathOn = useBrightPathOn();
+  const STUDENT_ALLOWED_TABS = [...(isUpperStudent ? ["portfolio", "attendance", "gradebook", "assignments", "assessment", "messages"] : ["portfolio"]), ...(brightPathOn ? ["brightpath"] : [])];
   // Suspended for unpaid fees (27 Nov 2026): the database stops sending that child's
   // grades, reports, portfolio, attendance, etc. If every child is suspended, the
   // family keeps only Dashboard, My child (messages), School fees, Calendar,
@@ -163,6 +167,8 @@ function BrightStepsHubInner() {
   // Pick-up (7 Dec 2026): the admin always; families and all staff once the admin turns it on (planned Aug 2027).
   const pickupOn = usePickupOn();
   const canSeePickup = isAdmin || (pickupOn && !isStudent && !isViewer);
+  // BrightPath: admin, teachers and assistants always; parents and students once the admin opens it.
+  const canSeeBrightPath = isAdmin || profile?.role === "teacher" || isLearningAssistant || ((isParent || isStudent) && brightPathOn && !allSuspended);
   useEffect(() => {
     const go = (e) => { setTab(e.detail); setShowMenu(false); };
     window.addEventListener("bs-goto-tab", go);
@@ -200,7 +206,8 @@ function BrightStepsHubInner() {
     if (tab === "payslips" && !canSeePayslips) setTab("dashboard");
     if (tab === "bus" && !canSeeBus) setTab("dashboard");
     if (tab === "pickup" && !canSeePickup) setTab("dashboard");
-  }, [isParent, isAdmin, isLearningAssistant, isAccountant, isDsl, isViewer, isStudent, tab, profile, canSeeFees, canSeeBus, canSeePickup, canSeeFinance, canSeePayslips, allSuspended]);
+    if (tab === "brightpath" && !canSeeBrightPath) setTab("dashboard");
+  }, [isParent, isAdmin, isLearningAssistant, isAccountant, isDsl, isViewer, isStudent, tab, profile, canSeeFees, canSeeBus, canSeePickup, canSeeFinance, canSeePayslips, allSuspended, canSeeBrightPath]);
 
   if (loadError) {
     return (
@@ -274,6 +281,8 @@ function BrightStepsHubInner() {
     { id: "conferences", label: "Conferences", navKey: "nav.conferences", icon: Handshake, category: "classroom", hidden: meetingGrades(profile).length === 0 },
     { id: "daily", label: "Pre-N Learning Journal", navKey: "nav.daily", icon: Baby, category: "classroom", hidden: staffDailyGrades(profile).length === 0 },
     { id: "assignments", label: "Assignments", navKey: "nav.assignments", icon: FileText, category: "classroom" },
+    // BrightPath practice (Myri, 20 Dec 2026).
+    { id: "brightpath", label: "BrightPath", navKey: "nav.brightpath", icon: BrightPathIcon, category: "classroom", hidden: !canSeeBrightPath },
     { id: "reports", label: "Reports", navKey: "nav.reports", icon: FileCheck, category: "compliance" },
     { id: "resources", label: "Resources", navKey: "nav.resources", icon: FolderOpen, category: "compliance" },
     { id: "accreditation", label: "Accreditation", navKey: "nav.accreditation", icon: Award, category: "compliance" },
@@ -453,6 +462,7 @@ function BrightStepsHubInner() {
       {tab === "planning" && !isParent && !isLearningAssistant && <PlanningTab data={data} persist={persist} profile={profile} />}
       {tab === "calendar" && <CalendarTab data={data} persist={persist} profile={profile} />}
       {tab === "canteen" && <CanteenTab profile={profile} />}
+      {tab === "brightpath" && canSeeBrightPath && <BrightPathTab profile={profile} data={data} />}
       {tab === "finance" && canSeeFinance && <FinanceTab approver={financeAccess.approver} payrollOnly={isAccountant || financeAccess.payrollOnly} />}
       {tab === "payslips" && canSeePayslips && <MyPayslips profile={profile} />}
       {tab === "advance" && !isParent && !isStudent && <SalaryAdvance />}

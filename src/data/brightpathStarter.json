@@ -1,0 +1,3287 @@
+{
+ "version": "2026-12-20",
+ "skills": [
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 2"
+   ],
+   "code": "2.OA.2",
+   "title": "Add and subtract within 20",
+   "i_can": "I can add and subtract within 20 in my head.",
+   "strand": "Operations and algebraic thinking",
+   "sort": 0,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "8 + 7 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "15"
+     ],
+     "hint": "Make a ten: 8 + 2 = 10. How much of the 7 is left?",
+     "explanation": "8 + 2 = 10, and 7 − 2 = 5 is left. 10 + 5 = 15.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "9 + 6 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "15"
+     ],
+     "hint": "Make a ten with the 9.",
+     "explanation": "9 + 1 = 10, and 6 − 1 = 5 is left. 10 + 5 = 15.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "14 − 6 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "8"
+     ],
+     "hint": "Go back to 10 first: 14 − 4 = 10.",
+     "explanation": "14 − 4 = 10. You still need to take away 2 more. 10 − 2 = 8.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "13 − 5 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "8"
+     ],
+     "hint": "Take away 3 to reach 10, then 2 more.",
+     "explanation": "13 − 3 = 10, then 10 − 2 = 8.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "7 + ? = 16",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "9"
+     ],
+     "hint": "Count up from 7 to 16, or think 16 − 7.",
+     "explanation": "16 − 7 = 9, so 7 + 9 = 16.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "? − 8 = 9",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "17"
+     ],
+     "hint": "Which number take away 8 leaves 9? Try 9 + 8.",
+     "explanation": "Addition undoes subtraction: 9 + 8 = 17, so 17 − 8 = 9.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which one equals 6 + 7?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "6 + 6 + 1"
+      },
+      {
+       "id": "b",
+       "label": "7 + 7 + 1"
+      },
+      {
+       "id": "c",
+       "label": "6 + 8"
+      },
+      {
+       "id": "d",
+       "label": "5 + 7 + 2"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Doubles help: 6 + 6 = 12.",
+     "explanation": "6 + 7 is one more than the double 6 + 6. 6 + 6 + 1 = 13, and 6 + 7 = 13.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 6
+    },
+    {
+     "kind": "number",
+     "prompt": "18 − 9 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "9"
+     ],
+     "hint": "What double makes 18?",
+     "explanation": "9 + 9 = 18 (a double), so 18 − 9 = 9.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 7
+    },
+    {
+     "kind": "number",
+     "prompt": "5 + 8 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "13"
+     ],
+     "hint": "Start with the bigger number, 8, and count on 5.",
+     "explanation": "8 + 2 = 10, then 3 more is 13.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 8
+    },
+    {
+     "kind": "number",
+     "prompt": "15 − 7 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "8"
+     ],
+     "hint": "Think: 7 + ? = 15.",
+     "explanation": "7 + 3 = 10, and 10 + 5 = 15. 3 + 5 = 8, so 15 − 7 = 8.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 9
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 2"
+   ],
+   "code": "2.NBT.5",
+   "title": "Add and subtract within 100",
+   "i_can": "I can add and subtract within 100 using tens and ones.",
+   "strand": "Number and operations in base ten",
+   "sort": 1,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "34 + 25 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "59"
+     ],
+     "hint": "Add the tens, then the ones.",
+     "explanation": "Tens: 30 + 20 = 50. Ones: 4 + 5 = 9. 50 + 9 = 59.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "47 + 36 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "83"
+     ],
+     "hint": "The ones make more than 10: 7 + 6 = 13.",
+     "explanation": "Tens: 40 + 30 = 70. Ones: 7 + 6 = 13. 70 + 13 = 83.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "65 − 23 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "42"
+     ],
+     "hint": "Take away the tens, then the ones.",
+     "explanation": "60 − 20 = 40 and 5 − 3 = 2. 40 + 2 = 42.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "72 − 38 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "34"
+     ],
+     "hint": "You cannot take 8 from 2. Break one ten into ten ones.",
+     "explanation": "72 = 60 + 12. 60 − 30 = 30 and 12 − 8 = 4. 30 + 4 = 34.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "58 + 27 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "85"
+     ],
+     "hint": "Add 30, then take away 3, or add the tens and ones.",
+     "explanation": "58 + 30 = 88, and 88 − 3 = 85 (because 27 is 3 less than 30).",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "90 − 46 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "44"
+     ],
+     "hint": "Count up from 46 to 50, then to 90.",
+     "explanation": "46 to 50 is 4. 50 to 90 is 40. 4 + 40 = 44.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which is the same as 46 + 29?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "46 + 30 − 1"
+      },
+      {
+       "id": "b",
+       "label": "46 + 30 + 1"
+      },
+      {
+       "id": "c",
+       "label": "40 + 20 + 6"
+      },
+      {
+       "id": "d",
+       "label": "46 + 20 − 9"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "29 is close to 30.",
+     "explanation": "29 is 1 less than 30, so 46 + 29 = 46 + 30 − 1 = 75.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 6
+    },
+    {
+     "kind": "number",
+     "prompt": "83 − 7 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "76"
+     ],
+     "hint": "Take away 3 to reach 80 first.",
+     "explanation": "83 − 3 = 80, then 4 more: 80 − 4 = 76.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 7
+    },
+    {
+     "kind": "number",
+     "prompt": "25 + 25 + 18 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "68"
+     ],
+     "hint": "Add the two 25s first.",
+     "explanation": "25 + 25 = 50, then 50 + 18 = 68.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 8
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 2"
+   ],
+   "code": "2.OA.1",
+   "title": "Word problems within 100",
+   "i_can": "I can solve one- and two-step word problems.",
+   "strand": "Operations and algebraic thinking",
+   "sort": 2,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "Kofi has 24 marbles. His sister gives him 18 more. How many marbles does Kofi have now?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "42"
+     ],
+     "hint": "Is Kofi getting more or fewer marbles?",
+     "explanation": "He gets more, so add: 24 + 18. 20 + 10 = 30, 4 + 8 = 12, 30 + 12 = 42 marbles.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "There are 56 students at the beach in Grand-Bassam. 19 go home. How many students are still at the beach?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "37"
+     ],
+     "hint": "Some students leave. Do you add or subtract?",
+     "explanation": "56 − 19. 56 − 20 = 36, then add 1 back because you took 1 too many: 37 students.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "A basket has 35 mangoes. Mama buys some more. Now there are 50. How many mangoes did she buy?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "15"
+     ],
+     "hint": "What number do you add to 35 to make 50?",
+     "explanation": "35 + ? = 50. From 35 to 40 is 5, from 40 to 50 is 10. 5 + 10 = 15 mangoes.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "Ama read 12 pages on Monday and 15 pages on Tuesday. Her book has 40 pages. How many pages does she still have to read?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "13"
+     ],
+     "hint": "Two steps: first find how many pages she read in all.",
+     "explanation": "Step 1: 12 + 15 = 27 pages read. Step 2: 40 − 27 = 13 pages left.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "A bus has 48 seats. 29 people are sitting. How many seats are empty?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "19"
+     ],
+     "hint": "Empty seats = all seats − seats that are taken.",
+     "explanation": "48 − 29. 48 − 30 = 18, then add 1 back: 19 empty seats.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "Yao had some stickers. He gave 14 to his friend and has 22 left. How many stickers did he have at the start?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "36"
+     ],
+     "hint": "Put back the stickers he gave away.",
+     "explanation": "Start = what is left + what he gave away: 22 + 14 = 36 stickers.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "number",
+     "prompt": "A class has 17 girls and 16 boys. 8 students are absent. How many students are in class today?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "25"
+     ],
+     "hint": "Find the whole class first, then take away the absent students.",
+     "explanation": "Step 1: 17 + 16 = 33 students. Step 2: 33 − 8 = 25 students in class.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 6
+    },
+    {
+     "kind": "number",
+     "prompt": "A pencil costs 25 francs. How much do 3 pencils cost?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "75"
+     ],
+     "hint": "Add 25 three times.",
+     "explanation": "25 + 25 + 25 = 75 francs.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 3"
+   ],
+   "code": "3.OA.1",
+   "title": "Multiplication as equal groups",
+   "i_can": "I can explain multiplication as equal groups.",
+   "strand": "Operations and algebraic thinking",
+   "sort": 3,
+   "items": [
+    {
+     "kind": "choice",
+     "prompt": "Which multiplication matches the picture?",
+     "audio_text": null,
+     "visual": {
+      "type": "array",
+      "rows": 3,
+      "cols": 4
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "3 × 4"
+      },
+      {
+       "id": "b",
+       "label": "3 + 4"
+      },
+      {
+       "id": "c",
+       "label": "4 + 4"
+      },
+      {
+       "id": "d",
+       "label": "7 × 1"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Count the rows, then count how many in each row.",
+     "explanation": "There are 3 rows with 4 dots in each row. 3 groups of 4 is 3 × 4 = 12.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "choice",
+     "prompt": "5 × 6 means…",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "5 groups of 6"
+      },
+      {
+       "id": "b",
+       "label": "5 + 6"
+      },
+      {
+       "id": "c",
+       "label": "6 − 5"
+      },
+      {
+       "id": "d",
+       "label": "56"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "The × sign means 'groups of'.",
+     "explanation": "5 × 6 means 5 equal groups with 6 in each group. That is 30 in all.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "There are 4 plates with 5 bananas on each plate. How many bananas are there?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "20"
+     ],
+     "hint": "How many groups? How many in each group?",
+     "explanation": "4 groups of 5 is 4 × 5. 5 + 5 + 5 + 5 = 20 bananas.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which is the same as 6 + 6 + 6 + 6?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "4 × 6"
+      },
+      {
+       "id": "b",
+       "label": "6 × 6"
+      },
+      {
+       "id": "c",
+       "label": "4 + 6"
+      },
+      {
+       "id": "d",
+       "label": "24 × 1 + 6"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "How many times is 6 added?",
+     "explanation": "6 is added 4 times, so it is 4 groups of 6: 4 × 6 = 24.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "How many dots are there?",
+     "audio_text": null,
+     "visual": {
+      "type": "array",
+      "rows": 3,
+      "cols": 6
+     },
+     "choices": [],
+     "answer": [
+      "18"
+     ],
+     "hint": "Count the rows and the dots in one row, then multiply.",
+     "explanation": "3 rows of 6 dots: 3 × 6 = 18 dots.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "choice",
+     "prompt": "Mr Oliver puts 28 chairs in rows of 7. Which multiplication helps you find the number of rows?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "? × 7 = 28"
+      },
+      {
+       "id": "b",
+       "label": "28 × 7 = ?"
+      },
+      {
+       "id": "c",
+       "label": "7 + 28 = ?"
+      },
+      {
+       "id": "d",
+       "label": "28 − 7 = ?"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "You know the total and the size of each row.",
+     "explanation": "The total is 28 and each row has 7. The number of rows times 7 must be 28: 4 × 7 = 28, so 4 rows.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "number",
+     "prompt": "A table has 4 legs. How many legs do 7 tables have?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "28"
+     ],
+     "hint": "7 groups of 4.",
+     "explanation": "7 × 4 = 28 legs. You can count by 4s: 4, 8, 12, 16, 20, 24, 28.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 6
+    },
+    {
+     "kind": "text",
+     "prompt": "Write a multiplication for 'eight groups of three'. Use x for times (example: 2x5).",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "8x3",
+      "8 x 3",
+      "8×3",
+      "8 × 3"
+     ],
+     "hint": "Groups first, then how many in each group.",
+     "explanation": "Eight groups of three is 8 × 3, which equals 24.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 3"
+   ],
+   "code": "3.OA.7",
+   "title": "Multiply and divide within 100",
+   "i_can": "I can multiply and divide within 100 quickly.",
+   "strand": "Operations and algebraic thinking",
+   "sort": 4,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "7 × 8 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "56"
+     ],
+     "hint": "Think 7 × 4 = 28, then double it.",
+     "explanation": "7 × 8 = 7 × 4 × 2 = 28 × 2 = 56.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "6 × 9 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "54"
+     ],
+     "hint": "6 × 10 is 60. Take one 6 away.",
+     "explanation": "6 × 10 = 60, and 60 − 6 = 54.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "42 ÷ 6 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "7"
+     ],
+     "hint": "Think: 6 × ? = 42.",
+     "explanation": "6 × 7 = 42, so 42 ÷ 6 = 7.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "9 × 4 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "36"
+     ],
+     "hint": "Double 9, then double again.",
+     "explanation": "9 × 2 = 18, and 18 × 2 = 36.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "64 ÷ 8 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "8"
+     ],
+     "hint": "Which number times 8 makes 64?",
+     "explanation": "8 × 8 = 64, so 64 ÷ 8 = 8.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "? × 7 = 49",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "7"
+     ],
+     "hint": "Which number times 7 is 49?",
+     "explanation": "7 × 7 = 49.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "number",
+     "prompt": "72 ÷ 9 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "8"
+     ],
+     "hint": "9 × 8 = ?",
+     "explanation": "9 × 8 = 72, so 72 ÷ 9 = 8.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 6
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which fact helps you solve 54 ÷ 6?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "6 × 9 = 54"
+      },
+      {
+       "id": "b",
+       "label": "6 + 9 = 15"
+      },
+      {
+       "id": "c",
+       "label": "54 − 6 = 48"
+      },
+      {
+       "id": "d",
+       "label": "5 × 4 = 20"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Division is the opposite of multiplication.",
+     "explanation": "54 ÷ 6 asks 'how many 6s make 54?'. Since 6 × 9 = 54, the answer is 9.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 7
+    },
+    {
+     "kind": "number",
+     "prompt": "8 × 6 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "48"
+     ],
+     "hint": "8 × 5 = 40, then add one more 8.",
+     "explanation": "8 × 5 = 40, and 40 + 8 = 48.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 8
+    },
+    {
+     "kind": "number",
+     "prompt": "A teacher shares 36 books equally among 4 tables. How many books does each table get?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "9"
+     ],
+     "hint": "Share means divide: 36 ÷ 4.",
+     "explanation": "36 ÷ 4 = 9 because 4 × 9 = 36. Each table gets 9 books.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 9
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 3"
+   ],
+   "code": "3.NF.1",
+   "title": "Understand fractions",
+   "i_can": "I can name a fraction as equal parts of a whole.",
+   "strand": "Fractions",
+   "sort": 5,
+   "items": [
+    {
+     "kind": "choice",
+     "prompt": "What fraction of the shape is shaded?",
+     "audio_text": null,
+     "visual": {
+      "type": "bar",
+      "parts": 4,
+      "shaded": 3
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "1/4"
+      },
+      {
+       "id": "b",
+       "label": "3/4"
+      },
+      {
+       "id": "c",
+       "label": "4/3"
+      },
+      {
+       "id": "d",
+       "label": "3/1"
+      }
+     ],
+     "answer": [
+      "b"
+     ],
+     "hint": "Count all the equal parts first. That number goes on the bottom.",
+     "explanation": "The whole has 4 equal parts, so the bottom number is 4. 3 parts are shaded, so the top number is 3. The fraction is 3/4.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "choice",
+     "prompt": "What fraction of the shape is shaded?",
+     "audio_text": null,
+     "visual": {
+      "type": "bar",
+      "parts": 3,
+      "shaded": 1
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "1/3"
+      },
+      {
+       "id": "b",
+       "label": "1/2"
+      },
+      {
+       "id": "c",
+       "label": "2/3"
+      },
+      {
+       "id": "d",
+       "label": "3/1"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "How many equal parts? How many are shaded?",
+     "explanation": "3 equal parts, 1 shaded: 1/3.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "choice",
+     "prompt": "What fraction of the shape is shaded?",
+     "audio_text": null,
+     "visual": {
+      "type": "bar",
+      "parts": 6,
+      "shaded": 5
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "5/6"
+      },
+      {
+       "id": "b",
+       "label": "1/6"
+      },
+      {
+       "id": "c",
+       "label": "6/5"
+      },
+      {
+       "id": "d",
+       "label": "5/1"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Count the shaded parts and the total parts.",
+     "explanation": "6 equal parts, 5 shaded: 5/6.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "choice",
+     "prompt": "In the fraction 2/5, what does the 5 tell you?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "The whole is cut into 5 equal parts"
+      },
+      {
+       "id": "b",
+       "label": "There are 5 shaded parts"
+      },
+      {
+       "id": "c",
+       "label": "You add 2 and 5"
+      },
+      {
+       "id": "d",
+       "label": "There are 5 wholes"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "The bottom number is the denominator.",
+     "explanation": "The bottom number (denominator) tells how many equal parts the whole is cut into: 5. The top number tells how many parts we count: 2.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "choice",
+     "prompt": "A pizza is cut into 8 equal slices. Awa eats 3 slices. What fraction of the pizza did she eat?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "3/8"
+      },
+      {
+       "id": "b",
+       "label": "8/3"
+      },
+      {
+       "id": "c",
+       "label": "5/8"
+      },
+      {
+       "id": "d",
+       "label": "3/5"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "How many slices in the whole pizza?",
+     "explanation": "The whole pizza has 8 equal slices, Awa ate 3 of them: 3/8.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "choice",
+     "prompt": "A pizza is cut into 8 equal slices. Awa eats 3 slices. What fraction of the pizza is left?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "5/8"
+      },
+      {
+       "id": "b",
+       "label": "3/8"
+      },
+      {
+       "id": "c",
+       "label": "8/5"
+      },
+      {
+       "id": "d",
+       "label": "5/3"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "First find how many slices are left.",
+     "explanation": "8 − 3 = 5 slices are left out of 8: 5/8.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which shape shows 1/2?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "A shape cut into 2 equal parts with 1 shaded"
+      },
+      {
+       "id": "b",
+       "label": "A shape cut into 2 different sizes with 1 shaded"
+      },
+      {
+       "id": "c",
+       "label": "A shape cut into 3 parts with 1 shaded"
+      },
+      {
+       "id": "d",
+       "label": "A shape cut into 2 parts with 2 shaded"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Fraction parts must be equal.",
+     "explanation": "1/2 means the whole is cut into 2 EQUAL parts and 1 part is shaded. Parts of different sizes are not halves.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 6
+    },
+    {
+     "kind": "choice",
+     "prompt": "What fraction of the shape is shaded?",
+     "audio_text": null,
+     "visual": {
+      "type": "bar",
+      "parts": 2,
+      "shaded": 2
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "2/2"
+      },
+      {
+       "id": "b",
+       "label": "1/2"
+      },
+      {
+       "id": "c",
+       "label": "0/2"
+      },
+      {
+       "id": "d",
+       "label": "2/1"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Are all the parts shaded?",
+     "explanation": "2 equal parts and both are shaded: 2/2, which is one whole.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 3"
+   ],
+   "code": "3.NBT.2",
+   "title": "Add and subtract within 1000",
+   "i_can": "I can add and subtract within 1000.",
+   "strand": "Number and operations in base ten",
+   "sort": 6,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "345 + 238 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "583"
+     ],
+     "hint": "Add hundreds, tens and ones. The ones make more than 10.",
+     "explanation": "Hundreds: 300 + 200 = 500. Tens: 40 + 30 = 70. Ones: 5 + 8 = 13. 500 + 70 + 13 = 583.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "726 − 314 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "412"
+     ],
+     "hint": "Subtract each place.",
+     "explanation": "700 − 300 = 400, 20 − 10 = 10, 6 − 4 = 2. 400 + 10 + 2 = 412.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "503 − 268 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "235"
+     ],
+     "hint": "Count up from 268 to 300, then to 503.",
+     "explanation": "268 to 300 is 32. 300 to 503 is 203. 32 + 203 = 235.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "479 + 156 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "635"
+     ],
+     "hint": "Make 479 into 480 by taking 1 from 156.",
+     "explanation": "479 + 1 = 480 and 156 − 1 = 155. 480 + 155 = 635.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "900 − 455 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "445"
+     ],
+     "hint": "Count up: 455 to 500, then 500 to 900.",
+     "explanation": "455 to 500 is 45. 500 to 900 is 400. 45 + 400 = 445.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which is the best estimate for 398 + 207?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "600"
+      },
+      {
+       "id": "b",
+       "label": "500"
+      },
+      {
+       "id": "c",
+       "label": "700"
+      },
+      {
+       "id": "d",
+       "label": "400"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Round each number to the nearest hundred.",
+     "explanation": "398 is about 400 and 207 is about 200. 400 + 200 = 600. The exact answer is 605.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "number",
+     "prompt": "A school has 412 students. 189 are girls. How many are boys?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "223"
+     ],
+     "hint": "Total − girls = boys.",
+     "explanation": "412 − 189. 412 − 200 = 212, then add back 11 (because 200 is 11 more than 189): 223 boys.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 6
+    },
+    {
+     "kind": "number",
+     "prompt": "628 + 194 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "822"
+     ],
+     "hint": "194 is close to 200.",
+     "explanation": "628 + 200 = 828, then take away 6: 822.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 3"
+   ],
+   "code": "3.OA.8",
+   "title": "Two-step word problems",
+   "i_can": "I can solve two-step word problems and check if my answer makes sense.",
+   "strand": "Operations and algebraic thinking",
+   "sort": 7,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "A baker makes 6 trays of bread with 8 loaves on each tray. She sells 30 loaves. How many loaves are left?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "18"
+     ],
+     "hint": "Step 1: how many loaves in all?",
+     "explanation": "Step 1: 6 × 8 = 48 loaves. Step 2: 48 − 30 = 18 loaves left.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "Ms Agnes buys 4 packs of 9 pencils. She gives 2 pencils to each of her 11 students. How many pencils does she have left?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "14"
+     ],
+     "hint": "Find how many pencils she bought, then how many she gave away.",
+     "explanation": "Step 1: 4 × 9 = 36 pencils. Step 2: 11 × 2 = 22 given away. Step 3: 36 − 22 = 14 pencils left.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "Kofi has 50 francs. He buys 3 bonbons at 10 francs each. How much money does he have left?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "20"
+     ],
+     "hint": "Find the cost of the bonbons first.",
+     "explanation": "Step 1: 3 × 10 = 30 francs. Step 2: 50 − 30 = 20 francs left.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "There are 27 students. They make teams of 3, and each team gets 2 balls. How many balls are needed?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "18"
+     ],
+     "hint": "How many teams are there first?",
+     "explanation": "Step 1: 27 ÷ 3 = 9 teams. Step 2: 9 × 2 = 18 balls.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "A farmer has 45 eggs. He puts them in boxes of 6. How many boxes can he fill completely?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "7"
+     ],
+     "hint": "6 × 7 = 42 and 6 × 8 = 48. Which one fits?",
+     "explanation": "6 × 7 = 42 eggs fill 7 boxes. 6 × 8 = 48 is too many. So 7 full boxes, and 3 eggs are left over.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "Ama saves 5 francs every day for 2 weeks. How many francs does she save?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "70"
+     ],
+     "hint": "How many days are in 2 weeks?",
+     "explanation": "Step 1: 2 weeks = 14 days. Step 2: 14 × 5 = 70 francs.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "choice",
+     "prompt": "Yao says 8 × 5 + 10 = 50. Is he right?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "Yes, 40 + 10 = 50"
+      },
+      {
+       "id": "b",
+       "label": "No, it is 120"
+      },
+      {
+       "id": "c",
+       "label": "No, it is 23"
+      },
+      {
+       "id": "d",
+       "label": "No, it is 90"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Do the multiplication first.",
+     "explanation": "Multiply first: 8 × 5 = 40. Then add: 40 + 10 = 50. Yao is right.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 6
+    },
+    {
+     "kind": "number",
+     "prompt": "A mango costs 200 francs and an orange costs 50 francs. How much do 2 mangoes and 4 oranges cost?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "600"
+     ],
+     "hint": "Find the cost of the mangoes and of the oranges separately.",
+     "explanation": "Mangoes: 2 × 200 = 400. Oranges: 4 × 50 = 200. Total: 400 + 200 = 600 francs.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 4"
+   ],
+   "code": "4.NBT.4",
+   "title": "Add and subtract multi-digit numbers",
+   "i_can": "I can add and subtract large numbers with the standard algorithm.",
+   "strand": "Number and operations in base ten",
+   "sort": 8,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "4,586 + 2,347 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "6933"
+     ],
+     "hint": "Line up the places. Regroup when a column makes 10 or more.",
+     "explanation": "Ones: 6 + 7 = 13, write 3 carry 1. Tens: 8 + 4 + 1 = 13, write 3 carry 1. Hundreds: 5 + 3 + 1 = 9. Thousands: 4 + 2 = 6. Answer: 6,933.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "7,000 − 2,468 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "4532"
+     ],
+     "hint": "Regroup across the zeros, or count up from 2,468.",
+     "explanation": "Count up: 2,468 → 2,500 is 32, 2,500 → 3,000 is 500, 3,000 → 7,000 is 4,000. 32 + 500 + 4,000 = 4,532.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "12,345 + 9,876 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "22221"
+     ],
+     "hint": "Work from the ones place to the left.",
+     "explanation": "5 + 6 = 11 (write 1 carry 1), 4 + 7 + 1 = 12 (write 2 carry 1), 3 + 8 + 1 = 12 (write 2 carry 1), 2 + 9 + 1 = 12 (write 2 carry 1), 1 + 0 + 1 = 2. Answer: 22,221.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "8,352 − 4,127 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "4225"
+     ],
+     "hint": "In the ones you cannot take 7 from 2: regroup a ten.",
+     "explanation": "Ones: 12 − 7 = 5 (regroup). Tens: 4 − 2 = 2. Hundreds: 3 − 1 = 2. Thousands: 8 − 4 = 4. Answer: 4,225.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which is the best estimate for 6,894 − 3,102?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "4,000"
+      },
+      {
+       "id": "b",
+       "label": "3,000"
+      },
+      {
+       "id": "c",
+       "label": "10,000"
+      },
+      {
+       "id": "d",
+       "label": "5,000"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Round to the nearest thousand.",
+     "explanation": "6,894 is about 7,000 and 3,102 is about 3,000. 7,000 − 3,000 = 4,000. The exact answer is 3,792.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "A school library had 3,250 books. It received 1,875 new books and gave away 640 old ones. How many books does it have now?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "4485"
+     ],
+     "hint": "Add the new books, then subtract the old ones.",
+     "explanation": "3,250 + 1,875 = 5,125. Then 5,125 − 640 = 4,485 books.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "choice",
+     "prompt": "Ama found 5,004 − 1,996 = 4,992. How can she check her answer?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "Add 4,992 + 1,996 and see if it makes 5,004"
+      },
+      {
+       "id": "b",
+       "label": "Add 5,004 + 1,996"
+      },
+      {
+       "id": "c",
+       "label": "Subtract 4,992 − 1,996"
+      },
+      {
+       "id": "d",
+       "label": "Multiply 5,004 × 2"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Addition undoes subtraction.",
+     "explanation": "4,992 + 1,996 = 6,988, not 5,004, so her answer is wrong. The right answer is 3,008 (5,004 − 2,000 = 3,004, plus 4).",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 6
+    },
+    {
+     "kind": "number",
+     "prompt": "9,999 + 1 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "10000"
+     ],
+     "hint": "What comes after 9,999?",
+     "explanation": "Adding 1 to 9,999 regroups every place: 10,000.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 4"
+   ],
+   "code": "4.NBT.5",
+   "title": "Multiply multi-digit numbers",
+   "i_can": "I can multiply up to 4 digits by 1 digit, and 2 digits by 2 digits.",
+   "strand": "Number and operations in base ten",
+   "sort": 9,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "243 × 4 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "972"
+     ],
+     "hint": "Multiply each place: 200, 40 and 3.",
+     "explanation": "200 × 4 = 800, 40 × 4 = 160, 3 × 4 = 12. 800 + 160 + 12 = 972.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "36 × 25 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "900"
+     ],
+     "hint": "Break 36 into 30 + 6.",
+     "explanation": "30 × 25 = 750 and 6 × 25 = 150. 750 + 150 = 900.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "1,205 × 3 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "3615"
+     ],
+     "hint": "Multiply the thousands, hundreds and ones.",
+     "explanation": "1,000 × 3 = 3,000, 200 × 3 = 600, 5 × 3 = 15. 3,000 + 600 + 15 = 3,615.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "48 × 12 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "576"
+     ],
+     "hint": "48 × 10, then 48 × 2.",
+     "explanation": "48 × 10 = 480 and 48 × 2 = 96. 480 + 96 = 576.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "A school bus makes 23 trips a month. Each trip is 18 km. How many km is that in a month?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "414"
+     ],
+     "hint": "23 × 18. Try 23 × 20, then take away 23 × 2.",
+     "explanation": "23 × 20 = 460. 23 × 2 = 46. 460 − 46 = 414 km.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which area model shows 34 × 12?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "(30 × 10) + (30 × 2) + (4 × 10) + (4 × 2)"
+      },
+      {
+       "id": "b",
+       "label": "(30 × 10) + (4 × 2)"
+      },
+      {
+       "id": "c",
+       "label": "(34 + 12) × 2"
+      },
+      {
+       "id": "d",
+       "label": "(3 × 1) + (4 × 2)"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Each part of 34 must be multiplied by each part of 12.",
+     "explanation": "34 = 30 + 4 and 12 = 10 + 2. Multiply every part: 300 + 60 + 40 + 8 = 408.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "number",
+     "prompt": "50 × 70 = ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "3500"
+     ],
+     "hint": "5 × 7, then count the zeros.",
+     "explanation": "5 × 7 = 35. 50 has one zero and 70 has one zero, so add two zeros: 3,500.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 6
+    },
+    {
+     "kind": "number",
+     "prompt": "A box holds 144 pencils. How many pencils are in 6 boxes?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "864"
+     ],
+     "hint": "144 × 6: multiply 100, 40 and 4.",
+     "explanation": "100 × 6 = 600, 40 × 6 = 240, 4 × 6 = 24. 600 + 240 + 24 = 864 pencils.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 4"
+   ],
+   "code": "4.NF.1",
+   "title": "Equivalent fractions",
+   "i_can": "I can explain why two fractions are equivalent.",
+   "strand": "Fractions",
+   "sort": 10,
+   "items": [
+    {
+     "kind": "choice",
+     "prompt": "Which fraction is equivalent to 1/2?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "3/6"
+      },
+      {
+       "id": "b",
+       "label": "2/3"
+      },
+      {
+       "id": "c",
+       "label": "1/4"
+      },
+      {
+       "id": "d",
+       "label": "2/1"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Multiply the top and bottom by the same number.",
+     "explanation": "1/2 = (1 × 3)/(2 × 3) = 3/6. Both show half of the whole.",
+     "difficulty": 1,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "2/3 = ?/12",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "8"
+     ],
+     "hint": "What do you multiply 3 by to get 12?",
+     "explanation": "3 × 4 = 12, so multiply the top by 4 too: 2 × 4 = 8. 2/3 = 8/12.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which fraction is NOT equivalent to 3/4?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "6/10"
+      },
+      {
+       "id": "b",
+       "label": "6/8"
+      },
+      {
+       "id": "c",
+       "label": "9/12"
+      },
+      {
+       "id": "d",
+       "label": "75/100"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Check each one: is the top and bottom multiplied by the same number?",
+     "explanation": "6/8 = (3×2)/(4×2), 9/12 = (3×3)/(4×3), 75/100 = (3×25)/(4×25). But 6/10 is not: 3 × 2 = 6 while 4 × 2 = 8, not 10.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "Simplify 10/15. Write the top number (numerator) of the simplest fraction.",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "2"
+     ],
+     "hint": "Divide the top and bottom by 5.",
+     "explanation": "10 ÷ 5 = 2 and 15 ÷ 5 = 3, so 10/15 = 2/3. The numerator is 2.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "choice",
+     "prompt": "Kofi says 2/4 and 1/2 are the same amount. Is he right?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "Yes, both are half of the whole"
+      },
+      {
+       "id": "b",
+       "label": "No, 2/4 is bigger"
+      },
+      {
+       "id": "c",
+       "label": "No, 1/2 is bigger"
+      },
+      {
+       "id": "d",
+       "label": "No, they have different numbers"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Draw both on bars of the same size.",
+     "explanation": "2/4 = (1×2)/(2×2). Cutting each half into 2 pieces gives quarters, but the shaded amount stays the same.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "5/6 = ?/18",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "15"
+     ],
+     "hint": "6 × 3 = 18.",
+     "explanation": "Multiply top and bottom by 3: 5 × 3 = 15, so 5/6 = 15/18.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "choice",
+     "prompt": "What fraction of the shape is shaded? Choose the simplest form.",
+     "audio_text": null,
+     "visual": {
+      "type": "bar",
+      "parts": 8,
+      "shaded": 4
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "1/2"
+      },
+      {
+       "id": "b",
+       "label": "4/8"
+      },
+      {
+       "id": "c",
+       "label": "2/8"
+      },
+      {
+       "id": "d",
+       "label": "1/4"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Count, then simplify.",
+     "explanation": "4 of 8 parts are shaded: 4/8. Divide top and bottom by 4: 4/8 = 1/2.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 6
+    },
+    {
+     "kind": "number",
+     "prompt": "3/5 = 12/?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "20"
+     ],
+     "hint": "3 × 4 = 12. Do the same to the bottom.",
+     "explanation": "The top was multiplied by 4, so multiply the bottom by 4: 5 × 4 = 20. 3/5 = 12/20.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 4"
+   ],
+   "code": "4.OA.3",
+   "title": "Multistep word problems",
+   "i_can": "I can solve multistep word problems and check with estimation.",
+   "strand": "Operations and algebraic thinking",
+   "sort": 11,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "A restaurant has 12 tables with 6 chairs each. 47 people are sitting. How many chairs are empty?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "25"
+     ],
+     "hint": "Find the number of chairs first.",
+     "explanation": "Step 1: 12 × 6 = 72 chairs. Step 2: 72 − 47 = 25 empty chairs.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "Mr Jonathan has 150 stickers. He gives 8 stickers to each of his 16 students. How many stickers are left?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "22"
+     ],
+     "hint": "How many stickers does he give in all?",
+     "explanation": "Step 1: 16 × 8 = 128 stickers given. Step 2: 150 − 128 = 22 left.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "Tickets cost 1,500 francs for adults and 750 francs for children. How much do 2 adults and 3 children pay?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "5250"
+     ],
+     "hint": "Work out adults and children separately.",
+     "explanation": "Adults: 2 × 1,500 = 3,000. Children: 3 × 750 = 2,250. Total: 3,000 + 2,250 = 5,250 francs.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "97 students go on a trip. Each minibus holds 18 students. How many minibuses are needed so everyone can go?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "6"
+     ],
+     "hint": "5 minibuses hold 90. Is that enough?",
+     "explanation": "5 × 18 = 90 is not enough for 97. You need one more for the last 7 students: 6 minibuses.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "A shop sells juice in packs of 4. Awa needs 30 bottles. How many packs must she buy?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "8"
+     ],
+     "hint": "7 packs = 28 bottles. Is that enough?",
+     "explanation": "7 × 4 = 28 is 2 short. She must buy 8 packs (32 bottles).",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "A farmer picks 245 pineapples on Monday and twice as many on Tuesday. How many does he pick in the two days?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "735"
+     ],
+     "hint": "'Twice as many' means × 2.",
+     "explanation": "Tuesday: 245 × 2 = 490. Total: 245 + 490 = 735 pineapples.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "choice",
+     "prompt": "Ama works out 4 × 198 = 79. Which estimate shows her answer cannot be right?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "4 × 200 = 800"
+      },
+      {
+       "id": "b",
+       "label": "4 + 200 = 204"
+      },
+      {
+       "id": "c",
+       "label": "198 − 4 = 194"
+      },
+      {
+       "id": "d",
+       "label": "200 ÷ 4 = 50"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Round 198 to a friendly number.",
+     "explanation": "198 is about 200, and 4 × 200 = 800. Her answer of 79 is far too small. The exact answer is 792.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 6
+    },
+    {
+     "kind": "number",
+     "prompt": "A rope is 84 m long. It is cut into 7 equal pieces. Then 2 pieces are used. How many meters of rope are still not used?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "60"
+     ],
+     "hint": "Find the length of one piece first.",
+     "explanation": "Step 1: 84 ÷ 7 = 12 m per piece. Step 2: 7 − 2 = 5 pieces left. Step 3: 5 × 12 = 60 m.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "esl",
+   "grades": [
+    "Grade 1",
+    "Grade 2",
+    "Grade 3",
+    "Grade 4",
+    "Grade 5"
+   ],
+   "code": "ESL.V.1",
+   "title": "Classroom words",
+   "i_can": "I can hear and name things in my classroom.",
+   "strand": "Vocabulary",
+   "sort": 12,
+   "items": [
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which one did you hear?",
+     "audio_text": "pencil",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "pencil",
+       "icon": "Pencil"
+      },
+      {
+       "id": "b",
+       "label": "book",
+       "icon": "BookOpen"
+      },
+      {
+       "id": "c",
+       "label": "scissors",
+       "icon": "Scissors"
+      },
+      {
+       "id": "d",
+       "label": "computer",
+       "icon": "Laptop"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Press Listen again and say the word quietly to yourself.",
+     "explanation": "You heard \"pencil\".",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which one did you hear?",
+     "audio_text": "book",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "book",
+       "icon": "BookOpen"
+      },
+      {
+       "id": "b",
+       "label": "backpack",
+       "icon": "Backpack"
+      },
+      {
+       "id": "c",
+       "label": "ruler",
+       "icon": "Ruler"
+      },
+      {
+       "id": "d",
+       "label": "clock",
+       "icon": "Clock"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Press Listen again and say the word quietly to yourself.",
+     "explanation": "You heard \"book\".",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which one did you hear?",
+     "audio_text": "backpack",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "backpack",
+       "icon": "Backpack"
+      },
+      {
+       "id": "b",
+       "label": "scissors",
+       "icon": "Scissors"
+      },
+      {
+       "id": "c",
+       "label": "eraser",
+       "icon": "Eraser"
+      },
+      {
+       "id": "d",
+       "label": "chair",
+       "icon": "Armchair"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Press Listen again and say the word quietly to yourself.",
+     "explanation": "You heard \"backpack\".",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which one did you hear?",
+     "audio_text": "scissors",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "scissors",
+       "icon": "Scissors"
+      },
+      {
+       "id": "b",
+       "label": "ruler",
+       "icon": "Ruler"
+      },
+      {
+       "id": "c",
+       "label": "computer",
+       "icon": "Laptop"
+      },
+      {
+       "id": "d",
+       "label": "calculator",
+       "icon": "Calculator"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Press Listen again and say the word quietly to yourself.",
+     "explanation": "You heard \"scissors\".",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which one did you hear?",
+     "audio_text": "ruler",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "ruler",
+       "icon": "Ruler"
+      },
+      {
+       "id": "b",
+       "label": "eraser",
+       "icon": "Eraser"
+      },
+      {
+       "id": "c",
+       "label": "clock",
+       "icon": "Clock"
+      },
+      {
+       "id": "d",
+       "label": "pencil",
+       "icon": "Pencil"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Press Listen again and say the word quietly to yourself.",
+     "explanation": "You heard \"ruler\".",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which one did you hear?",
+     "audio_text": "eraser",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "eraser",
+       "icon": "Eraser"
+      },
+      {
+       "id": "b",
+       "label": "computer",
+       "icon": "Laptop"
+      },
+      {
+       "id": "c",
+       "label": "chair",
+       "icon": "Armchair"
+      },
+      {
+       "id": "d",
+       "label": "book",
+       "icon": "BookOpen"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Press Listen again and say the word quietly to yourself.",
+     "explanation": "You heard \"eraser\".",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 5
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which one did you hear?",
+     "audio_text": "computer",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "computer",
+       "icon": "Laptop"
+      },
+      {
+       "id": "b",
+       "label": "clock",
+       "icon": "Clock"
+      },
+      {
+       "id": "c",
+       "label": "calculator",
+       "icon": "Calculator"
+      },
+      {
+       "id": "d",
+       "label": "backpack",
+       "icon": "Backpack"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Press Listen again and say the word quietly to yourself.",
+     "explanation": "You heard \"computer\".",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 6
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which one did you hear?",
+     "audio_text": "clock",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "clock",
+       "icon": "Clock"
+      },
+      {
+       "id": "b",
+       "label": "chair",
+       "icon": "Armchair"
+      },
+      {
+       "id": "c",
+       "label": "pencil",
+       "icon": "Pencil"
+      },
+      {
+       "id": "d",
+       "label": "scissors",
+       "icon": "Scissors"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Press Listen again and say the word quietly to yourself.",
+     "explanation": "You heard \"clock\".",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 7
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which one did you hear?",
+     "audio_text": "chair",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "chair",
+       "icon": "Armchair"
+      },
+      {
+       "id": "b",
+       "label": "calculator",
+       "icon": "Calculator"
+      },
+      {
+       "id": "c",
+       "label": "book",
+       "icon": "BookOpen"
+      },
+      {
+       "id": "d",
+       "label": "ruler",
+       "icon": "Ruler"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Press Listen again and say the word quietly to yourself.",
+     "explanation": "You heard \"chair\".",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 8
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which one did you hear?",
+     "audio_text": "calculator",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "calculator",
+       "icon": "Calculator"
+      },
+      {
+       "id": "b",
+       "label": "pencil",
+       "icon": "Pencil"
+      },
+      {
+       "id": "c",
+       "label": "backpack",
+       "icon": "Backpack"
+      },
+      {
+       "id": "d",
+       "label": "eraser",
+       "icon": "Eraser"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Press Listen again and say the word quietly to yourself.",
+     "explanation": "You heard \"calculator\".",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 9
+    },
+    {
+     "kind": "say",
+     "prompt": "Listen, then say it: \"Can I borrow a pencil, please?\"",
+     "audio_text": "Can I borrow a pencil, please?",
+     "visual": null,
+     "choices": [],
+     "answer": [],
+     "hint": null,
+     "explanation": "Say it slowly and clearly. Then listen to your recording and compare.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 10
+    },
+    {
+     "kind": "say",
+     "prompt": "Listen, then say it: \"My book is in my backpack.\"",
+     "audio_text": "My book is in my backpack.",
+     "visual": null,
+     "choices": [],
+     "answer": [],
+     "hint": null,
+     "explanation": "Say every word. Listen to your recording: can you hear 'book' and 'backpack'?",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 11
+    }
+   ]
+  },
+  {
+   "subject": "esl",
+   "grades": [
+    "Grade 1",
+    "Grade 2",
+    "Grade 3",
+    "Grade 4",
+    "Grade 5"
+   ],
+   "code": "ESL.V.2",
+   "title": "Family words",
+   "i_can": "I can understand and use words for my family.",
+   "strand": "Vocabulary",
+   "sort": 13,
+   "items": [
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which one did you hear?",
+     "audio_text": "brother",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "brother"
+      },
+      {
+       "id": "b",
+       "label": "mother"
+      },
+      {
+       "id": "c",
+       "label": "father"
+      },
+      {
+       "id": "d",
+       "label": "sister"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Press Listen again and say the word quietly to yourself.",
+     "explanation": "You heard \"brother\".",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which one did you hear?",
+     "audio_text": "grandmother",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "grandmother"
+      },
+      {
+       "id": "b",
+       "label": "grandfather"
+      },
+      {
+       "id": "c",
+       "label": "mother"
+      },
+      {
+       "id": "d",
+       "label": "aunt"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Press Listen again and say the word quietly to yourself.",
+     "explanation": "You heard \"grandmother\".",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which one did you hear?",
+     "audio_text": "aunt",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "aunt"
+      },
+      {
+       "id": "b",
+       "label": "uncle"
+      },
+      {
+       "id": "c",
+       "label": "cousin"
+      },
+      {
+       "id": "d",
+       "label": "sister"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Press Listen again and say the word quietly to yourself.",
+     "explanation": "You heard \"aunt\".",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which one did you hear?",
+     "audio_text": "cousin",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "cousin"
+      },
+      {
+       "id": "b",
+       "label": "uncle"
+      },
+      {
+       "id": "c",
+       "label": "brother"
+      },
+      {
+       "id": "d",
+       "label": "aunt"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Press Listen again and say the word quietly to yourself.",
+     "explanation": "You heard \"cousin\".",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "choice",
+     "prompt": "My mother's mother is my…",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "grandmother"
+      },
+      {
+       "id": "b",
+       "label": "aunt"
+      },
+      {
+       "id": "c",
+       "label": "sister"
+      },
+      {
+       "id": "d",
+       "label": "cousin"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Think of the family tree: who is your mother's mother?",
+     "explanation": "Your mother's mother is your grandmother.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "choice",
+     "prompt": "My father's brother is my…",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "uncle"
+      },
+      {
+       "id": "b",
+       "label": "cousin"
+      },
+      {
+       "id": "c",
+       "label": "grandfather"
+      },
+      {
+       "id": "d",
+       "label": "nephew"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "A brother of your parent is…",
+     "explanation": "Your father's brother (or your mother's brother) is your uncle.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 5
+    },
+    {
+     "kind": "choice",
+     "prompt": "My uncle's son is my…",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "cousin"
+      },
+      {
+       "id": "b",
+       "label": "brother"
+      },
+      {
+       "id": "c",
+       "label": "nephew"
+      },
+      {
+       "id": "d",
+       "label": "uncle"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Children of your aunts and uncles are…",
+     "explanation": "The children of your aunts and uncles are your cousins.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 6
+    },
+    {
+     "kind": "text",
+     "prompt": "Listen and write the word you hear.",
+     "audio_text": "sister",
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "sister"
+     ],
+     "hint": "It is a girl in your family. It starts with s.",
+     "explanation": "The word is \"sister\": s-i-s-t-e-r.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 7
+    },
+    {
+     "kind": "say",
+     "prompt": "Listen, then say it: \"I have one brother and two sisters.\"",
+     "audio_text": "I have one brother and two sisters.",
+     "visual": null,
+     "choices": [],
+     "answer": [],
+     "hint": null,
+     "explanation": "Listen to your recording. Did you say the 's' at the end of 'sisters'?",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 8
+    },
+    {
+     "kind": "say",
+     "prompt": "Listen, then say it: \"This is my grandmother. She is kind.\"",
+     "audio_text": "This is my grandmother. She is kind.",
+     "visual": null,
+     "choices": [],
+     "answer": [],
+     "hint": null,
+     "explanation": "Compare your recording with the model. Speak clearly and not too fast.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 9
+    }
+   ]
+  },
+  {
+   "subject": "esl",
+   "grades": [
+    "Grade 1",
+    "Grade 2",
+    "Grade 3",
+    "Grade 4",
+    "Grade 5"
+   ],
+   "code": "ESL.S.1",
+   "title": "Everyday phrases",
+   "i_can": "I can listen and say everyday English phrases.",
+   "strand": "Speaking and listening",
+   "sort": 14,
+   "items": [
+    {
+     "kind": "say",
+     "prompt": "Listen, then say it: \"Good morning, Ms Agnes. How are you?\"",
+     "audio_text": "Good morning, Ms Agnes. How are you?",
+     "visual": null,
+     "choices": [],
+     "answer": [],
+     "hint": null,
+     "explanation": "Compare your voice with the model. Did your voice go up at the end of the question?",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "say",
+     "prompt": "Listen, then say it: \"May I go to the bathroom, please?\"",
+     "audio_text": "May I go to the bathroom, please?",
+     "visual": null,
+     "choices": [],
+     "answer": [],
+     "hint": null,
+     "explanation": "Polite questions use 'May I' and 'please'.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "say",
+     "prompt": "Listen, then say it: \"I don't understand. Can you say it again, please?\"",
+     "audio_text": "I don't understand. Can you say it again, please?",
+     "visual": null,
+     "choices": [],
+     "answer": [],
+     "hint": null,
+     "explanation": "This is a very useful sentence in class. Practise until it sounds easy.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "say",
+     "prompt": "Listen, then say it: \"Thank you very much. You're welcome.\"",
+     "audio_text": "Thank you very much. You're welcome.",
+     "visual": null,
+     "choices": [],
+     "answer": [],
+     "hint": null,
+     "explanation": "Say both parts. 'You're welcome' is the answer to 'thank you'.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "choice",
+     "prompt": "Your teacher says \"Thank you\". What do you answer?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "You're welcome"
+      },
+      {
+       "id": "b",
+       "label": "Good night"
+      },
+      {
+       "id": "c",
+       "label": "I'm sorry"
+      },
+      {
+       "id": "d",
+       "label": "Goodbye"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "This is the polite answer to 'thank you'.",
+     "explanation": "We answer 'Thank you' with 'You're welcome'.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "choice",
+     "prompt": "You arrive at school at 7:45 in the morning. What do you say?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "Good morning"
+      },
+      {
+       "id": "b",
+       "label": "Good evening"
+      },
+      {
+       "id": "c",
+       "label": "Good night"
+      },
+      {
+       "id": "d",
+       "label": "Good afternoon"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Morning is before 12 o'clock.",
+     "explanation": "Before 12:00 we say 'Good morning'.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 5
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which one did you hear?",
+     "audio_text": "How are you?",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "How are you?"
+      },
+      {
+       "id": "b",
+       "label": "Who are you?"
+      },
+      {
+       "id": "c",
+       "label": "Where are you?"
+      },
+      {
+       "id": "d",
+       "label": "How old are you?"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Press Listen again and say the word quietly to yourself.",
+     "explanation": "You heard \"How are you?\".",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 6
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which answer fits \"How are you?\"",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "I'm fine, thank you."
+      },
+      {
+       "id": "b",
+       "label": "I'm eight."
+      },
+      {
+       "id": "c",
+       "label": "I'm in Grade 3."
+      },
+      {
+       "id": "d",
+       "label": "It's blue."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "The question asks how you feel.",
+     "explanation": "'How are you?' asks about how you feel: 'I'm fine, thank you.'",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "esl",
+   "grades": [
+    "Grade 1",
+    "Grade 2",
+    "Grade 3",
+    "Grade 4",
+    "Grade 5"
+   ],
+   "code": "ESL.G.1",
+   "title": "Building sentences",
+   "i_can": "I can choose the right word to make a correct sentence.",
+   "strand": "Grammar",
+   "sort": 15,
+   "items": [
+    {
+     "kind": "choice",
+     "prompt": "There ___ three books on the table.",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "are"
+      },
+      {
+       "id": "b",
+       "label": "is"
+      },
+      {
+       "id": "c",
+       "label": "am"
+      },
+      {
+       "id": "d",
+       "label": "be"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Three books is more than one.",
+     "explanation": "With more than one thing we use 'are': There are three books.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "choice",
+     "prompt": "She ___ my best friend.",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "is"
+      },
+      {
+       "id": "b",
+       "label": "are"
+      },
+      {
+       "id": "c",
+       "label": "am"
+      },
+      {
+       "id": "d",
+       "label": "be"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "She is one person.",
+     "explanation": "With he, she or it we use 'is': She is my best friend.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "choice",
+     "prompt": "I would like ___ apple, please.",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "an"
+      },
+      {
+       "id": "b",
+       "label": "a"
+      },
+      {
+       "id": "c",
+       "label": "two"
+      },
+      {
+       "id": "d",
+       "label": "some"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "'Apple' starts with a vowel sound.",
+     "explanation": "Before a vowel sound (a, e, i, o, u) we use 'an': an apple.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "choice",
+     "prompt": "Yesterday we ___ to the beach.",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "went"
+      },
+      {
+       "id": "b",
+       "label": "go"
+      },
+      {
+       "id": "c",
+       "label": "goes"
+      },
+      {
+       "id": "d",
+       "label": "going"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "'Yesterday' tells you it is in the past.",
+     "explanation": "'Go' in the past is 'went': Yesterday we went to the beach.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which sentence is correct?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "He plays football every day."
+      },
+      {
+       "id": "b",
+       "label": "He play football every day."
+      },
+      {
+       "id": "c",
+       "label": "He playing football every day."
+      },
+      {
+       "id": "d",
+       "label": "He are play football every day."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "With he, she or it, the verb gets an -s.",
+     "explanation": "With he, she or it in the present we add -s: He plays.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "choice",
+     "prompt": "Put the words in order: \"is / my / This / bag\"",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "This is my bag."
+      },
+      {
+       "id": "b",
+       "label": "Is this my bag this."
+      },
+      {
+       "id": "c",
+       "label": "My this is bag."
+      },
+      {
+       "id": "d",
+       "label": "Bag is this my."
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "A sentence starts with a capital letter.",
+     "explanation": "'This' has the capital letter, so it starts the sentence: This is my bag.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 5
+    },
+    {
+     "kind": "choice",
+     "prompt": "They ___ not at school on Sunday.",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "are"
+      },
+      {
+       "id": "b",
+       "label": "is"
+      },
+      {
+       "id": "c",
+       "label": "am"
+      },
+      {
+       "id": "d",
+       "label": "does"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "'They' is more than one person.",
+     "explanation": "With they, we and you we use 'are': They are not at school on Sunday.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 6
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which word describes the noun? \"The tall boy runs fast.\"",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "tall"
+      },
+      {
+       "id": "b",
+       "label": "boy"
+      },
+      {
+       "id": "c",
+       "label": "runs"
+      },
+      {
+       "id": "d",
+       "label": "the"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "A describing word (adjective) tells us more about a person or thing.",
+     "explanation": "'Tall' describes the boy. It is an adjective.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 7
+    }
+   ]
+  }
+ ]
+}

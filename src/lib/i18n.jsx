@@ -44,6 +44,7 @@ const translations = {
   "nav.advance": { en: "Salary advance", fr: "Avance sur salaire" },
   "nav.bus": { en: "School bus", fr: "Transport scolaire" },
   "nav.pickup": { en: "Pick-up", fr: "Sortie des élèves" },
+  "nav.brightpath": { en: "BrightPath", fr: "BrightPath" },
   "nav.checkin": { en: "Staff check-in", fr: "Pointage du personnel" },
   "nav.incidents": { en: "Incidents", fr: "Incidents" },
   "nav.leave": { en: "Leave requests", fr: "Demandes de congé" },
