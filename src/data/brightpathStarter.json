@@ -1,5 +1,5 @@
 {
- "version": "2026-12-20",
+ "version": "2026-12-20b",
  "skills": [
   {
    "subject": "math",
@@ -3280,6 +3280,2030 @@
      "difficulty": 3,
      "show_work": false,
      "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "phonics",
+   "grades": [
+    "PreK",
+    "Kindergarten",
+    "Grade 1"
+   ],
+   "code": "PH.1",
+   "title": "Beginning sounds",
+   "i_can": "I can hear the first sound in a word.",
+   "strand": "Phonemic awareness",
+   "sort": 0,
+   "pack": "2026-12-20b",
+   "items": [
+    {
+     "kind": "listen",
+     "prompt": "Listen. What sound does this word start with?",
+     "audio_text": "sun",
+     "visual": {
+      "type": "icon",
+      "name": "Sun"
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "s"
+      },
+      {
+       "id": "b",
+       "label": "m"
+      },
+      {
+       "id": "c",
+       "label": "t"
+      },
+      {
+       "id": "d",
+       "label": "b"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Say \"sun\" slowly. What do you hear first?",
+     "explanation": "\"sun\" starts with the sound of the letter s.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. What sound does this word start with?",
+     "audio_text": "moon",
+     "visual": {
+      "type": "icon",
+      "name": "Moon"
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "m"
+      },
+      {
+       "id": "b",
+       "label": "n"
+      },
+      {
+       "id": "c",
+       "label": "s"
+      },
+      {
+       "id": "d",
+       "label": "d"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Say \"moon\" slowly. What do you hear first?",
+     "explanation": "\"moon\" starts with the sound of the letter m.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. What sound does this word start with?",
+     "audio_text": "fish",
+     "visual": {
+      "type": "icon",
+      "name": "Fish"
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "f"
+      },
+      {
+       "id": "b",
+       "label": "v"
+      },
+      {
+       "id": "c",
+       "label": "s"
+      },
+      {
+       "id": "d",
+       "label": "p"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Say \"fish\" slowly. What do you hear first?",
+     "explanation": "\"fish\" starts with the sound of the letter f.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. What sound does this word start with?",
+     "audio_text": "dog",
+     "visual": {
+      "type": "icon",
+      "name": "Dog"
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "d"
+      },
+      {
+       "id": "b",
+       "label": "b"
+      },
+      {
+       "id": "c",
+       "label": "g"
+      },
+      {
+       "id": "d",
+       "label": "p"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Say \"dog\" slowly. What do you hear first?",
+     "explanation": "\"dog\" starts with the sound of the letter d.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. What sound does this word start with?",
+     "audio_text": "bus",
+     "visual": {
+      "type": "icon",
+      "name": "Bus"
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "b"
+      },
+      {
+       "id": "b",
+       "label": "d"
+      },
+      {
+       "id": "c",
+       "label": "p"
+      },
+      {
+       "id": "d",
+       "label": "s"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Say \"bus\" slowly. What do you hear first?",
+     "explanation": "\"bus\" starts with the sound of the letter b.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. What sound does this word start with?",
+     "audio_text": "cat",
+     "visual": {
+      "type": "icon",
+      "name": "Cat"
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "c"
+      },
+      {
+       "id": "b",
+       "label": "t"
+      },
+      {
+       "id": "c",
+       "label": "s"
+      },
+      {
+       "id": "d",
+       "label": "g"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Say \"cat\" slowly. What do you hear first?",
+     "explanation": "\"cat\" starts with the sound of the letter c.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 5
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. What sound does this word start with?",
+     "audio_text": "key",
+     "visual": {
+      "type": "icon",
+      "name": "Key"
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "k"
+      },
+      {
+       "id": "b",
+       "label": "g"
+      },
+      {
+       "id": "c",
+       "label": "t"
+      },
+      {
+       "id": "d",
+       "label": "h"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Say \"key\" slowly. What do you hear first?",
+     "explanation": "\"key\" starts with the sound of the letter k.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 6
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. What sound does this word start with?",
+     "audio_text": "pen",
+     "visual": {
+      "type": "icon",
+      "name": "Pen"
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "p"
+      },
+      {
+       "id": "b",
+       "label": "b"
+      },
+      {
+       "id": "c",
+       "label": "d"
+      },
+      {
+       "id": "d",
+       "label": "t"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Say \"pen\" slowly. What do you hear first?",
+     "explanation": "\"pen\" starts with the sound of the letter p.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 7
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. What sound does this word start with?",
+     "audio_text": "heart",
+     "visual": {
+      "type": "icon",
+      "name": "Heart"
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "h"
+      },
+      {
+       "id": "b",
+       "label": "a"
+      },
+      {
+       "id": "c",
+       "label": "t"
+      },
+      {
+       "id": "d",
+       "label": "r"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Say \"heart\" slowly. What do you hear first?",
+     "explanation": "\"heart\" starts with the sound of the letter h.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 8
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. What sound does this word start with?",
+     "audio_text": "leaf",
+     "visual": {
+      "type": "icon",
+      "name": "Leaf"
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "l"
+      },
+      {
+       "id": "b",
+       "label": "f"
+      },
+      {
+       "id": "c",
+       "label": "e"
+      },
+      {
+       "id": "d",
+       "label": "r"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Say \"leaf\" slowly. What do you hear first?",
+     "explanation": "\"leaf\" starts with the sound of the letter l.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 9
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. What sound does this word start with?",
+     "audio_text": "rabbit",
+     "visual": {
+      "type": "icon",
+      "name": "Rabbit"
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "r"
+      },
+      {
+       "id": "b",
+       "label": "b"
+      },
+      {
+       "id": "c",
+       "label": "l"
+      },
+      {
+       "id": "d",
+       "label": "w"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Say \"rabbit\" slowly. What do you hear first?",
+     "explanation": "\"rabbit\" starts with the sound of the letter r.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 10
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. What sound does this word start with?",
+     "audio_text": "gift",
+     "visual": {
+      "type": "icon",
+      "name": "Gift"
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "g"
+      },
+      {
+       "id": "b",
+       "label": "j"
+      },
+      {
+       "id": "c",
+       "label": "f"
+      },
+      {
+       "id": "d",
+       "label": "k"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Say \"gift\" slowly. What do you hear first?",
+     "explanation": "\"gift\" starts with the sound of the letter g.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 11
+    }
+   ]
+  },
+  {
+   "subject": "phonics",
+   "grades": [
+    "Kindergarten",
+    "Grade 1"
+   ],
+   "code": "PH.2",
+   "title": "Short vowels",
+   "i_can": "I can hear the short vowel in the middle of a word.",
+   "strand": "Phonics",
+   "sort": 1,
+   "pack": "2026-12-20b",
+   "items": [
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which word did you hear?",
+     "audio_text": "cat",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "cat"
+      },
+      {
+       "id": "b",
+       "label": "cot"
+      },
+      {
+       "id": "c",
+       "label": "cut"
+      },
+      {
+       "id": "d",
+       "label": "kit"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Listen to the sound in the middle of the word.",
+     "explanation": "You heard \"cat\". The middle sound is short a, as in apple.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which word did you hear?",
+     "audio_text": "bed",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "bed"
+      },
+      {
+       "id": "b",
+       "label": "bad"
+      },
+      {
+       "id": "c",
+       "label": "bid"
+      },
+      {
+       "id": "d",
+       "label": "bud"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Listen to the sound in the middle of the word.",
+     "explanation": "You heard \"bed\". The middle sound is short e, as in egg.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which word did you hear?",
+     "audio_text": "pig",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "pig"
+      },
+      {
+       "id": "b",
+       "label": "peg"
+      },
+      {
+       "id": "c",
+       "label": "pug"
+      },
+      {
+       "id": "d",
+       "label": "bag"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Listen to the sound in the middle of the word.",
+     "explanation": "You heard \"pig\". The middle sound is short i, as in insect.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which word did you hear?",
+     "audio_text": "hot",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "hot"
+      },
+      {
+       "id": "b",
+       "label": "hat"
+      },
+      {
+       "id": "c",
+       "label": "hut"
+      },
+      {
+       "id": "d",
+       "label": "hit"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Listen to the sound in the middle of the word.",
+     "explanation": "You heard \"hot\". The middle sound is short o, as in octopus.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which word did you hear?",
+     "audio_text": "sun",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "sun"
+      },
+      {
+       "id": "b",
+       "label": "sin"
+      },
+      {
+       "id": "c",
+       "label": "son"
+      },
+      {
+       "id": "d",
+       "label": "sat"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Listen to the sound in the middle of the word.",
+     "explanation": "You heard \"sun\". The middle sound is short u, as in umbrella.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which word did you hear?",
+     "audio_text": "map",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "map"
+      },
+      {
+       "id": "b",
+       "label": "mop"
+      },
+      {
+       "id": "c",
+       "label": "mat"
+      },
+      {
+       "id": "d",
+       "label": "nap"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Listen to the sound in the middle of the word.",
+     "explanation": "You heard \"map\". The middle sound is short a.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 5
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which word did you hear?",
+     "audio_text": "ten",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "ten"
+      },
+      {
+       "id": "b",
+       "label": "tin"
+      },
+      {
+       "id": "c",
+       "label": "tan"
+      },
+      {
+       "id": "d",
+       "label": "ton"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Listen to the sound in the middle of the word.",
+     "explanation": "You heard \"ten\". The middle sound is short e.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 6
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which word did you hear?",
+     "audio_text": "cup",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "cup"
+      },
+      {
+       "id": "b",
+       "label": "cap"
+      },
+      {
+       "id": "c",
+       "label": "cop"
+      },
+      {
+       "id": "d",
+       "label": "cut"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Listen to the sound in the middle of the word.",
+     "explanation": "You heard \"cup\". The middle sound is short u. The last sound is p.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 7
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which word did you hear?",
+     "audio_text": "fox",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "fox"
+      },
+      {
+       "id": "b",
+       "label": "fix"
+      },
+      {
+       "id": "c",
+       "label": "fax"
+      },
+      {
+       "id": "d",
+       "label": "box"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Listen to the sound in the middle of the word.",
+     "explanation": "You heard \"fox\". The middle sound is short o. It starts with f.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 8
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which word did you hear?",
+     "audio_text": "lid",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "lid"
+      },
+      {
+       "id": "b",
+       "label": "lad"
+      },
+      {
+       "id": "c",
+       "label": "led"
+      },
+      {
+       "id": "d",
+       "label": "lip"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Listen to the sound in the middle of the word.",
+     "explanation": "You heard \"lid\". The middle sound is short i. The last sound is d.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 9
+    }
+   ]
+  },
+  {
+   "subject": "phonics",
+   "grades": [
+    "Kindergarten",
+    "Grade 1",
+    "Grade 2"
+   ],
+   "code": "PH.3",
+   "title": "Spell short words",
+   "i_can": "I can write a short word by listening to each sound.",
+   "strand": "Phonics",
+   "sort": 2,
+   "pack": "2026-12-20b",
+   "items": [
+    {
+     "kind": "text",
+     "prompt": "Listen and write the word you hear.",
+     "audio_text": "cat",
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "cat"
+     ],
+     "hint": "Three sounds: c - a - t.",
+     "explanation": "The word is \"cat\": c-a-t.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "text",
+     "prompt": "Listen and write the word you hear.",
+     "audio_text": "dog",
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "dog"
+     ],
+     "hint": "Three sounds: d - o - g.",
+     "explanation": "The word is \"dog\": d-o-g.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "text",
+     "prompt": "Listen and write the word you hear.",
+     "audio_text": "sit",
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "sit"
+     ],
+     "hint": "Three sounds: s - i - t.",
+     "explanation": "The word is \"sit\": s-i-t.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "text",
+     "prompt": "Listen and write the word you hear.",
+     "audio_text": "red",
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "red"
+     ],
+     "hint": "Three sounds: r - e - d.",
+     "explanation": "The word is \"red\": r-e-d.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "text",
+     "prompt": "Listen and write the word you hear.",
+     "audio_text": "bus",
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "bus"
+     ],
+     "hint": "Three sounds: b - u - s.",
+     "explanation": "The word is \"bus\": b-u-s.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "text",
+     "prompt": "Listen and write the word you hear.",
+     "audio_text": "jump",
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "jump"
+     ],
+     "hint": "Four sounds: j - u - m - p.",
+     "explanation": "The word is \"jump\": j-u-m-p.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 5
+    },
+    {
+     "kind": "text",
+     "prompt": "Listen and write the word you hear.",
+     "audio_text": "flag",
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "flag"
+     ],
+     "hint": "Four sounds: f - l - a - g.",
+     "explanation": "The word is \"flag\": f-l-a-g.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 6
+    },
+    {
+     "kind": "text",
+     "prompt": "Listen and write the word you hear.",
+     "audio_text": "milk",
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "milk"
+     ],
+     "hint": "Four sounds: m - i - l - k.",
+     "explanation": "The word is \"milk\": m-i-l-k.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 7
+    },
+    {
+     "kind": "text",
+     "prompt": "Listen and write the word you hear.",
+     "audio_text": "stop",
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "stop"
+     ],
+     "hint": "Four sounds: s - t - o - p.",
+     "explanation": "The word is \"stop\": s-t-o-p.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 8
+    },
+    {
+     "kind": "text",
+     "prompt": "Listen and write the word you hear.",
+     "audio_text": "hand",
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "hand"
+     ],
+     "hint": "Four sounds: h - a - n - d.",
+     "explanation": "The word is \"hand\": h-a-n-d.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 9
+    }
+   ]
+  },
+  {
+   "subject": "phonics",
+   "grades": [
+    "Grade 1",
+    "Grade 2"
+   ],
+   "code": "PH.4",
+   "title": "Digraphs: sh, ch, th, wh, ck",
+   "i_can": "I can hear and read two letters that make one sound.",
+   "strand": "Phonics",
+   "sort": 3,
+   "pack": "2026-12-20b",
+   "items": [
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which letters does this word start with?",
+     "audio_text": "ship",
+     "visual": {
+      "type": "icon",
+      "name": "Ship"
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "sh"
+      },
+      {
+       "id": "b",
+       "label": "ch"
+      },
+      {
+       "id": "c",
+       "label": "th"
+      },
+      {
+       "id": "d",
+       "label": "s"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Two letters can make one sound.",
+     "explanation": "\"ship\" starts with \"sh\".",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which letters does this word start with?",
+     "audio_text": "shell",
+     "visual": {
+      "type": "icon",
+      "name": "Shell"
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "sh"
+      },
+      {
+       "id": "b",
+       "label": "ch"
+      },
+      {
+       "id": "c",
+       "label": "s"
+      },
+      {
+       "id": "d",
+       "label": "th"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Two letters can make one sound.",
+     "explanation": "\"shell\" starts with \"sh\".",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which letters does this word start with?",
+     "audio_text": "cherry",
+     "visual": {
+      "type": "icon",
+      "name": "Cherry"
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "ch"
+      },
+      {
+       "id": "b",
+       "label": "sh"
+      },
+      {
+       "id": "c",
+       "label": "c"
+      },
+      {
+       "id": "d",
+       "label": "th"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Two letters can make one sound.",
+     "explanation": "\"cherry\" starts with \"ch\".",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which letters does this word start with?",
+     "audio_text": "chair",
+     "visual": {
+      "type": "icon",
+      "name": "Armchair"
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "ch"
+      },
+      {
+       "id": "b",
+       "label": "sh"
+      },
+      {
+       "id": "c",
+       "label": "th"
+      },
+      {
+       "id": "d",
+       "label": "c"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Two letters can make one sound.",
+     "explanation": "\"chair\" starts with \"ch\".",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which letters does this word start with?",
+     "audio_text": "thumb",
+     "visual": {
+      "type": "icon",
+      "name": "ThumbsUp"
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "th"
+      },
+      {
+       "id": "b",
+       "label": "f"
+      },
+      {
+       "id": "c",
+       "label": "sh"
+      },
+      {
+       "id": "d",
+       "label": "t"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Two letters can make one sound.",
+     "explanation": "\"thumb\" starts with \"th\".",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which letters does this word start with?",
+     "audio_text": "whale",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "wh"
+      },
+      {
+       "id": "b",
+       "label": "w"
+      },
+      {
+       "id": "c",
+       "label": "th"
+      },
+      {
+       "id": "d",
+       "label": "sh"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Two letters can make one sound.",
+     "explanation": "\"whale\" starts with \"wh\".",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 5
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which letters does this word end with?",
+     "audio_text": "fish",
+     "visual": {
+      "type": "icon",
+      "name": "Fish"
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "sh"
+      },
+      {
+       "id": "b",
+       "label": "ch"
+      },
+      {
+       "id": "c",
+       "label": "s"
+      },
+      {
+       "id": "d",
+       "label": "th"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Two letters can make one sound.",
+     "explanation": "\"fish\" ends with \"sh\".",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 6
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which letters does this word end with?",
+     "audio_text": "duck",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "ck"
+      },
+      {
+       "id": "b",
+       "label": "k"
+      },
+      {
+       "id": "c",
+       "label": "ch"
+      },
+      {
+       "id": "d",
+       "label": "sh"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Two letters can make one sound.",
+     "explanation": "\"duck\" ends with \"ck\".",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 7
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which letters does this word end with?",
+     "audio_text": "bath",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "th"
+      },
+      {
+       "id": "b",
+       "label": "f"
+      },
+      {
+       "id": "c",
+       "label": "sh"
+      },
+      {
+       "id": "d",
+       "label": "t"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Two letters can make one sound.",
+     "explanation": "\"bath\" ends with \"th\".",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 8
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which letters does this word end with?",
+     "audio_text": "lunch",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "ch"
+      },
+      {
+       "id": "b",
+       "label": "sh"
+      },
+      {
+       "id": "c",
+       "label": "th"
+      },
+      {
+       "id": "d",
+       "label": "n"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Two letters can make one sound.",
+     "explanation": "\"lunch\" ends with \"ch\".",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 9
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which word has the \"sh\" sound?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "shop"
+      },
+      {
+       "id": "b",
+       "label": "chop"
+      },
+      {
+       "id": "c",
+       "label": "top"
+      },
+      {
+       "id": "d",
+       "label": "stop"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Say each word. Listen for the quiet 'shhh'.",
+     "explanation": "\"shop\" starts with sh. \"chop\" starts with ch.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 10
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which word has the \"th\" sound?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "three"
+      },
+      {
+       "id": "b",
+       "label": "free"
+      },
+      {
+       "id": "c",
+       "label": "tree"
+      },
+      {
+       "id": "d",
+       "label": "sea"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Put your tongue between your teeth for th.",
+     "explanation": "\"three\" starts with th. \"free\" starts with f, \"tree\" with t.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 11
+    }
+   ]
+  },
+  {
+   "subject": "phonics",
+   "grades": [
+    "PreK",
+    "Kindergarten",
+    "Grade 1"
+   ],
+   "code": "PH.5",
+   "title": "Rhyming words",
+   "i_can": "I can hear words that rhyme.",
+   "strand": "Phonemic awareness",
+   "sort": 4,
+   "pack": "2026-12-20b",
+   "items": [
+    {
+     "kind": "listen",
+     "prompt": "Listen to the word. Which picture rhymes with it?",
+     "audio_text": "hat",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "cat",
+       "icon": "Cat",
+       "speak": true
+      },
+      {
+       "id": "b",
+       "label": "dog",
+       "icon": "Dog",
+       "speak": true
+      },
+      {
+       "id": "c",
+       "label": "sun",
+       "icon": "Sun",
+       "speak": true
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Rhyming words have the same ending sound.",
+     "explanation": "\"hat\" and \"cat\" rhyme: they end the same way.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen to the word. Which picture rhymes with it?",
+     "audio_text": "log",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "dog",
+       "icon": "Dog",
+       "speak": true
+      },
+      {
+       "id": "b",
+       "label": "bus",
+       "icon": "Bus",
+       "speak": true
+      },
+      {
+       "id": "c",
+       "label": "pen",
+       "icon": "Pen",
+       "speak": true
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Rhyming words have the same ending sound.",
+     "explanation": "\"log\" and \"dog\" rhyme: they end the same way.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen to the word. Which picture rhymes with it?",
+     "audio_text": "bun",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "sun",
+       "icon": "Sun",
+       "speak": true
+      },
+      {
+       "id": "b",
+       "label": "cat",
+       "icon": "Cat",
+       "speak": true
+      },
+      {
+       "id": "c",
+       "label": "key",
+       "icon": "Key",
+       "speak": true
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Rhyming words have the same ending sound.",
+     "explanation": "\"bun\" and \"sun\" rhyme: they end the same way.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen to the word. Which picture rhymes with it?",
+     "audio_text": "red",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "bed",
+       "icon": "Bed",
+       "speak": true
+      },
+      {
+       "id": "b",
+       "label": "fish",
+       "icon": "Fish",
+       "speak": true
+      },
+      {
+       "id": "c",
+       "label": "map",
+       "icon": "Map",
+       "speak": true
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Rhyming words have the same ending sound.",
+     "explanation": "\"red\" and \"bed\" rhyme: they end the same way.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen to the word. Which picture rhymes with it?",
+     "audio_text": "dish",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "fish",
+       "icon": "Fish",
+       "speak": true
+      },
+      {
+       "id": "b",
+       "label": "bell",
+       "icon": "Bell",
+       "speak": true
+      },
+      {
+       "id": "c",
+       "label": "dog",
+       "icon": "Dog",
+       "speak": true
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Rhyming words have the same ending sound.",
+     "explanation": "\"dish\" and \"fish\" rhyme: they end the same way.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen to the word. Which picture rhymes with it?",
+     "audio_text": "tell",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "bell",
+       "icon": "Bell",
+       "speak": true
+      },
+      {
+       "id": "b",
+       "label": "cake",
+       "icon": "Cake",
+       "speak": true
+      },
+      {
+       "id": "c",
+       "label": "moon",
+       "icon": "Moon",
+       "speak": true
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Rhyming words have the same ending sound.",
+     "explanation": "\"tell\" and \"bell\" rhyme: they end the same way.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 5
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen to the word. Which picture rhymes with it?",
+     "audio_text": "spoon",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "moon",
+       "icon": "Moon",
+       "speak": true
+      },
+      {
+       "id": "b",
+       "label": "star",
+       "icon": "Star",
+       "speak": true
+      },
+      {
+       "id": "c",
+       "label": "cat",
+       "icon": "Cat",
+       "speak": true
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Rhyming words have the same ending sound.",
+     "explanation": "\"spoon\" and \"moon\" rhyme: they end the same way.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 6
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen to the word. Which picture rhymes with it?",
+     "audio_text": "lake",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "cake",
+       "icon": "Cake",
+       "speak": true
+      },
+      {
+       "id": "b",
+       "label": "bike",
+       "icon": "Bike",
+       "speak": true
+      },
+      {
+       "id": "c",
+       "label": "book",
+       "icon": "Book",
+       "speak": true
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Rhyming words have the same ending sound.",
+     "explanation": "\"lake\" and \"cake\" rhyme: they end the same way.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 7
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen to the word. Which picture rhymes with it?",
+     "audio_text": "car",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "star",
+       "icon": "Star",
+       "speak": true
+      },
+      {
+       "id": "b",
+       "label": "ear",
+       "icon": "Ear",
+       "speak": true
+      },
+      {
+       "id": "c",
+       "label": "cup",
+       "icon": "CupSoda",
+       "speak": true
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Rhyming words have the same ending sound.",
+     "explanation": "\"car\" and \"star\" rhyme: they end the same way.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 8
+    }
+   ]
+  },
+  {
+   "subject": "phonics",
+   "grades": [
+    "Grade 1",
+    "Grade 2"
+   ],
+   "code": "PH.6",
+   "title": "Long vowels with silent e",
+   "i_can": "I can read words where a silent e makes the vowel say its name.",
+   "strand": "Phonics",
+   "sort": 5,
+   "pack": "2026-12-20b",
+   "items": [
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which word did you hear?",
+     "audio_text": "cape",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "cape"
+      },
+      {
+       "id": "b",
+       "label": "cap"
+      },
+      {
+       "id": "c",
+       "label": "cop"
+      },
+      {
+       "id": "d",
+       "label": "cup"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Listen to the sound in the middle of the word.",
+     "explanation": "You heard \"cape\". The e at the end is silent. It makes the a say its name.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which word did you hear?",
+     "audio_text": "kite",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "kite"
+      },
+      {
+       "id": "b",
+       "label": "kit"
+      },
+      {
+       "id": "c",
+       "label": "cat"
+      },
+      {
+       "id": "d",
+       "label": "cut"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Listen to the sound in the middle of the word.",
+     "explanation": "You heard \"kite\". Silent e makes the i say its name.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which word did you hear?",
+     "audio_text": "hope",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "hope"
+      },
+      {
+       "id": "b",
+       "label": "hop"
+      },
+      {
+       "id": "c",
+       "label": "hip"
+      },
+      {
+       "id": "d",
+       "label": "hat"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Listen to the sound in the middle of the word.",
+     "explanation": "You heard \"hope\". Silent e makes the o say its name.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which word did you hear?",
+     "audio_text": "cube",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "cube"
+      },
+      {
+       "id": "b",
+       "label": "cub"
+      },
+      {
+       "id": "c",
+       "label": "cab"
+      },
+      {
+       "id": "d",
+       "label": "cob"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Listen to the sound in the middle of the word.",
+     "explanation": "You heard \"cube\". Silent e makes the u say its name.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "listen",
+     "prompt": "Listen. Which word did you hear?",
+     "audio_text": "pine",
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "pine"
+      },
+      {
+       "id": "b",
+       "label": "pin"
+      },
+      {
+       "id": "c",
+       "label": "pan"
+      },
+      {
+       "id": "d",
+       "label": "pen"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Listen to the sound in the middle of the word.",
+     "explanation": "You heard \"pine\". Silent e makes the i say its name.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "choice",
+     "prompt": "Add a silent e to \"tap\". What new word do you get?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "tape"
+      },
+      {
+       "id": "b",
+       "label": "tip"
+      },
+      {
+       "id": "c",
+       "label": "top"
+      },
+      {
+       "id": "d",
+       "label": "tapp"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Silent e goes at the end and changes the vowel sound.",
+     "explanation": "tap + e = tape. The a now says its name.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 5
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which word has a long vowel sound?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "bike"
+      },
+      {
+       "id": "b",
+       "label": "bit"
+      },
+      {
+       "id": "c",
+       "label": "big"
+      },
+      {
+       "id": "d",
+       "label": "bin"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Look for a silent e at the end.",
+     "explanation": "\"bike\" ends with a silent e, so the i says its name.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 6
+    },
+    {
+     "kind": "text",
+     "prompt": "Listen and write the word you hear.",
+     "audio_text": "home",
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "home"
+     ],
+     "hint": "Four letters. It ends with a silent e.",
+     "explanation": "The word is \"home\": h-o-m-e. The e is silent.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "phonics",
+   "grades": [
+    "Kindergarten",
+    "Grade 1",
+    "Grade 2"
+   ],
+   "code": "PH.7",
+   "title": "Read aloud",
+   "i_can": "I can read words and short sentences aloud.",
+   "strand": "Fluency",
+   "sort": 6,
+   "pack": "2026-12-20b",
+   "items": [
+    {
+     "kind": "say",
+     "prompt": "Read these words aloud: cat, sun, pig, bed",
+     "audio_text": "cat, sun, pig, bed",
+     "visual": null,
+     "choices": [],
+     "answer": [],
+     "hint": null,
+     "explanation": "Listen to your recording. Did you say each sound clearly?",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "say",
+     "prompt": "Read this sentence aloud: \"The cat is on the mat.\"",
+     "audio_text": "The cat is on the mat.",
+     "visual": null,
+     "choices": [],
+     "answer": [],
+     "hint": null,
+     "explanation": "Point to each word as you read it.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "say",
+     "prompt": "Read this sentence aloud: \"I can see a big red bus.\"",
+     "audio_text": "I can see a big red bus.",
+     "visual": null,
+     "choices": [],
+     "answer": [],
+     "hint": null,
+     "explanation": "Listen to your recording and compare it with the model.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "say",
+     "prompt": "Read these words aloud: ship, chip, that, duck",
+     "audio_text": "ship, chip, that, duck",
+     "visual": null,
+     "choices": [],
+     "answer": [],
+     "hint": null,
+     "explanation": "Two letters, one sound: sh, ch, th, ck.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "say",
+     "prompt": "Read this sentence aloud: \"The fish swims in the dish.\"",
+     "audio_text": "The fish swims in the dish.",
+     "visual": null,
+     "choices": [],
+     "answer": [],
+     "hint": null,
+     "explanation": "Listen for the 'sh' in fish and dish.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "say",
+     "prompt": "Read this sentence aloud: \"I like to ride my bike home.\"",
+     "audio_text": "I like to ride my bike home.",
+     "visual": null,
+     "choices": [],
+     "answer": [],
+     "hint": null,
+     "explanation": "Silent e words: like, ride, bike, home.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 5
     }
    ]
   }

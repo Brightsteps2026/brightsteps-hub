@@ -14,7 +14,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Volume2, Lightbulb, PenLine, Camera, CheckCircle2, XCircle, ArrowLeft, Milestone, Mic, Square, Loader2,
-  Pencil, BookOpen, Backpack, Scissors, Ruler, Eraser, Laptop, Clock, Armchair, Calculator
+  Pencil, BookOpen, Backpack, Scissors, Ruler, Eraser, Laptop, Clock, Armchair, Calculator,
+  Sun, Moon, Fish, Dog, Bus, Cat, Key, Pen, Heart, Leaf, Rabbit, Gift, Ship, Shell, Cherry, ThumbsUp, Bed, Map, Bell, Cake, Star, Bike, Book, Ear, CupSoda
 } from "lucide-react";
 import { supabase } from "./lib/supabaseClient";
 import { useLanguage } from "./lib/i18n";
@@ -27,7 +28,8 @@ const h2 = { margin: 0, fontSize: 17, fontWeight: 600 };
 const small = { fontSize: 13, color: COLORS.muted };
 const wrap = { maxWidth: 960, margin: "0 auto" };
 
-const ICONS = { Pencil, BookOpen, Backpack, Scissors, Ruler, Eraser, Laptop, Clock, Armchair, Calculator };
+const ICONS = { Pencil, BookOpen, Backpack, Scissors, Ruler, Eraser, Laptop, Clock, Armchair, Calculator,
+  Sun, Moon, Fish, Dog, Bus, Cat, Key, Pen, Heart, Leaf, Rabbit, Gift, Ship, Shell, Cherry, ThumbsUp, Bed, Map, Bell, Cake, Star, Bike, Book, Ear, CupSoda };
 
 export const SUBJECTS = [
   { id: "math", label: "Math", fr: "Mathématiques", color: COLORS.brand, bg: COLORS.tint },
@@ -499,6 +501,10 @@ function SayRecorder({ onSaved }) {
 
 function Visual({ v }) {
   if (!v || !v.type) return null;
+  if (v.type === "icon") {
+    const Icon = ICONS[v.name];
+    return Icon ? <div style={{ display: "flex", justifyContent: "center", margin: "6px 0 14px" }}><Icon size={96} strokeWidth={1.6} color={COLORS.brand} aria-hidden="true" /></div> : null;
+  }
   if (v.type === "bar") {
     const parts = Math.max(1, Math.min(12, v.parts | 0)), shaded = Math.max(0, Math.min(parts, v.shaded | 0));
     const w = 100 / parts;
@@ -632,11 +638,19 @@ export function Player({ hubStudentId, skill, assignment, count, onClose, parent
               const border = result ? (isRight ? COLORS.ok : chosen ? COLORS.warn : COLORS.line) : chosen ? COLORS.brand : COLORS.line;
               const bg = result ? (isRight ? COLORS.okBg : chosen ? COLORS.warnBg : "#fff") : chosen ? COLORS.tint : "#fff";
               return (
-                <button key={c.id} type="button" disabled={!!result} onClick={() => setAnswer(c.id)}
-                  style={{ ...choiceBtn, borderColor: border, background: bg, flexDirection: Icon ? "column" : "row", fontSize: c.label.length > 24 ? 15 : 18 }}>
-                  {Icon && <Icon size={34} aria-hidden="true" />}
-                  <span>{c.label}</span>
-                </button>
+                <div key={c.id} style={{ display: "grid", gap: 6 }}>
+                  <button type="button" disabled={!!result} onClick={() => setAnswer(c.id)}
+                    style={{ ...choiceBtn, borderColor: border, background: bg, flexDirection: Icon ? "column" : "row", fontSize: c.label.length > 24 ? 15 : 18 }}>
+                    {Icon && <Icon size={34} aria-hidden="true" />}
+                    <span>{c.label}</span>
+                  </button>
+                  {c.speak && canSpeak() && (
+                    <button type="button" aria-label={`Hear ${c.label}`} onClick={() => speak(c.label, false)}
+                      style={{ ...ghostBtn, minHeight: 38, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+                      <Volume2 size={16} /> Hear it
+                    </button>
+                  )}
+                </div>
               );
             })}
           </div>
@@ -1093,20 +1107,22 @@ function ItemForm({ initial, onCancel, onSaved }) {
   );
 }
 
-// The first content set (Grade 2-4 Math and ESL) is loaded once, as drafts, the first time the admin
-// opens BrightPath. File: src/data/brightpathStarter.json.
+// New content packs (src/data/brightpathStarter.json) are added as drafts when the admin opens BrightPath:
+// any standard in the file that is not in the database yet (same subject and code) is added with its questions.
 function AdminStarter() {
   const [state, setState] = useState("checking");
   useEffect(() => {
     let live = true;
     (async () => {
-      const { count } = await supabase.from("bp_skills").select("id", { count: "exact", head: true });
-      if (!live) return;
-      if ((count || 0) > 0) { setState("done"); return; }
+      const { data: have, error: e0 } = await supabase.from("bp_skills").select("subject, code");
+      if (!live || e0) return;
+      const known = new Set((have || []).map((h) => `${h.subject}|${h.code}`));
+      const starter = (await import("./data/brightpathStarter.json")).default;
+      const missing = starter.skills.filter((s) => !known.has(`${s.subject}|${s.code}`));
+      if (missing.length === 0) { setState("done"); return; }
       setState("loading");
       try {
-        const starter = (await import("./data/brightpathStarter.json")).default;
-        for (const s of starter.skills) {
+        for (const { pack, ...s } of missing) {
           const { items, ...skill } = s;
           const { data: rows, error } = await supabase.from("bp_skills").upsert(skill, { onConflict: "subject,code", ignoreDuplicates: true }).select("id");
           if (error) throw error;
@@ -1121,9 +1137,9 @@ function AdminStarter() {
     })();
     return () => { live = false; };
   }, []);
-  if (state === "loaded") return <section style={{ ...card, background: COLORS.okBg, borderColor: COLORS.okBg }}><strong>The first BrightPath content is ready for you to review:</strong> Grade 2 to 4 Math and ESL. Open Content to read and approve it. Close and reopen BrightPath to see it.</section>;
-  if (state === "loading") return <p className="bsf-muted">Preparing the first BrightPath content…</p>;
-  if (state === "failed") return <p className="bsf-formerror">The first content could not be loaded. Close BrightPath and open it again.</p>;
+  if (state === "loaded") return <section style={{ ...card, background: COLORS.okBg, borderColor: COLORS.okBg }}><strong>New BrightPath content is ready for you to review.</strong> Open Content to read and approve it. Close and reopen BrightPath to see it.</section>;
+  if (state === "loading") return <p className="bsf-muted">Preparing new BrightPath content…</p>;
+  if (state === "failed") return <p className="bsf-formerror">The new content could not be loaded. Close BrightPath and open it again.</p>;
   return null;
 }
 
