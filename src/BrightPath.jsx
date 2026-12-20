@@ -95,7 +95,7 @@ function StudentBrightPath({ student }) {
   if (playing) {
     return (
       <div className="bsf-screen"><div style={wrap}>
-        <Player hubStudentId={student.id} skill={playing.skill} assignment={playing.assignment} count={playing.count}
+        <Player hubStudentId={student.id} skill={playing.skill} assignment={playing.assignment} count={playing.count} young={YOUNG.includes(student.grade)}
           onClose={() => { setPlaying(null); setReload((n) => n + 1); }} />
       </div></div>
     );
@@ -180,7 +180,7 @@ function ParentBrightPath({ profile, data }) {
   if (playing) {
     return (
       <div className="bsf-screen"><div style={wrap}>
-        <Player hubStudentId={child.id} skill={playing.skill} assignment={playing.assignment} count={playing.count} parentFr={fr}
+        <Player hubStudentId={child.id} skill={playing.skill} assignment={playing.assignment} count={playing.count} parentFr={fr} young={YOUNG.includes(child.grade)}
           onClose={() => { setPlaying(null); setReload((n) => n + 1); }} />
       </div></div>
     );
@@ -424,6 +424,26 @@ export function speak(text, slow) {
 }
 const canSpeak = () => typeof window !== "undefined" && !!window.speechSynthesis;
 
+// "Read it to me" for PreK-Grade 2 (Myri, 20 Dec 2026): young children, and ESL students, can't always read the question.
+// Reads the question, and the choices too, except in Phonics, where reading the words would give the answer away.
+// It never reads the hidden ESL word ("Listen" plays that) or the answer.
+export function readAloudText(item, subject) {
+  const say = (t) => String(t || "")
+    .replace(/_{2,}/g, " blank ")
+    .replace(/=\s*\?/g, " equals what? ")
+    .replace(/\?\s*([+−-])/g, " what $1")
+    .replace(/\+/g, " plus ").replace(/[−–]/g, " minus ").replace(/×/g, " times ").replace(/÷/g, " divided by ").replace(/=/g, " equals ")
+    .replace(/(^|\s)\?(?=\s|$)/g, " what")
+    .replace(/\s+/g, " ").trim();
+  let text = say(item.prompt);
+  const choices = item.choices || [];
+  if (choices.length && subject !== "phonics" && item.kind === "choice") {
+    const labels = choices.map((c) => say(c.label));
+    text += ` Is it: ${labels.slice(0, -1).join(", ")}, or ${labels[labels.length - 1]}?`;
+  }
+  return text;
+}
+
 function ListenButtons({ text }) {
   useEffect(() => { if (canSpeak()) window.speechSynthesis.getVoices(); }, []);
   if (!canSpeak()) return <p style={small}>This device can't read aloud. Ask an adult to read it for you.</p>;
@@ -558,7 +578,7 @@ function Visual({ v }) {
 
 const choiceBtn = { minHeight: 60, border: `2px solid ${COLORS.line}`, borderRadius: 14, background: "#fff", padding: "10px 14px", fontSize: 18, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", color: COLORS.ink, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, textAlign: "center" };
 
-export function Player({ hubStudentId, skill, assignment, count, onClose, parentFr }) {
+export function Player({ hubStudentId, skill, assignment, count, onClose, parentFr, young }) {
   const [set, setSet] = useState(null);
   const [err, setErr] = useState("");
   const [i, setI] = useState(0);
@@ -674,6 +694,12 @@ export function Player({ hubStudentId, skill, assignment, count, onClose, parent
         )}
         <h2 style={{ margin: "0 0 12px", fontSize: 21, lineHeight: 1.35, fontWeight: 600, whiteSpace: "pre-line" }}>{item.prompt}</h2>
         <Visual v={item.visual} />
+        {young && canSpeak() && (
+          <button type="button" onClick={() => speak(readAloudText(item, skill.subject), false)}
+            style={{ ...ghostBtn, minHeight: 40, display: "inline-flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
+            <Volume2 size={18} /> Read it to me
+          </button>
+        )}
         {item.audio_text && <div style={{ marginBottom: 14 }}><ListenButtons text={item.audio_text} /></div>}
 
         {(item.kind === "choice" || item.kind === "listen") && (
@@ -1531,7 +1557,7 @@ function Preview({ data }) {
   const [sid, setSid] = useState("");
   const [playing, setPlaying] = useState(null);
   const st = students.find((s) => s.id === sid);
-  if (playing && st) return <Player hubStudentId={st.id} skill={playing.skill} assignment={playing.assignment} count={playing.count} onClose={() => setPlaying(null)} />;
+  if (playing && st) return <Player hubStudentId={st.id} skill={playing.skill} assignment={playing.assignment} count={playing.count} young={YOUNG.includes(st.grade)} onClose={() => setPlaying(null)} />;
   return (
     <>
       <section style={card}>
