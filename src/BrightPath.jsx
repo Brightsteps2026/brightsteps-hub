@@ -11,7 +11,7 @@
 // then their children's progress, and can practise with a young child. Families see BrightPath only
 // once the admin turns it on. Parent text follows the EN/FR toggle; student and staff screens are English.
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   Volume2, Lightbulb, PenLine, Camera, CheckCircle2, XCircle, ArrowLeft, Milestone, Mic, Square, Loader2,
   Pencil, BookOpen, Backpack, Scissors, Ruler, Eraser, Laptop, Clock, Armchair, Calculator,
@@ -23,6 +23,8 @@ import { useLanguage } from "./lib/i18n";
 import { uploadAttachment, getAttachmentUrl } from "./lib/attachments";
 import { GRADES } from "./data/constants";
 import { COLORS, card as cardToken, chip, chipOn, primaryBtn, ghostBtn, input, label as labelStyle, pill } from "./ui/tokens";
+
+const StudentSignIn = lazy(() => import("./StudentSignIn"));
 
 const card = { ...cardToken, marginBottom: 14 };
 const h2 = { margin: 0, fontSize: 17, fontWeight: 600 };
@@ -771,7 +773,7 @@ function staffGrades(profile) {
 function StaffBrightPath({ profile, data }) {
   const isAdmin = profile?.role === "admin";
   const [view, setView] = useState("class");
-  const views = [["class", "Class progress"], ["content", isAdmin ? "Content" : "What students practice"], ...(isAdmin ? [["preview", "Try it"], ["settings", "Families"]] : [])];
+  const views = [["class", "Class progress"], ["content", isAdmin ? "Content" : "What students practice"], ...(isAdmin ? [["preview", "Try it"], ["signin", "Student sign-in"], ["settings", "Families"]] : [])];
   return (
     <div className="bsf-screen"><div style={wrap}>
       <Hero eyebrow="BrightPath" title="Every step, mastered" sub="Practice in Math and English, standard by standard. Students show their work on paper." />
@@ -783,6 +785,7 @@ function StaffBrightPath({ profile, data }) {
       {view === "content" && <ContentScreen isAdmin={isAdmin} />}
       {view === "preview" && isAdmin && <Preview data={data} />}
       {view === "settings" && isAdmin && <FamiliesSwitch />}
+      {view === "signin" && isAdmin && <Suspense fallback={<p className="bsf-muted">Loading…</p>}><StudentSignIn /></Suspense>}
     </div></div>
   );
 }

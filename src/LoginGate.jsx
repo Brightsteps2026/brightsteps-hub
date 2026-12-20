@@ -1,5 +1,6 @@
 import React, { useState, useEffect, createContext, useContext, lazy, Suspense } from "react";
 import { supabase } from "./lib/supabaseClient";
+import { PICTURES, pictureById } from "./lib/pictures";
 const BusRun = lazy(() => import("./BusRun")); // only the bus account needs it
 const PartnerFees = lazy(() => import("./PartnerFees")); // only partner accounts (our bank contact) see it, and nothing else
 
@@ -57,6 +58,19 @@ const LOGIN_TEXT = {
     linkFailed: "We could not send the link. Please wait a minute and try again, or contact the school office.",
     backToSignIn: "Back to sign in",
     studentForgot: "Students: ask your teacher to reset your password.",
+    picturesButton: "Young students: sign in with pictures",
+    picturesTitle: "Sign in with pictures",
+    picturesWho: "Who is signing in?",
+    picturesSomeoneElse: "Someone else",
+    picturesId: "Student ID (on your card)",
+    picturesNext: "Next",
+    picturesTap: "Tap your 3 pictures, in order.",
+    picturesAgain: "Start again",
+    picturesWrong: "Those pictures are not right. Try again.",
+    picturesLocked: "Too many tries. Ask your teacher to unlock your pictures.",
+    picturesNone: "Your pictures are not ready yet. Ask your teacher.",
+    picturesBack: "Use my ID and password",
+    picturesChecking: "Checking…",
     resetTitle: "Choose a new password",
     resetHelp: "Type your new password twice. You'll stay signed in afterwards.",
   },
@@ -101,6 +115,19 @@ const LOGIN_TEXT = {
     linkFailed: "Le lien n'a pas pu être envoyé. Patientez une minute et réessayez, ou contactez le secrétariat de l'école.",
     backToSignIn: "Retour à la connexion",
     studentForgot: "Élèves : demandez à votre enseignant(e) de réinitialiser votre mot de passe.",
+    picturesButton: "Petits élèves : se connecter avec des images",
+    picturesTitle: "Se connecter avec des images",
+    picturesWho: "Qui se connecte ?",
+    picturesSomeoneElse: "Un autre élève",
+    picturesId: "Identifiant élève (sur la carte)",
+    picturesNext: "Suivant",
+    picturesTap: "Touche tes 3 images, dans l'ordre.",
+    picturesAgain: "Recommencer",
+    picturesWrong: "Ce ne sont pas les bonnes images. Réessaie.",
+    picturesLocked: "Trop d'essais. Demande à ton enseignant(e) de débloquer tes images.",
+    picturesNone: "Tes images ne sont pas encore prêtes. Demande à ton enseignant(e).",
+    picturesBack: "Utiliser mon identifiant et mon mot de passe",
+    picturesChecking: "Vérification…",
     resetTitle: "Choisissez un nouveau mot de passe",
     resetHelp: "Saisissez deux fois votre nouveau mot de passe. Vous resterez connecté(e) ensuite.",
   }
@@ -111,6 +138,7 @@ export default function LoginGate({ children }) {
   const [profile, setProfile] = useState(null);
   const [profileError, setProfileError] = useState("");
   const [loginMode, setLoginMode] = useState("staff"); // "staff" or "student"
+  const [pictureMode, setPictureMode] = useState(false); // KG to Grade 2 picture sign-in (20 Dec 2026)
   const [loginLang, setLoginLang] = useState(() => {
     try { return localStorage.getItem("bsf-login-lang") || "en"; } catch { return "en"; }
   });
@@ -410,6 +438,8 @@ export default function LoginGate({ children }) {
                 {lt.backToSignIn}
               </button>
             </form>
+          ) : loginMode === "student" && pictureMode ? (
+            <PictureSignIn lt={lt} onBack={() => setPictureMode(false)} />
           ) : (
           <form onSubmit={handleSubmit}>
             {loginMode === "student" ? (
@@ -463,7 +493,13 @@ export default function LoginGate({ children }) {
               {submitting ? lt.signingIn : lt.signIn}
             </button>
             {loginMode === "student"
-              ? <p style={{ ...styles.footnote, marginTop: 14 }}>{lt.studentForgot}</p>
+              ? <>
+                  <button type="button" onClick={() => { setPictureMode(true); setFormError(""); }}
+                    style={{ ...styles.button, marginTop: 10, background: "transparent", color: "#801524", border: "1px solid #E2C6CB", boxShadow: "none" }} className="bsh-btn-ghost">
+                    {lt.picturesButton}
+                  </button>
+                  <p style={{ ...styles.footnote, marginTop: 14 }}>{lt.studentForgot}</p>
+                </>
               : <button type="button" onClick={() => { setForgotMode(true); setFormError(""); setResetState(""); }}
                   style={{ background: "none", border: "none", color: "#801524", fontSize: 13.5, fontWeight: 600, marginTop: 14, cursor: "pointer", fontFamily: "'Work Sans', sans-serif", textDecoration: "underline" }}>
                   {lt.forgot}
@@ -736,3 +772,93 @@ const styles = {
     color: "#fff",
   },
 };
+
+
+// Picture sign-in for KG to Grade 2 (Myri, 20 Dec 2026): student ID, then 3 pictures in order.
+// Checked by the student-logins edge function (5 wrong tries lock the code); on success it returns a
+// one-time token that signs the child in. This device remembers the children who signed in here
+// (first name and ID only), so next time the child just taps their name.
+const KIDS_KEY = "bsf-picture-kids";
+function PictureSignIn({ lt, onBack }) {
+  const [kids, setKids] = useState(() => { try { return JSON.parse(localStorage.getItem(KIDS_KEY) || "[]"); } catch { return []; } });
+  const [id, setId] = useState("");
+  const [typing, setTyping] = useState(kids.length === 0);
+  const [step, setStep] = useState("who");
+  const [seq, setSeq] = useState([]);
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const choose = (value) => { setId(value); setSeq([]); setMsg(""); setStep("pics"); };
+  const tap = async (pic) => {
+    if (busy || seq.length >= 3) return;
+    const next = [...seq, pic];
+    setSeq(next);
+    if (next.length < 3) return;
+    setBusy(true); setMsg("");
+    const { data, error } = await supabase.functions.invoke("student-logins", { body: { action: "picture_login", id, pictures: next } });
+    if (error || !data?.ok) {
+      setBusy(false); setSeq([]);
+      const r = data?.reason;
+      setMsg(r === "locked" ? lt.picturesLocked : r === "no_pictures" || r === "no_account" ? lt.picturesNone : lt.picturesWrong);
+      return;
+    }
+    let res = await supabase.auth.verifyOtp({ token_hash: data.token_hash, type: "magiclink" });
+    if (res.error) res = await supabase.auth.verifyOtp({ token_hash: data.token_hash, type: "email" });
+    setBusy(false);
+    if (res.error) { setSeq([]); setMsg(lt.picturesNone); return; }
+    try {
+      const list = [{ id, name: data.first_name || id }, ...kids.filter((k) => k.id !== id)].slice(0, 6);
+      localStorage.setItem(KIDS_KEY, JSON.stringify(list));
+      setKids(list);
+    } catch {}
+  };
+  const tile = { border: "2px solid #E2C6CB", borderRadius: 16, background: "#fff", minHeight: 76, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" };
+  return (
+    <div style={{ marginTop: 14 }}>
+      <h2 style={{ ...styles.title, fontSize: 19 }}>{lt.picturesTitle}</h2>
+      {step === "who" && (
+        <>
+          {!typing && kids.length > 0 && (
+            <>
+              <p style={styles.subtitle}>{lt.picturesWho}</p>
+              <div style={{ display: "grid", gap: 8 }}>
+                {kids.map((k) => (
+                  <button key={k.id} type="button" onClick={() => choose(k.id)} style={{ ...styles.button, marginTop: 0, fontSize: 18 }} className="bsh-btn">{k.name}</button>
+                ))}
+                <button type="button" onClick={() => setTyping(true)} style={{ ...styles.button, marginTop: 0, background: "transparent", color: "#801524", border: "1px solid #E2C6CB", boxShadow: "none" }} className="bsh-btn-ghost">{lt.picturesSomeoneElse}</button>
+              </div>
+            </>
+          )}
+          {typing && (
+            <form onSubmit={(e) => { e.preventDefault(); if (id.trim()) choose(id.trim()); }}>
+              <label style={styles.label}>{lt.picturesId}</label>
+              <input value={id} onChange={(e) => setId(e.target.value)} inputMode="numeric" autoComplete="off" required style={{ ...styles.input, fontSize: 22, letterSpacing: 2 }} className="bsh-input" placeholder="2026001" />
+              <button type="submit" style={styles.button} className="bsh-btn">{lt.picturesNext}</button>
+            </form>
+          )}
+        </>
+      )}
+      {step === "pics" && (
+        <>
+          <p style={styles.subtitle}>{lt.picturesTap}</p>
+          <div aria-live="polite" style={{ display: "flex", gap: 10, justifyContent: "center", margin: "6px 0 12px" }}>
+            {[0, 1, 2].map((i) => {
+              const p = pictureById(seq[i]);
+              return <span key={i} style={{ width: 54, height: 54, borderRadius: 14, border: "2px dashed #E2C6CB", display: "inline-flex", alignItems: "center", justifyContent: "center", background: p ? "#FBF3F4" : "#fff" }}>{p ? <p.Icon size={30} color={p.color} aria-label={p.en} /> : null}</span>;
+            })}
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
+            {PICTURES.map((p) => (
+              <button key={p.id} type="button" aria-label={p.en} disabled={busy} onClick={() => tap(p.id)} style={tile}>
+                <p.Icon size={38} color={p.color} strokeWidth={1.8} />
+              </button>
+            ))}
+          </div>
+          {busy && <p style={{ ...styles.footnote, marginTop: 10 }}>{lt.picturesChecking}</p>}
+          {msg && <p style={styles.error}>{msg}</p>}
+          <button type="button" onClick={() => { setSeq([]); setMsg(""); }} style={{ ...styles.button, background: "transparent", color: "#801524", border: "1px solid #E2C6CB", boxShadow: "none" }} className="bsh-btn-ghost">{lt.picturesAgain}</button>
+        </>
+      )}
+      <button type="button" onClick={onBack} style={{ background: "none", border: "none", color: "#801524", fontSize: 13.5, fontWeight: 600, marginTop: 14, cursor: "pointer", fontFamily: "'Work Sans', sans-serif", textDecoration: "underline" }}>{lt.picturesBack}</button>
+    </div>
+  );
+}
