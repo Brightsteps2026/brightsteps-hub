@@ -1481,7 +1481,7 @@ function AdminStarter() {
       const missing = starter.skills.filter((s) => !known.has(`${s.code}|${(s.grades || [])[0]}`));
       // New questions for standards that already exist (Myri, 20 Dec 2026: 20+ questions per standard).
       const itemKey = (it) => `${it.prompt}|${JSON.stringify(it.visual || null)}|${JSON.stringify((it.choices || []).map((c) => c.label))}`;
-      const skillId = new Map((have || []).map((h) => [`${h.code}|${(h.grades || [])[0]}`, h.id]));
+      const skillId = new globalThis.Map((have || []).map((h) => [`${h.code}|${(h.grades || [])[0]}`, h.id]));
       const dbItems = [];
       for (let from = 0; ; from += 1000) {
         const { data: page, error: e1 } = await supabase.from("bp_items").select("skill_id, prompt, visual, choices").range(from, from + 999);
