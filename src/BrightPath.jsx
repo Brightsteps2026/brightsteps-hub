@@ -553,6 +553,7 @@ export function Player({ hubStudentId, skill, assignment, count, onClose, parent
   const [status, setStatus] = useState(null);
   const [said, setSaid] = useState(false);
   const started = useRef(Date.now());
+  const answerRef = useRef(null);
 
   useEffect(() => {
     let live = true;
@@ -660,10 +661,23 @@ export function Player({ hubStudentId, skill, assignment, count, onClose, parent
           </div>
         )}
         {(item.kind === "number" || item.kind === "text") && (
-          <input value={answer} disabled={!!result} onChange={(e) => setAnswer(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter" && canCheck) check(); }}
-            inputMode={item.kind === "number" ? "decimal" : "text"} autoComplete="off" aria-label="Your answer" placeholder="Your answer"
-            style={{ ...input, fontSize: 22, minHeight: 56, maxWidth: 320, fontWeight: 600 }} />
+          <>
+            <input ref={answerRef} value={answer} disabled={!!result} onChange={(e) => setAnswer(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter" && canCheck) check(); }}
+              inputMode={item.kind === "number" ? "decimal" : "text"} autoComplete="off" autoCapitalize="off" spellCheck={false}
+              aria-label="Your answer" placeholder="Your answer"
+              style={{ ...input, fontSize: 22, minHeight: 56, maxWidth: 360, fontWeight: 600 }} />
+            {skill.subject === "math" && !result && (
+              <MathKeys kind={item.kind} onKey={(k) => {
+                const el = answerRef.current;
+                const at = el && typeof el.selectionStart === "number" ? el.selectionStart : answer.length;
+                const end = el && typeof el.selectionEnd === "number" ? el.selectionEnd : at;
+                const next = answer.slice(0, at) + k + answer.slice(end);
+                setAnswer(next);
+                setTimeout(() => { try { el?.focus(); el?.setSelectionRange(at + k.length, at + k.length); } catch {} }, 0);
+              }} />
+            )}
+          </>
         )}
         {item.kind === "say" && (
           <SayRecorder onSaved={async (meta) => {
@@ -710,6 +724,28 @@ export function Player({ hubStudentId, skill, assignment, count, onClose, parent
         {needsWork && !result && !paper && String(answer).trim() !== "" && <p style={{ ...small, margin: "8px 0 0", textAlign: "right" }}>Tick "I wrote my work on paper" to check your answer.</p>}
       </section>
     </>
+  );
+}
+
+// Math symbols most phones don't show on the number keyboard (Myri, 20 Dec 2026: for Grades 6-7 above all).
+const NUMBER_KEYS = ["−", "."];
+const TEXT_KEYS = ["/", "−", "+", "×", "÷", "(", ")", "²", "³", "π", "<", ">", "≤", "≥", "="];
+function MathKeys({ kind, onKey }) {
+  const keys = kind === "number" ? NUMBER_KEYS : TEXT_KEYS;
+  const k = { minWidth: 46, minHeight: 44, border: `1px solid ${COLORS.line}`, borderRadius: 10, background: COLORS.surface2, fontSize: 20, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", color: COLORS.ink };
+  return (
+    <div style={{ marginTop: 10 }}>
+      <div role="group" aria-label="Math symbols" style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+        {keys.map((x) => (
+          <button key={x} type="button" style={k} aria-label={x === "−" ? "minus" : x === "²" ? "squared" : x === "³" ? "cubed" : x}
+            onMouseDown={(e) => e.preventDefault()} onClick={() => onKey(x)}>{x}</button>
+        ))}
+        {kind === "text" && <button type="button" style={{ ...k, minWidth: 90, fontSize: 14 }} onMouseDown={(e) => e.preventDefault()} onClick={() => onKey(" ")}>space</button>}
+      </div>
+      <p style={{ ...small, margin: "6px 0 0" }}>
+        {kind === "number" ? "Negative number: −5 · Decimal: 2.5 (2,5 also works)" : "Fraction: 3/4 · Mixed number: 1 3/4 (with a space) · Negative: −5 · Times: ×"}
+      </p>
+    </div>
   );
 }
 
