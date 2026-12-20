@@ -292,7 +292,7 @@ export default function LoginGate({ children }) {
     setFormError("");
     setSubmitting(true);
     const loginEmail = loginMode === "student"
-      ? `${studentId.trim().toLowerCase()}@${STUDENT_LOGIN_DOMAIN}`
+      ? `${studentId.replace(/[\s-]/g, "").toLowerCase()}@${STUDENT_LOGIN_DOMAIN}`
       : email.trim();
     const { error } = await supabase.auth.signInWithPassword({
       email: loginEmail,
@@ -787,7 +787,7 @@ function PictureSignIn({ lt, onBack }) {
   const [seq, setSeq] = useState([]);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
-  const choose = (value) => { setId(value); setSeq([]); setMsg(""); setStep("pics"); };
+  const choose = (value) => { setId(String(value).replace(/[\s-]/g, "")); setSeq([]); setMsg(""); setStep("pics"); };
   const tap = async (pic) => {
     if (busy || seq.length >= 3) return;
     const next = [...seq, pic];
