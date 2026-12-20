@@ -652,3 +652,10 @@ begin
   );
 end $function$
 ;
+
+-- 6. One grade per standard (Myri, 20 Dec 2026) --------------------------------------------------
+-- Practice for one grade must never appear in another. Phonics and ESL were renamed to the school's
+-- own standard codes (Assessment), each with one grade; PreK got its own copies of the easier
+-- phonics questions (drafts). Applied as a one-off data change; from now on the rule is enforced:
+alter table public.bp_skills drop constraint if exists bp_skills_one_grade;
+alter table public.bp_skills add constraint bp_skills_one_grade check (cardinality(grades) = 1);

@@ -940,6 +940,7 @@ function ContentScreen({ isAdmin }) {
   const [skills, setSkills] = useState(null);
   const [items, setItems] = useState([]);
   const [subject, setSubject] = useState("math");
+  const [grade, setGrade] = useState("all");
   const [open, setOpen] = useState(null);
   const [reload, setReload] = useState(0);
   useEffect(() => {
@@ -951,7 +952,11 @@ function ContentScreen({ isAdmin }) {
     return () => { live = false; };
   }, [reload]);
   if (!skills) return <p className="bsf-muted">Loading…</p>;
-  const list = skills.filter((s) => s.subject === subject);
+  // Every standard belongs to exactly one grade (Myri, 20 Dec 2026): shown grade by grade.
+  const inSubject = skills.filter((s) => s.subject === subject);
+  const gradesHere = GRADES.filter((g) => inSubject.some((s) => (s.grades || [])[0] === g));
+  const list = inSubject.filter((s) => grade === "all" || (s.grades || [])[0] === grade)
+    .sort((a, b) => GRADES.indexOf(a.grades?.[0]) - GRADES.indexOf(b.grades?.[0]) || a.sort - b.sort);
   const refresh = () => setReload((n) => n + 1);
 
   const approveSkill = async (s) => {
@@ -971,17 +976,27 @@ function ContentScreen({ isAdmin }) {
         </section>
       )}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
-        {SUBJECTS.map((s) => <button key={s.id} style={subject === s.id ? chipOn : chip} onClick={() => setSubject(s.id)}>{s.label} ({skills.filter((k) => k.subject === s.id).length})</button>)}
+        {SUBJECTS.map((s) => <button key={s.id} style={subject === s.id ? chipOn : chip} onClick={() => { setSubject(s.id); setGrade("all"); }}>{s.label} ({skills.filter((k) => k.subject === s.id).length})</button>)}
       </div>
+      {gradesHere.length > 1 && (
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 }}>
+          <button style={grade === "all" ? { ...chipOn, minHeight: 32 } : { ...chip, minHeight: 32 }} onClick={() => setGrade("all")}>All grades</button>
+          {gradesHere.map((g) => <button key={g} style={grade === g ? { ...chipOn, minHeight: 32 } : { ...chip, minHeight: 32 }} onClick={() => setGrade(g)}>{g}</button>)}
+        </div>
+      )}
       {list.length === 0 && <section style={card}><p style={{ margin: 0 }}>Nothing here yet.</p></section>}
-      {list.map((s) => {
+      {list.map((s, n) => {
         const its = items.filter((i) => i.skill_id === s.id);
         const isOpen = open === s.id;
+        const g = (s.grades || [])[0];
+        const newGrade = n === 0 || (list[n - 1].grades || [])[0] !== g;
         return (
-          <section key={s.id} style={card}>
+          <div key={s.id}>
+          {newGrade && <p className="bsf-group-label" style={{ margin: "16px 0 8px" }}>{g}</p>}
+          <section style={card}>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
               <button style={{ flex: "1 1 240px", textAlign: "left", background: "none", border: "none", padding: 0, cursor: "pointer", fontFamily: "inherit" }} onClick={() => setOpen(isOpen ? null : s.id)}>
-                <div style={{ ...small, fontWeight: 600 }}>{s.code} · {(s.grades || []).join(", ")}</div>
+                <div style={{ ...small, fontWeight: 600 }}>{g} · {s.code}</div>
                 <strong style={{ fontSize: 16 }}>{s.title}</strong>
                 <div style={small}>{its.length} questions · {isOpen ? "tap to close" : "tap to open"}</div>
               </button>
@@ -997,6 +1012,7 @@ function ContentScreen({ isAdmin }) {
               </div>
             )}
           </section>
+          </div>
         );
       })}
     </>
