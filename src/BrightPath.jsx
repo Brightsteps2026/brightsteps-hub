@@ -116,8 +116,8 @@ const PTXT = {
     welcomeTitle: "Welcome to BrightPath",
     welcomeLead: "BrightPath is your child's personal learning path at BrightSteps: practice in Math and English, step by step, at the right level.",
     how: [
-      ["Built on standards", "Every question is linked to a learning standard (Common Core for Math). Your child moves forward one standard at a time."],
-      ["Real progress, not points", "A standard becomes a milestone only when your child answers correctly, without hints, on different days. Mastered standards come back later for review."],
+      ["One skill at a time", "Every question practises one clear skill from your child's grade. Your child moves forward one skill at a time."],
+      ["Real progress, not points", "A skill becomes a milestone only when your child answers correctly, without hints, on different days. Mastered skills come back later for review."],
       ["Work on paper", "For every math question, your child writes their work on paper, as in class. At the end they can add a photo of it for the teacher."],
       ["Listening and speaking", "In English, the Hub reads words and sentences aloud, and your child records their voice to practice speaking."]
     ],
@@ -133,8 +133,8 @@ const PTXT = {
     welcomeTitle: "Bienvenue sur BrightPath",
     welcomeLead: "BrightPath est le parcours d'apprentissage personnel de votre enfant à BrightSteps : des exercices de mathématiques et d'anglais, étape par étape, au bon niveau.",
     how: [
-      ["Fondé sur des standards", "Chaque question est liée à un standard d'apprentissage (Common Core pour les mathématiques). Votre enfant avance un standard à la fois."],
-      ["De vrais progrès, pas des points", "Un standard devient une étape franchie seulement lorsque votre enfant répond juste, sans indice, sur plusieurs jours. Les standards maîtrisés reviennent plus tard pour être révisés."],
+      ["Une compétence à la fois", "Chaque question travaille une compétence précise du niveau de votre enfant. Votre enfant avance une compétence à la fois."],
+      ["De vrais progrès, pas des points", "Une compétence devient une étape franchie seulement lorsque votre enfant répond juste, sans indice, sur plusieurs jours. Les compétences maîtrisées reviennent plus tard pour être révisées."],
       ["Travail sur papier", "Pour chaque question de mathématiques, votre enfant écrit sa démarche sur papier, comme en classe. À la fin, il peut en ajouter une photo pour l'enseignant(e)."],
       ["Écoute et expression orale", "En anglais, le Hub lit les mots et les phrases à voix haute, et votre enfant enregistre sa voix pour s'entraîner à parler."]
     ],
@@ -312,7 +312,7 @@ export function ChildHome({ student, onPractise, fr, audience, practiseLabel }) 
       )}
 
       <section style={card}>
-        <h2 style={h2}>{fr ? `Standards en ${subjectOf(active).fr.toLowerCase()}` : `${subjectOf(active).label} standards`}</h2>
+        <h2 style={h2}>{audience === "staff" ? `${subjectOf(active).label} standards` : fr ? `Compétences en ${subjectOf(active).fr.toLowerCase()}` : `${subjectOf(active).label} skills`}</h2>
         <div style={{ display: "grid", gap: 8, marginTop: 10 }}>
           {list.map((k) => {
             const st = STATUS[k.status] || STATUS.not_started;
@@ -320,7 +320,8 @@ export function ChildHome({ student, onPractise, fr, audience, practiseLabel }) 
             return (
               <div key={k.id} style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", border: `1px solid ${COLORS.line}`, borderRadius: 12, padding: 12 }}>
                 <div style={{ flex: "1 1 220px" }}>
-                  <div style={{ ...small, fontWeight: 600 }}>{k.code}{k.strand ? ` · ${k.strand}` : ""}</div>
+                  {/* Families never see standard codes (Myri, 20 Dec 2026); staff do. */}
+                  {(audience === "staff" || k.strand) && <div style={{ ...small, fontWeight: 600 }}>{audience === "staff" ? `${k.code}${k.strand ? ` · ${k.strand}` : ""}` : k.strand}</div>}
                   <strong style={{ display: "block" }}>{k.title}</strong>
                   {k.i_can && <div style={small}>{k.i_can}</div>}
                   {acc !== null && <div style={{ ...small, marginTop: 2 }}>{k.answered} {fr ? "réponses" : "answers"} · {acc}% {fr ? "justes" : "correct"}</div>}
@@ -367,7 +368,7 @@ function Recent({ recent, fr }) {
         {recent.map((r) => (
           <div key={r.id} style={{ borderTop: `1px solid ${COLORS.line}`, paddingTop: 8 }}>
             <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 8 }}>
-              <span><strong>{r.skill}</strong> <span style={small}>· {r.code}</span></span>
+              <span><strong>{r.skill}</strong></span>
               <span style={small}>{dayLabel(r.started_at, fr)} · {r.correct} / {r.answered} {fr ? "justes" : "correct"}</span>
             </div>
             {((r.work_photos || []).length > 0 || (r.voice || []).length > 0) && (
@@ -643,7 +644,7 @@ export function Player({ hubStudentId, skill, assignment, count, onClose, parent
     <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
       <button style={{ ...ghostBtn, display: "inline-flex", alignItems: "center", gap: 6 }} onClick={onClose}><ArrowLeft size={16} /> {parentFr ? "Retour" : "Back"}</button>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={small}>{subj.label} · {skill.code}</div>
+        <div style={small}>{subj.label}</div>
         <strong style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{skill.title}</strong>
       </div>
       {set && !finished && <span style={{ ...small, fontWeight: 600 }}>{i + 1} of {items.length}</span>}
@@ -652,7 +653,7 @@ export function Player({ hubStudentId, skill, assignment, count, onClose, parent
 
   if (err) return <>{header}<section style={card}><p className="bsf-formerror" style={{ margin: 0 }}>{err}</p></section></>;
   if (!set) return <>{header}<p className="bsf-muted">Getting your questions ready…</p></>;
-  if (items.length === 0) return <>{header}<section style={card}><p style={{ margin: 0 }}>There are no questions for this standard yet.</p></section></>;
+  if (items.length === 0) return <>{header}<section style={card}><p style={{ margin: 0 }}>There are no questions for this skill yet.</p></section></>;
   if (finished) return <>{header}<Finish set={set} score={score} status={status} anyWork={anyWork} onClose={onClose} /></>;
 
   const correctLabels = result ? (item.choices.length ? item.choices.filter((c) => (result.answer || []).includes(c.id)).map((c) => c.label) : (result.answer || []).slice(0, 1)) : [];
@@ -961,7 +962,7 @@ function Finish({ set, score, status, anyWork, onClose }) {
   return (
     <section style={{ ...card, padding: 22, textAlign: "center" }}>
       {mastered
-        ? <><Milestone size={44} color={COLORS.ok} /><h2 style={{ margin: "8px 0 4px", fontSize: 24 }}>Milestone reached</h2><p style={{ margin: 0 }}>You have mastered this standard. It will come back later for review.</p></>
+        ? <><Milestone size={44} color={COLORS.ok} /><h2 style={{ margin: "8px 0 4px", fontSize: 24 }}>Milestone reached</h2><p style={{ margin: 0 }}>You have mastered this skill. It will come back later for review.</p></>
         : <><CheckCircle2 size={44} color={COLORS.brand} /><h2 style={{ margin: "8px 0 4px", fontSize: 24 }}>Set finished</h2><p style={{ margin: 0 }}>Keep practicing on different days to reach the milestone.</p></>}
       {score.marked > 0 && <p style={{ fontSize: 20, fontWeight: 700, margin: "14px 0 0" }}>{score.right} of {score.marked} correct</p>}
       {score.marked > 0 && <p style={{ ...small, margin: "4px 0 0" }}>{score.first || 0} right on the first try</p>}
