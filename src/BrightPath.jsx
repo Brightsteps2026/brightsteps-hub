@@ -1267,7 +1267,15 @@ function ContentScreen({ isAdmin }) {
     let live = true;
     Promise.all([
       supabase.from("bp_skills").select("*").order("sort"),
-      supabase.from("bp_items").select("*").order("sort")
+      (async () => {
+        const all = [];
+        for (let from = 0; ; from += 1000) {
+          const { data: page } = await supabase.from("bp_items").select("*").order("sort").range(from, from + 999);
+          all.push(...(page || []));
+          if (!page || page.length < 1000) break;
+        }
+        return { data: all };
+      })()
     ]).then(([s, i]) => { if (live) { setSkills(s.data || []); setItems(i.data || []); } });
     return () => { live = false; };
   }, [reload]);
@@ -1287,12 +1295,23 @@ function ContentScreen({ isAdmin }) {
   const unapproveSkill = async (s) => { await supabase.from("bp_skills").update({ status: "draft" }).eq("id", s.id); refresh(); };
 
   const drafts = skills.filter((s) => s.status === "draft").length;
+  const approvedIds = new Set(skills.filter((s) => s.status === "approved").map((s) => s.id));
+  const newQs = items.filter((i) => i.status === "draft" && approvedIds.has(i.skill_id)).length;
   return (
     <>
-      {isAdmin && drafts > 0 && (
+      {isAdmin && (drafts > 0 || newQs > 0) && (
         <section style={{ ...card, background: COLORS.warnBg, borderColor: COLORS.warnBg }}>
-          <strong>{drafts} standard{drafts === 1 ? "" : "s"} waiting for your approval.</strong>
-          <div style={{ fontSize: 14, marginTop: 4 }}>Open a standard, read the questions, edit anything you want, then tap Approve. Students only see approved standards.</div>
+          <strong>
+            {drafts > 0 ? `${drafts} standard${drafts === 1 ? "" : "s"} waiting for your approval.` : ""}
+            {drafts > 0 && newQs > 0 ? " " : ""}
+            {newQs > 0 ? `${newQs} new question${newQs === 1 ? "" : "s"} in approved standards.` : ""}
+          </strong>
+          <div style={{ fontSize: 14, marginTop: 4 }}>Open a standard, read the questions, edit anything you want, then tap Approve. Students only see approved questions.</div>
+          {newQs > 0 && <button style={{ ...primaryBtn, marginTop: 10 }} onClick={async () => {
+            if (!window.confirm(`Approve all ${newQs} new questions in the approved standards?`)) return;
+            await supabase.from("bp_items").update({ status: "approved" }).eq("status", "draft").in("skill_id", [...approvedIds]);
+            refresh();
+          }}>Approve all {newQs} new questions</button>}
         </section>
       )}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
@@ -1321,6 +1340,9 @@ function ContentScreen({ isAdmin }) {
                 <div style={small}>{its.length} questions · {isOpen ? "tap to close" : "tap to open"}</div>
               </button>
               <span style={pill(s.status === "approved" ? "ok" : "warn")}>{s.status === "approved" ? "Approved" : "Draft"}</span>
+              {isAdmin && s.status === "approved" && its.some((x) => x.status === "draft") && (
+                <button style={primaryBtn} onClick={() => approveSkill(s)}>Approve {its.filter((x) => x.status === "draft").length} new questions</button>
+              )}
               {isAdmin && (s.status === "approved"
                 ? <button style={ghostBtn} onClick={() => unapproveSkill(s)}>Back to draft</button>
                 : <button style={primaryBtn} onClick={() => approveSkill(s)}>Approve</button>)}
@@ -1452,21 +1474,42 @@ function AdminStarter() {
     (async () => {
       // A standard is known by its code and grade, whatever its subject, so a standard that was moved
       // to another tab (ESL to English, 20 Dec 2026) is never added twice.
-      const { data: have, error: e0 } = await supabase.from("bp_skills").select("code, grades");
+      const { data: have, error: e0 } = await supabase.from("bp_skills").select("id, code, grades");
       if (!live || e0) return;
       const known = new Set((have || []).map((h) => `${h.code}|${(h.grades || [])[0]}`));
       const starter = (await import("./data/brightpathStarter.json")).default;
       const missing = starter.skills.filter((s) => !known.has(`${s.code}|${(s.grades || [])[0]}`));
-      if (missing.length === 0) { setState("done"); return; }
+      // New questions for standards that already exist (Myri, 20 Dec 2026: 20+ questions per standard).
+      const itemKey = (it) => `${it.prompt}|${JSON.stringify(it.visual || null)}|${JSON.stringify((it.choices || []).map((c) => c.label))}`;
+      const skillId = new Map((have || []).map((h) => [`${h.code}|${(h.grades || [])[0]}`, h.id]));
+      const dbItems = [];
+      for (let from = 0; ; from += 1000) {
+        const { data: page, error: e1 } = await supabase.from("bp_items").select("skill_id, prompt, visual, choices").range(from, from + 999);
+        if (e1 || !page) break;
+        dbItems.push(...page);
+        if (page.length < 1000) break;
+      }
+      const haveItem = new Set(dbItems.map((it) => `${it.skill_id}|${itemKey(it)}`));
+      const newItems = [];
+      for (const st of starter.skills) {
+        const id = skillId.get(`${st.code}|${(st.grades || [])[0]}`);
+        if (!id) continue;
+        for (const { pack, ...it } of st.items || []) if (!haveItem.has(`${id}|${itemKey(it)}`)) newItems.push({ ...it, skill_id: id, status: "draft" });
+      }
+      if (missing.length === 0 && newItems.length === 0) { setState("done"); return; }
       setState("loading");
       try {
+        for (let n = 0; n < newItems.length; n += 200) {
+          const { error: e3 } = await supabase.from("bp_items").insert(newItems.slice(n, n + 200));
+          if (e3) throw e3;
+        }
         for (const { pack, ...s } of missing) {
           const { items, ...skill } = s;
           const { data: rows, error } = await supabase.from("bp_skills").upsert(skill, { onConflict: "subject,code", ignoreDuplicates: true }).select("id");
           if (error) throw error;
           const id = rows?.[0]?.id;
           if (id) {
-            const { error: e2 } = await supabase.from("bp_items").insert(items.map((it) => ({ ...it, skill_id: id })));
+            const { error: e2 } = await supabase.from("bp_items").insert(items.map(({ pack: _p, ...it }) => ({ ...it, skill_id: id })));
             if (e2) throw e2;
           }
         }
