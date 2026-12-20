@@ -665,6 +665,6 @@ alter table public.bp_skills add constraint bp_skills_one_grade check (cardinali
 -- 8,000 = 8000, and the minus sign − is the same as -. Function bp_num(text); bp_answer uses it.
 
 -- 8. Written math answers (20 Dec 2026) -------------------------------------------------------
--- bp_norm(text): × * · and x are the same, − – and - are the same, ÷ is /, spaces around operators
+-- bp_norm(text): × * · and x are the same, − – and - are the same, ÷ is /, x² = x^2, spaces around operators
 -- and brackets are ignored, 12×(3+4) = 12(3+4); other spaces count once (1 5/12 stays a mixed number).
 -- bp_answer compares written answers with bp_norm, numbers with bp_num.

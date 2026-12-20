@@ -554,6 +554,7 @@ export function Player({ hubStudentId, skill, assignment, count, onClose, parent
   const [said, setSaid] = useState(false);
   const started = useRef(Date.now());
   const answerRef = useRef(null);
+  const [nativeKb, setNativeKb] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -664,11 +665,21 @@ export function Player({ hubStudentId, skill, assignment, count, onClose, parent
           <>
             <input ref={answerRef} value={answer} disabled={!!result} onChange={(e) => setAnswer(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && canCheck) check(); }}
-              inputMode={item.kind === "number" ? "decimal" : "text"} autoComplete="off" autoCapitalize="off" spellCheck={false}
+              inputMode={skill.subject === "math" && !nativeKb ? "none" : item.kind === "number" ? "decimal" : "text"} autoComplete="off" autoCapitalize="off" spellCheck={false}
               aria-label="Your answer" placeholder="Your answer"
               style={{ ...input, fontSize: 22, minHeight: 56, maxWidth: 360, fontWeight: 600 }} />
             {skill.subject === "math" && !result && (
-              <MathKeys kind={item.kind} onKey={(k) => {
+              <MathKeys kind={item.kind} native={nativeKb} setNative={(v) => { setNativeKb(v); setTimeout(() => answerRef.current?.focus(), 0); }}
+                onBack={() => {
+                  const el = answerRef.current;
+                  const at = el && typeof el.selectionStart === "number" ? el.selectionStart : answer.length;
+                  const end = el && typeof el.selectionEnd === "number" ? el.selectionEnd : at;
+                  const from = end > at ? at : Math.max(0, at - 1);
+                  setAnswer(answer.slice(0, from) + answer.slice(end));
+                  setTimeout(() => { try { el?.setSelectionRange(from, from); } catch {} }, 0);
+                }}
+                onClear={() => setAnswer("")}
+                onKey={(k) => {
                 const el = answerRef.current;
                 const at = el && typeof el.selectionStart === "number" ? el.selectionStart : answer.length;
                 const end = el && typeof el.selectionEnd === "number" ? el.selectionEnd : at;
@@ -727,23 +738,43 @@ export function Player({ hubStudentId, skill, assignment, count, onClose, parent
   );
 }
 
-// Math symbols most phones don't show on the number keyboard (Myri, 20 Dec 2026: for Grades 6-7 above all).
-const NUMBER_KEYS = ["−", "."];
-const TEXT_KEYS = ["/", "−", "+", "×", "÷", "(", ")", "²", "³", "π", "<", ">", "≤", "≥", "="];
-function MathKeys({ kind, onKey }) {
-  const keys = kind === "number" ? NUMBER_KEYS : TEXT_KEYS;
-  const k = { minWidth: 46, minHeight: 44, border: `1px solid ${COLORS.line}`, borderRadius: 10, background: COLORS.surface2, fontSize: 20, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", color: COLORS.ink };
+// Math keyboard (Myri, 20 Dec 2026): everything students need to write a math answer, above all in
+// Grades 6-7: numbers, letters for variables, operations, powers, roots, fractions, percent, inequalities.
+// "Use my keyboard" switches back to the phone's own keyboard.
+const PADS = {
+  "123": [["7", "8", "9", "+", "−"], ["4", "5", "6", "×", "÷"], ["1", "2", "3", "/", "="], ["0", ".", ",", "(", ")"]],
+  "abc": [["x", "y", "z", "n", "m"], ["a", "b", "c", "k", "p"], ["q", "r", "s", "t", "w"], ["h", "l", "d", "v", "e"]],
+  "f(x)": [["²", "³", "^", "√", "π"], ["%", "°", "|", "±", "≈"], ["<", ">", "≤", "≥", "≠"], ["[", "]", ":", "∞", "!"]]
+};
+const KEY_NAMES = { "−": "minus", "×": "times", "÷": "divided by", "/": "fraction bar", "²": "squared", "³": "cubed", "^": "power", "√": "square root", "π": "pi", "|": "absolute value", "±": "plus or minus", "≈": "about equal", "≤": "less than or equal", "≥": "greater than or equal", "≠": "not equal", "°": "degrees", "∞": "infinity" };
+function MathKeys({ kind, onKey, onBack, onClear, native, setNative }) {
+  const [pad, setPad] = useState("123");
+  const tabs = kind === "number" ? ["123"] : ["123", "abc", "f(x)"];
+  const rows = kind === "number" ? [["7", "8", "9"], ["4", "5", "6"], ["1", "2", "3"], ["−", "0", "."]] : PADS[pad];
+  const k = { minHeight: 46, border: `1px solid ${COLORS.line}`, borderRadius: 10, background: "#fff", fontSize: 20, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", color: COLORS.ink, padding: 0 };
   return (
-    <div style={{ marginTop: 10 }}>
-      <div role="group" aria-label="Math symbols" style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-        {keys.map((x) => (
-          <button key={x} type="button" style={k} aria-label={x === "−" ? "minus" : x === "²" ? "squared" : x === "³" ? "cubed" : x}
-            onMouseDown={(e) => e.preventDefault()} onClick={() => onKey(x)}>{x}</button>
+    <div style={{ marginTop: 10, background: COLORS.surface2, borderRadius: 14, padding: 10, maxWidth: 420 }}>
+      <div style={{ display: "flex", gap: 6, marginBottom: 8, flexWrap: "wrap", alignItems: "center" }}>
+        {tabs.map((t) => (
+          <button key={t} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => setPad(t)}
+            style={{ ...(pad === t ? chipOn : chip), minHeight: 34, padding: "4px 12px" }}>{t}</button>
         ))}
-        {kind === "text" && <button type="button" style={{ ...k, minWidth: 90, fontSize: 14 }} onMouseDown={(e) => e.preventDefault()} onClick={() => onKey(" ")}>space</button>}
+        <button type="button" onClick={() => setNative(!native)} style={{ ...ghostBtn, minHeight: 34, padding: "4px 10px", marginLeft: "auto", fontSize: 12 }}>
+          {native ? "Hide my keyboard" : "Use my keyboard"}
+        </button>
       </div>
-      <p style={{ ...small, margin: "6px 0 0" }}>
-        {kind === "number" ? "Negative number: −5 · Decimal: 2.5 (2,5 also works)" : "Fraction: 3/4 · Mixed number: 1 3/4 (with a space) · Negative: −5 · Times: ×"}
+      <div role="group" aria-label="Math keyboard" style={{ display: "grid", gridTemplateColumns: `repeat(${rows[0].length}, 1fr)`, gap: 6 }}>
+        {rows.flat().map((x, i) => (
+          <button key={`${pad}-${i}`} type="button" style={k} aria-label={KEY_NAMES[x] || x} onMouseDown={(e) => e.preventDefault()} onClick={() => onKey(x === "√" ? "√(" : x === "|" ? "|" : x)}>{x}</button>
+        ))}
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: kind === "number" ? "1fr 1fr" : "2fr 1fr 1fr", gap: 6, marginTop: 6 }}>
+        {kind === "text" && <button type="button" style={{ ...k, fontSize: 14 }} onMouseDown={(e) => e.preventDefault()} onClick={() => onKey(" ")}>space</button>}
+        <button type="button" style={{ ...k, fontSize: 14 }} aria-label="delete" onMouseDown={(e) => e.preventDefault()} onClick={onBack}>delete</button>
+        <button type="button" style={{ ...k, fontSize: 14 }} onMouseDown={(e) => e.preventDefault()} onClick={onClear}>clear</button>
+      </div>
+      <p style={{ ...small, margin: "8px 0 0" }}>
+        {kind === "number" ? "Negative number: −5 · Decimal: 2.5 (2,5 also works)" : "Fraction: 3/4 · Mixed number: 1 3/4 (with a space) · Powers: x² or x^2 · Times: × (or nothing: 3x)"}
       </p>
     </div>
   );
