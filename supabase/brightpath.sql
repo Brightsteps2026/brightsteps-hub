@@ -668,3 +668,11 @@ alter table public.bp_skills add constraint bp_skills_one_grade check (cardinali
 -- bp_norm(text): × * · and x are the same, − – and - are the same, ÷ is /, x² = x^2, spaces around operators
 -- and brackets are ignored, 12×(3+4) = 12(3+4); other spaces count once (1 5/12 stays a mixed number).
 -- bp_answer compares written answers with bp_norm, numbers with bp_num.
+
+-- 9. Tries, work on screen, teacher views (20 Dec 2026, applied as migration brightpath_tries_and_work)
+-- bp_attempts.try_no and bp_attempts.work (picture of the work written in the work area).
+-- bp_answer(session, item, answer, used_hint, seconds, work): 3 tries for typed answers, 2 for choices;
+--   the right answer and steps are only returned on the last try or when right.
+-- Mastery counts first tries only (try_no = 1, no hint).
+-- bp_student_answers(hub_student, days): staff; every question with each try, answer, work, hint, time.
+-- bp_class_missed(grade): staff; questions most often wrong on the first try, with common wrong answers.

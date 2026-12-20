@@ -11,12 +11,12 @@
 // then their children's progress, and can practise with a young child. Families see BrightPath only
 // once the admin turns it on. Parent text follows the EN/FR toggle; student and staff screens are English.
 
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { forwardRef, lazy, Suspense, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import {
   Volume2, Lightbulb, PenLine, Camera, CheckCircle2, XCircle, ArrowLeft, Milestone, Mic, Square, Loader2,
   Pencil, BookOpen, Backpack, Scissors, Ruler, Eraser, Laptop, Clock, Armchair, Calculator,
   Sun, Moon, Fish, Dog, Bus, Cat, Key, Pen, Heart, Leaf, Rabbit, Gift, Ship, Shell, Cherry, ThumbsUp, Bed, Map, Bell, Cake, Star, Bike, Book, Ear, CupSoda,
-  Circle, Triangle, RectangleHorizontal
+  Circle, Triangle, RectangleHorizontal, Undo2, Eraser as EraserIcon, Trash2, Maximize2, Minimize2
 } from "lucide-react";
 import { supabase } from "./lib/supabaseClient";
 import { useLanguage } from "./lib/i18n";
@@ -555,6 +555,10 @@ export function Player({ hubStudentId, skill, assignment, count, onClose, parent
   const started = useRef(Date.now());
   const answerRef = useRef(null);
   const [nativeKb, setNativeKb] = useState(false);
+  const [retry, setRetry] = useState(null);       // { left } after a wrong try that is not the last
+  const [wrongIds, setWrongIds] = useState([]);   // choices already tried
+  const [inked, setInked] = useState(false);      // something written on the work area
+  const padRef = useRef(null);
 
   useEffect(() => {
     let live = true;
@@ -574,7 +578,7 @@ export function Player({ hubStudentId, skill, assignment, count, onClose, parent
   const anyWork = items.some((x) => x.show_work && x.kind !== "say" && x.kind !== "listen");
 
   useEffect(() => {
-    setAnswer(""); setPaper(false); setHint(null); setResult(null); setSaid(false);
+    setAnswer(""); setPaper(false); setHint(null); setResult(null); setSaid(false); setRetry(null); setWrongIds([]); setInked(false);
     started.current = Date.now();
     if (item?.audio_text && item.kind !== "say") setTimeout(() => speak(item.audio_text, false), 250);
   }, [i, set]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -585,12 +589,31 @@ export function Player({ hubStudentId, skill, assignment, count, onClose, parent
     const v = value ?? answer;
     if (busy || result) return;
     setBusy(true);
-    const { data, error } = await supabase.rpc("bp_answer", { p_session: set.session_id, p_item: item.id, p_answer: String(v), p_used_hint: hint !== null, p_seconds: seconds() });
+    // The work written on the screen goes with the answer, so the teacher sees the steps.
+    let work = null;
+    try {
+      if (padRef.current?.hasInk()) {
+        const blob = await padRef.current.toBlob();
+        if (blob) {
+          const meta = await uploadAttachment(new File([blob], `Work ${Date.now()}.png`, { type: "image/png" }), "brightpath");
+          work = { path: meta.path, name: meta.name, type: "image/png" };
+        }
+      }
+    } catch { work = null; }
+    const { data, error } = await supabase.rpc("bp_answer", { p_session: set.session_id, p_item: item.id, p_answer: String(v), p_used_hint: hint !== null, p_seconds: seconds(), p_work: work });
     setBusy(false);
     if (error) { setErr(error.message || "Could not check the answer"); return; }
-    setResult({ ...data, given: String(v) });
     setStatus(data.status);
-    if (data.correct !== null && data.correct !== undefined) setScore((s) => ({ right: s.right + (data.correct ? 1 : 0), marked: s.marked + 1 }));
+    if (!data.final) {
+      // Wrong, with tries left: try again (the right answer stays hidden).
+      setRetry({ left: data.tries_left, given: String(v) });
+      if (item.kind === "choice" || item.kind === "listen") setWrongIds((w) => [...w, String(v)]);
+      setAnswer("");
+      return;
+    }
+    setRetry(null);
+    setResult({ ...data, given: String(v) });
+    if (data.correct !== null && data.correct !== undefined) setScore((s) => ({ right: s.right + (data.correct ? 1 : 0), marked: s.marked + 1, first: (s.first || 0) + (data.correct && data.try === 1 ? 1 : 0) }));
   };
 
   const showHint = async () => {
@@ -616,7 +639,7 @@ export function Player({ hubStudentId, skill, assignment, count, onClose, parent
   if (finished) return <>{header}<Finish set={set} score={score} status={status} anyWork={anyWork} onClose={onClose} /></>;
 
   const correctLabels = result ? (item.choices.length ? item.choices.filter((c) => (result.answer || []).includes(c.id)).map((c) => c.label) : (result.answer || []).slice(0, 1)) : [];
-  const canCheck = !busy && !result && (!needsWork || paper) && String(answer).trim() !== "";
+  const canCheck = !busy && !result && (!needsWork || paper || inked) && String(answer).trim() !== "";
 
   return (
     <>
@@ -628,7 +651,7 @@ export function Player({ hubStudentId, skill, assignment, count, onClose, parent
         {needsWork && (
           <div style={{ display: "flex", gap: 10, alignItems: "flex-start", background: COLORS.warnBg, color: "#6B4700", borderRadius: 12, padding: "10px 12px", marginBottom: 14, fontSize: 14 }}>
             <PenLine size={18} style={{ flex: "none", marginTop: 1 }} />
-            <span><strong>Show your work on paper.</strong> Write every step on your paper before you answer.</span>
+            <span><strong>Show your work.</strong> Write every step in the work area below, or on paper, before you answer.</span>
           </div>
         )}
         <h2 style={{ margin: "0 0 12px", fontSize: 21, lineHeight: 1.35, fontWeight: 600, whiteSpace: "pre-line" }}>{item.prompt}</h2>
@@ -642,10 +665,11 @@ export function Player({ hubStudentId, skill, assignment, count, onClose, parent
               const chosen = answer === c.id;
               const isRight = result && (result.answer || []).includes(c.id);
               const border = result ? (isRight ? COLORS.ok : chosen ? COLORS.warn : COLORS.line) : chosen ? COLORS.brand : COLORS.line;
-              const bg = result ? (isRight ? COLORS.okBg : chosen ? COLORS.warnBg : "#fff") : chosen ? COLORS.tint : "#fff";
+              const triedWrong = wrongIds.includes(c.id);
+              const bg = result ? (isRight ? COLORS.okBg : chosen ? COLORS.warnBg : "#fff") : triedWrong ? COLORS.neutralBg : chosen ? COLORS.tint : "#fff";
               return (
                 <div key={c.id} style={{ display: "grid", gap: 6 }}>
-                  <button type="button" disabled={!!result} onClick={() => setAnswer(c.id)}
+                  <button type="button" disabled={!!result || wrongIds.includes(c.id)} onClick={() => setAnswer(c.id)}
                     style={{ ...choiceBtn, borderColor: border, background: bg, flexDirection: Icon ? "column" : "row", fontSize: c.label.length > 24 ? 15 : 18 }}>
                     {Icon && <Icon size={34} aria-hidden="true" />}
                     <span>{c.label}</span>
@@ -697,11 +721,20 @@ export function Player({ hubStudentId, skill, assignment, count, onClose, parent
           }} />
         )}
 
-        {needsWork && !result && (
-          <label style={{ display: "flex", gap: 10, alignItems: "center", marginTop: 14, fontSize: 15, cursor: "pointer" }}>
+        {needsWork && (
+          <WorkPad key={item.id} ref={padRef} locked={!!result} onInk={setInked} />
+        )}
+        {needsWork && !result && !inked && (
+          <label style={{ display: "flex", gap: 10, alignItems: "center", marginTop: 10, fontSize: 15, cursor: "pointer" }}>
             <input type="checkbox" checked={paper} onChange={(e) => setPaper(e.target.checked)} style={{ width: 22, height: 22 }} />
             I wrote my work on paper
           </label>
+        )}
+        {retry && !result && (
+          <div role="status" style={{ display: "flex", gap: 10, background: COLORS.warnBg, color: "#6B4700", borderRadius: 12, padding: "10px 12px", marginTop: 14, fontSize: 15 }}>
+            <XCircle size={18} style={{ flex: "none", marginTop: 2 }} />
+            <span><strong>Not yet.</strong> Check your work and try again. {retry.left === 1 ? "1 try left." : `${retry.left} tries left.`}{item.hint && hint === null ? " You can also ask for a hint." : ""}</span>
+          </div>
         )}
 
         {hint && !result && (
@@ -717,7 +750,7 @@ export function Player({ hubStudentId, skill, assignment, count, onClose, parent
               {result.correct ? "Correct." : `Not yet. The answer is ${correctLabels[0] || ""}.`}
             </div>
             {result.explanation && <div><strong>How to solve it: </strong>{result.explanation}</div>}
-            {needsWork && !result.correct && <div style={{ marginTop: 6 }}>Look at your paper: find the step where your work is different and fix it.</div>}
+            {needsWork && !result.correct && <div style={{ marginTop: 6 }}>Look at your work: find the step where it is different and fix it.</div>}
           </div>
         )}
         {result && item.kind === "say" && result.explanation && (
@@ -732,11 +765,115 @@ export function Player({ hubStudentId, skill, assignment, count, onClose, parent
           {!result && item.kind === "say" && <button type="button" style={{ ...primaryBtn, minHeight: 46, padding: "10px 22px" }} onClick={() => check(said ? "recorded" : "skipped")}>{said ? "Done" : "Skip"}</button>}
           {result && <button type="button" style={{ ...primaryBtn, minHeight: 46, padding: "10px 22px" }} onClick={() => setI(i + 1)}>{i + 1 < items.length ? "Next question" : "Finish"}</button>}
         </div>
-        {needsWork && !result && !paper && String(answer).trim() !== "" && <p style={{ ...small, margin: "8px 0 0", textAlign: "right" }}>Tick "I wrote my work on paper" to check your answer.</p>}
+        {needsWork && !result && !paper && !inked && String(answer).trim() !== "" && <p style={{ ...small, margin: "8px 0 0", textAlign: "right" }}>Write your work in the work area, or tick "I wrote my work on paper", to check your answer.</p>}
       </section>
     </>
   );
 }
+
+// Work area (Myri, 20 Dec 2026): squared paper under each math question where students write their steps
+// with a finger, a stylus or the mouse. Pen, eraser, undo, clear, bigger. The picture is saved with the
+// answer so the teacher sees the work.
+const WorkPad = forwardRef(function WorkPad({ locked, onInk }, ref) {
+  const box = useRef(null);
+  const cv = useRef(null);
+  const strokes = useRef([]);
+  const current = useRef(null);
+  const [tool, setTool] = useState("pen");
+  const [big, setBig] = useState(false);
+  const [, force] = useState(0);
+  const H = big ? 520 : 300;
+  const GRID = 24;
+
+  const paint = (ctx, w, h, withPaper) => {
+    ctx.clearRect(0, 0, w, h);
+    if (withPaper) {
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "#E3E8EE"; ctx.lineWidth = 1;
+      for (let x = GRID; x < w; x += GRID) { ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, h); ctx.stroke(); }
+      for (let y = GRID; y < h; y += GRID) { ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(w, y + 0.5); ctx.stroke(); }
+    }
+    for (const st of strokes.current) {
+      if (st.pts.length === 0) continue;
+      ctx.save();
+      ctx.globalCompositeOperation = st.erase && !withPaper ? "destination-out" : "source-over";
+      ctx.strokeStyle = st.erase ? "#fff" : "#1B2A4A";
+      ctx.lineWidth = st.erase ? 22 : 3;
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(st.pts[0][0], st.pts[0][1]);
+      for (const [x, y] of st.pts.slice(1)) ctx.lineTo(x, y);
+      if (st.pts.length === 1) ctx.lineTo(st.pts[0][0] + 0.1, st.pts[0][1]);
+      ctx.stroke();
+      ctx.restore();
+    }
+  };
+  const redraw = () => {
+    const c = cv.current; if (!c) return;
+    const dpr = window.devicePixelRatio || 1;
+    const w = box.current.clientWidth;
+    if (c.width !== Math.round(w * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(H * dpr); }
+    c.style.width = `${w}px`; c.style.height = `${H}px`;
+    const ctx = c.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    paint(ctx, w, H, false);
+  };
+  useEffect(() => {
+    redraw();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(redraw) : null;
+    ro?.observe(box.current);
+    return () => ro?.disconnect();
+  }, [big]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const hasInk = () => strokes.current.some((st) => !st.erase && st.pts.length > 0);
+  useImperativeHandle(ref, () => ({
+    hasInk,
+    toBlob: () => new Promise((resolve) => {
+      const w = box.current.clientWidth;
+      const out = document.createElement("canvas");
+      out.width = w; out.height = H;
+      paint(out.getContext("2d"), w, H, true);
+      out.toBlob((b) => resolve(b), "image/png");
+    })
+  }));
+  const pos = (e) => { const r = cv.current.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const down = (e) => {
+    if (locked) return;
+    e.preventDefault();
+    cv.current.setPointerCapture?.(e.pointerId);
+    current.current = { erase: tool === "eraser", pts: [pos(e)] };
+    strokes.current.push(current.current);
+    redraw();
+  };
+  const move = (e) => { if (!current.current) return; e.preventDefault(); current.current.pts.push(pos(e)); redraw(); };
+  const up = () => { if (!current.current) return; current.current = null; onInk?.(hasInk()); force((n) => n + 1); };
+  const undo = () => { strokes.current.pop(); redraw(); onInk?.(hasInk()); force((n) => n + 1); };
+  const clear = () => { if (!strokes.current.length || window.confirm("Clear all your work?")) { strokes.current = []; redraw(); onInk?.(false); force((n) => n + 1); } };
+  const tb = (on) => ({ ...(on ? chipOn : chip), minHeight: 38, display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 12px" });
+
+  return (
+    <div style={{ marginTop: 14 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", marginBottom: 6 }}>
+        <strong style={{ fontSize: 14, marginRight: 4 }}>My work</strong>
+        {!locked && <>
+          <button type="button" style={tb(tool === "pen")} onClick={() => setTool("pen")}><PenLine size={16} /> Pen</button>
+          <button type="button" style={tb(tool === "eraser")} onClick={() => setTool("eraser")}><EraserIcon size={16} /> Eraser</button>
+          <button type="button" style={tb(false)} onClick={undo} disabled={!strokes.current.length}><Undo2 size={16} /> Undo</button>
+          <button type="button" style={tb(false)} onClick={clear}><Trash2 size={16} /> Clear</button>
+        </>}
+        <button type="button" style={{ ...tb(false), marginLeft: "auto" }} onClick={() => setBig(!big)} aria-label={big ? "Smaller work area" : "Bigger work area"}>
+          {big ? <Minimize2 size={16} /> : <Maximize2 size={16} />} {big ? "Smaller" : "Bigger"}
+        </button>
+      </div>
+      <div ref={box} style={{ position: "relative", width: "100%", height: H, borderRadius: 12, border: `1px solid ${COLORS.line}`, overflow: "hidden",
+        backgroundColor: "#fff", backgroundImage: "linear-gradient(#E3E8EE 1px, transparent 1px), linear-gradient(90deg, #E3E8EE 1px, transparent 1px)", backgroundSize: `${GRID}px ${GRID}px` }}>
+        <canvas ref={cv} aria-label="Work area: write your steps here" role="img"
+          onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up}
+          style={{ display: "block", touchAction: "none", cursor: locked ? "default" : tool === "eraser" ? "cell" : "crosshair" }} />
+      </div>
+    </div>
+  );
+});
 
 // Math keyboard (Myri, 20 Dec 2026): everything students need to write a math answer, above all in
 // Grades 6-7: numbers, letters for variables, operations, powers, roots, fractions, percent, inequalities.
@@ -810,6 +947,7 @@ function Finish({ set, score, status, anyWork, onClose }) {
         ? <><Milestone size={44} color={COLORS.ok} /><h2 style={{ margin: "8px 0 4px", fontSize: 24 }}>Milestone reached</h2><p style={{ margin: 0 }}>You have mastered this standard. It will come back later for review.</p></>
         : <><CheckCircle2 size={44} color={COLORS.brand} /><h2 style={{ margin: "8px 0 4px", fontSize: 24 }}>Set finished</h2><p style={{ margin: 0 }}>Keep practicing on different days to reach the milestone.</p></>}
       {score.marked > 0 && <p style={{ fontSize: 20, fontWeight: 700, margin: "14px 0 0" }}>{score.right} of {score.marked} correct</p>}
+      {score.marked > 0 && <p style={{ ...small, margin: "4px 0 0" }}>{score.first || 0} right on the first try</p>}
       {anyWork && (
         <div style={{ background: COLORS.warnBg, borderRadius: 12, padding: 14, marginTop: 16, textAlign: "left" }}>
           <strong style={{ display: "flex", alignItems: "center", gap: 8 }}><PenLine size={18} /> Your work on paper</strong>
@@ -885,6 +1023,7 @@ function ClassProgress({ profile, data }) {
         <button style={{ ...ghostBtn, display: "inline-flex", alignItems: "center", gap: 6, marginBottom: 12 }} onClick={() => setOpen(null)}><ArrowLeft size={16} /> {grade}</button>
         <h2 style={{ ...h2, fontSize: 20, marginBottom: 12 }}>{open.name}</h2>
         <ChildHome student={st} fr={false} audience="staff" onPractise={() => {}} />
+        <StudentAnswers hubId={open.hub_id} />
       </>
     );
   }
@@ -942,6 +1081,7 @@ function ClassProgress({ profile, data }) {
               </div>
             </section>
           )}
+          <MostMissed grade={grade} reloadKey={reload} />
           {isTeacher && <AssignBox grade={grade} skills={skills} onDone={() => setReload((n) => n + 1)} />}
         </>
       )}
@@ -949,6 +1089,97 @@ function ClassProgress({ profile, data }) {
   );
 }
 const th = { padding: "10px 12px", fontSize: 12, fontWeight: 600, color: COLORS.muted };
+
+const answerLabel = (q, a) => {
+  if (a === null || a === undefined || a === "") return "–";
+  if (q.choices?.length) return q.choices.find((c) => c.id === a)?.label || a;
+  return a === "recorded" ? "Recorded" : a === "skipped" ? "Skipped" : a;
+};
+const rightLabel = (q) => q.choices?.length ? q.choices.filter((c) => (q.answer || []).includes(c.id)).map((c) => c.label).join(" / ") : (q.answer || [])[0];
+
+// Every question a student answered (staff only): tries, each answer given, hint, time, work.
+function StudentAnswers({ hubId }) {
+  const [rows, setRows] = useState(null);
+  const [filter, setFilter] = useState("wrong");
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    let live = true;
+    supabase.rpc("bp_student_answers", { p_hub_student: hubId, p_days: 60 }).then(({ data, error }) => {
+      if (!live) return;
+      if (error) setErr(error.message); else setRows(data || []);
+    });
+    return () => { live = false; };
+  }, [hubId]);
+  if (err) return <p className="bsf-formerror">{err}</p>;
+  if (!rows) return <p className="bsf-muted">Loading answers…</p>;
+  const list = rows.filter((q) => filter === "all" || (filter === "wrong" ? !q.first_try && q.kind !== "say" : q.kind === "say"));
+  return (
+    <section style={card}>
+      <h2 style={h2}>Question by question</h2>
+      <p style={{ ...small, margin: "4px 0 10px" }}>The last 60 days. Every answer the student gave, how many tries, and the work they wrote.</p>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
+        {[["wrong", `Not right the first time (${rows.filter((q) => !q.first_try && q.kind !== "say").length})`], ["all", `All (${rows.length})`], ["say", "Speaking"]].map(([id, l]) => (
+          <button key={id} style={filter === id ? { ...chipOn, minHeight: 32 } : { ...chip, minHeight: 32 }} onClick={() => setFilter(id)}>{l}</button>
+        ))}
+      </div>
+      {list.length === 0 && <p style={{ ...small, margin: 0 }}>Nothing here yet.</p>}
+      <div style={{ display: "grid", gap: 8 }}>
+        {list.map((q) => (
+          <div key={`${q.session_id}-${q.item_id}`} style={{ border: `1px solid ${COLORS.line}`, borderRadius: 12, padding: 12, fontSize: 14, lineHeight: 1.5 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
+              <span style={small}>{q.code} · {q.skill} · {dayLabel(q.at)}</span>
+              {q.kind === "say" ? <span style={pill("info")}>Speaking</span>
+                : <span style={pill(q.first_try ? "ok" : q.right ? "warn" : "bad")}>{q.first_try ? "Right first time" : q.right ? `Right after ${q.tries} tries` : `Not right after ${q.tries} ${q.tries === 1 ? "try" : "tries"}`}</span>}
+            </div>
+            <div style={{ fontWeight: 600, margin: "4px 0" }}>{q.prompt}</div>
+            {q.kind !== "say" && (
+              <div style={{ display: "grid", gap: 4 }}>
+                {(q.given || []).map((g) => (
+                  <div key={g.try} style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                    <span style={{ ...small, minWidth: 52 }}>Try {g.try}</span>
+                    <strong style={{ color: g.correct ? COLORS.ok : COLORS.bad }}>{answerLabel(q, g.answer)}</strong>
+                    {g.work && <FileThumb file={g.work} />}
+                  </div>
+                ))}
+                {!q.right && <div style={small}>Right answer: <strong style={{ color: COLORS.ink }}>{rightLabel(q)}</strong></div>}
+              </div>
+            )}
+            <div style={{ ...small, marginTop: 4 }}>{q.hint ? "Used a hint · " : ""}{minutes(q.seconds)}</div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// The questions a class gets wrong most on the first try, with the most common wrong answers.
+function MostMissed({ grade, reloadKey }) {
+  const [rows, setRows] = useState(null);
+  useEffect(() => {
+    let live = true;
+    supabase.rpc("bp_class_missed", { p_grade: grade }).then(({ data }) => { if (live) setRows(data || []); });
+    return () => { live = false; };
+  }, [grade, reloadKey]);
+  if (!rows || rows.length === 0) return null;
+  return (
+    <section style={card}>
+      <h2 style={h2}>Questions most often missed</h2>
+      <p style={{ ...small, margin: "4px 0 10px" }}>Last 60 days, first try. Useful to plan a re-teach.</p>
+      <div style={{ display: "grid", gap: 8 }}>
+        {rows.map((q) => (
+          <div key={q.item_id} style={{ border: `1px solid ${COLORS.line}`, borderRadius: 12, padding: 12, fontSize: 14, lineHeight: 1.5 }}>
+            <div style={small}>{q.code} · {q.skill}</div>
+            <div style={{ fontWeight: 600, margin: "2px 0 4px" }}>{q.prompt}</div>
+            <div><strong>{q.wrong} of {q.students}</strong> students wrong on the first try · {q.avg_tries} tries on average · right answer: <strong>{rightLabel(q)}</strong></div>
+            {(q.common_wrong || []).length > 0 && (
+              <div style={small}>Common wrong answers: {q.common_wrong.map((w) => `${answerLabel(q, w.answer)} (${w.times})`).join(" · ")}</div>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
 const td = { padding: "10px 12px", verticalAlign: "top" };
 
 function AssignBox({ grade, skills, onDone }) {
