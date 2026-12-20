@@ -185,7 +185,9 @@ function StudentsTab({ data, persist, profile }) {
   const isLearningAssistant = profile?.role === "learning_assistant";
   const isTeacherRole = profile?.role === "teacher" || isLearningAssistant;
   const myAssignedGrades = profile?.grades_assigned || [];
-  const canEditStudents = !isTeacherRole;
+  // Look-only account (Mr Christophe): the list of students only, no parent or medical details (Myri, 20 Dec 2026).
+  const isViewer = profile?.role === "viewer";
+  const canEditStudents = !isTeacherRole && !isViewer;
   // Withdrawing, withdrawn students and printed records: the admin only (Myri, 7 Nov 2026).
   const isAdmin = profile?.role === "admin";
   const [withdrawingId, setWithdrawingId] = useState(null);
@@ -333,16 +335,16 @@ function StudentsTab({ data, persist, profile }) {
   }, [filtered]);
 
   const renderStudentCard = (s) => (
-    <div key={s.id} className="bsf-card bsf-student bsf-clickable" onClick={() => openEdit(s)}>
+    <div key={s.id} className={`bsf-card bsf-student${isViewer ? "" : " bsf-clickable"}`} onClick={isViewer ? undefined : () => openEdit(s)}>
       <StudentThumb photo={s.photo} />
       <div className="bsf-student-info">
         <strong>{s.name}</strong>
         <p className="bsf-muted">{(s.nationalities && s.nationalities.length) ? s.nationalities.join(" - ") : (s.nationality || "")}{s.studentIdNumber ? `${(s.nationalities?.length || s.nationality) ? " · " : ""}ID ${s.studentIdNumber}` : ""}</p>
-        {!isTeacherRole && s.guardian1Name && <p className="bsf-muted">{s.guardian1Name}{s.guardian1Phone ? ` · ${s.guardian1Phone}` : ""}</p>}
-        {s.allergies && <span className="bsf-tag bsf-tag-alert">Allergy: {s.allergies}</span>}
+        {!isTeacherRole && !isViewer && s.guardian1Name && <p className="bsf-muted">{s.guardian1Name}{s.guardian1Phone ? ` · ${s.guardian1Phone}` : ""}</p>}
+        {!isViewer && s.allergies && <span className="bsf-tag bsf-tag-alert">Allergy: {s.allergies}</span>}
       </div>
       <div className="bsf-student-actions">
-        <button className="bsf-iconbtn" onClick={(e) => { e.stopPropagation(); setFamilyViewId(s.id); }} aria-label="Family view"><UserCheck size={16} /></button>
+        {!isViewer && <button className="bsf-iconbtn" onClick={(e) => { e.stopPropagation(); setFamilyViewId(s.id); }} aria-label="Family view"><UserCheck size={16} /></button>}
         {myBehaviorGrades.includes(s.grade) && (
           <button className="bsf-iconbtn" onClick={(e) => { e.stopPropagation(); setBehaviorId(s.id); }} aria-label="Behaviour" title="Behaviour"><Flag size={16} /></button>
         )}
