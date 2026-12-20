@@ -1450,11 +1450,13 @@ function AdminStarter() {
   useEffect(() => {
     let live = true;
     (async () => {
-      const { data: have, error: e0 } = await supabase.from("bp_skills").select("subject, code");
+      // A standard is known by its code and grade, whatever its subject, so a standard that was moved
+      // to another tab (ESL to English, 20 Dec 2026) is never added twice.
+      const { data: have, error: e0 } = await supabase.from("bp_skills").select("code, grades");
       if (!live || e0) return;
-      const known = new Set((have || []).map((h) => `${h.subject}|${h.code}`));
+      const known = new Set((have || []).map((h) => `${h.code}|${(h.grades || [])[0]}`));
       const starter = (await import("./data/brightpathStarter.json")).default;
-      const missing = starter.skills.filter((s) => !known.has(`${s.subject}|${s.code}`));
+      const missing = starter.skills.filter((s) => !known.has(`${s.code}|${(s.grades || [])[0]}`));
       if (missing.length === 0) { setState("done"); return; }
       setState("loading");
       try {
