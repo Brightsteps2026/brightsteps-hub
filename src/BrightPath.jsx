@@ -16,7 +16,7 @@ import {
   Volume2, Lightbulb, PenLine, Camera, CheckCircle2, XCircle, ArrowLeft, Milestone, Mic, Square, Loader2,
   Pencil, BookOpen, Backpack, Scissors, Ruler, Eraser, Laptop, Clock, Armchair, Calculator,
   Sun, Moon, Fish, Dog, Bus, Cat, Key, Pen, Heart, Leaf, Rabbit, Gift, Ship, Shell, Cherry, ThumbsUp, Bed, Map, Bell, Cake, Star, Bike, Book, Ear, CupSoda,
-  Circle, Triangle, RectangleHorizontal, Undo2, Eraser as EraserIcon, Trash2, Maximize2, Minimize2
+  Circle, Triangle, RectangleHorizontal, Apple, Car, Undo2, Eraser as EraserIcon, Trash2, Maximize2, Minimize2
 } from "lucide-react";
 import { supabase } from "./lib/supabaseClient";
 import { useLanguage } from "./lib/i18n";
@@ -33,12 +33,15 @@ const wrap = { maxWidth: 960, margin: "0 auto" };
 
 const ICONS = { Pencil, BookOpen, Backpack, Scissors, Ruler, Eraser, Laptop, Clock, Armchair, Calculator,
   Sun, Moon, Fish, Dog, Bus, Cat, Key, Pen, Heart, Leaf, Rabbit, Gift, Ship, Shell, Cherry, ThumbsUp, Bed, Map, Bell, Cake, Star, Bike, Book, Ear, CupSoda,
-  Circle, Square, Triangle, RectangleHorizontal };
+  Circle, Square, Triangle, RectangleHorizontal, Apple, Car };
 
 export const SUBJECTS = [
   { id: "math", label: "Math", fr: "Mathématiques", color: COLORS.brand, bg: COLORS.tint },
+  { id: "english", label: "English", fr: "Anglais", color: "#5B3F8F", bg: "#EFEAF7" },
   { id: "esl", label: "ESL", fr: "Anglais (ESL)", color: COLORS.info, bg: COLORS.infoBg },
-  { id: "phonics", label: "Phonics", fr: "Phonétique", color: "#8A5A00", bg: COLORS.warnBg }
+  { id: "phonics", label: "Phonics", fr: "Phonétique", color: "#8A5A00", bg: COLORS.warnBg },
+  // Brain games (Myri, 20 Dec 2026): patterns, logic and number puzzles, one set per grade.
+  { id: "brain", label: "Brain games", fr: "Jeux de réflexion", color: COLORS.ok, bg: COLORS.okBg }
 ];
 const subjectOf = (id) => SUBJECTS.find((s) => s.id === id) || SUBJECTS[0];
 
@@ -505,6 +508,20 @@ function SayRecorder({ onSaved }) {
 
 function Visual({ v }) {
   if (!v || !v.type) return null;
+  if (v.type === "row") {
+    return (
+      <div role="img" aria-label="A row of pictures" style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center", margin: "6px 0 14px" }}>
+        {(v.items || []).slice(0, 12).map((name, n) => {
+          const Icon = ICONS[name];
+          return (
+            <span key={n} style={{ width: 54, height: 54, borderRadius: 12, border: `2px ${name === "?" ? "dashed" : "solid"} ${COLORS.line}`, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 26, fontWeight: 700, color: COLORS.brand }}>
+              {Icon ? <Icon size={32} color={COLORS.brand} aria-hidden="true" /> : name === "?" ? "?" : null}
+            </span>
+          );
+        })}
+      </div>
+    );
+  }
   if (v.type === "icon") {
     const Icon = ICONS[v.name];
     return Icon ? <div style={{ display: "flex", justifyContent: "center", margin: "6px 0 14px" }}><Icon size={96} strokeWidth={1.6} color={COLORS.brand} aria-hidden="true" /></div> : null;

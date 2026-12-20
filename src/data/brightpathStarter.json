@@ -1,5 +1,5 @@
 {
- "version": "2026-12-20d",
+ "version": "2026-12-20e",
  "note": "Every standard belongs to exactly one grade. Mirrors the database on 20 Dec 2026.",
  "skills": [
   {
@@ -7931,7 +7931,7 @@
    ]
   },
   {
-   "subject": "esl",
+   "subject": "english",
    "grades": [
     "Grade 3"
    ],
@@ -8200,7 +8200,7 @@
    ]
   },
   {
-   "subject": "esl",
+   "subject": "english",
    "grades": [
     "Grade 3"
    ],
@@ -8405,7 +8405,7 @@
    ]
   },
   {
-   "subject": "esl",
+   "subject": "english",
    "grades": [
     "Grade 4"
    ],
@@ -8642,7 +8642,7 @@
    ]
   },
   {
-   "subject": "esl",
+   "subject": "english",
    "grades": [
     "Grade 4"
    ],
@@ -8847,7 +8847,7 @@
    ]
   },
   {
-   "subject": "esl",
+   "subject": "english",
    "grades": [
     "Grade 5"
    ],
@@ -9084,7 +9084,7 @@
    ]
   },
   {
-   "subject": "esl",
+   "subject": "english",
    "grades": [
     "Grade 5"
    ],
@@ -9289,7 +9289,7 @@
    ]
   },
   {
-   "subject": "esl",
+   "subject": "english",
    "grades": [
     "Grade 6"
    ],
@@ -9494,7 +9494,7 @@
    ]
   },
   {
-   "subject": "esl",
+   "subject": "english",
    "grades": [
     "Grade 6"
    ],
@@ -9699,7 +9699,7 @@
    ]
   },
   {
-   "subject": "esl",
+   "subject": "english",
    "grades": [
     "Grade 7"
    ],
@@ -9936,7 +9936,7 @@
    ]
   },
   {
-   "subject": "esl",
+   "subject": "english",
    "grades": [
     "Grade 7"
    ],
@@ -11785,6 +11785,2169 @@
      "difficulty": 3,
      "show_work": true,
      "sort": 6
+    }
+   ]
+  },
+  {
+   "subject": "brain",
+   "grades": [
+    "PreK"
+   ],
+   "code": "BRAIN.PK",
+   "title": "Brain games",
+   "i_can": "I can find patterns and think like a detective.",
+   "strand": "Brain games",
+   "sort": 50,
+   "items": [
+    {
+     "kind": "choice",
+     "prompt": "What comes next?",
+     "audio_text": null,
+     "visual": {
+      "type": "row",
+      "items": [
+       "Circle",
+       "Square",
+       "Circle",
+       "Square",
+       "?"
+      ]
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "circle",
+       "icon": "Circle"
+      },
+      {
+       "id": "b",
+       "label": "square",
+       "icon": "Square"
+      },
+      {
+       "id": "c",
+       "label": "triangle",
+       "icon": "Triangle"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Say the shapes out loud: circle, square, circle, square…",
+     "explanation": "The pattern is circle, square, circle, square… so next is a circle.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "choice",
+     "prompt": "What comes next?",
+     "audio_text": null,
+     "visual": {
+      "type": "row",
+      "items": [
+       "Sun",
+       "Moon",
+       "Sun",
+       "Moon",
+       "Sun",
+       "?"
+      ]
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "sun",
+       "icon": "Sun"
+      },
+      {
+       "id": "b",
+       "label": "moon",
+       "icon": "Moon"
+      },
+      {
+       "id": "c",
+       "label": "star",
+       "icon": "Star"
+      }
+     ],
+     "answer": [
+      "b"
+     ],
+     "hint": "Look: sun, moon, sun, moon…",
+     "explanation": "Sun, moon, sun, moon, sun… next is the moon.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which one is different?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "fish",
+       "icon": "Fish"
+      },
+      {
+       "id": "b",
+       "label": "cat",
+       "icon": "Cat"
+      },
+      {
+       "id": "c",
+       "label": "dog",
+       "icon": "Dog"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Which one lives in water?",
+     "explanation": "The fish lives in water. The cat and the dog live on land.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which one is different?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "heart",
+       "icon": "Heart"
+      },
+      {
+       "id": "b",
+       "label": "circle",
+       "icon": "Circle"
+      },
+      {
+       "id": "c",
+       "label": "square",
+       "icon": "Square"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Two of them are shapes we learn in math.",
+     "explanation": "Circle and square are math shapes; the heart is different.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "choice",
+     "prompt": "What comes next?",
+     "audio_text": null,
+     "visual": {
+      "type": "row",
+      "items": [
+       "Star",
+       "Star",
+       "Heart",
+       "Star",
+       "Star",
+       "Heart",
+       "?"
+      ]
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "star",
+       "icon": "Star"
+      },
+      {
+       "id": "b",
+       "label": "heart",
+       "icon": "Heart"
+      },
+      {
+       "id": "c",
+       "label": "sun",
+       "icon": "Sun"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Star, star, heart, star, star, heart…",
+     "explanation": "The pattern is star, star, heart. After heart comes star again.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "How many fish? Count carefully!",
+     "audio_text": null,
+     "visual": {
+      "type": "row",
+      "items": [
+       "Fish",
+       "Fish",
+       "Fish",
+       "Fish"
+      ]
+     },
+     "choices": [],
+     "answer": [
+      "4"
+     ],
+     "hint": "Point to each fish as you count.",
+     "explanation": "There are 4 fish.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 5
+    }
+   ]
+  },
+  {
+   "subject": "brain",
+   "grades": [
+    "Kindergarten"
+   ],
+   "code": "BRAIN.K",
+   "title": "Brain games",
+   "i_can": "I can find patterns and solve little puzzles.",
+   "strand": "Brain games",
+   "sort": 151,
+   "items": [
+    {
+     "kind": "choice",
+     "prompt": "What comes next?",
+     "audio_text": null,
+     "visual": {
+      "type": "row",
+      "items": [
+       "Circle",
+       "Square",
+       "Triangle",
+       "Circle",
+       "Square",
+       "?"
+      ]
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "triangle",
+       "icon": "Triangle"
+      },
+      {
+       "id": "b",
+       "label": "circle",
+       "icon": "Circle"
+      },
+      {
+       "id": "c",
+       "label": "square",
+       "icon": "Square"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Circle, square, triangle, then it starts again.",
+     "explanation": "Circle, square, triangle, circle, square… next is triangle.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "What number comes next? 2, 4, 6, 8, ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "10"
+     ],
+     "hint": "Count by 2s.",
+     "explanation": "We add 2 each time: 8 + 2 = 10.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "What number comes next? 10, 9, 8, 7, ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "6"
+     ],
+     "hint": "The numbers go down.",
+     "explanation": "We take away 1 each time: 7 − 1 = 6.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which one is different?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "car",
+       "icon": "Car"
+      },
+      {
+       "id": "b",
+       "label": "apple",
+       "icon": "Apple"
+      },
+      {
+       "id": "c",
+       "label": "cherry",
+       "icon": "Cherry"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Two of them you can eat.",
+     "explanation": "Apple and cherry are fruits. The car is not.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "choice",
+     "prompt": "Ama has more apples than Kofi. Kofi has more apples than Yao. Who has the most?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "Ama"
+      },
+      {
+       "id": "b",
+       "label": "Kofi"
+      },
+      {
+       "id": "c",
+       "label": "Yao"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Who has more than everyone?",
+     "explanation": "Ama has more than Kofi, and Kofi has more than Yao, so Ama has the most.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "I am a number. I come after 5 and before 7. What number am I?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "6"
+     ],
+     "hint": "Count: 5, ?, 7.",
+     "explanation": "5, 6, 7: the number is 6.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 5
+    },
+    {
+     "kind": "choice",
+     "prompt": "What comes next?",
+     "audio_text": null,
+     "visual": {
+      "type": "row",
+      "items": [
+       "Sun",
+       "Sun",
+       "Moon",
+       "Sun",
+       "Sun",
+       "Moon",
+       "?"
+      ]
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "moon",
+       "icon": "Moon"
+      },
+      {
+       "id": "b",
+       "label": "sun",
+       "icon": "Sun"
+      },
+      {
+       "id": "c",
+       "label": "star",
+       "icon": "Star"
+      }
+     ],
+     "answer": [
+      "b"
+     ],
+     "hint": "Sun, sun, moon, sun, sun, moon…",
+     "explanation": "The pattern is sun, sun, moon. Next comes sun.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 6
+    }
+   ]
+  },
+  {
+   "subject": "brain",
+   "grades": [
+    "Grade 1"
+   ],
+   "code": "BRAIN.1",
+   "title": "Brain games",
+   "i_can": "I can solve patterns, riddles and number puzzles.",
+   "strand": "Brain games",
+   "sort": 252,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "What number comes next? 5, 10, 15, 20, ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "25"
+     ],
+     "hint": "Count by 5s.",
+     "explanation": "Add 5 each time: 20 + 5 = 25.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "What number comes next? 1, 3, 5, 7, ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "9"
+     ],
+     "hint": "How much is added each time?",
+     "explanation": "Add 2 each time: 7 + 2 = 9 (odd numbers).",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which one is different? 2, 4, 7, 8",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "7"
+      },
+      {
+       "id": "b",
+       "label": "2"
+      },
+      {
+       "id": "c",
+       "label": "4"
+      },
+      {
+       "id": "d",
+       "label": "8"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Look for even and odd numbers.",
+     "explanation": "2, 4 and 8 are even. 7 is odd.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "I am a number. If you add 3 to me, you get 10. What number am I?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "7"
+     ],
+     "hint": "What plus 3 makes 10?",
+     "explanation": "7 + 3 = 10, so the number is 7.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "choice",
+     "prompt": "Kofi is taller than Ama. Ama is taller than Yao. Who is the shortest?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "Yao"
+      },
+      {
+       "id": "b",
+       "label": "Ama"
+      },
+      {
+       "id": "c",
+       "label": "Kofi"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Put them in order from tallest to shortest.",
+     "explanation": "Kofi, then Ama, then Yao: Yao is the shortest.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "A spider has 8 legs. How many legs do 2 spiders have?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "16"
+     ],
+     "hint": "8 and 8 more.",
+     "explanation": "8 + 8 = 16 legs.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 5
+    },
+    {
+     "kind": "number",
+     "prompt": "There are 3 cats. Each cat has 4 legs. How many legs in all?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "12"
+     ],
+     "hint": "Count by 4s: 4, 8, …",
+     "explanation": "4 + 4 + 4 = 12 legs.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 6
+    },
+    {
+     "kind": "choice",
+     "prompt": "What comes next?",
+     "audio_text": null,
+     "visual": {
+      "type": "row",
+      "items": [
+       "Dog",
+       "Cat",
+       "Fish",
+       "Dog",
+       "Cat",
+       "?"
+      ]
+     },
+     "choices": [
+      {
+       "id": "a",
+       "label": "dog",
+       "icon": "Dog"
+      },
+      {
+       "id": "b",
+       "label": "cat",
+       "icon": "Cat"
+      },
+      {
+       "id": "c",
+       "label": "fish",
+       "icon": "Fish"
+      }
+     ],
+     "answer": [
+      "c"
+     ],
+     "hint": "Find the 3 pictures that repeat.",
+     "explanation": "Dog, cat, fish, dog, cat… next is fish.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "brain",
+   "grades": [
+    "Grade 2"
+   ],
+   "code": "BRAIN.2",
+   "title": "Brain games",
+   "i_can": "I can solve logic puzzles and number patterns.",
+   "strand": "Brain games",
+   "sort": 353,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "What number comes next? 3, 6, 9, 12, ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "15"
+     ],
+     "hint": "Count by 3s.",
+     "explanation": "Add 3 each time: 12 + 3 = 15.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "What number comes next? 1, 2, 4, 7, 11, ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "16"
+     ],
+     "hint": "Look at how much is added: +1, +2, +3…",
+     "explanation": "+1, +2, +3, +4, then +5: 11 + 5 = 16.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "I am a two-digit number. My tens digit is 4. My ones digit is 2 more than my tens digit. What number am I?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "46"
+     ],
+     "hint": "Find the ones digit first.",
+     "explanation": "Tens = 4, ones = 4 + 2 = 6: the number is 46.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "choice",
+     "prompt": "Three friends sit in a row. Ama is in the middle. Kofi is not on the left. Where is Yao?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "on the left"
+      },
+      {
+       "id": "b",
+       "label": "in the middle"
+      },
+      {
+       "id": "c",
+       "label": "on the right"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Ama is in the middle; Kofi cannot be on the left.",
+     "explanation": "Kofi must be on the right, so Yao is on the left.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "A frog jumps 3 steps each time. How many jumps to go 15 steps?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "5"
+     ],
+     "hint": "3, 6, 9, …",
+     "explanation": "3 × 5 = 15: 5 jumps.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which one is different? 15, 25, 30, 45",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "30"
+      },
+      {
+       "id": "b",
+       "label": "15"
+      },
+      {
+       "id": "c",
+       "label": "25"
+      },
+      {
+       "id": "d",
+       "label": "45"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Look at the ones digit.",
+     "explanation": "15, 25 and 45 end in 5. 30 ends in 0.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 5
+    },
+    {
+     "kind": "number",
+     "prompt": "Mama has 4 children. Each child has 1 sister. How many children are girls?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "1"
+     ],
+     "hint": "Is the sister the same girl for everyone?",
+     "explanation": "If each child has only 1 sister, there is only 1 girl (she has brothers only). Trick question!",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 6
+    },
+    {
+     "kind": "number",
+     "prompt": "How many legs: 2 chickens and 1 dog?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "8"
+     ],
+     "hint": "A chicken has 2 legs, a dog has 4.",
+     "explanation": "2 + 2 + 4 = 8 legs.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "brain",
+   "grades": [
+    "Grade 3"
+   ],
+   "code": "BRAIN.3",
+   "title": "Brain games",
+   "i_can": "I can solve logic puzzles, codes and tricky patterns.",
+   "strand": "Brain games",
+   "sort": 454,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "What number comes next? 2, 4, 8, 16, ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "32"
+     ],
+     "hint": "Each number is doubled.",
+     "explanation": "16 × 2 = 32.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "What number comes next? 81, 72, 63, 54, ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "45"
+     ],
+     "hint": "How much is taken away each time?",
+     "explanation": "Take away 9 each time: 54 − 9 = 45.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "In a code, A = 1, B = 2, C = 3 … What is the value of CAB? (add the letters)",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "6"
+     ],
+     "hint": "C = 3, A = 1, B = 2.",
+     "explanation": "3 + 1 + 2 = 6.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "choice",
+     "prompt": "I have 4 coins worth 20 francs in all. They are all the same. What is each coin worth?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "5 francs"
+      },
+      {
+       "id": "b",
+       "label": "4 francs"
+      },
+      {
+       "id": "c",
+       "label": "10 francs"
+      },
+      {
+       "id": "d",
+       "label": "20 francs"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "20 shared by 4.",
+     "explanation": "20 ÷ 4 = 5 francs each.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "A clock shows 3 o'clock. How many minutes until it shows 4 o'clock?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "60"
+     ],
+     "hint": "How many minutes are in one hour?",
+     "explanation": "There are 60 minutes in an hour.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "choice",
+     "prompt": "Ama, Kofi and Yao are 7, 8 and 9 years old. Ama is the oldest. Kofi is not 7. How old is Yao?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "7"
+      },
+      {
+       "id": "b",
+       "label": "8"
+      },
+      {
+       "id": "c",
+       "label": "9"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Ama is 9. Kofi cannot be 7.",
+     "explanation": "Ama = 9, Kofi = 8, so Yao = 7.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 5
+    },
+    {
+     "kind": "number",
+     "prompt": "A square has 4 corners. If you cut one corner off with a straight line, how many corners does the new shape have?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "5"
+     ],
+     "hint": "Draw it! Cutting a corner makes two new corners.",
+     "explanation": "You remove 1 corner and make 2 new ones: 4 − 1 + 2 = 5.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 6
+    },
+    {
+     "kind": "number",
+     "prompt": "What is the missing number? 6 × ? = 42",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "7"
+     ],
+     "hint": "Count by 6s to 42.",
+     "explanation": "6 × 7 = 42.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "brain",
+   "grades": [
+    "Grade 4"
+   ],
+   "code": "BRAIN.4",
+   "title": "Brain games",
+   "i_can": "I can solve multi-step logic and number puzzles.",
+   "strand": "Brain games",
+   "sort": 555,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "What number comes next? 1, 4, 9, 16, 25, ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "36"
+     ],
+     "hint": "1 × 1, 2 × 2, 3 × 3…",
+     "explanation": "These are square numbers: 6 × 6 = 36.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "What number comes next? 1, 1, 2, 3, 5, 8, ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "13"
+     ],
+     "hint": "Add the two numbers before.",
+     "explanation": "5 + 8 = 13 (the Fibonacci pattern).",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "I am a number between 30 and 40. I am a multiple of 7. What number am I?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "35"
+     ],
+     "hint": "Count by 7s.",
+     "explanation": "7, 14, 21, 28, 35: 35 is between 30 and 40.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "choice",
+     "prompt": "Which is heavier: a kilogram of rice or a kilogram of feathers?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "They weigh the same"
+      },
+      {
+       "id": "b",
+       "label": "The rice"
+      },
+      {
+       "id": "c",
+       "label": "The feathers"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Read the question carefully.",
+     "explanation": "Both weigh exactly 1 kilogram.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "A snail climbs a 10 m wall. Each day it climbs 3 m, each night it slides down 2 m. On which day does it reach the top?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "8"
+     ],
+     "hint": "After 7 days it is at 7 m. What happens on day 8?",
+     "explanation": "It goes up 1 m per day and night. After 7 days it is at 7 m; on day 8 it climbs 3 m to 10 m.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "Magic square: each row adds to 15. The row is 8, ?, 6. What is missing?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "1"
+     ],
+     "hint": "8 + ? + 6 = 15.",
+     "explanation": "8 + 6 = 14, and 15 − 14 = 1.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 5
+    },
+    {
+     "kind": "choice",
+     "prompt": "If today is Monday, what day will it be in 10 days?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "Thursday"
+      },
+      {
+       "id": "b",
+       "label": "Wednesday"
+      },
+      {
+       "id": "c",
+       "label": "Friday"
+      },
+      {
+       "id": "d",
+       "label": "Monday"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "7 days later is Monday again.",
+     "explanation": "7 days later is Monday, then 3 more days: Thursday.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 6
+    },
+    {
+     "kind": "number",
+     "prompt": "How many triangles are in a square cut by both diagonals?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "8"
+     ],
+     "hint": "Count the 4 small ones, then the bigger ones.",
+     "explanation": "4 small triangles + 4 bigger triangles (made of 2 small ones) = 8.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "brain",
+   "grades": [
+    "Grade 5"
+   ],
+   "code": "BRAIN.5",
+   "title": "Brain games",
+   "i_can": "I can reason through logic puzzles and patterns.",
+   "strand": "Brain games",
+   "sort": 656,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "What number comes next? 2, 6, 12, 20, 30, ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "42"
+     ],
+     "hint": "Look at the differences: 4, 6, 8, 10…",
+     "explanation": "The differences go up by 2: 30 + 12 = 42.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "What number comes next? 100, 50, 25, 12.5, ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "6.25"
+     ],
+     "hint": "Each number is halved.",
+     "explanation": "12.5 ÷ 2 = 6.25.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "choice",
+     "prompt": "A bat and a ball cost 1,100 francs. The bat costs 1,000 francs more than the ball. How much is the ball?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "50 francs"
+      },
+      {
+       "id": "b",
+       "label": "100 francs"
+      },
+      {
+       "id": "c",
+       "label": "10 francs"
+      },
+      {
+       "id": "d",
+       "label": "150 francs"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Try 100: then the bat is 1,100 and the total is 1,200. Too much!",
+     "explanation": "Ball = 50, bat = 1,050, total = 1,100.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "I am a number. Double me and add 5, you get 31. What number am I?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "13"
+     ],
+     "hint": "Work backwards: take away 5, then halve.",
+     "explanation": "31 − 5 = 26, 26 ÷ 2 = 13.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "choice",
+     "prompt": "Four friends shake hands once with each other. How many handshakes?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "6"
+      },
+      {
+       "id": "b",
+       "label": "4"
+      },
+      {
+       "id": "c",
+       "label": "8"
+      },
+      {
+       "id": "d",
+       "label": "12"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "List the pairs: AB, AC, AD…",
+     "explanation": "AB, AC, AD, BC, BD, CD: 6 handshakes.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "What is the smallest number that can be divided by 2, 3 and 4 with no remainder?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "12"
+     ],
+     "hint": "Try multiples of 4.",
+     "explanation": "4, 8, 12: 12 ÷ 3 = 4 and 12 ÷ 2 = 6.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 5
+    },
+    {
+     "kind": "choice",
+     "prompt": "Kofi is older than Ama. Ama is older than Yao. Yao is older than Awa. Who is the second youngest?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "Yao"
+      },
+      {
+       "id": "b",
+       "label": "Ama"
+      },
+      {
+       "id": "c",
+       "label": "Awa"
+      },
+      {
+       "id": "d",
+       "label": "Kofi"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Order them from oldest to youngest.",
+     "explanation": "Kofi, Ama, Yao, Awa: Yao is the second youngest.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 6
+    },
+    {
+     "kind": "number",
+     "prompt": "A digital clock shows 12:00. How many minutes until it shows 11:11 (four equal digits)?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "671"
+     ],
+     "hint": "From 12:00 to 11:00 is 11 hours.",
+     "explanation": "11 hours = 660 minutes, plus 11 minutes: 671 minutes.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "brain",
+   "grades": [
+    "Grade 6"
+   ],
+   "code": "BRAIN.6",
+   "title": "Brain games",
+   "i_can": "I can solve logic puzzles and find hidden rules.",
+   "strand": "Brain games",
+   "sort": 757,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "What number comes next? 3, 5, 9, 17, 33, ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "65"
+     ],
+     "hint": "Double, then take away 1.",
+     "explanation": "Each number is double the last minus 1: 33 × 2 − 1 = 65.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "What number comes next? 1, 8, 27, 64, ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "125"
+     ],
+     "hint": "1 × 1 × 1, 2 × 2 × 2…",
+     "explanation": "These are cubes: 5 × 5 × 5 = 125.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "choice",
+     "prompt": "All Grade 6 students at camp wear a hat. Ama wears a hat. Is Ama in Grade 6?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "We cannot be sure"
+      },
+      {
+       "id": "b",
+       "label": "Yes"
+      },
+      {
+       "id": "c",
+       "label": "No"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Could someone not in Grade 6 also wear a hat?",
+     "explanation": "The rule says Grade 6 students wear hats, not that only they do. We cannot be sure.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "How many squares are on a 3 × 3 grid (count every size)?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "14"
+     ],
+     "hint": "Count 1 × 1, 2 × 2 and 3 × 3 squares.",
+     "explanation": "9 small + 4 medium + 1 big = 14 squares.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "A number times itself is 144. What is the number?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "12"
+     ],
+     "hint": "Think of square numbers.",
+     "explanation": "12 × 12 = 144.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "choice",
+     "prompt": "In a race, you pass the person in second place. What place are you in now?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "second"
+      },
+      {
+       "id": "b",
+       "label": "first"
+      },
+      {
+       "id": "c",
+       "label": "third"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "You take the place of the person you pass.",
+     "explanation": "You passed the second-place runner, so you are now second.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 5
+    },
+    {
+     "kind": "number",
+     "prompt": "The sum of three consecutive whole numbers is 48. What is the largest?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "17"
+     ],
+     "hint": "The middle number is 48 ÷ 3.",
+     "explanation": "Middle = 16, so the numbers are 15, 16, 17. The largest is 17.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 6
+    },
+    {
+     "kind": "number",
+     "prompt": "A shop doubles a price, then gives 50% off. The final price is 4,000 francs. What was the first price?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "4000"
+     ],
+     "hint": "Doubling then halving…",
+     "explanation": "Doubling and then taking 50% off brings you back to the start: 4,000 francs.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "brain",
+   "grades": [
+    "Grade 7"
+   ],
+   "code": "BRAIN.7",
+   "title": "Brain games",
+   "i_can": "I can reason logically and spot patterns others miss.",
+   "strand": "Brain games",
+   "sort": 858,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "What number comes next? 2, 3, 5, 7, 11, 13, ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "17"
+     ],
+     "hint": "These numbers have only two factors.",
+     "explanation": "They are prime numbers: the next is 17.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "What number comes next? 1, 3, 6, 10, 15, ?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "21"
+     ],
+     "hint": "Add 2, then 3, then 4…",
+     "explanation": "Triangular numbers: 15 + 6 = 21.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "choice",
+     "prompt": "A father is 4 times as old as his son. In 20 years he will be twice as old. How old is the son now?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "10"
+      },
+      {
+       "id": "b",
+       "label": "5"
+      },
+      {
+       "id": "c",
+       "label": "20"
+      },
+      {
+       "id": "d",
+       "label": "15"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Let the son be s: 4s + 20 = 2(s + 20).",
+     "explanation": "4s + 20 = 2s + 40, so 2s = 20, s = 10.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "Two numbers add to 20 and multiply to 96. What is the larger number?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "12"
+     ],
+     "hint": "Try factor pairs of 96 that add to 20.",
+     "explanation": "12 × 8 = 96 and 12 + 8 = 20. The larger is 12.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "choice",
+     "prompt": "If some A are B, and all B are C, which must be true?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "Some A are C"
+      },
+      {
+       "id": "b",
+       "label": "All A are C"
+      },
+      {
+       "id": "c",
+       "label": "All C are A"
+      },
+      {
+       "id": "d",
+       "label": "No A are C"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Draw circles: B is inside C.",
+     "explanation": "The A that are B are also C, so some A are C. We can't say all.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "A coin is flipped 3 times. How many different results are possible (like HHT)?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "8"
+     ],
+     "hint": "Each flip has 2 results.",
+     "explanation": "2 × 2 × 2 = 8.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 5
+    },
+    {
+     "kind": "number",
+     "prompt": "What is 1 + 2 + 3 + … + 20?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "210"
+     ],
+     "hint": "Pair the first and last: 1 + 20, 2 + 19…",
+     "explanation": "10 pairs of 21: 10 × 21 = 210.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 6
+    },
+    {
+     "kind": "number",
+     "prompt": "A clock's hands overlap at 12:00. How many times do they overlap in 12 hours (counting 12:00 once)?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "11"
+     ],
+     "hint": "They do not overlap exactly at every hour.",
+     "explanation": "The minute hand laps the hour hand 11 times in 12 hours.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Kindergarten"
+   ],
+   "code": "K.OA.2",
+   "title": "Word problems within 10",
+   "i_can": "I can solve adding and taking away stories.",
+   "strand": "Operations",
+   "sort": 159,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "Ama has 4 balloons. Kofi gives her 3 more. How many balloons does Ama have now?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "7"
+     ],
+     "hint": "Kofi gives more: add.",
+     "explanation": "4 + 3 = 7 balloons.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "There are 9 birds. 5 fly away. How many birds are left?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "4"
+     ],
+     "hint": "Some fly away: take away.",
+     "explanation": "9 − 5 = 4 birds.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "Yao has 6 crayons. He wants 10. How many more does he need?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "4"
+     ],
+     "hint": "Count up from 6 to 10.",
+     "explanation": "7, 8, 9, 10: 4 more crayons.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "There are 3 red cars and 5 blue cars. How many cars?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "8"
+     ],
+     "hint": "Put them together.",
+     "explanation": "3 + 5 = 8 cars.",
+     "difficulty": 1,
+     "show_work": false,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "Mama had some mangoes. She ate 2 and now has 5. How many did she have at the start?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "7"
+     ],
+     "hint": "Put back the 2 she ate.",
+     "explanation": "5 + 2 = 7 mangoes.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "There are 10 children. 4 are girls. How many are boys?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "6"
+     ],
+     "hint": "10 take away the girls.",
+     "explanation": "10 − 4 = 6 boys.",
+     "difficulty": 2,
+     "show_work": false,
+     "sort": 5
+    },
+    {
+     "kind": "number",
+     "prompt": "Kofi has 2 fish. Ama has 3 more fish than Kofi. How many fish does Ama have?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "5"
+     ],
+     "hint": "3 more than 2.",
+     "explanation": "2 + 3 = 5 fish.",
+     "difficulty": 3,
+     "show_work": false,
+     "sort": 6
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 5"
+   ],
+   "code": "5.NF.2",
+   "title": "Word problems with fractions",
+   "i_can": "I can solve word problems by adding and subtracting fractions.",
+   "strand": "Fractions",
+   "sort": 660,
+   "items": [
+    {
+     "kind": "text",
+     "prompt": "Ama walks 1/2 km to school and then 1/3 km to the library. How far does she walk? Write a fraction.",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "5/6"
+     ],
+     "hint": "Use sixths.",
+     "explanation": "1/2 = 3/6, 1/3 = 2/6. 3/6 + 2/6 = 5/6 km.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "text",
+     "prompt": "A bottle has 3/4 litre of juice. Kofi drinks 1/3 litre. How much is left? Write a fraction.",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "5/12"
+     ],
+     "hint": "Use twelfths.",
+     "explanation": "3/4 = 9/12, 1/3 = 4/12. 9/12 − 4/12 = 5/12 litre.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "text",
+     "prompt": "A recipe needs 2/3 cup of sugar and 1/4 cup of honey. How much sweetener in all? Write a fraction.",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "11/12"
+     ],
+     "hint": "Common denominator 12.",
+     "explanation": "2/3 = 8/12, 1/4 = 3/12. 8/12 + 3/12 = 11/12 cup.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "choice",
+     "prompt": "Yao says 1/2 + 1/3 = 2/5. Is he right?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "No, it is 5/6"
+      },
+      {
+       "id": "b",
+       "label": "Yes"
+      },
+      {
+       "id": "c",
+       "label": "No, it is 2/6"
+      },
+      {
+       "id": "d",
+       "label": "No, it is 1/5"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "You cannot add the denominators.",
+     "explanation": "Add with a common denominator: 3/6 + 2/6 = 5/6. 2/5 is less than 1/2, so it cannot be right.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "text",
+     "prompt": "A rope is 5/6 m long. A piece of 1/2 m is cut off. How long is the rest? Write the simplest fraction.",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "1/3",
+      "2/6"
+     ],
+     "hint": "1/2 = 3/6.",
+     "explanation": "5/6 − 3/6 = 2/6 = 1/3 m.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "text",
+     "prompt": "Awa reads 1/4 of a book on Monday and 3/8 on Tuesday. What fraction has she read? Write a fraction.",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "5/8"
+     ],
+     "hint": "1/4 = 2/8.",
+     "explanation": "2/8 + 3/8 = 5/8 of the book.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "text",
+     "prompt": "Awa reads 1/4 of a book on Monday and 3/8 on Tuesday. What fraction is still to read? Write a fraction.",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "3/8"
+     ],
+     "hint": "First find what she has read.",
+     "explanation": "She read 5/8, so 8/8 − 5/8 = 3/8 is left.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 6
+    },
+    {
+     "kind": "text",
+     "prompt": "A farmer plants 2/5 of a field with maize and 1/3 with cassava. What fraction is not planted? Write a fraction.",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "4/15"
+     ],
+     "hint": "Find what is planted, then take it from 1.",
+     "explanation": "2/5 = 6/15, 1/3 = 5/15: 11/15 planted. 15/15 − 11/15 = 4/15 not planted.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 6"
+   ],
+   "code": "6.NS.3",
+   "title": "Word problems with decimals",
+   "i_can": "I can add, subtract, multiply and divide decimals to solve real problems.",
+   "strand": "The number system",
+   "sort": 761,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "Fuel costs 875.5 francs per litre. How much do 20 litres cost?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "17510"
+     ],
+     "hint": "875.5 × 20.",
+     "explanation": "875.5 × 20 = 17,510 francs.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "A 4.5 m board is cut into pieces of 0.75 m. How many pieces?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "6"
+     ],
+     "hint": "4.5 ÷ 0.75 = 450 ÷ 75.",
+     "explanation": "450 ÷ 75 = 6 pieces.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "Kofi buys 2.4 kg of tomatoes at 1,250 francs per kg and pays with 5,000 francs. How much change?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "2000"
+     ],
+     "hint": "Find the cost first.",
+     "explanation": "2.4 × 1,250 = 3,000. 5,000 − 3,000 = 2,000 francs.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "Ama ran 3.25 km, 4.6 km and 2.15 km. What is her total distance in km?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "10",
+      "10.0",
+      "10.00"
+     ],
+     "hint": "Line up the decimal points.",
+     "explanation": "3.25 + 4.60 + 2.15 = 10.00 km.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "A class of 24 students shares the cost of a 15,600-franc trip equally. How much does each student pay?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "650"
+     ],
+     "hint": "15,600 ÷ 24.",
+     "explanation": "15,600 ÷ 24 = 650 francs.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "The temperature was 31.8 °C at noon and 24.95 °C at night. By how many degrees did it drop?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "6.85"
+     ],
+     "hint": "31.80 − 24.95.",
+     "explanation": "31.80 − 24.95 = 6.85 °C.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "number",
+     "prompt": "A phone plan costs 0.45 francs per second. How much is a call of 3 minutes 20 seconds?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "90"
+     ],
+     "hint": "How many seconds in 3 min 20 s?",
+     "explanation": "3 × 60 + 20 = 200 s. 200 × 0.45 = 90 francs.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 6
+    },
+    {
+     "kind": "number",
+     "prompt": "Juice costs 1,200 francs for 1.5 L or 700 francs for 0.8 L. What is the price per litre of the cheaper option?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "800"
+     ],
+     "hint": "Find the price per litre of each.",
+     "explanation": "1,200 ÷ 1.5 = 800 per L; 700 ÷ 0.8 = 875 per L. The cheaper is 800 francs per litre.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 7
+    }
+   ]
+  },
+  {
+   "subject": "math",
+   "grades": [
+    "Grade 7"
+   ],
+   "code": "7.EE.3",
+   "title": "Multi-step real-life problems",
+   "i_can": "I can solve multi-step problems with whole numbers, fractions, decimals and percents, and check if my answer makes sense.",
+   "strand": "Expressions and equations",
+   "sort": 862,
+   "items": [
+    {
+     "kind": "number",
+     "prompt": "A shirt costs 12,000 francs. It is 25% off, then a 10% tax is added to the sale price. What is the final price?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "9900"
+     ],
+     "hint": "Discount first, then tax on the new price.",
+     "explanation": "25% off: 12,000 × 0.75 = 9,000. Tax: 9,000 × 1.10 = 9,900 francs.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 0
+    },
+    {
+     "kind": "number",
+     "prompt": "Ama earns 45,000 francs. She saves 1/5 and spends 3/8 of the rest on books. How much does she spend on books?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "13500"
+     ],
+     "hint": "First find what is left after saving.",
+     "explanation": "Saves 9,000; rest 36,000. 3/8 × 36,000 = 13,500 francs.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 1
+    },
+    {
+     "kind": "number",
+     "prompt": "A car uses 7.5 L of fuel per 100 km. How many litres for a 340 km trip?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "25.5"
+     ],
+     "hint": "Find litres per km, or use 3.4 × 7.5.",
+     "explanation": "340 km = 3.4 × 100 km. 3.4 × 7.5 = 25.5 L.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 2
+    },
+    {
+     "kind": "number",
+     "prompt": "A school buys 3 boxes of 48 pencils at 3,600 francs a box, and sells pencils at 100 francs each. How much profit if all are sold?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "3600"
+     ],
+     "hint": "Find the cost, then the income.",
+     "explanation": "Cost: 3 × 3,600 = 10,800. Income: 144 × 100 = 14,400. Profit: 3,600 francs.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 3
+    },
+    {
+     "kind": "number",
+     "prompt": "The price of rice went from 500 to 575 francs per kg. By what percent did it increase?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "15"
+     ],
+     "hint": "Increase ÷ original × 100.",
+     "explanation": "75 ÷ 500 = 0.15 = 15%.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 4
+    },
+    {
+     "kind": "number",
+     "prompt": "Kofi swims 2/3 km in 20 minutes. At this speed, how many km does he swim in 1 hour?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "2"
+     ],
+     "hint": "1 hour = 3 × 20 minutes.",
+     "explanation": "3 × 2/3 = 2 km.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 5
+    },
+    {
+     "kind": "choice",
+     "prompt": "Yao estimates 19.8 × 5.1 ≈ 1,000. Which estimate is better?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [
+      {
+       "id": "a",
+       "label": "about 100"
+      },
+      {
+       "id": "b",
+       "label": "about 1,000"
+      },
+      {
+       "id": "c",
+       "label": "about 10"
+      },
+      {
+       "id": "d",
+       "label": "about 25"
+      }
+     ],
+     "answer": [
+      "a"
+     ],
+     "hint": "Round each number: 20 × 5.",
+     "explanation": "20 × 5 = 100. The exact answer is 100.98.",
+     "difficulty": 2,
+     "show_work": true,
+     "sort": 6
+    },
+    {
+     "kind": "number",
+     "prompt": "A tank holds 1,200 L. It is 3/4 full. A tap fills 40 L per minute. How many minutes to fill it?",
+     "audio_text": null,
+     "visual": null,
+     "choices": [],
+     "answer": [
+      "7.5"
+     ],
+     "hint": "How many litres are missing?",
+     "explanation": "Missing = 1/4 × 1,200 = 300 L. 300 ÷ 40 = 7.5 minutes.",
+     "difficulty": 3,
+     "show_work": true,
+     "sort": 7
     }
    ]
   }
