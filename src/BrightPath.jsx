@@ -19,6 +19,7 @@ import {
   Circle, Triangle, RectangleHorizontal, Apple, Car, Undo2, Eraser as EraserIcon, Trash2, Maximize2, Minimize2
 } from "lucide-react";
 import { supabase } from "./lib/supabaseClient";
+import { BrainGamesMenu, BrainGame, ClassGames } from "./BrainGames";
 import { useLanguage } from "./lib/i18n";
 import { uploadAttachment, getAttachmentUrl } from "./lib/attachments";
 import { GRADES } from "./data/constants";
@@ -92,6 +93,9 @@ function StudentBrightPath({ student }) {
   const [playing, setPlaying] = useState(null);
   const [reload, setReload] = useState(0);
   if (!student) return <div className="bsf-screen"><p className="bsf-muted">No student linked to this account.</p></div>;
+  if (playing?.game) {
+    return <div className="bsf-screen"><div style={wrap}><BrainGame student={student} game={playing.game} fr={false} onClose={() => setPlaying(null)} /></div></div>;
+  }
   if (playing) {
     return (
       <div className="bsf-screen"><div style={wrap}>
@@ -177,6 +181,9 @@ function ParentBrightPath({ profile, data }) {
   if (kids.length === 0) return <div className="bsf-screen"><p className="bsf-muted">{T.noChildren}</p></div>;
   const child = kids.find((k) => k.id === childId) || kids[0];
 
+  if (playing?.game) {
+    return <div className="bsf-screen"><div style={wrap}><BrainGame student={child} game={playing.game} fr={fr} onClose={() => setPlaying(null)} /></div></div>;
+  }
   if (playing) {
     return (
       <div className="bsf-screen"><div style={wrap}>
@@ -255,8 +262,10 @@ export function ChildHome({ student, onPractise, fr, audience, practiseLabel }) 
   if (err) return <p className="bsf-formerror">{err}</p>;
   if (!ov) return <p className="bsf-muted">{fr ? "Chargement…" : "Loading…"}</p>;
   const skills = ov.skills || [];
-  const subjects = SUBJECTS.filter((s) => skills.some((k) => k.subject === s.id));
-  if (skills.length === 0) {
+  const canPlay = audience !== "staff";
+  // Brain games (Myri, 21 Dec 2026): the Brain games tab always shows the four games, even with no teasers.
+  const subjects = SUBJECTS.filter((s) => skills.some((k) => k.subject === s.id) || (s.id === "brain" && canPlay));
+  if (skills.length === 0 && !canPlay) {
     return <section style={card}><p style={{ margin: 0 }}>{fr ? "Les exercices pour cette classe arrivent bientôt." : "Practice for this class is coming soon."}</p></section>;
   }
   const active = subject || subjects[0]?.id;
@@ -275,7 +284,7 @@ export function ChildHome({ student, onPractise, fr, audience, practiseLabel }) 
             <button key={s.id} onClick={() => setSubject(s.id)} style={{ ...cardToken, textAlign: "left", cursor: "pointer", fontFamily: "inherit", borderColor: active === s.id ? s.color : COLORS.line, borderWidth: active === s.id ? 2 : 1 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
                 <strong style={{ fontSize: 17, color: s.color }}>{fr ? s.fr : s.label}</strong>
-                <span style={small}>{m} / {ks.length} {fr ? "étapes" : "milestones"}</span>
+                <span style={small}>{s.id === "brain" && canPlay ? (fr ? "Jeux + énigmes" : "Games + teasers") : `${m} / ${ks.length} ${fr ? "étapes" : "milestones"}`}</span>
               </div>
               <div style={{ height: 9, background: COLORS.neutralBg, borderRadius: 6, overflow: "hidden", marginTop: 10 }}>
                 <div style={{ width: `${pct}%`, height: "100%", background: s.color }} />
@@ -311,8 +320,10 @@ export function ChildHome({ student, onPractise, fr, audience, practiseLabel }) 
         </section>
       )}
 
-      <section style={card}>
-        <h2 style={h2}>{audience === "staff" ? `${subjectOf(active).label} standards` : fr ? `Compétences en ${subjectOf(active).fr.toLowerCase()}` : `${subjectOf(active).label} skills`}</h2>
+      {active === "brain" && canPlay && <BrainGamesMenu student={student} fr={fr} onPlay={onPractise} />}
+
+      {list.length > 0 && <section style={card}>
+        <h2 style={h2}>{active === "brain" && audience !== "staff" ? (fr ? "Énigmes" : "Brain teasers") : audience === "staff" ? `${subjectOf(active).label} standards` : fr ? `Compétences en ${subjectOf(active).fr.toLowerCase()}` : `${subjectOf(active).label} skills`}</h2>
         <div style={{ display: "grid", gap: 8, marginTop: 10 }}>
           {list.map((k) => {
             const st = STATUS[k.status] || STATUS.not_started;
@@ -334,7 +345,7 @@ export function ChildHome({ student, onPractise, fr, audience, practiseLabel }) 
             );
           })}
         </div>
-      </section>
+      </section>}
 
       <section style={card}>
         <h2 style={h2}>{fr ? "Cette semaine" : "This week"}</h2>
@@ -1126,6 +1137,7 @@ function ClassProgress({ profile, data }) {
             </section>
           )}
           <MostMissed grade={grade} reloadKey={reload} />
+          <ClassGames grade={grade} />
           {isTeacher && <AssignBox grade={grade} skills={skills} onDone={() => setReload((n) => n + 1)} />}
         </>
       )}
@@ -1557,6 +1569,7 @@ function Preview({ data }) {
   const [sid, setSid] = useState("");
   const [playing, setPlaying] = useState(null);
   const st = students.find((s) => s.id === sid);
+  if (playing?.game && st) return <BrainGame student={st} game={playing.game} fr={false} onClose={() => setPlaying(null)} />;
   if (playing && st) return <Player hubStudentId={st.id} skill={playing.skill} assignment={playing.assignment} count={playing.count} young={YOUNG.includes(st.grade)} onClose={() => setPlaying(null)} />;
   return (
     <>
