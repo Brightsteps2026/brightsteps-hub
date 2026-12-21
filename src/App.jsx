@@ -286,7 +286,7 @@ function BrightStepsHubInner() {
     { id: "reports", label: "Reports", navKey: "nav.reports", icon: FileCheck, category: "compliance" },
     { id: "resources", label: "Resources", navKey: "nav.resources", icon: FolderOpen, category: "compliance" },
     { id: "accreditation", label: "Accreditation", navKey: "nav.accreditation", icon: Award, category: "compliance" },
-    { id: "finance", label: "Finance", navKey: isAccountant || financeAccess.payrollOnly ? "nav.payroll" : "nav.finance", icon: FinanceIcon, category: "finance", hidden: !canSeeFinance },
+    { id: "finance", label: "Finance", navKey: financeAccess.payrollOnly ? "nav.payroll" : "nav.finance", icon: FinanceIcon, category: "finance", hidden: !canSeeFinance },
     { id: "fees", label: "School fees", navKey: "nav.fees", icon: Banknote, category: "office" },
     { id: "bus", label: "School bus", navKey: "nav.bus", icon: Bus, category: "office" },
     { id: "pickup", label: "Pick-up", navKey: "nav.pickup", icon: PickupIcon, category: "office", hidden: !canSeePickup },
@@ -463,7 +463,7 @@ function BrightStepsHubInner() {
       {tab === "calendar" && <CalendarTab data={data} persist={persist} profile={profile} />}
       {tab === "canteen" && <CanteenTab profile={profile} />}
       {tab === "brightpath" && canSeeBrightPath && <BrightPathTab profile={profile} data={data} />}
-      {tab === "finance" && canSeeFinance && <FinanceTab approver={financeAccess.approver} payrollOnly={isAccountant || financeAccess.payrollOnly} />}
+      {tab === "finance" && canSeeFinance && <FinanceTab approver={financeAccess.approver} payrollOnly={financeAccess.payrollOnly} />}
       {tab === "payslips" && canSeePayslips && <MyPayslips profile={profile} />}
       {tab === "advance" && !isParent && !isStudent && <SalaryAdvance />}
       {tab === "fees" && canSeeFees && <FeesTab office={feesAccess.office} readOnly={!!feesAccess.readOnly} />}

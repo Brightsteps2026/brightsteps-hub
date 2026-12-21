@@ -55,7 +55,8 @@ async function openFile(path) {
 }
 
 export default function FinanceTab({ approver, payrollOnly = false }) {
-  // Mr Kouamé sees Payroll only (Myri, 17 Dec 2026).
+  // Mr Kouamé sees all of Finance again (Myri, 21 Dec 2026): he records, Ms Myriam approves.
+  // payrollOnly is now only for finance_office rows marked payroll_only.
   const [section, setSection] = useState(payrollOnly ? "payroll" : "overview");
   // French or English screens (Mr Kouamé: French by default). Remembered on this device.
   const [lang, setLangState] = useState(() => {
