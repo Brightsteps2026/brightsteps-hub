@@ -1,0 +1,7 @@
+-- Copy of the Hub's uploaded files to the school's Google Drive (Myri, 21 Dec 2026).
+-- Database backups don't include uploaded files (Supabase Storage). A Google Apps Script running in
+-- brightstepinterschool@gmail.com calls the files-backup edge function every night with a secret key
+-- and saves new or changed files into Drive, folder "BrightSteps Hub file backup".
+-- Applied as migrations files_backup_list and backup_keys.
+-- To cut off the script: update backup_keys set key_sha256 = '<new fingerprint>' where name = 'files';
+-- (the plain key lives only in the script, never in this repo).
