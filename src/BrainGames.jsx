@@ -5,10 +5,11 @@
 // Content follows the student's age band: little (Pre-N–KG), young (Grades 1–2), middle (3–5), upper (6–8).
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowLeft, Star, Volume2, VolumeX, Timer, Trophy, Lock, RotateCcw, Delete,
+  ArrowLeft, Star, Volume2, VolumeX, Music, Timer, Trophy, Lock, RotateCcw, Delete,
   Sun, Moon, Fish, Dog, Cat, Heart, Leaf, Rabbit, Gift, Ship, Shell, Cherry, Bell, Cake, Bike, Apple, Car, Bird, Flower2, TreePine
 } from "lucide-react";
 import { supabase } from "./lib/supabaseClient";
+import { startMusic } from "./lib/funnyMusic";
 import { COLORS, card as cardToken, primaryBtn, ghostBtn, pill } from "./ui/tokens";
 
 const card = { ...cardToken, marginBottom: 14 };
@@ -35,7 +36,7 @@ const T = {
     sprint: "60-second challenge", sprintHow: "Answer as many as you can in 60 seconds. Keep a streak for bonus points!",
     puzzles: "Number puzzles", start: "Start", watch: "Watch…", yourTurn: "Your turn!", oops: "Oops! The pattern was different.",
     round: "Round", skip: "Skip", check: "Check", clear: "Clear", solved: "Solved!", notYet: "Not yet. Try again!", streak: "Streak", done: "Time's up!",
-    listen: "Listen"
+    listen: "Listen", music: "Music", on: "on", off: "off"
   },
   fr: {
     games: "Jeux de réflexion", fun: "Juste pour le plaisir : bats ton meilleur score !", play: "Jouer", level: "Niveau", best: "Record", locked: "Gagne 1 étoile au niveau d'avant",
@@ -48,7 +49,7 @@ const T = {
     sprint: "Défi 60 secondes", sprintHow: "Réponds au plus de questions possible en 60 secondes. Enchaîne les bonnes réponses pour des points en plus !",
     puzzles: "Énigmes de nombres", start: "Commencer", watch: "Regarde…", yourTurn: "À toi !", oops: "Oups ! La séquence était différente.",
     round: "Tour", skip: "Passer", check: "Vérifier", clear: "Effacer", solved: "Réussi !", notYet: "Pas encore. Réessaie !", streak: "Série", done: "Temps écoulé !",
-    listen: "Écouter"
+    listen: "Écouter", music: "Musique", on: "activée", off: "coupée"
   }
 };
 
@@ -88,6 +89,20 @@ function useSound() {
     bad: () => tone(180, 260, "square", 0.06),
     win: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, 180), i * 120))
   };
+}
+
+// Funny music for Pre-N to Grade 2 (Myri, 22 Dec 2026). On to start with; the choice is remembered on this device.
+function useMusic(available, playing, volume) {
+  const [on, setOn] = useState(() => { try { return localStorage.getItem("bp-games-music") !== "0"; } catch { return true; } });
+  const toggle = () => setOn((v) => { try { localStorage.setItem("bp-games-music", v ? "0" : "1"); } catch { /* */ } return !v; });
+  const active = available && playing && on;
+  useEffect(() => {
+    if (!active) return;
+    let m = null;
+    try { m = startMusic(volume); } catch { /* no audio */ }
+    return () => m?.stop();
+  }, [active, volume]);
+  return { on, toggle };
 }
 
 function useTimer(running) {
@@ -157,6 +172,9 @@ export function BrainGame({ student, game, fr, onClose }) {
   const [level, setLevel] = useState(null);
   const [result, setResult] = useState(null);
   const [runKey, setRunKey] = useState(0);
+  // Quieter in Copy the pattern, where the children listen to the notes.
+  const hasMusic = band === "little" || band === "young";
+  const music = useMusic(hasMusic, !!level && !result, game === "pattern" ? 0.4 : 1.3);
   const loadBests = () => supabase.rpc("bp_game_bests", { p_hub_student: student.id }).then(({ data }) => data && setBests(data));
   useEffect(() => { loadBests(); }, [student.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const name = { memory: L.memory, pattern: L.pattern, sudoku: L.sudoku, target: L.target, sprint: L.sprint }[game];
@@ -175,12 +193,18 @@ export function BrainGame({ student, game, fr, onClose }) {
   };
 
   const header = (
-    <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
       <button style={{ ...ghostBtn, minHeight: 40, display: "inline-flex", alignItems: "center", gap: 6 }}
         onClick={() => (level && !result ? setLevel(null) : result ? (setResult(null), setLevel(null)) : onClose())}>
         <ArrowLeft size={18} /> {level && !result ? L.level + "s" : L.back}
       </button>
       <strong style={{ flex: 1, fontSize: 18 }}>{name}{level ? ` · ${L.level} ${level}` : ""}</strong>
+      {hasMusic && (
+        <button style={{ ...ghostBtn, minHeight: 40, padding: "0 12px", display: "inline-flex", alignItems: "center", gap: 6, opacity: music.on ? 1 : 0.65 }}
+          onClick={music.toggle} aria-pressed={music.on}>
+          <Music size={18} /> {L.music} {music.on ? L.on : L.off}
+        </button>
+      )}
       <button style={{ ...ghostBtn, minHeight: 40, padding: "0 10px" }} onClick={snd.toggle} aria-label={snd.muted ? "Sound on" : "Sound off"}>
         {snd.muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
       </button>
