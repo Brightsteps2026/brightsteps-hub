@@ -346,6 +346,7 @@ function BrightStepsHubInner() {
   // Parents still go to their child's page.
   const noticeTarget = (n) => {
     if (isStudent) return null;
+    if (isParent && n?.kind === "health") return { label: language === "fr" ? "Remplir le formulaire" : "Fill in the form", go: () => goTo("dashboard") };
     if (isParent) return { label: language === "fr" ? "Voir mon enfant" : "See my child", go: () => goTo("students") };
     const k = (n && n.kind) || "";
     const to = (tab, label, before) => ({ label, go: () => { if (before) before(); goTo(tab); } });

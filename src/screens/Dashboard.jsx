@@ -17,6 +17,7 @@ import { BusRegistrationCard } from "../BusRegistration";
 import { CanteenRegistrationCard } from "../CanteenRegistration";
 import { LanguageSurveyCard } from "../LanguageSurvey";
 import GetTheApp from "../ui/GetTheApp";
+import { ParentHealthCard } from "../HealthDetails";
 import { ParentChildCards, ParentComingUp, ParentNews, ParentLunch } from "../ParentHome";
 
 // Cards from bigger screens load only when shown.
@@ -320,6 +321,7 @@ const saveLunchMenu = async () => {
 
       {/* Parents (15 Dec 2026): the absence form opens from the button at the top; the weekly update sits in each child's card. */}
       {isParent && myStudents.length > 0 && <ReportAbsenceCard students={myStudents} hideWhenIdle />}
+      {isParent && myStudents.length > 0 && <ParentHealthCard />}
       {isParent && myStudents.length > 0 && (
         <ParentChildCards data={data} students={myStudents} gradeStaff={gradeStaff}
           onOpenChild={openChildProfile}

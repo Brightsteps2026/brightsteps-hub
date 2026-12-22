@@ -4,6 +4,7 @@ import StudentPhotoField from "../StudentPhotoField";
 import { GRADES, behaviorGradesFor, GENDERS } from "../data/constants";
 import { COUNTRIES } from "../data/countries";
 import { uid, nextStudentIdNumber } from "../lib/format";
+import { HealthOffice } from "../HealthDetails";
 import { schoolLogoNow } from "../lib/schoolLogo";
 import { Field, Modal, StudentThumb } from "../ui/common";
 import { getImageUrl } from "../lib/attachments";
@@ -372,6 +373,8 @@ function StudentsTab({ data, persist, profile }) {
         )}
       </div>
 
+      {isAdmin && <HealthOffice />}
+
       {filtered.length === 0 && <p className="bsf-empty">No students in this view yet.</p>}
 
       {activeGrade
@@ -485,10 +488,10 @@ function StudentsTab({ data, persist, profile }) {
           <hr className="bsf-divider" />
           <h3 className="bsf-subheading">Health &amp; safety</h3>
           <Field label="Allergies">
-            <textarea rows={2} value={form.allergies} onChange={(e) => setForm({ ...form, allergies: e.target.value })} placeholder="Leave blank if none" />
+            <textarea rows={2} value={form.allergies} onChange={(e) => setForm({ ...form, allergies: e.target.value })} placeholder="Leave blank until the parents have confirmed" />
           </Field>
           <Field label="Medical conditions">
-            <textarea rows={2} value={form.medicalConditions} onChange={(e) => setForm({ ...form, medicalConditions: e.target.value })} placeholder="Leave blank if none" />
+            <textarea rows={2} value={form.medicalConditions} onChange={(e) => setForm({ ...form, medicalConditions: e.target.value })} placeholder="Leave blank until the parents have confirmed" />
           </Field>
           <Field label="Emergency contact name">
             <input value={form.emergencyContactName} onChange={(e) => setForm({ ...form, emergencyContactName: e.target.value })} placeholder="If different from guardians" />

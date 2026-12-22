@@ -1,5 +1,5 @@
 -- Security tidy-up (Myri, 5 Dec 2026). Nothing here changes what anyone sees in the Hub.
--- STATUS: only part 4 (search_path) is applied. Parts 1-3 (the DO block) were NOT applied:
+-- STATUS: DONE 22 Dec 2026 by migration close_functions_to_signed_out_visitors (this file is kept for history; do not run it).
 -- the permission change was blocked by Claude's safety check and is waiting for Myri's go-ahead.
 -- Part 5 (payroll view) not started.
 --
