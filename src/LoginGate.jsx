@@ -1,6 +1,7 @@
 import React, { useState, useEffect, createContext, useContext, lazy, Suspense } from "react";
 import { supabase } from "./lib/supabaseClient";
 import { PICTURES, pictureById } from "./lib/pictures";
+import { needsCode, TwoStepChallenge } from "./TwoStep";
 const BusRun = lazy(() => import("./BusRun")); // only the bus account needs it
 const PartnerFees = lazy(() => import("./PartnerFees")); // only partner accounts (our bank contact) see it, and nothing else
 
@@ -135,6 +136,9 @@ const LOGIN_TEXT = {
 
 export default function LoginGate({ children }) {
   const [session, setSession] = useState(undefined);
+  // Two-step sign-in (22 Dec 2026): null while checking, true when the code is still to be typed.
+  const [codeNeeded, setCodeNeeded] = useState(null);
+  const checkCode = () => needsCode().catch(() => false).then(setCodeNeeded);
   const [profile, setProfile] = useState(null);
   const [profileError, setProfileError] = useState("");
   const [loginMode, setLoginMode] = useState("staff"); // "staff" or "student"
@@ -184,6 +188,13 @@ export default function LoginGate({ children }) {
     };
   }, []);
 
+  // Checked at every sign-in and whenever the session changes. Outside the auth listener, which must not call Supabase.
+  const sessionToken = session?.access_token;
+  useEffect(() => {
+    if (!sessionToken) { setCodeNeeded(null); return; }
+    checkCode();
+  }, [sessionToken]);
+
   useEffect(() => {
     // The logo lives in its own small, separate row, safely readable before
     // signing in, without exposing anything else about the school's data.
@@ -202,8 +213,8 @@ export default function LoginGate({ children }) {
   }, []);
 
   useEffect(() => {
-    if (!session) {
-      setProfile(null);
+    if (!session || codeNeeded !== false) {
+      if (!session || codeNeeded) setProfile(null);
       return;
     }
     let cancelled = false;
@@ -226,7 +237,7 @@ export default function LoginGate({ children }) {
     return () => {
       cancelled = true;
     };
-  }, [session]);
+  }, [session, codeNeeded]);
 
   // A login ended elsewhere still looks signed in on this page, but receipts, AI drafts and
   // notifications are refused ("non-2xx"). Check with the server when the page opens, when it
@@ -529,6 +540,18 @@ export default function LoginGate({ children }) {
           <button onClick={handleSignOut} style={{ ...styles.button, marginTop: 20 }} className="bsh-btn">
             {lt.signOut}
           </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (codeNeeded) {
+    return (
+      <div style={styles.centerScreen}>
+        <BrandStyles />
+        <div style={styles.card}>
+          <Logo url="/logo-mark-wide.png?v=3" />
+          <TwoStepChallenge lang={loginLang} styles={styles} onDone={checkCode} onSignOut={handleSignOut} />
         </div>
       </div>
     );

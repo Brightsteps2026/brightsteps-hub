@@ -49,9 +49,9 @@ function reloadForNewVersion() {
 export const isChunkError = (err) => /dynamically imported module|Importing a module script failed|Failed to fetch dynamically|error loading dynamically imported|ChunkLoadError/i.test(String((err && err.message) || err || ""));
 
 export function installErrorReporter() {
-  window.addEventListener("vite:preloadError", (event) => {
-    if (reloadForNewVersion()) event.preventDefault();
-  });
+  // Don't call event.preventDefault() here: the import would then "succeed" with nothing in it, and the
+  // screen would crash ("reading 'default'") before the reload (22 Dec 2026).
+  window.addEventListener("vite:preloadError", () => { reloadForNewVersion(); });
   window.addEventListener("error", (e) => {
     if (isChunkError(e.error || e.message) && reloadForNewVersion()) return;
     reportError(e.error || e.message, { kind: "error", stack: e.error && e.error.stack });

@@ -8,6 +8,7 @@ import { SIGNATURE_KEY, setPrincipalSignature, usePrincipalSignature } from "../
 import { CORE_GRADES, DEFAULT_SETTINGS } from "../data/constants";
 import { COUNTRIES } from "../data/countries";
 import { Field, Modal } from "../ui/common";
+import { TwoStepSettings } from "../TwoStep";
 
 const FRAMEWORKS = ["Inquiry-based learning", "Common Core", "British National Curriculum", "Other"];
 
@@ -343,6 +344,14 @@ function SettingsModal({ data, persist, onClose }) {
       <button className="bsf-btn bsf-btn-block bsf-btn-ghost" onClick={changePassword} disabled={passwordSaving || !newPassword}>
         {passwordSaving ? t("settings.updating") : t("settings.updatePassword")}
       </button>
+
+      {(isAdmin || profile?.role === "accountant") && (
+        <>
+          <hr className="bsf-divider" />
+          <h3 className="bsf-subheading">Two-step sign-in</h3>
+          <TwoStepSettings />
+        </>
+      )}
 
       {isAdmin && (
         <>
