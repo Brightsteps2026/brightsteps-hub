@@ -1045,7 +1045,7 @@ function StaffBrightPath({ profile, data }) {
       {view === "content" && <ContentScreen isAdmin={isAdmin} />}
       {view === "preview" && isAdmin && <Preview data={data} />}
       {view === "settings" && isAdmin && <FamiliesSwitch />}
-      {view === "signin" && isAdmin && <Suspense fallback={<p className="bsf-muted">Loading…</p>}><StudentSignIn /></Suspense>}
+      {view === "signin" && isAdmin && <Suspense fallback={<p className="bsf-muted">Loading…</p>}><StudentSignIn students={data?.students || []} /></Suspense>}
     </div></div>
   );
 }

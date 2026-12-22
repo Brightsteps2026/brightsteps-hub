@@ -24,7 +24,7 @@ const call = async (body) => {
   return data;
 };
 
-export default function StudentSignIn() {
+export default function StudentSignIn({ students = [] }) {
   const [list, setList] = useState(null);
   const [err, setErr] = useState("");
   const [grade, setGrade] = useState("all");
@@ -38,7 +38,7 @@ export default function StudentSignIn() {
   const grades = GRADES.filter((g) => list.some((s) => s.grade === g));
   const shown = list.filter((s) => grade === "all" || s.grade === grade)
     .sort((a, b) => GRADES.indexOf(a.grade) - GRADES.indexOf(b.grade) || a.name.localeCompare(b.name));
-  const missing = shown.filter((s) => !s.has_account || (s.pictures_mode && !s.has_pictures));
+  const missing = shown.filter((s) => s.id_number && (!s.has_account || (s.pictures_mode && !s.has_pictures)));
 
   const run = async (fn) => {
     setBusy(true); setErr("");
@@ -57,6 +57,22 @@ export default function StudentSignIn() {
     if (action === "new_pictures" && !window.confirm(`Give ${s.name} new pictures? The old pictures stop working.`)) return;
     const d = await call({ action, student: s.hub_id });
     if (d.password || d.pictures) setCards((c) => [...c.filter((x) => x.hub_id !== s.hub_id), { hub_id: s.hub_id, name: d.name, grade: d.grade, id_number: d.id_number, password: d.password || null, pictures: d.pictures || null }]);
+  });
+
+  // The Hub gives every student an ID on their file; for some it never reached the students table,
+  // which sign-in uses ("ID missing", 22 Dec 2026). Copy it across, never reusing another child's ID.
+  const addId = (s) => run(async () => {
+    const id = students.find((x) => x.id === s.hub_id)?.studentIdNumber;
+    if (!id) throw new Error(`${s.name} has no ID on the student's file yet. Refresh the Hub and try again.`);
+    const { data: used, error: readErr } = await supabase.from("students").select("legacy_id").eq("student_id_number", id);
+    if (readErr) throw new Error(readErr.message);
+    if (students.some((x) => x.id !== s.hub_id && x.studentIdNumber === id) || (used || []).some((x) => x.legacy_id !== s.hub_id)) {
+      throw new Error(`ID ${id} already belongs to another student. Nothing was changed.`);
+    }
+    const { data: saved, error } = await supabase.from("students").update({ student_id_number: id })
+      .eq("legacy_id", s.hub_id).is("student_id_number", null).select("id");
+    if (error) throw new Error(error.message);
+    if (!saved?.length) throw new Error(`The ID for ${s.name} was not saved. Refresh the page and check again.`);
   });
 
   return (
@@ -96,7 +112,7 @@ export default function StudentSignIn() {
               <strong>{s.name}</strong>
               <div style={small}>{s.grade} · ID {s.id_number || "missing"} · {s.pictures_mode ? "pictures" : "ID and password"}</div>
             </div>
-            {!s.id_number ? <span style={pill("bad")}>Add an ID number on the student's file</span>
+            {!s.id_number ? <button style={primaryBtn} disabled={busy} onClick={() => addId(s)}>Add ID</button>
               : !s.has_account ? <span style={pill("neutral")}>No sign-in yet</span>
               : s.pictures_mode
                 ? (s.locked ? <span style={pill("bad")}>Locked</span> : s.has_pictures ? <span style={pill("ok")}>{s.last_picture_login ? "Has signed in" : "Ready"}</span> : <span style={pill("warn")}>No pictures yet</span>)
