@@ -219,7 +219,8 @@ export default function LoginGate({ children }) {
           setProfileError("noProfile");
           setProfile(null);
         } else {
-          setProfile(data);
+          // Look-only accounts (Mr Patrick, 22 Dec 2026) open the admin screens; the database refuses changes.
+          setProfile(data.look_only ? { ...data, role: "admin" } : data);
         }
       });
     return () => {

@@ -94,12 +94,15 @@ function BrightStepsHubInner() {
   // DSL account (Mr Patrick, 17 Dec 2026): number of students, incidents and safeguarding only.
   const isDsl = profile?.role === "dsl";
   const isViewer = profile?.role === "viewer";
+  // Look only (Mr Patrick, 22 Dec 2026): opens the admin screens except Finance, School fees and HR,
+  // and changes nothing. The database enforces both; this only keeps the screens tidy.
+  const isLookOnly = profile?.look_only === true;
   const isStudent = profile?.role === "student";
   // A Viewer can open and browse every screen in the app, but this makes it
   // impossible for anything they do to actually save, no matter which button,
   // form, or screen they're on. This is enforced once, centrally, rather than
   // trying to individually lock every Add/Edit/Delete control across the app.
-  const persist = isViewer || isDsl
+  const persist = isViewer || isDsl || isLookOnly
     ? () => { window.alert("This account can look, but can't make any changes."); return Promise.resolve(false); }
     : (newData) => {
         const changedAreas = Object.keys(newData)
@@ -133,6 +136,7 @@ function BrightStepsHubInner() {
   // 17 Dec 2026 (evening, Myri): Mr Patrick sees Students (read only) and Incidents as the DSL.
   const DSL_ALLOWED_TABS = ["students", "incidents"];
   const VIEWER_ALLOWED_TABS = ["students"];
+  const LOOK_ONLY_HIDDEN_TABS = ["finance", "fees", "staff", "checkin", "leave", "stafffiles", "pd", "payslips", "advance", "appraisals"];
   const RESTRICTED_TEACHER_TABS = ["brightpath", "advance", "payslips", "pickup", "pd", "reportcards", "messages", "bus", "daily", "conferences", "weekly", "checkin", "leave", "stafffiles", "dashboard", "students", "canteen", "attendance", "portfolio", "assessment", "planning", "assignments", "timetable", "standards", "reports", "calendar", "incidents", "updates", "resources"];
   // Set per teacher by the admin in the database (profiles.limited_access).
   const isRestrictedTeacher = profile?.role === "teacher" && profile?.limited_access === true;
@@ -155,10 +159,10 @@ function BrightStepsHubInner() {
   const unreadThreads = useUnreadThreads(profile, data);
   // School fees: only Myriam (office) and parents whose family account she has shared.
   const feesAccess = useFeesAccess(profile);
-  const canSeeFees = feesAccess.office || feesAccess.family;
+  const canSeeFees = !isLookOnly && (feesAccess.office || feesAccess.family);
   // Finance (Myri, 7 Dec 2026): Ms Myriam and Mr Kouamé only.
   const financeAccess = useFinanceAccess(profile);
-  const canSeeFinance = financeAccess.office;
+  const canSeeFinance = !isLookOnly && financeAccess.office;
   // My payslips: anyone on staff with a paid payslip or statement.
   const canSeePayslips = useHasPayslips(profile);
   // School bus: the admin, and parents with a child switched on for the bus (6 Nov 2026).
@@ -207,7 +211,8 @@ function BrightStepsHubInner() {
     if (tab === "bus" && !canSeeBus) setTab("dashboard");
     if (tab === "pickup" && !canSeePickup) setTab("dashboard");
     if (tab === "brightpath" && !canSeeBrightPath) setTab("dashboard");
-  }, [isParent, isAdmin, isLearningAssistant, isAccountant, isDsl, isViewer, isStudent, tab, profile, canSeeFees, canSeeBus, canSeePickup, canSeeFinance, canSeePayslips, allSuspended, canSeeBrightPath]);
+    if (isLookOnly && LOOK_ONLY_HIDDEN_TABS.includes(tab)) setTab("dashboard");
+  }, [isParent, isAdmin, isLearningAssistant, isAccountant, isDsl, isViewer, isStudent, tab, profile, canSeeFees, canSeeBus, canSeePickup, canSeeFinance, canSeePayslips, allSuspended, canSeeBrightPath, isLookOnly]);
 
   if (loadError) {
     return (
@@ -306,6 +311,7 @@ function BrightStepsHubInner() {
     .filter((s) => !isAccountant || ACCOUNTANT_ALLOWED_TABS.includes(s.id))
     .filter((s) => !isDsl || DSL_ALLOWED_TABS.includes(s.id))
     .filter((s) => !isViewer || VIEWER_ALLOWED_TABS.includes(s.id))
+    .filter((s) => !isLookOnly || !LOOK_ONLY_HIDDEN_TABS.includes(s.id))
     .filter((s) => !isRestrictedTeacher || RESTRICTED_TEACHER_TABS.includes(s.id))
     .filter((s) => !isStudent || STUDENT_ALLOWED_TABS.includes(s.id));
 
@@ -423,9 +429,10 @@ function BrightStepsHubInner() {
 
       <TabErrorBoundary key={tab} language={language} screen={tab}>
       <Suspense fallback={<p className="bsf-muted" style={{ padding: 24 }}>Loading…</p>}>
+      {isLookOnly && <p className="bsf-muted" style={{ margin: 0, padding: "8px 16px", textAlign: "center", background: "#E6F1FA", color: "#1F6FAF" }}>Look only: you can open and read, but changes are not saved.</p>}
       {suspendedKids.length > 0 && <FeeSuspendedBanner kids={suspendedKids} language={language} canSeeFees={canSeeFees} onFees={() => goTo("fees")} />}
       {isParent && busAccess.family && tab !== "bus" && !allSuspended && <Suspense fallback={null}><BusLiveBanner onOpen={() => goTo("bus")} style={{ padding: "12px 16px 0", maxWidth: 960, marginLeft: "auto", marginRight: "auto" }} /></Suspense>}
-      {tab === "dashboard" && !isParent && !isStudent && !isDsl && <Suspense fallback={null}><CheckinBanner profile={profile} onOpen={() => goTo("checkin")} /></Suspense>}
+      {tab === "dashboard" && !isParent && !isStudent && !isDsl && !isLookOnly && <Suspense fallback={null}><CheckinBanner profile={profile} onOpen={() => goTo("checkin")} /></Suspense>}
       {tab === "leadership" && isAdmin && <Leadership onNavigate={goTo} />}
       {tab === "dashboard" && (isDsl || isAccountant
         ? <LimitedHome profile={profile} isDsl={isDsl} sections={allSections.filter((s) => s.id !== "dashboard")} onNavigate={goTo} t={t} language={language} />

@@ -118,6 +118,9 @@ export default function Leadership({ onNavigate }) {
   }), { enrolled: 0, here: 0, absent: 0, unmarked: 0 });
   const staff = s.staff || {};
   const units = s.units || {};
+  // Fees come only to people who can see School fees (Myri, 22 Dec 2026: not Mr Patrick).
+  const showFees = !!s.fees;
+  const showStaff = !!s.staff; // HR figures: not for look-only accounts
   const fees = s.fees || {};
   const care = s.care || {};
   const gb = s.gradebook || {};
@@ -214,13 +217,13 @@ export default function Leadership({ onNavigate }) {
           <Section title="Month by month" sub="Since the start of the school year. The current month is not finished yet.">
             <Trend title="Student attendance rate" rows={rows} field="attendanceRate" format={(v) => (v ? `${v}%` : "")} low={92} />
             <Trend title="Student absences (not excused)" rows={rows} field="absences" format={(v) => String(v)} tone={AMBER} />
-            <Trend title="Staff late arrivals" rows={rows} field="staffLate" format={(v) => String(v)} tone={AMBER} />
-            <Trend title="Fees collected (FCFA, by payment date)" rows={rows} field="feesCollected" format={short} />
+            {showStaff && <Trend title="Staff late arrivals" rows={rows} field="staffLate" format={(v) => String(v)} tone={AMBER} />}
+            {showFees && <Trend title="Fees collected (FCFA, by payment date)" rows={rows} field="feesCollected" format={short} />}
           </Section>
         );
       })()}
 
-      <Section title="Staff" sub={staff.day ? `Check-in for ${staff.day === s.today ? "today" : day(staff.day)}.` : "No check-ins yet."} action={open("checkin", "Open check-in")}>
+      {showStaff && (<Section title="Staff" sub={staff.day ? `Check-in for ${staff.day === s.today ? "today" : day(staff.day)}.` : "No check-ins yet."} action={open("checkin", "Open check-in")}>
         <div style={tileRow}>
           <Tile label="On time" value={staff.present ?? 0} tone="green" />
           <Tile label="Late" value={staff.late ?? 0} tone={staff.late ? "amber" : undefined} note={(staff.lateNames || []).join(", ")} />
@@ -238,7 +241,7 @@ export default function Leadership({ onNavigate }) {
             ))}
           </div>
         )}
-      </Section>
+      </Section>)}
 
       <Section title="Teaching and learning" sub={`Term ${gb.term || 1}. Early years count observations; Grades 1 to 8 count gradebook assessments.`} action={open("assessment", "Open assessment")}>
         <div style={{ overflowX: "auto" }}>
@@ -292,7 +295,7 @@ export default function Leadership({ onNavigate }) {
         <p className="bsf-muted" style={{ fontSize: 12, margin: "8px 0 0" }}>The Program of Inquiry tab in Curriculum shows which themes each grade has covered.</p>
       </Section>
 
-      <Section title="Professional development" action={open("pd", "Open PD")}>
+      {showStaff && (<Section title="Professional development" action={open("pd", "Open PD")}>
         {pd.length === 0 && <p className="bsf-empty">No open courses.</p>}
         {pd.map((w) => (
           <div key={w.title} style={{ marginTop: 8 }}>
@@ -303,9 +306,9 @@ export default function Leadership({ onNavigate }) {
             <Bar value={w.done} max={w.total} />
           </div>
         ))}
-      </Section>
+      </Section>)}
 
-      <Section title="School fees" sub="Same figures as the School fees screen (scholarships and withdrawn families left out)." action={open("fees", "Open fees")}>
+      {showFees && (<Section title="School fees" sub="Same figures as the School fees screen (scholarships and withdrawn families left out)." action={open("fees", "Open fees")}>
         <div style={tileRow}>
           <Tile label="Collected" value={`${fees.due ? Math.round((fees.paid / fees.due) * 100) : 0}%`} note={`${money(fees.paid)} of ${money(fees.due)}`} tone="green" />
           <Tile label="Overdue now" value={money(fees.pastDue)} note={`${fees.pastDueFamilies || 0} famil${fees.pastDueFamilies === 1 ? "y" : "ies"}`} tone={fees.pastDue > 0 ? "red" : "green"} />
@@ -313,7 +316,7 @@ export default function Leadership({ onNavigate }) {
           <Tile label="Students with access paused for fees" value={fees.feeSuspended ?? 0} />
         </div>
         <Bar value={fees.paid} max={fees.due} />
-      </Section>
+      </Section>)}
 
       <Section title="Wellbeing and safety" action={open("incidents", "Open incidents")}>
         <div style={tileRow}>
