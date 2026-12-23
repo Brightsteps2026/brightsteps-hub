@@ -1,3 +1,6 @@
+import { showReceipt } from "./ReceiptWindow";
+import { canteenReceipt } from "./lib/smallReceipts";
+import { METHODS } from "./lib/uniforms";
 import { useEffect, useState } from "react";
 import { supabase } from "./lib/supabaseClient";
 import { useLanguage } from "./lib/i18n";
@@ -237,7 +240,7 @@ export default function CanteenTab({ profile }) {
     const cols = "id, student_id, pass_type, start_date, end_date, amount, paid";
     let p = await supabase
       .from("canteen_passes")
-      .select(cols + ", receipt_no, paid_at")
+      .select(cols + ", receipt_no, paid_at, method")
       .order("start_date", { ascending: false });
     // Before canteen-receipts.sql is run the receipt columns do not exist yet:
     // load without them so the page still works (no Receipt buttons until then).
@@ -295,7 +298,7 @@ export default function CanteenTab({ profile }) {
     );
   }
 
-  async function createPass(studentId, type, startISO, markPaid) {
+  async function createPass(studentId, type, startISO, markPaid, method) {
     const { start, end } = rangeFor(type, startISO);
     if (overlapFor(studentId, start, end)) { setStatus(tr("covered")); return; }
     setSaving(true);
@@ -306,7 +309,8 @@ export default function CanteenTab({ profile }) {
       start_date: start,
       end_date: end,
       amount: PRICES[type],
-      paid: markPaid
+      paid: markPaid,
+      ...(markPaid ? { method } : {})
     }).select("id").single();
     setSaving(false);
     if (err) { setStatus(err.message); return; }
@@ -341,8 +345,8 @@ export default function CanteenTab({ profile }) {
     load();
   }
 
-  async function setPaid(id, value) {
-    const { error: err } = await supabase.from("canteen_passes").update({ paid: value }).eq("id", id);
+  async function setPaid(id, value, method) {
+    const { error: err } = await supabase.from("canteen_passes").update({ paid: value, method: value ? method : null }).eq("id", id);
     if (err) { setStatus(err.message); return; }
     if (value) {
       const who = students.find((x) => x.id === passes.find((p) => p.id === id)?.student_id)?.full_name || "";
@@ -628,9 +632,7 @@ export default function CanteenTab({ profile }) {
         {passType === "term" && `${termFor(staffDate).name.en} · `}Covers {longDate(rangeFor(passType, staffDate).start, "en-GB")} to {longDate(rangeFor(passType, staffDate).end, "en-GB")}
       </p>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <button style={primaryBtn} disabled={saving} onClick={() => createPass(selected.id, passType, staffDate, true)}>
-          {saving ? "Saving…" : "Paid · send receipt"}
-        </button>
+        <PayWith key={selected.id} label={saving ? "Saving…" : "Paid · send receipt"} disabled={saving} onPay={(m) => createPass(selected.id, passType, staffDate, true, m)} />
         <button style={ghostBtn} onClick={() => setSelected(null)}>Close</button>
       </div>
       {status && <p style={{ fontSize: 13, margin: "10px 0 0" }}>{status}</p>}
@@ -644,7 +646,7 @@ export default function CanteenTab({ profile }) {
                 {!p.paid && <span style={{ color: COLORS.bad }}> · unpaid</span>}
               </span>
               <span style={{ display: "flex", gap: 6 }}>
-                {!p.paid && <button onClick={() => setPaid(p.id, true)} style={{ ...chip, padding: "4px 10px", borderColor: COLORS.ok, color: COLORS.ok }}>Confirm payment</button>}
+                {!p.paid && <PayWith small label="Confirm payment" onPay={(m) => setPaid(p.id, true, m)} />}
                 {p.paid && p.receipt_no && <button onClick={() => printReceipt(p, selected)} style={{ ...chip, padding: "4px 10px" }}>Receipt</button>}
                 <button onClick={() => { if (window.confirm("Remove this pass?")) removePass(p.id); }} style={{ ...chip, borderColor: "#F09595", color: COLORS.bad, padding: "4px 10px" }}>Remove</button>
               </span>
@@ -729,7 +731,7 @@ export default function CanteenTab({ profile }) {
                     </span>
                   )}
                   {r.state === "waiting" && (
-                    <button onClick={(e) => { e.stopPropagation(); setPaid(r.waiting.id, true); }} style={{ ...chip, padding: "3px 9px", fontSize: 12, borderColor: COLORS.ok, color: COLORS.ok }}>Parent ordered · confirm payment</button>
+                    <PayWith small label="Parent ordered · confirm" onPay={(m) => setPaid(r.waiting.id, true, m)} />
                   )}
                   {r.state === "topay" && <span style={{ ...pill(payOverdue ? "bad" : "warn"), padding: "3px 10px", fontSize: 12 }}>{payOverdue ? "Unpaid" : "To pay"}</span>}
                   {r.state === "nolunch" && <span style={{ fontSize: 12, color: COLORS.muted }}>Doesn't eat at school</span>}
@@ -805,81 +807,21 @@ function ParentLunchStatus({ students, passes, tr, locale }) {
 }
 
 // ---------------------------------------------------------------------------
-// Canteen receipt: one short receipt, labels in English / French, same as the email.
-const RECEIPT_PASS = { day: "Day / Journée", week: "Week / Semaine", month: "Month / Mois", term: "Term / Trimestre", year: "Year / Année" };
+// Canteen receipt: half a page with the logo, same as the email.
+const printReceipt = (p, student) => showReceipt(canteenReceipt(p, student));
 
-function printReceipt(p, student) {
-  const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const d = (iso) => new Date(iso.length === 10 ? iso + "T12:00:00" : iso).toLocaleDateString("en-GB");
-  const no = `BIS-C-${String(p.receipt_no).padStart(4, "0")}`;
-  const period = p.start_date === p.end_date ? d(p.start_date) : `${d(p.start_date)} – ${d(p.end_date)}`;
-  const who = student ? `${student.full_name}${student.grade ? ` · ${student.grade}` : ""}` : "";
-  const row = (k, v) => `<tr><td class="k">${k}</td><td>${esc(v)}</td></tr>`;
-  // Shown inside the Hub (not a new tab), with a Close button to come back.
-  const html = `<!doctype html><html><head><meta charset="utf-8"><title>${no}</title>
-    <style>
-      body{font-family:Arial,sans-serif;color:#241012;font-size:14px;max-width:380px;margin:28px auto;padding:0 16px}
-      h1{font-family:Georgia,serif;font-size:19px;color:#801524;margin:0}
-      .sub{margin:2px 0 12px;font-size:13px}.muted{color:#7A5A5E}
-      table{width:100%;border-collapse:collapse;border-top:1px solid #E8E4E6}
-      td{padding:5px 0;text-align:right}td.k{text-align:left;color:#7A5A5E}
-      tr.t td{border-top:1px solid #E8E4E6;padding-top:9px;font-weight:bold;color:#241012}
-    </style></head><body>
-    <h1>BrightSteps International School</h1>
-    <p class="sub">Canteen receipt / Reçu de cantine · <span class="muted">${no}</span></p>
-    <table>
-      ${row("Student / Élève", who)}
-      ${row("Pass / Formule", RECEIPT_PASS[p.pass_type] || p.pass_type)}
-      ${row("Period / Période", period)}
-      ${row("Paid / Payé le", d(p.paid_at || new Date().toISOString()))}
-      <tr class="t"><td class="k" style="color:#241012">Total</td><td>${money(p.amount)} FCFA</td></tr>
-    </table>
-    <p class="muted" style="font-size:12px;margin-top:12px">Thank you / Merci</p>
-    </body></html>`;
-
-  document.getElementById("bis-receipt")?.remove();
-  const overlay = document.createElement("div");
-  overlay.id = "bis-receipt";
-  Object.assign(overlay.style, {
-    position: "fixed", inset: "0", zIndex: "9999", background: "rgba(36,16,18,0.55)",
-    display: "flex", alignItems: "center", justifyContent: "center", padding: "16px"
-  });
-  const box = document.createElement("div");
-  Object.assign(box.style, {
-    background: "#fff", borderRadius: "14px", width: "100%", maxWidth: "440px",
-    maxHeight: "90vh", display: "flex", flexDirection: "column", overflow: "hidden",
-    boxShadow: "0 10px 40px rgba(0,0,0,0.25)"
-  });
-  const frame = document.createElement("iframe");
-  frame.title = "Receipt";
-  Object.assign(frame.style, { border: "0", width: "100%", height: "380px", flex: "1 1 auto" });
-  const bar = document.createElement("div");
-  Object.assign(bar.style, { display: "flex", gap: "8px", padding: "12px 16px", borderTop: "1px solid #E8E4E6" });
-  const mkBtn = (label, primary) => {
-    const b = document.createElement("button");
-    b.textContent = label;
-    Object.assign(b.style, {
-      flex: "1", padding: "10px 14px", borderRadius: "8px", cursor: "pointer", fontSize: "14px",
-      border: "1px solid #801524", background: primary ? "#801524" : "#fff", color: primary ? "#fff" : "#801524"
-    });
-    return b;
-  };
-  const closeBtn = mkBtn("✕ Close / Fermer", false);
-  const printBtn = mkBtn("Print / Imprimer", true);
-  bar.append(closeBtn, printBtn);
-  box.append(frame, bar);
-  overlay.append(box);
-  document.body.append(overlay);
-
-  const fd = frame.contentDocument;
-  fd.open(); fd.write(html); fd.close();
-
-  const close = () => { overlay.remove(); document.removeEventListener("keydown", onKey); };
-  const onKey = (e) => { if (e.key === "Escape") close(); };
-  closeBtn.addEventListener("click", close);
-  overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
-  document.addEventListener("keydown", onKey);
-  printBtn.addEventListener("click", () => { frame.contentWindow.focus(); frame.contentWindow.print(); });
+// Office: how the parent paid, then the button. Printed on the receipt.
+function PayWith({ label, onPay, disabled, small }) {
+  const [method, setMethod] = useState("");
+  return (
+    <span onClick={(e) => e.stopPropagation()} style={{ display: "inline-flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+      <select aria-label="Paid by" value={method} onChange={(e) => setMethod(e.target.value)} style={{ ...input, width: "auto", ...(small ? { minHeight: 32, padding: "4px 6px", fontSize: 12 } : {}) }}>
+        <option value="">Paid by…</option>
+        {METHODS.map((m) => <option key={m}>{m}</option>)}
+      </select>
+      <button disabled={disabled || !method} onClick={() => onPay(method)} style={{ ...(small ? { ...chip, padding: "4px 10px", fontSize: 12, borderColor: COLORS.ok, color: COLORS.ok } : primaryBtn), opacity: disabled || !method ? 0.5 : 1 }}>{label}</button>
+    </span>
+  );
 }
 
 // ---------------------------------------------------------------------------

@@ -8,33 +8,14 @@
 // Keep "Verify JWT" ON. Uses the RESEND_API_KEY secret, like the other emails.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { receiptHtml } from "./receiptHtml.js";
+import { busReceipt } from "./smallReceipts.js";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const HUB = "https://hub.bischoolci.org";
-const ZONE: Record<string, string> = {
-  bassam: "Grand-Bassam",
-  modeste: "Modeste",
-  rosier: "Rosier",
-  yaou: "Yaou",
-};
-const MONTH_EN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-const MONTH_FR = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
-const monthLabel = (iso: string) => {
-  const [y, m] = iso.split("-").map(Number);
-  return `${MONTH_EN[m - 1]} / ${MONTH_FR[m - 1]} ${y}`;
-};
-
-const esc = (s: unknown) =>
-  String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const money = (n: number) => Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-const receiptNo = (n: number | null) => `BIS-T-${String(n ?? 0).padStart(4, "0")}`;
-// 02/11/2026: reads the same in English and French.
-const day = (iso: string) =>
-  new Date(iso.length === 10 ? iso + "T12:00:00Z" : iso).toLocaleDateString("en-GB", { timeZone: "Africa/Abidjan" });
 const list = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : []);
 
 function json(body: unknown, status = 200) {
@@ -46,28 +27,11 @@ type Pay = {
   amount: number; paid: boolean; receipt_no: number | null; paid_at: string | null; receipt_emailed_at: string | null;
 };
 
-// One short receipt, each label written once in both languages ("Student / Élève").
+// Half a page, with the logo: the same receipt as on the Hub (23 Dec 2026).
+// amountWords.js, receiptHtml.js and smallReceipts.js are copies of src/lib: keep them the same.
 function emailFor(p: Pay, student: string, grade: string) {
-  const no = receiptNo(p.receipt_no);
-  const row = (k: string, v: string) =>
-    `<tr><td style="color:#7A5A5E;padding:4px 0">${k}</td><td style="text-align:right;padding:4px 0">${esc(v)}</td></tr>`;
-  const subject = `Receipt / Reçu ${no}`;
-  const html = `
-    <div style="font-family:Arial,sans-serif;font-size:14px;color:#241012;line-height:1.5;max-width:420px">
-      <p style="font-family:Georgia,serif;font-size:18px;color:#801524;margin:0">BrightSteps International School</p>
-      <p style="font-size:13px;margin:2px 0 12px">School bus receipt / Reçu transport scolaire · <span style="color:#7A5A5E">${no}</span></p>
-      <table style="width:100%;border-collapse:collapse;border-top:1px solid #EAD7DA">
-        ${row("Student / Élève", grade ? `${student} · ${grade}` : student)}
-        ${row("Month / Mois", monthLabel(p.month))}
-        ${row("Area / Zone", ZONE[p.zone] || p.zone)}
-        ${p.method ? row("Paid by / Payé par", p.method) : ""}
-        ${row("Paid / Payé le", day(p.paid_at || new Date().toISOString()))}
-        <tr><td style="padding:8px 0 0;border-top:1px solid #EAD7DA;font-weight:bold">Total</td>
-            <td style="padding:8px 0 0;border-top:1px solid #EAD7DA;text-align:right;font-weight:bold">${money(p.amount)} FCFA</td></tr>
-      </table>
-      <p style="font-size:12px;color:#7A5A5E;margin:12px 0 0">Thank you / Merci · <a href="${HUB}" style="color:#801524">hub.bischoolci.org</a></p>
-    </div>`;
-  return { subject, html };
+  const r = busReceipt(p, { full_name: student, grade });
+  return { subject: `${r.title} / ${r.titleFr} ${r.no}`, html: receiptHtml(r) };
 }
 
 Deno.serve(async (req) => {

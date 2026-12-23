@@ -1,3 +1,5 @@
+import { showReceipt } from "./ReceiptWindow";
+import { busReceipt } from "./lib/smallReceipts";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { supabase } from "./lib/supabaseClient";
 import { useLanguage } from "./lib/i18n";
@@ -1140,83 +1142,10 @@ function SkipForm({ tr, onSend, onCancel }) {
 }
 
 // ---------------------------------------------------------------------------
-// Receipt shown inside the Hub (same look as the canteen receipt), with Print.
+// Receipt: half a page with the logo, same as the email.
 
 function receiptNo(n) {
   return `BIS-T-${String(n ?? 0).padStart(4, "0")}`;
 }
 
-function printReceipt(p, student) {
-  const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const d = (iso) => new Date(iso.length === 10 ? iso + "T12:00:00" : iso).toLocaleDateString("en-GB");
-  const [y, m] = p.month.split("-").map(Number);
-  const monthLabel = `${new Date(y, m - 1, 1).toLocaleDateString("en-GB", { month: "long" })} / ${new Date(y, m - 1, 1).toLocaleDateString("fr-FR", { month: "long" })} ${y}`;
-  const no = receiptNo(p.receipt_no);
-  const who = student ? `${student.full_name}${student.grade ? ` · ${student.grade}` : ""}` : "";
-  const row = (k, v) => `<tr><td class="k">${k}</td><td>${esc(v)}</td></tr>`;
-  const html = `<!doctype html><html><head><meta charset="utf-8"><title>${no}</title>
-    <style>
-      body{font-family:Arial,sans-serif;color:#241012;font-size:14px;max-width:380px;margin:28px auto;padding:0 16px}
-      h1{font-family:Georgia,serif;font-size:19px;color:#801524;margin:0}
-      .sub{margin:2px 0 12px;font-size:13px}.muted{color:#7A5A5E}
-      table{width:100%;border-collapse:collapse;border-top:1px solid #E8E4E6}
-      td{padding:5px 0;text-align:right}td.k{text-align:left;color:#7A5A5E}
-      tr.t td{border-top:1px solid #E8E4E6;padding-top:9px;font-weight:bold;color:#241012}
-    </style></head><body>
-    <h1>BrightSteps International School</h1>
-    <p class="sub">School bus receipt / Reçu transport scolaire · <span class="muted">${no}</span></p>
-    <table>
-      ${row("Student / Élève", who)}
-      ${row("Month / Mois", monthLabel)}
-      ${row("Area / Zone", zoneOf(p.zone).label)}
-      ${p.method ? row("Paid by / Payé par", p.method) : ""}
-      ${row("Paid / Payé le", d(p.paid_at || new Date().toISOString()))}
-      <tr class="t"><td class="k" style="color:#241012">Total</td><td>${money(p.amount)} FCFA</td></tr>
-    </table>
-    <p class="muted" style="font-size:12px;margin-top:12px">Thank you / Merci</p>
-    </body></html>`;
-
-  document.getElementById("bis-receipt")?.remove();
-  const overlay = document.createElement("div");
-  overlay.id = "bis-receipt";
-  Object.assign(overlay.style, {
-    position: "fixed", inset: "0", zIndex: "9999", background: "rgba(36,16,18,0.55)",
-    display: "flex", alignItems: "center", justifyContent: "center", padding: "16px"
-  });
-  const box = document.createElement("div");
-  Object.assign(box.style, {
-    background: "#fff", borderRadius: "14px", width: "100%", maxWidth: "440px",
-    maxHeight: "90vh", display: "flex", flexDirection: "column", overflow: "hidden",
-    boxShadow: "0 10px 40px rgba(0,0,0,0.25)"
-  });
-  const frame = document.createElement("iframe");
-  frame.title = "Receipt";
-  Object.assign(frame.style, { border: "0", width: "100%", height: "380px", flex: "1 1 auto" });
-  const bar = document.createElement("div");
-  Object.assign(bar.style, { display: "flex", gap: "8px", padding: "12px 16px", borderTop: "1px solid #E8E4E6" });
-  const mkBtn = (label, primary) => {
-    const b = document.createElement("button");
-    b.textContent = label;
-    Object.assign(b.style, {
-      flex: "1", padding: "10px 14px", borderRadius: "8px", cursor: "pointer", fontSize: "14px",
-      border: "1px solid #801524", background: primary ? "#801524" : "#fff", color: primary ? "#fff" : "#801524"
-    });
-    return b;
-  };
-  const closeBtn = mkBtn("✕ Close / Fermer", false);
-  const printBtn = mkBtn("Print / Imprimer", true);
-  bar.append(closeBtn, printBtn);
-  box.append(frame, bar);
-  overlay.append(box);
-  document.body.append(overlay);
-
-  const fd = frame.contentDocument;
-  fd.open(); fd.write(html); fd.close();
-
-  const close = () => { overlay.remove(); document.removeEventListener("keydown", onKey); };
-  const onKey = (e) => { if (e.key === "Escape") close(); };
-  closeBtn.addEventListener("click", close);
-  overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
-  document.addEventListener("keydown", onKey);
-  printBtn.addEventListener("click", () => { frame.contentWindow.focus(); frame.contentWindow.print(); });
-}
+const printReceipt = (p, student) => showReceipt(busReceipt(p, student));

@@ -447,8 +447,18 @@ async function downloadReceiptPdf(receiptId) {
   }
   const { buildReceiptPdf, receiptFileName } = await import("./lib/receiptPdf");
   const family = st.data || { family_name: r.family_id };
-  const doc = buildReceiptPdf({ receipt: r, family, kids, schedule: sch.data || [], breakdown: fam.data?.breakdown || null });
+  const doc = buildReceiptPdf({ receipt: r, family, kids, schedule: sch.data || [], breakdown: fam.data?.breakdown || null, logo: await receiptLogo() });
   save(doc.output("blob"), receiptFileName(r, family));
+}
+
+// The logo for the PDF receipt; without it the PDF still works.
+async function receiptLogo() {
+  try {
+    const res = await fetch("/receipt-logo.png");
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    return await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ok(null); r.readAsDataURL(blob); });
+  } catch { return null; }
 }
 
 function ReceiptPdfButton({ receiptId, label }) {
@@ -900,7 +910,7 @@ function RecordPayment({ families, preset = "", onClose, onSaved }) {
           <label style={{ ...lab, gridColumn: "1 / -1" }}>Note on the receipt<input value={f.description} onChange={set("description")} placeholder="e.g. instalment 2 of 3" style={input} /></label>
         </div>
         <p style={{ margin: "14px 0 4px", fontSize: 15 }}>Total: <strong>{money(total)} FCFA</strong></p>
-        <p style={{ margin: "0 0 12px", fontSize: 12, color: MUTED }}>Registration + tuition are counted against the oldest instalment still due. Uniform, canteen and other are kept separate.</p>
+        <p style={{ margin: "0 0 12px", fontSize: 12, color: MUTED }}>Registration + tuition are counted against the oldest instalment still due. Uniform, canteen and other are kept separate. Uniforms sold on their own go in the Uniforms page, not here as well, or Finance counts them twice.</p>
         {msg && <p style={{ color: RED, fontSize: 13, margin: "0 0 10px" }}>{msg}</p>}
         <button className="bsf-btn" onClick={save} disabled={busy} style={{ width: "100%", minHeight: 44 }}>{busy ? "Saving…" : "Save payment"}</button>
       </div>

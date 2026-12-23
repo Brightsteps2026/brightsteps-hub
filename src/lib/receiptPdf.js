@@ -3,6 +3,8 @@
 // English first, then French on each line. Used by FeesTab (parents and office).
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
+import { wordsEn, wordsFr } from "./amountWords";
+export { wordsEn, wordsFr };
 
 const MAROON = [122, 21, 48];
 const GOLD = [201, 162, 39];
@@ -20,76 +22,28 @@ function dateBoth(iso) {
   return `${d} ${MONTHS_EN[m - 1]} ${y} / ${d} ${MONTHS_FR[m - 1]} ${y}`;
 }
 
-// ---------- amount in words ----------
-const EN_ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
-const EN_TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
-function en999(n) {
-  const h = Math.floor(n / 100), r = n % 100;
-  const parts = [];
-  if (h) parts.push(`${EN_ONES[h]} hundred`);
-  if (r) parts.push(r < 20 ? EN_ONES[r] : EN_TENS[Math.floor(r / 10)] + (r % 10 ? "-" + EN_ONES[r % 10] : ""));
-  return parts.join(" ");
-}
-export function wordsEn(n) {
-  n = Math.round(n);
-  if (n === 0) return "zero";
-  const m = Math.floor(n / 1e6), t = Math.floor((n % 1e6) / 1000), u = n % 1000;
-  const out = [];
-  if (m) out.push(`${en999(m)} million`);
-  if (t) out.push(`${en999(t)} thousand`);
-  if (u) out.push(en999(u));
-  const s = out.join(" ");
-  return s.charAt(0).toUpperCase() + s.slice(1);
-}
-const FR_ONES = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize"];
-function fr99(n) {
-  if (n <= 16) return FR_ONES[n];
-  if (n < 20) return "dix-" + FR_ONES[n - 10];
-  const t = Math.floor(n / 10), u = n % 10;
-  if (t === 7 || t === 9) {
-    const base = t === 7 ? "soixante" : "quatre-vingt";
-    const rest = 10 + u;
-    return base + (t === 7 && u === 1 ? "-et-" : "-") + fr99(rest);
-  }
-  const TENS = { 2: "vingt", 3: "trente", 4: "quarante", 5: "cinquante", 6: "soixante", 8: "quatre-vingt" };
-  if (u === 0) return t === 8 ? "quatre-vingts" : TENS[t];
-  if (u === 1 && t !== 8) return TENS[t] + "-et-un";
-  return TENS[t] + "-" + FR_ONES[u];
-}
-function fr999(n, last) {
-  const h = Math.floor(n / 100), r = n % 100;
-  const parts = [];
-  if (h) parts.push(h === 1 ? "cent" : FR_ONES[h] + (r === 0 && last ? " cents" : " cent"));
-  if (r) parts.push(fr99(r));
-  return parts.join(" ");
-}
-export function wordsFr(n) {
-  n = Math.round(n);
-  if (n === 0) return "zéro";
-  const m = Math.floor(n / 1e6), t = Math.floor((n % 1e6) / 1000), u = n % 1000;
-  const out = [];
-  if (m) out.push(m === 1 ? "un million" : `${fr999(m, true)} millions`);
-  if (t) out.push(t === 1 ? "mille" : `${fr999(t, false)} mille`);
-  if (u) out.push(fr999(u, true));
-  const s = out.join(" ");
-  return s.charAt(0).toUpperCase() + s.slice(1);
-}
-
 const PLAN_FR = (p) => String(p || "").replace(/instalments?/i, "versements").replace(/^1 versements/, "1 versement");
 
 // data = { receipt, family (tuition_family_status row), kids: [{full_name, grade}], schedule: [rows], breakdown: [{en, fr, amount}] | null }
-export function buildReceiptPdf({ receipt: r, family: f, kids = [], schedule = [], breakdown = null }) {
+export function buildReceiptPdf({ receipt: r, family: f, kids = [], schedule = [], breakdown = null, logo = null }) {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const W = 210, M = 14, CW = W - 2 * M;
   let y = 12;
 
-  // Header band
+  // Header: the school logo (23 Dec 2026); the maroon band only if the logo could not load
+  if (logo) {
+    doc.addImage(logo, "PNG", M, y, 65.6, 14);
+    doc.setTextColor(...GREY); doc.setFont("helvetica", "normal"); doc.setFontSize(8);
+    ["Mockeyville, Grand-Bassam, Côte d'Ivoire", "Tel: 07 10 11 01 33", "finance@bischoolci.org"].forEach((t, i) => doc.text(t, M + CW, y + 4 + i * 4, { align: "right" }));
+    doc.setDrawColor(...GOLD); doc.setLineWidth(0.8); doc.line(M, y + 16, M + CW, y + 16);
+  } else {
   doc.setFillColor(...MAROON); doc.rect(M, y, CW, 15, "F");
   doc.setDrawColor(...GOLD); doc.setLineWidth(0.8); doc.line(M, y + 15, M + CW, y + 15);
   doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(15);
   doc.text("BRIGHTSTEPS INTERNATIONAL SCHOOL", W / 2, y + 7, { align: "center" });
   doc.setFont("helvetica", "normal"); doc.setFontSize(8);
   doc.text("Mockeyville, Grand-Bassam, Côte d'Ivoire  |  Tel: 07 10 11 01 33  |  finance@bischoolci.org", W / 2, y + 12, { align: "center" });
+  }
   y += 23;
   doc.setTextColor(...MAROON); doc.setFont("helvetica", "bold"); doc.setFontSize(13);
   doc.text("OFFICIAL RECEIPT  /  REÇU OFFICIEL", W / 2, y, { align: "center" });

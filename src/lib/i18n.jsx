@@ -42,6 +42,7 @@ const translations = {
   "nav.payroll": { en: "Payroll", fr: "Paie" },
   "nav.payslips": { en: "My payslips", fr: "Mes bulletins de paie" },
   "nav.advance": { en: "Salary advance", fr: "Avance sur salaire" },
+  "nav.uniforms": { en: "Uniforms", fr: "Uniformes" },
   "nav.bus": { en: "School bus", fr: "Transport scolaire" },
   "nav.pickup": { en: "Pick-up", fr: "Sortie des élèves" },
   "nav.brightpath": { en: "BrightPath", fr: "BrightPath" },

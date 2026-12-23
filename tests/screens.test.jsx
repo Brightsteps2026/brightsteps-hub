@@ -76,6 +76,7 @@ const SCREENS = [
   ["Gradebook", () => import("../src/SchoolGradebook"), (d, p) => ({ data: d, profile: p, persist: () => {} }), ["admin", "teacher"]],
   ["Canteen", () => import("../src/CanteenTab"), (d, p) => ({ profile: p }), ["admin", "parent"]],
   ["School bus", () => import("../src/BusTab"), (d, p) => ({ office: p.role === "admin" }), ["admin", "parent"]],
+  ["Uniforms", () => import("../src/UniformsTab"), (d, p) => ({ office: p.role === "admin" }), ["admin", "parent"]],
   ["Pick-up", () => import("../src/PickupTab"), (d, p) => ({ profile: p }), ["admin", "teacher", "parent"]],
   ["BrightPath", () => import("../src/BrightPath"), (d, p) => ({ profile: p, data: d }), ["admin", "teacher", "parent"]],
   ["Bus registrations office", () => import("../src/BusRegistration"), () => ({ __name: "BusRegistrationsOffice" }), ["admin"]],

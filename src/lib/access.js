@@ -113,3 +113,19 @@ export function useBusAccess(profile) {
   }, [profile?.id, profile?.role, profile?.bus_helper]);
   return access;
 }
+
+// Uniforms (23 Dec 2026): the admin, and parents who have at least one uniform receipt.
+export function useUniformAccess(profile) {
+  const [access, setAccess] = useState({ office: false, family: false });
+  useEffect(() => {
+    let live = true;
+    const office = profile?.role === "admin" && !profile?.look_only;
+    setAccess({ office, family: false });
+    if (profile?.role === "parent") {
+      supabase.from("uniform_sales").select("id", { count: "exact", head: true })
+        .then(({ count, error }) => { if (live) setAccess({ office: false, family: !error && (count || 0) > 0 }); });
+    }
+    return () => { live = false; };
+  }, [profile?.id, profile?.role, profile?.look_only]);
+  return access;
+}

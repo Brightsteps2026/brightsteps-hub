@@ -1,0 +1,74 @@
+// BrightSteps Hub: notify-uniform-receipt (Myri, 23 Dec 2026)
+// Emails the uniform receipt to every parent linked to the child, once the admin records the sale.
+// Sent once (uniform_sales.receipt_emailed_at); { id, resend: true } sends it again on purpose.
+// amountWords.js, receiptHtml.js and uniforms.js are copies of src/lib: keep them the same.
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { receiptHtml } from "./receiptHtml.js";
+import { uniformReceipt } from "./uniforms.js";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+const list = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : []);
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  try {
+    const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const token = (req.headers.get("Authorization") || "").replace("Bearer ", "");
+    const { data: who } = await supabase.auth.getUser(token);
+    if (!who?.user) return json({ error: "Not signed in" }, 401);
+    const { data: me } = await supabase.from("profiles").select("role, look_only").eq("id", who.user.id).single();
+    if (me?.role !== "admin" || me?.look_only) return json({ error: "Only the admin can send uniform receipts" }, 403);
+
+    const { id, resend } = await req.json();
+    if (!id) return json({ error: "No sale" }, 400);
+    const { data: sale, error } = await supabase.from("uniform_sales").select("*").eq("id", id).single();
+    if (error || !sale) return json({ error: error?.message || "Sale not found" }, 404);
+    if (sale.cancelled_at) return json({ error: "This receipt is cancelled" }, 400);
+    if (sale.receipt_emailed_at && !resend) return json({ sent: 0, already: true });
+
+    const { data: stu } = await supabase.from("students").select("id, legacy_id, full_name, grade").eq("id", sale.student_id).maybeSingle();
+    if (!stu) return json({ error: "Student not found" }, 404);
+
+    // Parents of this child: the guardian links, plus the older student_ids list on profiles.
+    const parentIds = new Set<string>();
+    const { data: links } = await supabase.from("student_guardians").select("parent_id").eq("student_id", stu.id);
+    (links || []).forEach((l) => l.parent_id && parentIds.add(l.parent_id));
+    if (stu.legacy_id) {
+      const { data: old } = await supabase.from("profiles").select("id, student_ids").eq("role", "parent");
+      (old || []).forEach((o) => { if (list(o.student_ids).includes(String(stu.legacy_id))) parentIds.add(o.id); });
+    }
+    if (parentIds.size === 0) return json({ sent: 0 });
+    const { data: parents } = await supabase.from("profiles").select("id, email").in("id", [...parentIds]);
+    const seen = new Set<string>();
+    const to: string[] = [];
+    for (const par of parents || []) {
+      let addr = (par.email || "").trim();
+      if (!addr) {
+        const { data: u } = await supabase.auth.admin.getUserById(par.id);
+        addr = (u?.user?.email || "").trim();
+      }
+      if (addr && !seen.has(addr.toLowerCase())) { seen.add(addr.toLowerCase()); to.push(addr); }
+    }
+    if (to.length === 0) return json({ sent: 0 });
+
+    const r = uniformReceipt(sale, stu);
+    const res = await fetch("https://api.resend.com/emails/batch", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${Deno.env.get("RESEND_API_KEY")}`, "Content-Type": "application/json" },
+      body: JSON.stringify(to.map((addr) => ({
+        from: "BrightSteps International School <notifications@bischoolci.org>", to: addr,
+        subject: `Uniform receipt / Reçu d'uniforme ${r.no}`, html: receiptHtml(r),
+      }))),
+    });
+    if (!res.ok) return json({ error: await res.text() }, 502);
+    await supabase.from("uniform_sales").update({ receipt_emailed_at: new Date().toISOString() }).eq("id", id);
+    return json({ sent: to.length });
+  } catch (e) {
+    return json({ error: String(e) }, 500);
+  }
+});

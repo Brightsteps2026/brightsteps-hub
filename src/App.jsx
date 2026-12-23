@@ -2,10 +2,10 @@ import { useState, useEffect, lazy, Suspense } from "react";
 import { usePickupOn } from "./PickupTab";
 import { useBrightPathOn } from "./lib/brightpathOn";
 import { useSchoolLogo } from "./lib/schoolLogo";
-import { LayoutDashboard, Users, BookOpen, ClipboardList, Megaphone, CheckSquare, ClipboardCheck, Settings as SettingsIcon, Calendar as CalendarIcon, UserCheck, Menu as MenuIcon, UserPlus, FileText, FileCheck, Percent, Briefcase, FolderOpen, Award, LogOut, Utensils, Bus, Banknote, NotebookPen, Clock3, Target, Baby, Handshake, MessageSquare, ScrollText, Gauge, HeartPulse as IncidentsIcon, CalendarOff as LeaveIcon, FolderLock as StaffFilesIcon, GraduationCap as PdIcon, ClipboardSignature as AppraisalsIcon, MapPin as CheckinIcon, DoorOpen as PickupIcon, Landmark as FinanceIcon, ReceiptText as PayslipIcon, HandCoins as AdvanceIcon, Milestone as BrightPathIcon } from "lucide-react";
+import { LayoutDashboard, Users, BookOpen, ClipboardList, Megaphone, CheckSquare, ClipboardCheck, Settings as SettingsIcon, Calendar as CalendarIcon, UserCheck, Menu as MenuIcon, UserPlus, FileText, FileCheck, Percent, Briefcase, FolderOpen, Award, LogOut, Utensils, Bus, Banknote, NotebookPen, Clock3, Target, Baby, Handshake, MessageSquare, ScrollText, Gauge, HeartPulse as IncidentsIcon, CalendarOff as LeaveIcon, FolderLock as StaffFilesIcon, GraduationCap as PdIcon, ClipboardSignature as AppraisalsIcon, MapPin as CheckinIcon, DoorOpen as PickupIcon, Landmark as FinanceIcon, ReceiptText as PayslipIcon, HandCoins as AdvanceIcon, Milestone as BrightPathIcon, Shirt as UniformsIcon } from "lucide-react";
 import { useAuth } from "./LoginGate";
 import { supabase } from "./lib/supabaseClient";
-import { useFeesAccess, useBusAccess, useFinanceAccess, useHasPayslips, staffDailyGrades, meetingGrades } from "./lib/access";
+import { useFeesAccess, useBusAccess, useUniformAccess, useFinanceAccess, useHasPayslips, staffDailyGrades, meetingGrades } from "./lib/access";
 import { setErrorScreen } from "./lib/errorReporter";
 import { LanguageProvider, useLanguage } from "./lib/i18n";
 import { GRADES, DEFAULT_SETTINGS, ACTIVITY_AREA_LABELS } from "./data/constants";
@@ -26,6 +26,7 @@ const FinanceTab = lazy(() => import("./FinanceTab"));
 const MyPayslips = lazyNamed(() => import("./PayrollSection"), "MyPayslips");
 const SalaryAdvance = lazy(() => import("./SalaryAdvance"));
 const BusTab = lazy(() => import("./BusTab"));
+const UniformsTab = lazy(() => import("./UniformsTab"));
 const PickupTab = lazy(() => import("./PickupTab"));
 const BusLiveBanner = lazyNamed(() => import("./BusTab"), "BusLiveBanner");
 const IncidentsTab = lazy(() => import("./IncidentsTab"));
@@ -168,6 +169,9 @@ function BrightStepsHubInner() {
   // School bus: the admin, and parents with a child switched on for the bus (6 Nov 2026).
   const busAccess = useBusAccess(profile);
   const canSeeBus = busAccess.office || busAccess.family || busAccess.helper;
+  // Uniforms (23 Dec 2026): the admin, and parents with a uniform receipt.
+  const uniformAccess = useUniformAccess(profile);
+  const canSeeUniforms = !isLookOnly && (uniformAccess.office || uniformAccess.family);
   // Pick-up (7 Dec 2026): the admin always; families and all staff once the admin turns it on (planned Aug 2027).
   const pickupOn = usePickupOn();
   const canSeePickup = isAdmin || (pickupOn && !isStudent && !isViewer);
@@ -209,10 +213,11 @@ function BrightStepsHubInner() {
     if (tab === "finance" && !canSeeFinance) setTab("dashboard");
     if (tab === "payslips" && !canSeePayslips) setTab("dashboard");
     if (tab === "bus" && !canSeeBus) setTab("dashboard");
+    if (tab === "uniforms" && !canSeeUniforms) setTab("dashboard");
     if (tab === "pickup" && !canSeePickup) setTab("dashboard");
     if (tab === "brightpath" && !canSeeBrightPath) setTab("dashboard");
     if (isLookOnly && LOOK_ONLY_HIDDEN_TABS.includes(tab)) setTab("dashboard");
-  }, [isParent, isAdmin, isLearningAssistant, isAccountant, isDsl, isViewer, isStudent, tab, profile, canSeeFees, canSeeBus, canSeePickup, canSeeFinance, canSeePayslips, allSuspended, canSeeBrightPath, isLookOnly]);
+  }, [isParent, isAdmin, isLearningAssistant, isAccountant, isDsl, isViewer, isStudent, tab, profile, canSeeFees, canSeeBus, canSeeUniforms, canSeePickup, canSeeFinance, canSeePayslips, allSuspended, canSeeBrightPath, isLookOnly]);
 
   if (loadError) {
     return (
@@ -294,6 +299,7 @@ function BrightStepsHubInner() {
     { id: "finance", label: "Finance", navKey: financeAccess.payrollOnly ? "nav.payroll" : "nav.finance", icon: FinanceIcon, category: "finance", hidden: !canSeeFinance },
     { id: "fees", label: "School fees", navKey: "nav.fees", icon: Banknote, category: "office" },
     { id: "bus", label: "School bus", navKey: "nav.bus", icon: Bus, category: "office" },
+    { id: "uniforms", label: "Uniforms", navKey: "nav.uniforms", icon: UniformsIcon, category: "office", hidden: !canSeeUniforms },
     { id: "pickup", label: "Pick-up", navKey: "nav.pickup", icon: PickupIcon, category: "office", hidden: !canSeePickup },
     { id: "updates", label: "Communication", navKey: "nav.updates", icon: Megaphone, category: "office" }
   ];
@@ -476,6 +482,7 @@ function BrightStepsHubInner() {
       {tab === "advance" && !isParent && !isStudent && <SalaryAdvance />}
       {tab === "fees" && canSeeFees && <FeesTab office={feesAccess.office} readOnly={!!feesAccess.readOnly} />}
       {tab === "bus" && canSeeBus && <BusTab office={busAccess.office} helper={busAccess.helper} />}
+      {tab === "uniforms" && canSeeUniforms && <UniformsTab office={uniformAccess.office} />}
       {tab === "pickup" && canSeePickup && <PickupTab profile={profile} />}
       {tab === "incidents" && <IncidentsTab profile={profile} />}
       {tab === "leave" && <LeaveTab profile={profile} />}
