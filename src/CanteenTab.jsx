@@ -24,6 +24,9 @@ function termFor(dateStr) {
 const STAFF_MEAL_PRICE = 2500;
 // Monthly canteen must be paid before this day of the month.
 const CANTEEN_DUE_DAY = 5;
+// Months with their own due day (same dates as canteen_reminder_dates in the database).
+const SPECIAL_DUE_DAY = { "2027-01": 8 }; // after the December break (Myri, 23 Dec 2026)
+const dueDayOf = (monthISO) => SPECIAL_DUE_DAY[String(monthISO).slice(0, 7)] || CANTEEN_DUE_DAY;
 // From the 25th (the day the canteen reminder goes to parents), the office
 // screens open on next month (Myri, Nov 2026).
 const NEW_MONTH_FROM_DAY = 25;
@@ -513,7 +516,7 @@ export default function CanteenTab({ profile }) {
     p.paid && ["month", "term", "year"].includes(p.pass_type) && p.start_date <= last && p.end_date >= first;
   const monthIsOverdue = (firstISO) => {
     const f = parseISO(firstISO);
-    return new Date() >= new Date(f.getFullYear(), f.getMonth(), CANTEEN_DUE_DAY + 1);
+    return new Date() >= new Date(f.getFullYear(), f.getMonth(), dueDayOf(firstISO) + 1);
   };
   const nowDate = new Date();
   const curFirst = toISO(new Date(nowDate.getFullYear(), nowDate.getMonth(), 1));
@@ -531,7 +534,7 @@ export default function CanteenTab({ profile }) {
   const payFirst = toISO(new Date(payD.getFullYear(), payD.getMonth(), 1));
   const payLast = toISO(new Date(payD.getFullYear(), payD.getMonth() + 1, 0));
   const payInfo = monthInfo(payD);
-  const payDue = `${CANTEEN_DUE_DAY} ${payD.toLocaleDateString("en-GB", { month: "long" })}`;
+  const payDue = `${dueDayOf(payFirst)} ${payD.toLocaleDateString("en-GB", { month: "long" })}`;
   const payOverdue = monthIsOverdue(payFirst);
   const payNote =
     payFirst > curFirst ? `New month · payment due by ${payDue}`
