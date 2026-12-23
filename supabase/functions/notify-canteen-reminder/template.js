@@ -42,10 +42,10 @@ export function reminderEmail(r) {
   const dueEn = `<strong>${DAY_EN[due.w]}, ${EN[due.m]}&nbsp;${due.d}</strong>`, dueFr = `<strong>${DAY_FR[due.w]} ${due.d}&nbsp;${FR[due.m]}</strong>`;
   const whyEn = back ? `, so that lunch is ready for ${kidEn} when school resumes on ${DAY_EN[back.w]}, ${EN[back.m]}&nbsp;${back.d}.` : `, so that lunch is ready for ${kidEn}.`;
   const whyFr = back ? `, afin que le déjeuner de ${kidFr} soit prêt à la reprise des cours, le ${DAY_FR[back.w]} ${back.d}&nbsp;${FR[back.m]}.` : `, afin que le déjeuner de ${kidFr} soit prêt.`;
-  const tEn = `${mEn} canteen payment${second ? ": second notice" : ""}`, tFr = second ? `Cantine ${de(mFr)} : deuxième avis` : `Paiement de la cantine ${de(mFr)}`;
+  const tEn = `${mEn} canteen payment${second ? ": friendly reminder" : ""}`, tFr = second ? `Cantine ${de(mFr)} : rappel` : `Paiement de la cantine ${de(mFr)}`;
   const body = title(tEn, tFr) + both("Dear Parents,", "Chers parents,")
     + (second
-      ? both(`We have not yet received the canteen payment for ${mEn}. Please complete it by ${dueEn}${whyEn}`, `Nous n'avons pas encore reçu le paiement de la cantine ${de(mFr)}. Merci de le régler au plus tard le ${dueFr}${whyFr}`)
+      ? both(`This is a friendly reminder that the canteen fee for ${mEn} is still to be paid. We would be grateful if you could complete the payment by ${dueEn}${whyEn}`, `Nous nous permettons de vous rappeler que les frais de cantine ${de(mFr)} restent à régler. Nous vous remercions de bien vouloir effectuer le paiement au plus tard le ${dueFr}${whyFr}`)
       : both(`The canteen payment for ${mEn} is due by ${dueEn}${whyEn}`, `Le paiement de la cantine ${de(mFr)} est attendu au plus tard le ${dueFr}${whyFr}`))
     + box(r.kids.map((k, i) => row(`<strong style="color:${INK}">${esc(k.name)}</strong> <span style="white-space:nowrap">${esc(k.grade)}</span>`, money(MONTH_PRICE), { top: i > 0 })).join("")
       + row("Total due / Montant total", money(MONTH_PRICE * r.kids.length), { top: 1, bold: 1 })

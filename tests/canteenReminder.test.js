@@ -10,8 +10,8 @@ describe("canteen reminder emails", () => {
     expect(out[0].html).not.toMatch(/BNI|CI092|undefined|NaN|<K>/);
     expect(out[1].html).toContain("ready for your child when");
   });
-  it("second notice, and an ordinary month without the break sentences", () => {
-    expect(buildEmails([row({ stage: "second" })])[0].subject).toBe("January canteen payment: second notice / Cantine de janvier : deuxième avis");
+  it("friendly reminder, and an ordinary month without the break sentences", () => {
+    expect(buildEmails([row({ stage: "second" })])[0].subject).toBe("January canteen payment: friendly reminder / Cantine de janvier : rappel");
     const april = buildEmails([row({ for_month: "2027-04-01", due_on: "2027-04-05", resumes_on: null })])[0];
     expect(april.subject).toBe("April canteen payment / Paiement de la cantine d'avril");
     expect(april.html).toContain("Monday, April&nbsp;5");
