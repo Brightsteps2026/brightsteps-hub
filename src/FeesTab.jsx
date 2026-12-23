@@ -72,6 +72,7 @@ const T = {
   loading: { en: "Loading…", fr: "Chargement…" },
   none: { en: "Your school fees are not available on the Hub yet.", fr: "Vos frais de scolarité ne sont pas encore disponibles sur le Hub." },
   receipt: { en: "Receipt", fr: "Reçu" },
+  printReceipt: { en: "Print", fr: "Imprimer" },
   downloadPdf: { en: "Download the receipt (PDF)", fr: "Télécharger le reçu (PDF)" },
   date: { en: "Date", fr: "Date" },
   method: { en: "Method", fr: "Mode de paiement" },
@@ -417,10 +418,28 @@ export function FamilyFeesView({ familyId }) {
   );
 }
 
+// Prints a PDF from the page. Phones cannot do that, so there the PDF opens instead
+// and is printed from the phone's own menu.
+function printPdf(blob) {
+  if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent))) return false;
+  document.getElementById("pdf-print")?.remove();
+  const url = URL.createObjectURL(new Blob([blob], { type: "application/pdf" }));
+  const f = document.createElement("iframe");
+  f.id = "pdf-print"; f.title = "Print";
+  Object.assign(f.style, { position: "fixed", right: "0", bottom: "0", width: "1px", height: "1px", border: "0", opacity: "0" });
+  f.onload = () => setTimeout(() => {
+    try { f.contentWindow.focus(); f.contentWindow.print(); } catch { window.open(url, "_blank"); }
+  }, 300);
+  f.src = url;
+  document.body.append(f);
+  return true;
+}
+
 // PDF of the official receipt (20 Nov 2026): the office's attached PDF when there is one,
 // otherwise built on the spot from the receipt data, so every issued receipt can be printed.
-async function downloadReceiptPdf(receiptId) {
+async function downloadReceiptPdf(receiptId, print = false) {
   const save = (blob, name) => {
+    if (print && printPdf(blob)) return;
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url; a.download = name; a.target = "_blank"; a.rel = "noopener";
@@ -461,10 +480,10 @@ async function receiptLogo() {
   } catch { return null; }
 }
 
-function ReceiptPdfButton({ receiptId, label }) {
+function ReceiptPdfButton({ receiptId, label, print = false }) {
   const [busy, setBusy] = useState(false);
   return (
-    <button disabled={busy} onClick={async () => { setBusy(true); try { await downloadReceiptPdf(receiptId); } finally { setBusy(false); } }}
+    <button disabled={busy} onClick={async () => { setBusy(true); try { await downloadReceiptPdf(receiptId, print); } finally { setBusy(false); } }}
       style={{ background: "none", border: `1px solid ${BURGUNDY}`, color: BURGUNDY, borderRadius: 999, padding: "6px 14px", fontSize: 13, cursor: "pointer", fontFamily: "inherit", minHeight: 36, whiteSpace: "nowrap" }}>
       {busy ? "…" : label}
     </button>
@@ -486,7 +505,7 @@ function ReceiptModal({ r, family, tr, day, onClose }) {
         {r.method && <div style={row}><span style={{ color: MUTED }}>{tr("method")}</span><span>{r.method}</span></div>}
         {lines.map(([k, v]) => <div key={k} style={row}><span style={{ color: MUTED }}>{tr(k)}</span><span>{money(v)}</span></div>)}
         <div style={{ ...row, fontWeight: 700 }}><span>Total</span><span>{money(r.total)} FCFA</span></div>
-        <div style={{ marginTop: 12, textAlign: "right" }}><ReceiptPdfButton receiptId={r.id} label={tr("downloadPdf")} /></div>
+        <div style={{ marginTop: 12, display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}><ReceiptPdfButton print receiptId={r.id} label={tr("printReceipt")} /><ReceiptPdfButton receiptId={r.id} label={tr("downloadPdf")} /></div>
       </div>
     </div>
   );
@@ -805,7 +824,7 @@ function FamilyOffice({ fam, onClose, onChanged, onRecord, onPreview, readOnly =
                   </div>
                 </div>
                 {r.receipt_status === "issued"
-                  ? <span style={{ display: "flex", gap: 6, alignItems: "center" }}><ReceiptPdfButton receiptId={r.id} label="PDF" /><span style={pill(GREEN_BG, GREEN)}>{r.receipt_no}</span></span>
+                  ? <span style={{ display: "flex", gap: 6, alignItems: "center" }}><ReceiptPdfButton print receiptId={r.id} label="Print" /><ReceiptPdfButton receiptId={r.id} label="PDF" /><span style={pill(GREEN_BG, GREEN)}>{r.receipt_no}</span></span>
                   : readOnly ? <span style={pill(GOLD_BG, GOLD)}>No receipt yet</span>
                   : <button className="bsf-btn" onClick={() => startIssue(r)} style={{ minHeight: 40, whiteSpace: "nowrap" }}>Issue receipt</button>}
               </div>

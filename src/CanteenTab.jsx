@@ -298,6 +298,13 @@ export default function CanteenTab({ profile }) {
     );
   }
 
+  // Office: the payment just recorded, so its receipt can be printed straight away.
+  const [lastPaid, setLastPaid] = useState(null);
+  async function rememberPaid(id) {
+    const { data } = await supabase.from("canteen_passes").select("*").eq("id", id).maybeSingle();
+    setLastPaid(data || null);
+  }
+
   async function createPass(studentId, type, startISO, markPaid, method) {
     const { start, end } = rangeFor(type, startISO);
     if (overlapFor(studentId, start, end)) { setStatus(tr("covered")); return; }
@@ -313,8 +320,10 @@ export default function CanteenTab({ profile }) {
       ...(markPaid ? { method } : {})
     }).select("id").single();
     setSaving(false);
+    setLastPaid(null);
     if (err) { setStatus(err.message); return; }
     if (markPaid) {
+      rememberPaid(row.id);
       const who = students.find((x) => x.id === studentId)?.full_name || "";
       setStatus(`Saved for ${who}. ${start} to ${end}. Sending the receipt…`);
       emailReceipt(row.id, `Saved for ${who}. ${start} to ${end}.`);
@@ -347,8 +356,10 @@ export default function CanteenTab({ profile }) {
 
   async function setPaid(id, value, method) {
     const { error: err } = await supabase.from("canteen_passes").update({ paid: value, method: value ? method : null }).eq("id", id);
+    setLastPaid(null);
     if (err) { setStatus(err.message); return; }
     if (value) {
+      rememberPaid(id);
       const who = students.find((x) => x.id === passes.find((p) => p.id === id)?.student_id)?.full_name || "";
       setStatus(`Payment confirmed${who ? ` for ${who}` : ""}. Sending the receipt…`);
       emailReceipt(id, `Payment confirmed${who ? ` for ${who}` : ""}.`);
@@ -473,7 +484,7 @@ export default function CanteenTab({ profile }) {
               <span style={{ display: "flex", gap: 6, alignItems: "center" }}>
                 {p.paid && p.receipt_no && (
                   <button onClick={() => printReceipt(p, students.find((s) => s.id === p.student_id))} style={{ ...chip, padding: "4px 10px" }}>
-                    Receipt / Reçu
+                    Print receipt / Imprimer
                   </button>
                 )}
                 <span style={{ ...pill(p.paid ? "ok" : "bad"), padding: "4px 10px" }}>
@@ -577,6 +588,7 @@ export default function CanteenTab({ profile }) {
   function openStudent(s) {
     if (selected?.id === s.id) { setSelected(null); return; }
     setSelected(s);
+    setLastPaid(null);
     setStatus("");
     const daily = !!dailyPayers[s.id];
     setPassType(daily ? "day" : "month");
@@ -635,7 +647,7 @@ export default function CanteenTab({ profile }) {
         <PayWith key={selected.id} label={saving ? "Saving…" : "Paid · send receipt"} disabled={saving} onPay={(m) => createPass(selected.id, passType, staffDate, true, m)} />
         <button style={ghostBtn} onClick={() => setSelected(null)}>Close</button>
       </div>
-      {status && <p style={{ fontSize: 13, margin: "10px 0 0" }}>{status}</p>}
+      {status && <div style={{ fontSize: 13, margin: "10px 0 0" }}>{status}{lastPaid?.receipt_no && <button style={{ ...primaryBtn, display: "block", marginTop: 8 }} onClick={() => printReceipt(lastPaid, students.find((s) => s.id === lastPaid.student_id))}>Print the receipt</button>}</div>}
       {selectedPasses.length > 0 && (
         <div style={{ marginTop: 14 }}>
           <p style={{ margin: "0 0 6px", fontSize: 13, color: COLORS.muted }}>All passes for {selected.full_name}</p>
@@ -647,7 +659,7 @@ export default function CanteenTab({ profile }) {
               </span>
               <span style={{ display: "flex", gap: 6 }}>
                 {!p.paid && <PayWith small label="Confirm payment" onPay={(m) => setPaid(p.id, true, m)} />}
-                {p.paid && p.receipt_no && <button onClick={() => printReceipt(p, selected)} style={{ ...chip, padding: "4px 10px" }}>Receipt</button>}
+                {p.paid && p.receipt_no && <button onClick={() => printReceipt(p, selected)} style={{ ...chip, padding: "4px 10px" }}>Print receipt</button>}
                 <button onClick={() => { if (window.confirm("Remove this pass?")) removePass(p.id); }} style={{ ...chip, borderColor: "#F09595", color: COLORS.bad, padding: "4px 10px" }}>Remove</button>
               </span>
             </div>
@@ -704,7 +716,7 @@ export default function CanteenTab({ profile }) {
           </div>
 
           <div style={card}>
-            {!selected && status && <p style={{ fontSize: 13, margin: "0 0 10px", color: COLORS.ok }}>{status}</p>}
+            {!selected && status && <div style={{ fontSize: 13, margin: "0 0 10px", color: COLORS.ok }}>{status}{lastPaid?.receipt_no && <button style={{ ...primaryBtn, display: "block", marginTop: 8 }} onClick={() => printReceipt(lastPaid, students.find((s) => s.id === lastPaid.student_id))}>Print the receipt</button>}</div>}
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
               {FILTERS.map(([k, label]) => (
                 <button key={k} onClick={() => { setListFilter(k); setSelected(null); }} style={{ ...(listFilter === k && !q ? chipOn : chip), padding: "4px 10px" }}>{label}</button>
@@ -727,7 +739,7 @@ export default function CanteenTab({ profile }) {
                   {r.state === "paid" && (
                     <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
                       <span style={{ fontSize: 12, color: COLORS.ok }}>✓ {tr(r.paidPass.pass_type)}</span>
-                      {r.paidPass.receipt_no && <button onClick={(e) => { e.stopPropagation(); printReceipt(r.paidPass, r.s); }} style={{ ...chip, padding: "3px 9px", fontSize: 12 }}>Receipt</button>}
+                      {r.paidPass.receipt_no && <button onClick={(e) => { e.stopPropagation(); printReceipt(r.paidPass, r.s); }} style={{ ...chip, padding: "3px 9px", fontSize: 12 }}>Print receipt</button>}
                     </span>
                   )}
                   {r.state === "waiting" && (

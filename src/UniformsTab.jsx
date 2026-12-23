@@ -27,6 +27,7 @@ function Office() {
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [open, setOpen] = useState(null);
+  const [last, setLast] = useState(null); // the sale just recorded, to print it straight away
   const [search, setSearch] = useState("");
 
   async function load() {
@@ -44,6 +45,7 @@ function Office() {
   const studentOf = (id) => students.find((s) => s.id === id) || { full_name: "?", grade: "" };
 
   async function sendReceipt(sale, prefix, resend = false) {
+    if (resend) setLast(null);
     setStatus(`${prefix} Sending the receipt…`);
     const { data, error: err } = await supabase.functions.invoke("notify-uniform-receipt", { body: { id: sale.id, resend } });
     if (err || data?.error) setStatus(`${prefix} The receipt email could not be sent: ${data?.error || err.message}`);
@@ -54,6 +56,7 @@ function Office() {
 
   async function cancel(sale) {
     const who = studentOf(sale.student_id).full_name;
+    setLast(null);
     if (!window.confirm(`Cancel receipt ${uniformReceiptNo(sale.receipt_no)} for ${who}? It will no longer count in Finance.${sale.receipt_emailed_at ? " The receipt was already emailed to the parents." : ""}`)) return;
     const { error: err } = await supabase.from("uniform_sales").update({ cancelled_at: new Date().toISOString() }).eq("id", sale.id);
     setStatus(err ? err.message : `Receipt ${uniformReceiptNo(sale.receipt_no)} cancelled.`);
@@ -68,8 +71,8 @@ function Office() {
 
   return (
     <>
-      <SaleForm students={students.filter((s) => !s.withdrawn_on)} onSaved={(sale) => { load(); sendReceipt(sale, `Saved for ${studentOf(sale.student_id).full_name}: ${money(sale.total)} FCFA.`); }} />
-      {status && <div role="status" style={{ ...card, background: COLORS.infoBg, borderColor: COLORS.infoBg, fontSize: 14 }}>{status}</div>}
+      <SaleForm students={students.filter((s) => !s.withdrawn_on)} onSaved={(sale) => { setLast(sale); load(); sendReceipt(sale, `Saved for ${studentOf(sale.student_id).full_name}: ${money(sale.total)} FCFA.`); }} />
+      {status && <div role="status" style={{ ...card, background: COLORS.infoBg, borderColor: COLORS.infoBg, fontSize: 14 }}>{status}{last && <div><button style={{ ...primaryBtn, marginTop: 10 }} onClick={() => setOpen(last)}>Print the receipt</button></div>}</div>}
       <div style={card}>
         <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
           <p style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>Receipts</p>
@@ -88,7 +91,7 @@ function Office() {
               <p style={{ margin: "3px 0", fontSize: 13 }}>{summary(x.items)}</p>
               <p style={{ margin: "0 0 8px", fontSize: 12, color: COLORS.muted }}>{uniformReceiptNo(x.receipt_no)} · {dayOf(x.paid_on, "en-US")} · {x.method}{x.receipt_emailed_at ? " · emailed" : ""}</p>
               <div style={{ display: "flex", gap: 7, flexWrap: "wrap", alignItems: "center" }}>
-                <button style={chip} onClick={() => setOpen(x)}>Receipt</button>
+                <button style={chip} onClick={() => setOpen(x)}>Print receipt</button>
                 {x.cancelled_at ? <span style={pill("bad")}>Cancelled</span> : <>
                   <button style={chip} onClick={() => sendReceipt(x, `${s.full_name}:`, true)}>{x.receipt_emailed_at ? "Email again" : "Email to parents"}</button>
                   <button style={chip} onClick={() => cancel(x)}>Cancel receipt</button>
@@ -199,7 +202,7 @@ function Family() {
       {rows.map((x) => (
         <div key={x.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, borderTop: `1px solid ${COLORS.line}`, marginTop: 12, paddingTop: 12 }}>
           <span style={{ fontSize: 14 }}><strong>{kid(x.student_id)?.full_name}</strong><br />{dayOf(x.paid_on, fr ? "fr-FR" : "en-US")} · {money(x.total)} FCFA</span>
-          <button style={chip} onClick={() => setOpen(x)}>{fr ? "Voir le reçu" : "See receipt"}</button>
+          <button style={chip} onClick={() => setOpen(x)}>{fr ? "Voir / imprimer" : "View / print"}</button>
         </div>
       ))}
       {open && <ReceiptWindow receipt={uniformReceipt(open, kid(open.student_id))} onClose={() => setOpen(null)} />}
