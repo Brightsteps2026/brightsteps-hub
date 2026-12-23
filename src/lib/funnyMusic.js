@@ -2,6 +2,8 @@
 // Three short original tunes, played by the browser itself (no sound files to download).
 // Each bar has 8 half-beats. Melody: "note:length", "-" is a rest, "~" slides up into the note.
 
+import { playbackMode, wakeOnTap, isSaying } from "./sound";
+
 export const TUNES = [
   { name: "Wobbly penguin", bpm: 126, chords: ["C", "C", "F", "G", "C", "F", "G", "C"], melody: [
     "E5:1 -:1 G5:1 -:1 E5:1 D5:1 C5:2", "E5:1 -:1 G5:1 -:1 ~A5:2 G5:2", "F5:1 -:1 A5:1 -:1 F5:1 E5:1 D5:2", "G5:1 F5:1 E5:1 D5:1 B4:2 -:2",
@@ -69,13 +71,15 @@ export function scheduleBar(ctx, out, tune, bar, at) {
 export function startMusic(volume = 1) {
   const Ctx = window.AudioContext || window.webkitAudioContext;
   if (!Ctx) return { stop() {} };
+  const endPlayback = playbackMode();
   const ctx = new Ctx(), out = ctx.createGain();
   out.gain.value = volume; out.connect(ctx.destination);
+  const stopWaking = wakeOnTap(ctx);
   let tune = Math.floor(Math.random() * TUNES.length), bar = 0, round = 0, next = ctx.currentTime + 0.1;
   const tick = () => {
-    if (ctx.state === "suspended" && !document.hidden) ctx.resume().catch(() => {});
+    if (ctx.state !== "running") return; // waiting for a tap: see wakeOnTap
     // Softer while the Hub is reading something aloud.
-    out.gain.setTargetAtTime(window.speechSynthesis?.speaking ? volume * 0.2 : volume, ctx.currentTime, 0.1);
+    out.gain.setTargetAtTime(isSaying() ? volume * 0.4 : volume, ctx.currentTime, 0.1);
     if (next < ctx.currentTime) next = ctx.currentTime + 0.05;
     while (next < ctx.currentTime + 0.4) {
       scheduleBar(ctx, out, TUNES[tune], bar, next);
@@ -88,5 +92,5 @@ export function startMusic(volume = 1) {
   const onHide = () => (document.hidden ? ctx.suspend() : ctx.resume()).catch(() => {});
   document.addEventListener("visibilitychange", onHide);
   tick();
-  return { stop() { clearInterval(id); document.removeEventListener("visibilitychange", onHide); ctx.close().catch(() => {}); } };
+  return { stop() { clearInterval(id); stopWaking(); endPlayback(); document.removeEventListener("visibilitychange", onHide); ctx.close().catch(() => {}); } };
 }

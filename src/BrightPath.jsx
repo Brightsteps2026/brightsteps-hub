@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { supabase } from "./lib/supabaseClient";
 import { BrainGamesMenu, BrainGame, ClassGames } from "./BrainGames";
+import { sayAloud } from "./lib/sound";
 import { PreNGames, isPreN } from "./PreNGames";
 import { useLanguage } from "./lib/i18n";
 import { uploadAttachment, getAttachmentUrl } from "./lib/attachments";
@@ -425,26 +426,7 @@ function AudioFile({ file }) {
 // ---------------------------------------------------------------------------
 // Audio: the device reads English aloud (no download, works offline on most phones and Chromebooks).
 
-function pickVoice() {
-  const voices = typeof window !== "undefined" && window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
-  return voices.find((v) => /en-US/i.test(v.lang) && /Google|Samantha|Natural/i.test(v.name))
-    || voices.find((v) => /en-US/i.test(v.lang))
-    || voices.find((v) => /^en/i.test(v.lang)) || null;
-}
-export function speak(text, slow) {
-  try {
-    const s = window.speechSynthesis;
-    if (!s || !text) return false;
-    s.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    const v = pickVoice();
-    if (v) u.voice = v;
-    u.lang = v?.lang || "en-US";
-    u.rate = slow ? 0.6 : 0.85;
-    s.speak(u);
-    return true;
-  } catch { return false; }
-}
+export const speak = (text, slow) => sayAloud(text, { rate: slow ? 0.6 : 0.85 });
 const canSpeak = () => typeof window !== "undefined" && !!window.speechSynthesis;
 
 // "Read it to me" for PreK-Grade 2 (Myri, 20 Dec 2026): young children, and ESL students, can't always read the question.

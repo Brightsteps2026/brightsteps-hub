@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { supabase } from "./lib/supabaseClient";
 import { startMusic } from "./lib/funnyMusic";
+import { sayAloud, playbackMode } from "./lib/sound";
 import { COLORS, card as cardToken, primaryBtn, ghostBtn, pill } from "./ui/tokens";
 
 const card = { ...cardToken, marginBottom: 14 };
@@ -59,23 +60,19 @@ const shuffle = (arr) => { const a = [...arr]; for (let i = a.length - 1; i > 0;
 const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
 const fmtTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
-function speak(text, fr) {
-  try {
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = fr ? "fr-FR" : "en-US"; u.rate = 0.9;
-    window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
-  } catch { /* no voice */ }
-}
+const speak = (text, fr) => sayAloud(text, { lang: fr ? "fr-FR" : "en-US", rate: 0.9 });
 
 // Short sounds made in the browser; muted state remembered on this device.
 function useSound() {
   const ctx = useRef(null);
+  useEffect(() => { const end = playbackMode(); return () => { end(); ctx.current?.close?.().catch(() => {}); ctx.current = null; }; }, []);
   const [muted, setMuted] = useState(() => { try { return localStorage.getItem("bp-games-muted") === "1"; } catch { return false; } });
   const toggle = () => setMuted((m) => { try { localStorage.setItem("bp-games-muted", m ? "0" : "1"); } catch { /* */ } return !m; });
   const tone = (freq, ms = 160, type = "sine", vol = 0.12) => {
     if (muted) return;
     try {
       ctx.current = ctx.current || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.current.state !== "running") ctx.current.resume().catch(() => {});
       const c = ctx.current, o = c.createOscillator(), g = c.createGain();
       o.type = type; o.frequency.value = freq; g.gain.value = vol;
       o.connect(g); g.connect(c.destination);

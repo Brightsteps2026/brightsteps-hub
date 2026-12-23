@@ -8,6 +8,7 @@ import { Music } from "lucide-react";
 import "@fontsource/fredoka/latin-600.css";
 import "@fontsource/fredoka/latin-700.css";
 import { useMusic } from "./BrainGames";
+import { sayAloud, stopSaying, playbackMode } from "./lib/sound";
 import { COLORS, card as cardToken } from "./ui/tokens";
 
 const FONT = "Fredoka, system-ui, sans-serif";
@@ -29,13 +30,7 @@ const T = {
   }
 };
 
-function say(text) {
-  try {
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "en-US"; u.rate = 0.8;
-    window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
-  } catch { /* no voice on this device */ }
-}
+const say = (text) => sayAloud(text, { rate: 0.8 });
 
 // One timer at a time, always cleared when the game closes.
 function useLater() {
@@ -304,17 +299,18 @@ function Stage({ id, L, onClose }) {
   const { Game, bg } = GAMES[id];
   const [scale, setScale] = useState(fit);
   const [hear, setHear] = useState("");
-  const music = useMusic(true, true, 0.35); // quiet: the children listen to the words
+  const music = useMusic(true, true, 1.3); // softer while a word is being said
   useEffect(() => {
     const resize = () => setScale(fit());
     const key = (e) => { if (e.key === "Escape") onClose(); };
+    const endPlayback = playbackMode();
     const before = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     window.addEventListener("resize", resize); window.addEventListener("keydown", key);
     return () => {
       document.body.style.overflow = before;
       window.removeEventListener("resize", resize); window.removeEventListener("keydown", key);
-      try { window.speechSynthesis.cancel(); } catch { /* no voice */ }
+      stopSaying(); endPlayback();
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const round = { ...plain, width: 52, height: 52, flex: "none", borderRadius: 26, display: "flex", alignItems: "center", justifyContent: "center" };
