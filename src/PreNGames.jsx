@@ -8,7 +8,7 @@ import { Music } from "lucide-react";
 import "@fontsource/fredoka/latin-600.css";
 import "@fontsource/fredoka/latin-700.css";
 import { useMusic } from "./BrainGames";
-import { sayAloud, stopSaying, playbackMode } from "./lib/sound";
+import { sayPreN, loadPreNVoice, openVoice, closeVoice } from "./lib/preNVoice";
 import { COLORS, card as cardToken } from "./ui/tokens";
 
 const FONT = "Fredoka, system-ui, sans-serif";
@@ -30,7 +30,7 @@ const T = {
   }
 };
 
-const say = (text) => sayAloud(text, { rate: 0.8 });
+const say = sayPreN; // recorded words, see lib/preNVoice
 
 // One timer at a time, always cleared when the game closes.
 function useLater() {
@@ -130,7 +130,7 @@ function Bubbles({ setHear }) {
     if (popped.includes(i)) return;
     const [name, , ink] = BUBBLES[i];
     const next = [...popped, i];
-    say(name); setPopped(next); setWord([`${name}!`, ink]);
+    say(`${name}!`); setPopped(next); setWord([`${name}!`, ink]);
     if (next.length === BUBBLES.length) later(() => { setPopped([]); setWord(["More bubbles!", INK]); say("More bubbles!"); }, 1500);
   };
   return (<>
@@ -224,10 +224,10 @@ function Bunny({ setHear }) {
   const give = (i) => {
     if (fed.includes(i)) return;
     const next = [...fed, i];
-    say(["One", "Two", "Three"][fed.length]); setFed(next); setLine(String(next.length));
+    say(String(next.length)); setFed(next); setLine(String(next.length));
     if (next.length === 3) later(() => {
-      say("Three carrots! Thank you!"); setLine("Yum! Thank you!");
-      later(() => { setFed([]); setLine("Give me a carrot!"); say("Give me a carrot!"); }, 3000);
+      say("One, two, three carrots! Thank you!"); setLine("Yum! Thank you!");
+      later(() => { setFed([]); setLine("Give me a carrot!"); say("Give me a carrot!"); }, 4000);
     }, 1400);
   };
   return (<>
@@ -303,14 +303,13 @@ function Stage({ id, L, onClose }) {
   useEffect(() => {
     const resize = () => setScale(fit());
     const key = (e) => { if (e.key === "Escape") onClose(); };
-    const endPlayback = playbackMode();
     const before = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     window.addEventListener("resize", resize); window.addEventListener("keydown", key);
     return () => {
       document.body.style.overflow = before;
       window.removeEventListener("resize", resize); window.removeEventListener("keydown", key);
-      stopSaying(); endPlayback();
+      closeVoice();
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const round = { ...plain, width: 52, height: 52, flex: "none", borderRadius: 26, display: "flex", alignItems: "center", justifyContent: "center" };
@@ -345,13 +344,14 @@ const TILES = [
 export function PreNGames({ fr }) {
   const L = fr ? T.fr : T.en;
   const [game, setGame] = useState(null);
+  useEffect(() => { loadPreNVoice(); }, []);
   return (
     <section style={{ ...cardToken, marginBottom: 14, fontFamily: FONT }}>
       <h2 style={{ margin: 0, fontFamily: FONT, fontSize: 30, lineHeight: 1.1, fontWeight: 700, color: INK, textAlign: "center" }}>{L.title}</h2>
       <p style={{ margin: "6px 0 14px", fontFamily: "'Work Sans', system-ui, sans-serif", fontSize: 15, lineHeight: 1.4, textAlign: "center", color: COLORS.text2 }}>{L.lead}</p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12, maxWidth: 560, margin: "0 auto" }}>
         {TILES.map(([id, bg, ink, box, art], i) => (
-          <button key={id} onClick={() => setGame(id)}
+          <button key={id} onClick={() => { openVoice(); setGame(id); }}
             style={{ ...plain, gridColumn: i === 0 ? "span 2" : undefined, borderRadius: 28, background: bg, color: ink, fontFamily: FONT, padding: "14px 10px 14px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "space-between", gap: 8, minHeight: 170 }}>
             <svg aria-hidden="true" viewBox={box} style={{ width: "100%", height: 118 }}>{art}</svg>
             <strong style={{ fontSize: i === 0 ? 24 : 20, lineHeight: 1.1, fontWeight: 700 }}>{L[id]}</strong>

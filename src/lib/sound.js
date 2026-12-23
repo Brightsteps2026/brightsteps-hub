@@ -57,4 +57,7 @@ export function stopSaying() {
   try { window.speechSynthesis?.cancel(); } catch { /* no voice */ }
 }
 // True while a sentence is being read. Some phones never report the end, so after 6 seconds we stop believing them.
-export const isSaying = () => !!current && Date.now() - startedAt < 6000;
+export const isSaying = () => Date.now() < heldUntil || (!!current && Date.now() - startedAt < 6000);
+// For recorded words: keeps the music soft for this long.
+let heldUntil = 0;
+export function holdSaying(ms) { heldUntil = ms ? Date.now() + ms : 0; }

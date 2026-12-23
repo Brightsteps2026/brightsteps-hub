@@ -4,6 +4,8 @@ import { createRoot } from "react-dom/client";
 import { act } from "react";
 import { PreNGames } from "../src/PreNGames";
 import { ChildHome } from "../src/BrightPath";
+import { VOICE_FILES } from "../src/lib/preNVoice";
+import { existsSync } from "node:fs";
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 vi.mock("../src/lib/funnyMusic", () => ({ startMusic: () => ({ stop() {} }) }));
@@ -24,6 +26,9 @@ describe("Pre-N games", () => {
     await show(<PreNGames fr />);
     expect(btn("Éclate les bulles")).toBeTruthy();
   });
+  it("has a recording for every word", () => {
+    VOICE_FILES.forEach((f) => expect(existsSync(`public/voice/pren/${f}.mp3`), f).toBe(true));
+  });
   it("plays every game", async () => {
     vi.useFakeTimers();
     await show(<PreNGames fr={false} />);
@@ -39,7 +44,7 @@ describe("Pre-N games", () => {
     await tap("star"); await wait(2300); expect(stage().textContent).toContain("Find the circle");
     await tap("Back to the games"); await tap("Feed the bunny");
     for (let i = 0; i < 3; i++) await act(async () => [...document.querySelectorAll("[aria-label=Carrot]")][i].click());
-    expect(stage().textContent).toContain("3"); await wait(1500); expect(stage().textContent).toContain("Yum!"); await wait(3100); expect(stage().textContent).toContain("Give me a carrot!");
+    expect(stage().textContent).toContain("3"); await wait(1500); expect(stage().textContent).toContain("Yum!"); await wait(4100); expect(stage().textContent).toContain("Give me a carrot!");
     await tap("Back to the games"); await tap("Peekaboo");
     await tap("Right bush"); expect(stage().textContent).toContain("Lion!"); await wait(2900); expect(stage().textContent).toContain("Who is hiding?");
   });
