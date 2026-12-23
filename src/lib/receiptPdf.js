@@ -32,7 +32,7 @@ export function buildReceiptPdf({ receipt: r, family: f, kids = [], schedule = [
 
   // Header: the school logo (23 Dec 2026); the maroon band only if the logo could not load
   if (logo) {
-    doc.addImage(logo, "PNG", M, y, 65.6, 14);
+    doc.addImage(logo, "PNG", M, y, 65.6, 14, undefined, "FAST");
     doc.setTextColor(...GREY); doc.setFont("helvetica", "normal"); doc.setFontSize(8);
     ["Mockeyville, Grand-Bassam, Côte d'Ivoire", "Tel: 07 10 11 01 33", "finance@bischoolci.org"].forEach((t, i) => doc.text(t, M + CW, y + 4 + i * 4, { align: "right" }));
     doc.setDrawColor(...GOLD); doc.setLineWidth(0.8); doc.line(M, y + 16, M + CW, y + 16);

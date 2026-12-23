@@ -1,4 +1,4 @@
-import { showReceipt } from "./ReceiptWindow";
+import { showReceipt, sendWith } from "./ReceiptWindow";
 import { canteenReceipt } from "./lib/smallReceipts";
 import { METHODS } from "./lib/uniforms";
 import { useEffect, useState } from "react";
@@ -240,7 +240,7 @@ export default function CanteenTab({ profile }) {
     const cols = "id, student_id, pass_type, start_date, end_date, amount, paid";
     let p = await supabase
       .from("canteen_passes")
-      .select(cols + ", receipt_no, paid_at, method")
+      .select(cols + ", receipt_no, paid_at, method, receipt_emailed_at")
       .order("start_date", { ascending: false });
     // Before canteen-receipts.sql is run the receipt columns do not exist yet:
     // load without them so the page still works (no Receipt buttons until then).
@@ -298,12 +298,11 @@ export default function CanteenTab({ profile }) {
     );
   }
 
-  // Office: the payment just recorded, so its receipt can be printed straight away.
-  const [lastPaid, setLastPaid] = useState(null);
-  async function rememberPaid(id) {
-    const { data } = await supabase.from("canteen_passes").select("*").eq("id", id).maybeSingle();
-    setLastPaid(data || null);
-  }
+  // Office: the receipt opens with "Send to parents" and "Print".
+  const officeReceipt = (p, student, fresh = false) => showReceipt(canteenReceipt(p, student), {
+    fresh, onClose: (sent) => { if (fresh) setStatus(`Payment saved for ${student?.full_name || "the student"}. ${sent ? "Receipt sent." : "Receipt not sent yet."}`); load(); },
+    send: { studentIds: [p.student_id], sentAt: p.receipt_emailed_at, run: sendWith("notify-canteen-receipt", p.id) }
+  });
 
   async function createPass(studentId, type, startISO, markPaid, method) {
     const { start, end } = rangeFor(type, startISO);
@@ -318,15 +317,11 @@ export default function CanteenTab({ profile }) {
       amount: PRICES[type],
       paid: markPaid,
       ...(markPaid ? { method } : {})
-    }).select("id").single();
+    }).select("*").single();
     setSaving(false);
-    setLastPaid(null);
     if (err) { setStatus(err.message); return; }
     if (markPaid) {
-      rememberPaid(row.id);
-      const who = students.find((x) => x.id === studentId)?.full_name || "";
-      setStatus(`Saved for ${who}. ${start} to ${end}. Sending the receipt…`);
-      emailReceipt(row.id, `Saved for ${who}. ${start} to ${end}.`);
+      officeReceipt(row, students.find((x) => x.id === studentId), true);
       // Paid: close this student so the name leaves the list.
       setSelected(null);
       setSearch("");
@@ -355,24 +350,10 @@ export default function CanteenTab({ profile }) {
   }
 
   async function setPaid(id, value, method) {
-    const { error: err } = await supabase.from("canteen_passes").update({ paid: value, method: value ? method : null }).eq("id", id);
-    setLastPaid(null);
+    const { data: row, error: err } = await supabase.from("canteen_passes").update({ paid: value, method: value ? method : null }).eq("id", id).select("*").single();
     if (err) { setStatus(err.message); return; }
-    if (value) {
-      rememberPaid(id);
-      const who = students.find((x) => x.id === passes.find((p) => p.id === id)?.student_id)?.full_name || "";
-      setStatus(`Payment confirmed${who ? ` for ${who}` : ""}. Sending the receipt…`);
-      emailReceipt(id, `Payment confirmed${who ? ` for ${who}` : ""}.`);
-    }
+    if (value) officeReceipt(row, students.find((x) => x.id === row.student_id), true);
     load();
-  }
-
-  // Office: email the receipt to the child's parents as soon as a payment is recorded.
-  async function emailReceipt(id, prefix) {
-    const { data, error: err } = await supabase.functions.invoke("notify-canteen-receipt", { body: { id } });
-    if (err || data?.error) { setStatus(`${prefix} The receipt email could not be sent: ${data?.error || err.message}`); return; }
-    if (!data?.sent) { setStatus(`${prefix} No parent email on file, so no receipt was sent.`); return; }
-    setStatus(`${prefix} Receipt emailed to ${data.sent} parent${data.sent === 1 ? "" : "s"}.`);
   }
 
   async function removePass(id) {
@@ -588,7 +569,6 @@ export default function CanteenTab({ profile }) {
   function openStudent(s) {
     if (selected?.id === s.id) { setSelected(null); return; }
     setSelected(s);
-    setLastPaid(null);
     setStatus("");
     const daily = !!dailyPayers[s.id];
     setPassType(daily ? "day" : "month");
@@ -644,10 +624,10 @@ export default function CanteenTab({ profile }) {
         {passType === "term" && `${termFor(staffDate).name.en} · `}Covers {longDate(rangeFor(passType, staffDate).start, "en-GB")} to {longDate(rangeFor(passType, staffDate).end, "en-GB")}
       </p>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <PayWith key={selected.id} label={saving ? "Saving…" : "Paid · send receipt"} disabled={saving} onPay={(m) => createPass(selected.id, passType, staffDate, true, m)} />
+        <PayWith key={selected.id} label={saving ? "Saving…" : "Record payment"} disabled={saving} onPay={(m) => createPass(selected.id, passType, staffDate, true, m)} />
         <button style={ghostBtn} onClick={() => setSelected(null)}>Close</button>
       </div>
-      {status && <div style={{ fontSize: 13, margin: "10px 0 0" }}>{status}{lastPaid?.receipt_no && <button style={{ ...primaryBtn, display: "block", marginTop: 8 }} onClick={() => printReceipt(lastPaid, students.find((s) => s.id === lastPaid.student_id))}>Print the receipt</button>}</div>}
+      {status && <div style={{ fontSize: 13, margin: "10px 0 0" }}>{status}</div>}
       {selectedPasses.length > 0 && (
         <div style={{ marginTop: 14 }}>
           <p style={{ margin: "0 0 6px", fontSize: 13, color: COLORS.muted }}>All passes for {selected.full_name}</p>
@@ -659,7 +639,7 @@ export default function CanteenTab({ profile }) {
               </span>
               <span style={{ display: "flex", gap: 6 }}>
                 {!p.paid && <PayWith small label="Confirm payment" onPay={(m) => setPaid(p.id, true, m)} />}
-                {p.paid && p.receipt_no && <button onClick={() => printReceipt(p, selected)} style={{ ...chip, padding: "4px 10px" }}>Print receipt</button>}
+                {p.paid && p.receipt_no && <>{!p.receipt_emailed_at && <span style={{ ...pill("warn"), fontSize: 11 }}>Not sent</span>}<button onClick={() => officeReceipt(p, selected)} style={{ ...chip, padding: "4px 10px" }}>Send / print receipt</button></>}
                 <button onClick={() => { if (window.confirm("Remove this pass?")) removePass(p.id); }} style={{ ...chip, borderColor: "#F09595", color: COLORS.bad, padding: "4px 10px" }}>Remove</button>
               </span>
             </div>
@@ -716,7 +696,7 @@ export default function CanteenTab({ profile }) {
           </div>
 
           <div style={card}>
-            {!selected && status && <div style={{ fontSize: 13, margin: "0 0 10px", color: COLORS.ok }}>{status}{lastPaid?.receipt_no && <button style={{ ...primaryBtn, display: "block", marginTop: 8 }} onClick={() => printReceipt(lastPaid, students.find((s) => s.id === lastPaid.student_id))}>Print the receipt</button>}</div>}
+            {!selected && status && <div style={{ fontSize: 13, margin: "0 0 10px", color: COLORS.ok }}>{status}</div>}
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
               {FILTERS.map(([k, label]) => (
                 <button key={k} onClick={() => { setListFilter(k); setSelected(null); }} style={{ ...(listFilter === k && !q ? chipOn : chip), padding: "4px 10px" }}>{label}</button>
@@ -739,7 +719,7 @@ export default function CanteenTab({ profile }) {
                   {r.state === "paid" && (
                     <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
                       <span style={{ fontSize: 12, color: COLORS.ok }}>✓ {tr(r.paidPass.pass_type)}</span>
-                      {r.paidPass.receipt_no && <button onClick={(e) => { e.stopPropagation(); printReceipt(r.paidPass, r.s); }} style={{ ...chip, padding: "3px 9px", fontSize: 12 }}>Print receipt</button>}
+                      {r.paidPass.receipt_no && <>{!r.paidPass.receipt_emailed_at && <span style={{ ...pill("warn"), fontSize: 11 }}>Not sent</span>}<button onClick={(e) => { e.stopPropagation(); officeReceipt(r.paidPass, r.s); }} style={{ ...chip, padding: "3px 9px", fontSize: 12 }}>Send / print receipt</button></>}
                     </span>
                   )}
                   {r.state === "waiting" && (

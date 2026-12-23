@@ -1,3 +1,4 @@
+import ReceiptWindow from "./ReceiptWindow";
 import { useEffect, useMemo, useState } from "react";
 import { Eye, Lock, X, AlertCircle, CheckCircle2, Star, Receipt } from "lucide-react";
 import { supabase } from "./lib/supabaseClient";
@@ -438,6 +439,8 @@ function printPdf(blob) {
 // PDF of the official receipt (20 Nov 2026): the office's attached PDF when there is one,
 // otherwise built on the spot from the receipt data, so every issued receipt can be printed.
 async function downloadReceiptPdf(receiptId, print = false) {
+  const pdf = await tuitionPdf(receiptId);
+  if (!pdf) return alert("Receipt not found.");
   const save = (blob, name) => {
     if (print && printPdf(blob)) return;
     const url = URL.createObjectURL(blob);
@@ -446,13 +449,18 @@ async function downloadReceiptPdf(receiptId, print = false) {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   };
+  save(pdf.blob, pdf.name);
+}
+
+// The PDF itself: { blob, name }.
+async function tuitionPdf(receiptId) {
   const { data: file } = await supabase.from("tuition_receipt_files").select("file_name, content_base64").eq("receipt_id", receiptId).maybeSingle();
   if (file) {
     const bytes = Uint8Array.from(atob(file.content_base64), (c) => c.charCodeAt(0));
-    return save(new Blob([bytes], { type: "application/pdf" }), file.file_name);
+    return { blob: new Blob([bytes], { type: "application/pdf" }), name: file.file_name };
   }
   const { data: r } = await supabase.from("tuition_receipts").select("*").eq("id", receiptId).single();
-  if (!r) return alert("Receipt not found.");
+  if (!r) return null;
   const [st, fam, sch, kidsRes] = await Promise.all([
     supabase.from("tuition_family_status").select("*").eq("family_id", r.family_id).maybeSingle(),
     supabase.from("tuition_families").select("breakdown").eq("id", r.family_id).maybeSingle(),
@@ -467,7 +475,7 @@ async function downloadReceiptPdf(receiptId, print = false) {
   const { buildReceiptPdf, receiptFileName } = await import("./lib/receiptPdf");
   const family = st.data || { family_name: r.family_id };
   const doc = buildReceiptPdf({ receipt: r, family, kids, schedule: sch.data || [], breakdown: fam.data?.breakdown || null, logo: await receiptLogo() });
-  save(doc.output("blob"), receiptFileName(r, family));
+  return { blob: doc.output("blob"), name: receiptFileName(r, family) };
 }
 
 // The logo for the PDF receipt; without it the PDF still works.
@@ -487,6 +495,45 @@ function ReceiptPdfButton({ receiptId, label, print = false }) {
       style={{ background: "none", border: `1px solid ${BURGUNDY}`, color: BURGUNDY, borderRadius: 999, padding: "6px 14px", fontSize: 13, cursor: "pointer", fontFamily: "inherit", minHeight: 36, whiteSpace: "nowrap" }}>
       {busy ? "…" : label}
     </button>
+  );
+}
+
+// Office: after a payment is recorded, or from the family's list: send the receipt to the parents, or print it.
+function TuitionReceiptWindow({ receiptId, fresh = false, onClose }) {
+  const [d, setD] = useState(null);
+  useEffect(() => {
+    (async () => {
+      const { data: r } = await supabase.from("tuition_receipts").select("*").eq("id", receiptId).single();
+      if (!r) return onClose();
+      const [f, k] = await Promise.all([
+        supabase.from("tuition_families").select("family_name, payer_name").eq("id", r.family_id).maybeSingle(),
+        supabase.from("tuition_family_students").select("student_id").eq("family_id", r.family_id)
+      ]);
+      setD({ r, family: f.data || {}, ids: (k.data || []).map((x) => x.student_id) });
+    })();
+  }, [receiptId]);
+  if (!d) return null;
+  const { r, family } = d;
+  async function run() {
+    const pdf = await tuitionPdf(receiptId);
+    if (!pdf) return { error: "Receipt not found." };
+    const content = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(",")[1]); f.onerror = no; f.readAsDataURL(pdf.blob); });
+    const { data, error } = await supabase.functions.invoke("email-tuition-receipt", { body: { id: receiptId, file_name: pdf.name, content } });
+    if (!error) return data;
+    let why = error.message;
+    try { why = (await error.context.json()).error || why; } catch { /* keep the general message */ }
+    return { error: why };
+  }
+  const lines = [["Received from", family.payer_name || family.family_name], ["Date paid", r.payment_date ? parseISO(r.payment_date).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" }) : "—"], ["Method", r.method],
+    ["Registration", r.registration], ["Tuition", r.tuition], ["Uniform", r.uniform], ["Canteen", r.canteen], ["Other", r.other]].filter(([, v]) => typeof v === "number" ? v > 0 : v);
+  return (
+    <ReceiptWindow fresh={fresh} onClose={onClose} onPrint={() => downloadReceiptPdf(receiptId, true)} send={{ studentIds: d.ids, sentAt: r.receipt_emailed_at, run }}>
+      <p style={{ margin: 0, fontFamily: "'Fraunces', serif", fontSize: 20, color: BURGUNDY }}>School fees receipt</p>
+      <p style={{ margin: "2px 0 12px", fontSize: 13, color: MUTED }}>{r.receipt_no}</p>
+      {lines.map(([k, v]) => <div key={k} style={row}><span style={{ color: MUTED }}>{k}</span><span>{typeof v === "number" ? `${money(v)} FCFA` : v}</span></div>)}
+      <div style={{ ...row, fontWeight: 700 }}><span>Total</span><span>{money(r.total)} FCFA</span></div>
+      <p style={{ margin: "12px 0 0", fontSize: 12, color: MUTED }}>The parents receive the full official receipt as a PDF, with the balance and the remaining instalments.</p>
+    </ReceiptWindow>
   );
 }
 
@@ -527,6 +574,7 @@ function OfficeFees({ readOnly = false }) {
   const [kids, setKids] = useState({});
   const [filter, setFilter] = useState("all");
   const [preview, setPreview] = useState(null);
+  const [justSaved, setJustSaved] = useState(null); // receipt to send after recording a payment
   const [recording, setRecording] = useState(false); // false, or { family: id } to pre-fill
   const [openFamily, setOpenFamily] = useState(null);
   const [error, setError] = useState("");
@@ -672,7 +720,8 @@ function OfficeFees({ readOnly = false }) {
         <FamilyOffice readOnly={readOnly} fam={openFamily} onClose={() => setOpenFamily(null)} onChanged={load}
           onRecord={() => setRecording({ family: openFamily.family_id })} onPreview={() => { setPreview(openFamily); setOpenFamily(null); }} />
       )}
-      {recording && !readOnly && <RecordPayment families={rows.filter((r) => r.standing !== "scholarship")} preset={recording.family || ""} onClose={() => setRecording(false)} onSaved={() => { setRecording(false); load(); }} />}
+      {recording && !readOnly && <RecordPayment families={rows.filter((r) => r.standing !== "scholarship")} preset={recording.family || ""} onClose={() => setRecording(false)} onSaved={(id) => { setRecording(false); load(); if (id) setJustSaved(id); }} />}
+      {justSaved && <TuitionReceiptWindow receiptId={justSaved} fresh onClose={() => { setJustSaved(null); setOpenFamily((f) => (f ? { ...f } : f)); }} />}
     </div>
   );
 }
@@ -742,6 +791,7 @@ function FamilyOffice({ fam, onClose, onChanged, onRecord, onPreview, readOnly =
   const [st, setSt] = useState(fam);
   const [rec, setRec] = useState(null);
   const [sch, setSch] = useState([]);
+  const [sending, setSending] = useState(null); // { id, fresh } receipt open to send or print
   const [issuing, setIssuing] = useState(null); // receipt row being issued
   const [form, setForm] = useState({ no: "", date: todayISO(), method: "Cash" });
   const [msg, setMsg] = useState("");
@@ -757,7 +807,7 @@ function FamilyOffice({ fam, onClose, onChanged, onRecord, onPreview, readOnly =
     setRec(b.data || []);
     setSch(c.data || []);
   }
-  useEffect(() => { load(); }, [fam.family_id]);
+  useEffect(() => { load(); }, [fam]);
 
   async function startIssue(r) {
     setMsg("");
@@ -770,6 +820,7 @@ function FamilyOffice({ fam, onClose, onChanged, onRecord, onPreview, readOnly =
       .update({ receipt_no: form.no.trim(), payment_date: form.date || null, method: form.method, receipt_status: "issued" })
       .eq("id", issuing.id);
     if (error) { setMsg(error.message.includes("duplicate") ? "That receipt number is already used." : error.message); return; }
+    setSending({ id: issuing.id, fresh: true });
     setIssuing(null); load(); onChanged();
   }
 
@@ -782,6 +833,7 @@ function FamilyOffice({ fam, onClose, onChanged, onRecord, onPreview, readOnly =
       <div style={{ background: "#FFFFFF", width: "100%", maxWidth: 560, height: "100%", overflowY: "auto", padding: 18, boxSizing: "border-box" }} onClick={(e) => e.stopPropagation()}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
           <h2 style={{ margin: 0, fontSize: 24 }}>{st.family_name}</h2>
+          {sending && <TuitionReceiptWindow receiptId={sending.id} fresh={sending.fresh} onClose={() => { setSending(null); load(); }} />}
           <button onClick={onClose} aria-label="Close" style={{ background: "none", border: "none", cursor: "pointer", minWidth: 44, minHeight: 44 }}><X size={20} /></button>
         </div>
         <p style={{ margin: "2px 0 12px", color: MUTED, fontSize: 13 }}>{st.payer_name || "—"}{st.payment_plan ? ` · ${st.payment_plan}` : ""}</p>
@@ -820,11 +872,11 @@ function FamilyOffice({ fam, onClose, onChanged, onRecord, onPreview, readOnly =
                 <div>
                   <strong style={{ fontSize: 14 }}>{money(r.total)} FCFA</strong>
                   <div style={{ fontSize: 12, color: MUTED }}>
-                    {[short(r.payment_date), r.method, r.description, r.registration > 0 ? `incl. registration ${money(r.registration)}` : null].filter(Boolean).join(" · ")}
+                    {[short(r.payment_date), r.method, r.description, r.registration > 0 ? `incl. registration ${money(r.registration)}` : null, r.receipt_status === "issued" ? r.receipt_no : null, r.receipt_emailed_at ? "sent" : null].filter(Boolean).join(" · ")}
                   </div>
                 </div>
                 {r.receipt_status === "issued"
-                  ? <span style={{ display: "flex", gap: 6, alignItems: "center" }}><ReceiptPdfButton print receiptId={r.id} label="Print" /><ReceiptPdfButton receiptId={r.id} label="PDF" /><span style={pill(GREEN_BG, GREEN)}>{r.receipt_no}</span></span>
+                  ? <span style={{ display: "flex", gap: 6, alignItems: "center" }}>{readOnly ? <ReceiptPdfButton print receiptId={r.id} label="Print" /> : <button className="bsf-btn" onClick={() => setSending({ id: r.id })} style={{ minHeight: 36, fontSize: 13, whiteSpace: "nowrap" }}>Send / print</button>}<ReceiptPdfButton receiptId={r.id} label="PDF" /></span>
                   : readOnly ? <span style={pill(GOLD_BG, GOLD)}>No receipt yet</span>
                   : <button className="bsf-btn" onClick={() => startIssue(r)} style={{ minHeight: 40, whiteSpace: "nowrap" }}>Issue receipt</button>}
               </div>
@@ -884,14 +936,14 @@ function RecordPayment({ families, preset = "", onClose, onSaved }) {
     if (!f.family) { setMsg("Choose a family."); return; }
     if (total <= 0) { setMsg("Enter at least one amount."); return; }
     setBusy(true); setMsg("");
-    const { error } = await supabase.rpc("tuition_record_payment", {
+    const { data: newId, error } = await supabase.rpc("tuition_record_payment", {
       p_family: f.family, p_date: f.date || null, p_receipt_no: f.status === "issued" ? f.receipt : "",
       p_registration: num(f.registration), p_tuition: num(f.tuition), p_uniform: num(f.uniform), p_canteen: num(f.canteen), p_other: num(f.other),
       p_method: f.method, p_description: f.description, p_status: f.status
     });
     setBusy(false);
     if (error) { setMsg(error.message.includes("duplicate") ? "That receipt number is already used." : error.message); return; }
-    onSaved();
+    onSaved(f.status === "issued" ? newId : null);
   }
 
   return (

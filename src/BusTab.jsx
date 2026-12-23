@@ -1,4 +1,4 @@
-import { showReceipt } from "./ReceiptWindow";
+import { showReceipt, sendWith } from "./ReceiptWindow";
 import { busReceipt } from "./lib/smallReceipts";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { supabase } from "./lib/supabaseClient";
@@ -447,25 +447,21 @@ function BusOffice() {
     load();
   }
 
-  const [lastPaid, setLastPaid] = useState(null); // the payment just recorded, to print it straight away
+  // The receipt opens with "Send to parents" and "Print".
+  const officeReceipt = (p, student, fresh = false) => showReceipt(busReceipt(p, student), {
+    fresh, onClose: (sent) => { if (fresh) setStatus(`${student.full_name}: payment saved. ${sent ? "Receipt sent." : "Receipt not sent yet."}`); load(); },
+    send: { studentIds: [p.student_id], sentAt: p.receipt_emailed_at, run: sendWith("notify-bus-receipt", p.id) }
+  });
   async function markPaid(r, method) {
     const z = zoneOf(r.zone);
-    const who = nameOf(r.student_id).full_name;
     setBusy(r.student_id);
     const existing = payOf(r.student_id);
     const res = existing
-      ? await supabase.from("bus_payments").update({ paid: true, method, zone: r.zone, amount: z.fee }).eq("id", existing.id).select("id").single()
-      : await supabase.from("bus_payments").insert({ student_id: r.student_id, month, zone: r.zone, amount: z.fee, paid: true, method }).select("id").single();
+      ? await supabase.from("bus_payments").update({ paid: true, method, zone: r.zone, amount: z.fee }).eq("id", existing.id).select("*").single()
+      : await supabase.from("bus_payments").insert({ student_id: r.student_id, month, zone: r.zone, amount: z.fee, paid: true, method }).select("*").single();
     setBusy("");
-    setLastPaid(res.data?.id || null);
     if (res.error) { setStatus(res.error.message); return; }
-    const prefix = `${who}: ${monthName(month, "en-GB")} paid (${money(z.fee)} FCFA).`;
-    setStatus(`${prefix} Sending the receipt…`);
-    load();
-    const { data, error: err } = await supabase.functions.invoke("notify-bus-receipt", { body: { id: res.data.id } });
-    if (err || data?.error) setStatus(`${prefix} The receipt email could not be sent: ${data?.error || err.message}`);
-    else if (!data?.sent) setStatus(`${prefix} No parent email on file, so no receipt was sent.`);
-    else setStatus(`${prefix} Receipt emailed to ${data.sent} parent${data.sent === 1 ? "" : "s"}.`);
+    officeReceipt(res.data, nameOf(r.student_id), true);
     load();
   }
 
@@ -478,7 +474,6 @@ function BusOffice() {
     load();
   }
 
-  const justPaid = payments.find((p) => p.id === lastPaid && p.receipt_no);
   if (loading) return <div style={{ padding: 16 }}><div style={card}>Loading…</div></div>;
   if (error) return <div style={{ padding: 16 }}><div style={card}>Could not load: {error}</div></div>;
 
@@ -526,7 +521,7 @@ function BusOffice() {
         {noHome > 0 && <p style={{ margin: "10px 0 0", fontSize: 13, color: COLORS.warn }}>{noHome} home location{noHome === 1 ? "" : "s"} still missing.</p>}
       </div>
 
-      {status && <div style={{ ...card, background: COLORS.infoBg, borderColor: COLORS.infoBg, fontSize: 14 }}>{status}{justPaid && <button style={{ ...primaryBtn, display: "block", marginTop: 10 }} onClick={() => printReceipt(justPaid, nameOf(justPaid.student_id))}>Print the receipt</button>}</div>}
+      {status && <div style={{ ...card, background: COLORS.infoBg, borderColor: COLORS.infoBg, fontSize: 14 }}>{status}</div>}
 
       <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginBottom: 12 }}>
         {[["all", "All"], ["unpaid", "Unpaid"], ["paid", "Paid"], ["nohome", "No location"], ["off", "Switched off"]].map(([id, l]) => (
@@ -609,9 +604,9 @@ function BusOffice() {
                 {p?.paid ? (
                   <>
                     <span style={pill("ok")}>Paid · {money(p.amount)} FCFA</span>
-                    <span style={{ fontSize: 12, color: COLORS.muted }}>{receiptNo(p.receipt_no)}{p.method ? ` · ${p.method}` : ""}{p.receipt_emailed_at ? " · emailed" : ""}</span>
+                    <span style={{ fontSize: 12, color: COLORS.muted }}>{receiptNo(p.receipt_no)}{p.method ? ` · ${p.method}` : ""}{p.receipt_emailed_at ? " · sent" : " · not sent"}</span>
                     <span style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
-                      <button style={chip} onClick={() => printReceipt(p, s)}>Print receipt</button>
+                      <button style={chip} onClick={() => officeReceipt(p, s)}>Send / print receipt</button>
                       <button style={chip} onClick={() => undoPaid(p)}>Undo</button>
                     </span>
                   </>

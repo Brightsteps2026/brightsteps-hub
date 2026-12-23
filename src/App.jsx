@@ -95,7 +95,7 @@ function BrightStepsHubInner() {
   // DSL account (Mr Patrick, 17 Dec 2026): number of students, incidents and safeguarding only.
   const isDsl = profile?.role === "dsl";
   const isViewer = profile?.role === "viewer";
-  // Look only (Mr Patrick, 22 Dec 2026): opens the admin screens except Finance, School fees and HR,
+  // Look only (Mr Patrick, 22 Dec 2026): opens the admin screens except Finance, School fees, HR and the Canteen,
   // and changes nothing. The database enforces both; this only keeps the screens tidy.
   const isLookOnly = profile?.look_only === true;
   const isStudent = profile?.role === "student";
@@ -137,7 +137,7 @@ function BrightStepsHubInner() {
   // 17 Dec 2026 (evening, Myri): Mr Patrick sees Students (read only) and Incidents as the DSL.
   const DSL_ALLOWED_TABS = ["students", "incidents"];
   const VIEWER_ALLOWED_TABS = ["students"];
-  const LOOK_ONLY_HIDDEN_TABS = ["finance", "fees", "staff", "checkin", "leave", "stafffiles", "pd", "payslips", "advance", "appraisals"];
+  const LOOK_ONLY_HIDDEN_TABS = ["canteen", "finance", "fees", "staff", "checkin", "leave", "stafffiles", "pd", "payslips", "advance", "appraisals"];
   const RESTRICTED_TEACHER_TABS = ["brightpath", "advance", "payslips", "pickup", "pd", "reportcards", "messages", "bus", "daily", "conferences", "weekly", "checkin", "leave", "stafffiles", "dashboard", "students", "canteen", "attendance", "portfolio", "assessment", "planning", "assignments", "timetable", "standards", "reports", "calendar", "incidents", "updates", "resources"];
   // Set per teacher by the admin in the database (profiles.limited_access).
   const isRestrictedTeacher = profile?.role === "teacher" && profile?.limited_access === true;

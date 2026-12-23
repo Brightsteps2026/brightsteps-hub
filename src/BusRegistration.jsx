@@ -277,6 +277,7 @@ const STATUS_TONE = { pending: "warn", confirmed: "ok", declined: "bad", cancell
 
 export function BusRegistrationsOffice() {
   const [settings, setSettings] = useState(null);
+  const [error, setError] = useState("");
   const [rows, setRows] = useState([]);
   const [students, setStudents] = useState([]);
   const [deadline, setDeadline] = useState("");
@@ -284,7 +285,9 @@ export function BusRegistrationsOffice() {
   const [pick, setPick] = useState("");
 
   async function load() {
-    const { data: st } = await supabase.from("bus_settings").select("reg_open, reg_year, reg_deadline").eq("id", 1).single();
+    const { data: st, error: err } = await supabase.from("bus_settings").select("reg_open, reg_year, reg_deadline").eq("id", 1).single();
+    if (err) { setError(err.message); return; }
+    setError("");
     setSettings(st);
     setDeadline(st?.reg_deadline || "");
     const [r, s] = await Promise.all([
@@ -295,7 +298,7 @@ export function BusRegistrationsOffice() {
     setStudents(s.data || []);
   }
   useEffect(() => { load(); }, []);
-  if (!settings) return <div style={{ padding: 16 }}><div style={card}>Loading…</div></div>;
+  if (!settings) return <div style={{ padding: 16 }}><div style={card}>{error ? <>Could not load the registrations: {error} <button style={{ ...chip, marginLeft: 8 }} onClick={load}>Try again</button></> : "Loading…"}</div></div>;
 
   const nameOf = (id) => {
     const s = students.find((x) => x.id === id);
