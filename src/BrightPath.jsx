@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { supabase } from "./lib/supabaseClient";
 import { BrainGamesMenu, BrainGame, ClassGames } from "./BrainGames";
+import { PreNGames, isPreN } from "./PreNGames";
 import { useLanguage } from "./lib/i18n";
 import { uploadAttachment, getAttachmentUrl } from "./lib/attachments";
 import { GRADES } from "./data/constants";
@@ -205,7 +206,7 @@ function ParentBrightPath({ profile, data }) {
         ) : <span />}
         <button style={{ ...ghostBtn, minHeight: 36 }} onClick={() => setWelcome(true)}>{T.what}</button>
       </div>
-      {YOUNG.includes(child.grade) && <p style={{ ...small, margin: "0 0 12px" }}>{T.youngNote}</p>}
+      {YOUNG.includes(child.grade) && !isPreN(child.grade) && <p style={{ ...small, margin: "0 0 12px" }}>{T.youngNote}</p>}
       <ChildHome key={`${child.id}-${reload}`} student={child} onPractise={setPlaying} fr={fr} audience="parent" practiseLabel={T.practiseTogether} />
     </div></div>
   );
@@ -256,7 +257,18 @@ function useOverview(hubId, reloadKey) {
   return { ov, err };
 }
 
-export function ChildHome({ student, onPractise, fr, audience, practiseLabel }) {
+// Pre-N (Myri, 23 Dec 2026): five games to play with an adult, and nothing else: no practice, no milestones, no Brain games.
+export function ChildHome(props) {
+  if (!isPreN(props.student.grade)) return <PathHome {...props} />;
+  if (props.audience === "staff") return <PreNStaffNote />;
+  return <PreNGames fr={props.fr} />;
+}
+
+function PreNStaffNote() {
+  return <section style={card}><p style={{ margin: 0 }}>Pre-N children play five games with an adult. There are no questions, milestones or scores, so nothing is recorded here. Their progress is in the Learning Journal.</p></section>;
+}
+
+function PathHome({ student, onPractise, fr, audience, practiseLabel }) {
   const { ov, err } = useOverview(student.id, 0);
   const [subject, setSubject] = useState(null);
   if (err) return <p className="bsf-formerror">{err}</p>;
@@ -1090,7 +1102,8 @@ function ClassProgress({ profile, data }) {
       </div>
       {err && <p className="bsf-formerror">{err}</p>}
       {!res && !err && <p className="bsf-muted">Loading…</p>}
-      {res && skills.length === 0 && <section style={card}><p style={{ margin: 0 }}>No BrightPath practice for {grade} yet.</p></section>}
+      {res && isPreN(grade) && <><PreNStaffNote /><PreNGames fr={false} /></>}
+      {res && skills.length === 0 && !isPreN(grade) && <section style={card}><p style={{ margin: 0 }}>No BrightPath practice for {grade} yet.</p></section>}
       {res && skills.length > 0 && (
         <>
           <section style={{ ...card, padding: 0, overflow: "hidden" }}>
@@ -1355,6 +1368,7 @@ function ContentScreen({ isAdmin }) {
       )}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
         {SUBJECTS.map((s) => <button key={s.id} style={subject === s.id ? chipOn : chip} onClick={() => { setSubject(s.id); setGrade("all"); }}>{s.label} ({skills.filter((k) => k.subject === s.id).length})</button>)}
+        <button style={subject === "pren" ? chipOn : chip} onClick={() => { setSubject("pren"); setGrade("all"); }}>Pre-N games (5)</button>
       </div>
       {gradesHere.length > 1 && (
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 }}>
@@ -1362,7 +1376,8 @@ function ContentScreen({ isAdmin }) {
           {gradesHere.map((g) => <button key={g} style={grade === g ? { ...chipOn, minHeight: 32 } : { ...chip, minHeight: 32 }} onClick={() => setGrade(g)}>{g}</button>)}
         </div>
       )}
-      {list.length === 0 && <section style={card}><p style={{ margin: 0 }}>Nothing here yet.</p></section>}
+      {subject === "pren" && <PreNGames fr={false} />}
+      {list.length === 0 && subject !== "pren" && <section style={card}><p style={{ margin: 0 }}>Nothing here yet.</p></section>}
       {list.map((s, n) => {
         const its = items.filter((i) => i.skill_id === s.id);
         const isOpen = open === s.id;

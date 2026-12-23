@@ -92,7 +92,7 @@ function useSound() {
 }
 
 // Funny music for Pre-N to Grade 2 (Myri, 22 Dec 2026). On to start with; the choice is remembered on this device.
-function useMusic(available, playing, volume) {
+export function useMusic(available, playing, volume) {
   const [on, setOn] = useState(() => { try { return localStorage.getItem("bp-games-music") !== "0"; } catch { return true; } });
   const toggle = () => setOn((v) => { try { localStorage.setItem("bp-games-music", v ? "0" : "1"); } catch { /* */ } return !v; });
   const active = available && playing && on;
