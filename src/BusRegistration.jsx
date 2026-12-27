@@ -1,14 +1,12 @@
 import { useEffect, useState } from "react";
 import { supabase } from "./lib/supabaseClient";
 import { useLanguage } from "./lib/i18n";
-import { COLORS, card as cardToken, chip, chipOn, primaryBtn, ghostBtn, input, label, pill } from "./ui/tokens";
+import { COLORS, chip, chipOn, primaryBtn, ghostBtn, input, label, pill } from "./ui/tokens";
+import { PAY_TO, yearLabel, card, heading, bigBtn, bigGhost, money, fmtDate, PriceHero, PaymentDates, GoodToKnow, OfficeHeader, OfficeFees, OpenToFamilies, OfficeStats, PaperFormPicker, PreviewFrame } from "./ui/registration";
 
 // School bus registration for next school year (Myri, 6 Dec 2026). Tables and rules: supabase/bus-registration-2027.sql.
-// Annual fee, 4 equal instalments on the tuition dates, whole school year (first day to last day), no proration.
+// Yearly fee in 4 equal payments, never on a tuition date (Myri, 27 Dec 2026; dates in ui/registration.jsx).
 // A place counts only once Payment 1 is received. Parent card follows the EN/FR toggle; office screen is English only.
-
-const card = { ...cardToken, marginBottom: 12 };
-const PAY_TO = "07 10 11 01 33";
 
 export const REG_ZONES = [
   { id: "bassam", label: "Grand-Bassam", fee: 550000 },
@@ -17,9 +15,6 @@ export const REG_ZONES = [
   { id: "yaou", label: "Yaou", fee: 650000 }
 ];
 const zoneOf = (id) => REG_ZONES.find((z) => z.id === id);
-// Due dates for 2027-2028 (same as tuition). Payment 1 is due before the first day (25 Aug 2027).
-export const REG_DUE = ["2027-08-20", "2027-10-31", "2028-01-30", "2028-03-31"];
-export const money = (n) => Number(n || 0).toLocaleString("fr-FR").replace(/ | /g, " ");
 const coordsFrom = (text) => {
   const m = String(text || "").match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/);
   return m ? { lat: Number(m[1]), lng: Number(m[2]) } : null;
@@ -27,13 +22,16 @@ const coordsFrom = (text) => {
 
 const TXT = {
   en: {
-    title: (y) => `School bus ${y}: registration`,
-    intro: (y, d) => `Register your child for the school bus for ${y}${d ? ` by ${d}` : ""}. The fee covers the whole school year, from the first day (23 August 2027) to the last day, morning and afternoon.`,
+    title: (y) => `School bus ${yearLabel(y)}`,
+    intro: "From home to school in the morning and back in the afternoon, every school day of the year.",
+    per: "per child, for the full school year",
+    see: "See details and register",
+    hide: "Close",
+    who: "Register your child",
+    by: (d) => `Please register by ${d}.`,
+    know: "Good to know",
     area: "Area",
     year: "per school year",
-    plan: "Payment plan: 4 equal payments",
-    due: "Due by",
-    each: "each",
     home: "Home location",
     useHere: "I'm at home: use my current location",
     locating: "Finding your location…",
@@ -47,9 +45,9 @@ const TXT = {
     note: "Anything the driver should know? (optional)",
     rulesTitle: "Rules",
     rules: [
-      "The bus place is confirmed only once Payment 1 is received (by 20 August 2027).",
+      "The bus place is confirmed only once Payment 1 is received in full (by June 30, 2027, or at registration for families who join later). The school prepares the route in July.",
       "Each payment is due by its date. If a payment is late, the school may stop the bus service after 5 days.",
-      "The fee covers the whole school year. There is no reduction for short months or days without the bus.",
+      "The fee is for the full school year, not for a number of days. It is not reduced for school holidays, absences or days without the bus.",
       "Payments already made are not refunded. If your child stops the bus, nothing more is charged after that.",
       "Your child must be ready at the door when the bus arrives. The bus waits 2 minutes at most."
     ],
@@ -71,13 +69,16 @@ const TXT = {
     thanks: "Thank you. The school has your registration."
   },
   fr: {
-    title: (y) => `Transport scolaire ${y} : inscription`,
-    intro: (y, d) => `Inscrivez votre enfant au transport scolaire pour ${y}${d ? ` avant le ${d}` : ""}. Le tarif couvre toute l'année scolaire, du premier jour (23 août 2027) au dernier jour, matin et après-midi.`,
+    title: (y) => `Transport scolaire ${yearLabel(y)}`,
+    intro: "De la maison à l'école le matin et retour l'après-midi, chaque jour de classe de l'année.",
+    per: "par enfant, pour toute l'année scolaire",
+    see: "Voir les détails et inscrire",
+    hide: "Fermer",
+    who: "Inscrire votre enfant",
+    by: (d) => `Merci d'inscrire votre enfant au plus tard le ${d}.`,
+    know: "Bon à savoir",
     area: "Zone",
     year: "par année scolaire",
-    plan: "Paiement : 4 versements égaux",
-    due: "À payer au plus tard le",
-    each: "chacun",
     home: "Localisation du domicile",
     useHere: "Je suis à la maison : utiliser ma position actuelle",
     locating: "Recherche de votre position…",
@@ -91,9 +92,9 @@ const TXT = {
     note: "Quelque chose à signaler au chauffeur ? (facultatif)",
     rulesTitle: "Règlement",
     rules: [
-      "La place dans le car n'est confirmée qu'après réception du versement 1 (au plus tard le 20 août 2027).",
+      "La place dans le car n'est confirmée qu'après réception complète du versement 1 (au plus tard le 30 juin 2027, ou à l'inscription pour les familles arrivées plus tard). L'école prépare l'itinéraire en juillet.",
       "Chaque versement est dû au plus tard à sa date. En cas de retard, l'école peut suspendre le transport après 5 jours.",
-      "Le tarif couvre toute l'année scolaire. Aucune réduction pour les mois courts ou les jours sans car.",
+      "Le tarif est annuel et ne correspond pas à un nombre de jours. Il n'est pas réduit pour les vacances scolaires, les absences ou les jours sans car.",
       "Les versements effectués ne sont pas remboursés. Si votre enfant arrête le car, plus rien n'est facturé ensuite.",
       "Votre enfant doit être prêt devant la porte à l'arrivée du car. Le car attend 2 minutes au maximum."
     ],
@@ -116,24 +117,6 @@ const TXT = {
   }
 };
 
-export const fmtDate = (iso, lang) => new Date(iso + "T12:00:00").toLocaleDateString(lang === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
-
-function PlanTable({ zone, T, lang }) {
-  const z = zoneOf(zone);
-  if (!z) return null;
-  return (
-    <div style={{ background: COLORS.surface2 || "#f7f4f4", borderRadius: 12, padding: 12, margin: "10px 0" }}>
-      <p style={{ margin: "0 0 6px", fontSize: 14, fontWeight: 600 }}>{z.label}: {money(z.fee)} FCFA {T.year}</p>
-      <p style={{ margin: "0 0 6px", fontSize: 13, color: COLORS.muted }}>{T.plan} · {money(z.fee / 4)} FCFA {T.each}</p>
-      {REG_DUE.map((d, i) => (
-        <div key={d} style={{ display: "flex", justifyContent: "space-between", fontSize: 14, padding: "3px 0" }}>
-          <span>{i + 1}. {T.due} {fmtDate(d, lang)}</span><strong>{money(z.fee / 4)}</strong>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 // ---------- Parent Dashboard card ----------
 
 export function BusRegistrationCard() {
@@ -141,21 +124,51 @@ export function BusRegistrationCard() {
   const lang = language === "fr" ? "fr" : "en";
   const T = TXT[lang];
   const [kids, setKids] = useState([]);
+  const [show, setShow] = useState(false);
   const load = () => supabase.rpc("bus_reg_my_children").then(({ data }) => setKids(data || []));
   useEffect(() => { load(); }, []);
   if (!kids.length || !kids[0].open) return null;
-  const year = kids[0].school_year;
-  const d = kids[0].deadline ? fmtDate(kids[0].deadline, lang) : "";
+  if (show) return <section className="bsf-card" style={{ ...card, borderRadius: 24 }}><ParentPage kids={kids} lang={lang} reload={load} /><button type="button" style={bigGhost} onClick={() => setShow(false)}>{T.hide}</button></section>;
   return (
     <section className="bsf-card" style={{ ...card, borderColor: COLORS.brand }}>
-      <h2 style={{ margin: "0 0 4px" }}>{T.title(year)}</h2>
-      <p style={{ margin: "0 0 10px", fontSize: 14, color: COLORS.muted }}>{T.intro(year, d)}</p>
-      {kids.map((k) => <ChildReg key={k.student_id} k={k} T={T} lang={lang} reload={load} />)}
+      <h2 style={{ ...heading, margin: "0 0 4px" }}>{T.title(kids[0].school_year)}</h2>
+      <p style={{ margin: "0 0 12px", fontSize: 15, color: COLORS.text2 }}>{T.intro}{kids[0].deadline ? ` ${T.by(fmtDate(kids[0].deadline, lang))}` : ""}</p>
+      <button type="button" style={bigBtn} onClick={() => setShow(true)}>{T.see}</button>
     </section>
   );
 }
 
-function ChildReg({ k, T, lang, reload }) {
+function ZonePicker({ zone, onPick }) {
+  return (
+    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+      {REG_ZONES.map((z) => <button key={z.id} type="button" aria-pressed={zone === z.id} style={{ ...(zone === z.id ? chipOn : chip), minHeight: 44, fontSize: 14 }} onClick={() => onPick(z.id)}>{z.label}</button>)}
+    </div>
+  );
+}
+
+function ParentPage({ kids, lang, reload, preview }) {
+  const T = TXT[lang];
+  const [zone, setZone] = useState(kids.find((k) => k.zone)?.zone || "bassam");
+  const z = zoneOf(zone);
+  return (
+    <>
+      <PriceHero title={T.title(kids[0].school_year)} intro={T.intro} fee={z.fee} per={`${z.label}, ${T.per}`} lang={lang} />
+      <section style={{ marginBottom: 20 }}>
+        <h3 style={heading}>{T.area}</h3>
+        <ZonePicker zone={zone} onPick={setZone} />
+      </section>
+      <PaymentDates fee={z.fee} lang={lang} />
+      <section style={{ marginBottom: 20 }}>
+        <h3 style={heading}>{T.who}</h3>
+        {kids[0].deadline && <p style={{ margin: "0 0 8px", fontSize: 14, color: COLORS.muted }}>{T.by(fmtDate(kids[0].deadline, lang))}</p>}
+        {kids.map((k) => <ChildReg key={k.student_id} k={k} zone={zone} T={T} lang={lang} reload={reload} preview={preview} />)}
+      </section>
+      <GoodToKnow title={T.know} items={T.rules} />
+    </>
+  );
+}
+
+function ChildReg({ k, zone, T, lang, reload, preview }) {
   const active = k.status && k.status !== "cancelled";
   const [open, setOpen] = useState(false);
   const [msg, setMsg] = useState("");
@@ -168,8 +181,8 @@ function ChildReg({ k, T, lang, reload }) {
       {msg && <p style={{ fontSize: 13, color: COLORS.ok, margin: "6px 0 0" }}>{msg}</p>}
       {active && !open && (
         <>
-          <p style={{ margin: "6px 0 0", fontSize: 14 }}>{T.area}: <strong>{zoneOf(k.zone)?.label}</strong> · {money(zoneOf(k.zone)?.fee)} FCFA {T.year}</p>
-          {k.status === "pending" && <p style={{ margin: "6px 0 0", fontSize: 13, color: COLORS.text2 || COLORS.muted }}>{T.payTo(money(zoneOf(k.zone)?.fee / 4))}</p>}
+          <p style={{ margin: "6px 0 0", fontSize: 14 }}>{T.area}: <strong>{zoneOf(k.zone)?.label}</strong> · {money(zoneOf(k.zone)?.fee, lang)} FCFA {T.year}</p>
+          {k.status === "pending" && <p style={{ margin: "6px 0 0", fontSize: 13, color: COLORS.text2 || COLORS.muted }}>{T.payTo(money(zoneOf(k.zone)?.fee / 4, lang))}</p>}
           {k.status !== "confirmed" && (
             <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
               <button style={chip} onClick={() => { setMsg(""); setOpen(true); }}>{T.change}</button>
@@ -185,10 +198,11 @@ function ChildReg({ k, T, lang, reload }) {
           )}
         </>
       )}
-      {!active && !open && <button style={{ ...ghostBtn, marginTop: 8 }} onClick={() => { setMsg(""); setOpen(true); }}>{T.register}</button>}
+      {!active && !open && <button style={{ ...bigBtn, marginTop: 10 }} onClick={() => { setMsg(""); setOpen(true); }}>{T.register}</button>}
       {open && (
-        <RegForm k={k} T={T} lang={lang} onCancel={() => setOpen(false)}
+        <RegForm k={{ ...k, zone: k.zone || zone }} T={T} lang={lang} onCancel={() => setOpen(false)}
           onSave={async (v) => {
+            if (preview) return "Preview: nothing is saved.";
             const { error } = await supabase.rpc("bus_reg_submit", { p: { ...v, student_id: k.student_id } });
             if (error) return error.message;
             setOpen(false); setMsg(T.thanks); reload();
@@ -235,10 +249,8 @@ function RegForm({ k, T, lang, onSave, onCancel, office }) {
   return (
     <div style={{ marginTop: 8 }}>
       <p style={{ ...label, marginTop: 4 }}>{T.area}</p>
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-        {REG_ZONES.map((z) => <button key={z.id} type="button" style={f.zone === z.id ? chipOn : chip} onClick={() => setF({ ...f, zone: z.id })}>{z.label}</button>)}
-      </div>
-      <PlanTable zone={f.zone} T={T} lang={lang} />
+      <ZonePicker zone={f.zone} onPick={(zone) => setF({ ...f, zone })} />
+      {zoneOf(f.zone) && <p style={{ margin: "8px 0 0", fontSize: 14 }}><strong>{money(zoneOf(f.zone).fee, lang)} FCFA</strong> {T.year} · 4 × {money(zoneOf(f.zone).fee / 4, lang)}</p>}
 
       <p style={label}>{T.home}</p>
       <button type="button" style={{ ...ghostBtn, width: "100%" }} onClick={useHere}>{T.useHere}</button>
@@ -276,6 +288,7 @@ const STATUS_LABEL = { pending: "Waiting for Payment 1", confirmed: "Confirmed",
 const STATUS_TONE = { pending: "warn", confirmed: "ok", declined: "bad", cancelled: "neutral" };
 
 export function BusRegistrationsOffice() {
+  const [preview, setPreview] = useState("");
   const [settings, setSettings] = useState(null);
   const [error, setError] = useState("");
   const [rows, setRows] = useState([]);
@@ -325,53 +338,40 @@ export function BusRegistrationsOffice() {
   }
   const existing = (id) => rows.find((r) => r.student_id === id);
 
+  if (preview) return (
+    <div style={{ padding: "12px 16px 90px" }}>
+      <PreviewFrame lang={preview} setLang={setPreview} onClose={() => setPreview("")}>
+        <ParentPage lang={preview} preview reload={() => {}} kids={[{ student_id: "preview", name: preview === "fr" ? "Votre enfant" : "Your child", school_year: settings.reg_year, deadline: deadline || null }]} />
+      </PreviewFrame>
+    </div>
+  );
+  if (paper) return (
+    <div style={{ padding: "12px 16px 90px" }}>
+      <div style={{ ...card, borderRadius: 20 }}>
+        <h3 style={{ ...heading, margin: "0 0 2px" }}>Paper form</h3>
+        <p style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>{nameOf(paper.student_id)} · {gradeOf(paper.student_id)}</p>
+        <RegForm k={paper} T={TXT.en} lang="en" office onCancel={() => setPaper(null)}
+          onSave={async (v) => {
+            const { error } = await supabase.rpc("bus_reg_submit", { p: { ...v, student_id: paper.student_id } });
+            if (error) return error.message;
+            setPaper(null); setPick(""); load();
+            return null;
+          }} />
+      </div>
+    </div>
+  );
+
   return (
     <div style={{ padding: "12px 16px 90px" }}>
-      <div style={card}>
-        <p style={{ margin: 0, fontWeight: 600 }}>School bus {settings.reg_year}: {settings.reg_open ? "registration is open" : "registration is closed"}</p>
-        <p style={{ margin: "4px 0 10px", fontSize: 13, color: COLORS.muted }}>
-          Annual fee, 4 equal payments due by 20 Aug, 31 Oct, 30 Jan and 31 Mar. Grand-Bassam, Modeste, Rosier 550,000 (4 × 137,500) · Yaou 650,000 (4 × 162,500). A place is confirmed once Payment 1 is received.
-        </p>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-          {!settings.reg_open ? (
-            <>
-              <span style={{ fontSize: 13, color: COLORS.muted }}>Register by</span>
-              <input type="date" style={{ ...input, width: 170, minHeight: 36 }} value={deadline} onChange={(e) => setDeadline(e.target.value)} />
-              <button style={primaryBtn} onClick={() => toggle(true)}>Open and notify parents</button>
-            </>
-          ) : <button style={ghostBtn} onClick={() => toggle(false)}>Close registration</button>}
-        </div>
-        <p style={{ margin: "10px 0 0", fontSize: 13 }}>
-          <strong>{live.length}</strong> registered · <strong>{confirmed.length}</strong> confirmed
-          {byZone.length ? ` · ${byZone.map((z) => `${z.label} ${z.n}`).join(" · ")}` : ""}
-        </p>
-      </div>
+      <OfficeHeader title={`School bus ${yearLabel(settings.reg_year)}`} open={settings.reg_open} />
+      <OfficeFees fees={[{ label: "Grand-Bassam, Modeste, Rosier", fee: 550000 }, { label: "Yaou", fee: 650000 }]} />
+      <OpenToFamilies open={settings.reg_open} deadline={deadline} setDeadline={setDeadline} onToggle={toggle} onPreview={() => setPreview("en")} />
+      <h3 style={heading}>Students registered</h3>
+      <OfficeStats stats={[{ label: "Registered", n: live.length, tone: "plain" }, { label: "Confirmed", n: confirmed.length, tone: "ok" }, { label: "To confirm", n: rows.filter((r) => r.status === "pending").length, tone: "warn" }]} />
+      {byZone.length > 0 && <p style={{ margin: "0 0 12px", fontSize: 14, color: COLORS.muted }}>{byZone.map((z) => `${z.label} ${z.n}`).join(" · ")}</p>}
+      {rows.length === 0 && <p style={{ margin: "0 0 12px", background: COLORS.surface2, borderRadius: 16, padding: 18, textAlign: "center", fontSize: 15, color: COLORS.muted }}>No registrations yet. They will appear here as families register.</p>}
+      <PaperFormPicker students={students} nameOf={nameOf} pick={pick} setPick={setPick} onStart={() => setPaper({ student_id: pick, ...(existing(pick) || {}) })} />
 
-      <div style={card}>
-        <p style={{ margin: "0 0 8px", fontWeight: 600 }}>Enter a paper form</p>
-        {!paper ? (
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <select style={{ ...input, flex: 1, minWidth: 200 }} value={pick} onChange={(e) => setPick(e.target.value)}>
-              <option value="">Choose a student…</option>
-              {students.map((s) => <option key={s.id} value={s.id}>{nameOf(s.id)} · {s.grade}</option>)}
-            </select>
-            <button style={ghostBtn} disabled={!pick} onClick={() => setPaper({ student_id: pick, ...(existing(pick) || {}) })}>Enter form</button>
-          </div>
-        ) : (
-          <>
-            <p style={{ margin: 0, fontSize: 14 }}>{nameOf(paper.student_id)} · {gradeOf(paper.student_id)}</p>
-            <RegForm k={paper} T={TXT.en} lang="en" office onCancel={() => setPaper(null)}
-              onSave={async (v) => {
-                const { error } = await supabase.rpc("bus_reg_submit", { p: { ...v, student_id: paper.student_id } });
-                if (error) return error.message;
-                setPaper(null); setPick(""); load();
-                return null;
-              }} />
-          </>
-        )}
-      </div>
-
-      {rows.length === 0 && <div style={{ ...card, fontSize: 14, color: COLORS.muted }}>No registrations yet.</div>}
       {rows.map((r) => {
         const z = zoneOf(r.zone);
         const map = r.home_lat != null ? `https://www.google.com/maps?q=${r.home_lat},${r.home_lng}` : (/^https:\/\//i.test(r.home_link || "") ? r.home_link : null);

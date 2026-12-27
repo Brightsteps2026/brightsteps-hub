@@ -1,24 +1,23 @@
 import { useEffect, useState } from "react";
 import { supabase } from "./lib/supabaseClient";
 import { useLanguage } from "./lib/i18n";
-import { COLORS, card as cardToken, chip, primaryBtn, ghostBtn, input, label, pill } from "./ui/tokens";
-import { REG_DUE, money, fmtDate } from "./BusRegistration";
+import { COLORS, chip, primaryBtn, ghostBtn, input, label, pill } from "./ui/tokens";
+import { PAY_TO, yearLabel, card, heading, bigBtn, bigGhost, money, fmtDate, PriceHero, PaymentDates, GoodToKnow, OfficeHeader, OfficeFees, OpenToFamilies, OfficeStats, PaperFormPicker, PreviewFrame } from "./ui/registration";
 
 // Canteen registration for next school year (Myri, 6 Dec 2026). Tables and rules: supabase/canteen-registration-2027.sql.
-// Annual fee 450,000 FCFA in 4 equal payments on the tuition dates; allergies and dietary needs collected at registration.
+// Yearly fee 450,000 FCFA in 4 equal payments, never on a tuition date (Myri, 27 Dec 2026; dates in ui/registration.jsx); allergies and dietary needs collected at registration.
 // Parent card follows the EN/FR toggle; office screen is English only.
-
-const card = { ...cardToken, marginBottom: 12 };
-const PAY_TO = "07 10 11 01 33";
 
 const TXT = {
   en: {
-    title: (y) => `Canteen ${y}: registration`,
-    intro: (y, d) => `Register your child for school lunch for ${y}${d ? ` by ${d}` : ""}. The fee covers lunch every school day, from the first day (23 August 2027) to the last day.`,
-    year: "per school year",
-    plan: "Payment plan: 4 equal payments",
-    due: "Due by",
-    each: "each",
+    title: (y) => `Canteen ${yearLabel(y)}`,
+    intro: "A hot meal with dessert, every school day of the year.",
+    per: "per child, for the full school year",
+    see: "See details and register",
+    hide: "Close",
+    who: "Register your child",
+    by: (d) => `Please register by ${d}.`,
+    know: "Good to know",
     allergies: "Food allergies (write \"None\" if none)",
     diet: "Dietary needs (for example no pork, vegetarian) (optional)",
     contact: "Parent to call about lunch",
@@ -26,9 +25,9 @@ const TXT = {
     note: "Anything the kitchen should know? (optional)",
     rulesTitle: "Rules",
     rules: [
-      "The canteen place is confirmed only once Payment 1 is received (by 20 August 2027).",
+      "The canteen place is confirmed only once Payment 1 is received in full (by June 30, 2027, or at registration for families who join later).",
       "Each payment is due by its date. If a payment is late, the school may stop lunches after 5 days.",
-      "The fee covers the whole school year. There is no reduction for short months or occasional absences.",
+      "The fee is for the full school year, not for a number of days. It is not reduced for school holidays or absences.",
       "Payments already made are not refunded. If your child stops the canteen, nothing more is charged after that.",
       "Please tell the school straight away about any new allergy or change in dietary needs."
     ],
@@ -49,12 +48,14 @@ const TXT = {
     thanks: "Thank you. The school has your registration."
   },
   fr: {
-    title: (y) => `Cantine ${y} : inscription`,
-    intro: (y, d) => `Inscrivez votre enfant à la cantine pour ${y}${d ? ` avant le ${d}` : ""}. Le tarif couvre le déjeuner de chaque jour d'école, du premier jour (23 août 2027) au dernier jour.`,
-    year: "par année scolaire",
-    plan: "Paiement : 4 versements égaux",
-    due: "À payer au plus tard le",
-    each: "chacun",
+    title: (y) => `Cantine ${yearLabel(y)}`,
+    intro: "Un repas chaud avec dessert, chaque jour de classe de l'année.",
+    per: "par enfant, pour toute l'année scolaire",
+    see: "Voir les détails et inscrire",
+    hide: "Fermer",
+    who: "Inscrire votre enfant",
+    by: (d) => `Merci d'inscrire votre enfant au plus tard le ${d}.`,
+    know: "Bon à savoir",
     allergies: "Allergies alimentaires (écrivez « Aucune » s'il n'y en a pas)",
     diet: "Régime alimentaire (par exemple sans porc, végétarien) (facultatif)",
     contact: "Parent à appeler pour la cantine",
@@ -62,9 +63,9 @@ const TXT = {
     note: "Quelque chose à signaler à la cuisine ? (facultatif)",
     rulesTitle: "Règlement",
     rules: [
-      "La place à la cantine n'est confirmée qu'après réception du versement 1 (au plus tard le 20 août 2027).",
+      "La place à la cantine n'est confirmée qu'après réception complète du versement 1 (au plus tard le 30 juin 2027, ou à l'inscription pour les familles arrivées plus tard).",
       "Chaque versement est dû au plus tard à sa date. En cas de retard, l'école peut suspendre les repas après 5 jours.",
-      "Le tarif couvre toute l'année scolaire. Aucune réduction pour les mois courts ou les absences ponctuelles.",
+      "Le tarif est annuel et ne correspond pas à un nombre de jours. Il n'est pas réduit pour les vacances scolaires ou les absences.",
       "Les versements effectués ne sont pas remboursés. Si votre enfant arrête la cantine, plus rien n'est facturé ensuite.",
       "Merci de signaler immédiatement à l'école toute nouvelle allergie ou tout changement de régime."
     ],
@@ -86,20 +87,6 @@ const TXT = {
   }
 };
 
-function PlanTable({ fee, T, lang }) {
-  return (
-    <div style={{ background: COLORS.surface2 || "#f7f4f4", borderRadius: 12, padding: 12, margin: "10px 0" }}>
-      <p style={{ margin: "0 0 6px", fontSize: 14, fontWeight: 600 }}>{money(fee)} FCFA {T.year}</p>
-      <p style={{ margin: "0 0 6px", fontSize: 13, color: COLORS.muted }}>{T.plan} · {money(fee / 4)} FCFA {T.each}</p>
-      {REG_DUE.map((d, i) => (
-        <div key={d} style={{ display: "flex", justifyContent: "space-between", fontSize: 14, padding: "3px 0" }}>
-          <span>{i + 1}. {T.due} {fmtDate(d, lang)}</span><strong>{money(fee / 4)}</strong>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 // ---------- Parent Dashboard card ----------
 
 export function CanteenRegistrationCard() {
@@ -107,22 +94,38 @@ export function CanteenRegistrationCard() {
   const lang = language === "fr" ? "fr" : "en";
   const T = TXT[lang];
   const [kids, setKids] = useState([]);
+  const [show, setShow] = useState(false);
   const load = () => supabase.rpc("canteen_reg_my_children").then(({ data }) => setKids(data || []));
   useEffect(() => { load(); }, []);
   if (!kids.length || !kids[0].open) return null;
-  const year = kids[0].school_year;
-  const d = kids[0].deadline ? fmtDate(kids[0].deadline, lang) : "";
+  if (show) return <section className="bsf-card" style={{ ...card, borderRadius: 24 }}><ParentPage kids={kids} lang={lang} reload={load} /><button type="button" style={bigGhost} onClick={() => setShow(false)}>{T.hide}</button></section>;
   return (
     <section className="bsf-card" style={{ ...card, borderColor: COLORS.brand }}>
-      <h2 style={{ margin: "0 0 4px" }}>{T.title(year)}</h2>
-      <p style={{ margin: "0 0 4px", fontSize: 14, color: COLORS.muted }}>{T.intro(year, d)}</p>
-      <PlanTable fee={kids[0].annual_fee} T={T} lang={lang} />
-      {kids.map((k) => <ChildReg key={k.student_id} k={k} T={T} reload={load} />)}
+      <h2 style={{ ...heading, margin: "0 0 4px" }}>{T.title(kids[0].school_year)}</h2>
+      <p style={{ margin: "0 0 12px", fontSize: 15, color: COLORS.text2 }}><strong>{money(kids[0].annual_fee, lang)} FCFA</strong> {T.per}{kids[0].deadline ? `. ${T.by(fmtDate(kids[0].deadline, lang))}` : ""}</p>
+      <button type="button" style={bigBtn} onClick={() => setShow(true)}>{T.see}</button>
     </section>
   );
 }
 
-function ChildReg({ k, T, reload }) {
+function ParentPage({ kids, lang, reload, preview }) {
+  const T = TXT[lang];
+  const fee = kids[0].annual_fee;
+  return (
+    <>
+      <PriceHero title={T.title(kids[0].school_year)} intro={T.intro} fee={fee} per={T.per} lang={lang} />
+      <PaymentDates fee={fee} lang={lang} />
+      <section style={{ marginBottom: 20 }}>
+        <h3 style={heading}>{T.who}</h3>
+        {kids[0].deadline && <p style={{ margin: "0 0 8px", fontSize: 14, color: COLORS.muted }}>{T.by(fmtDate(kids[0].deadline, lang))}</p>}
+        {kids.map((k) => <ChildReg key={k.student_id} k={k} T={T} lang={lang} reload={reload} preview={preview} />)}
+      </section>
+      <GoodToKnow title={T.know} items={T.rules} />
+    </>
+  );
+}
+
+function ChildReg({ k, T, lang, reload, preview }) {
   const active = k.status && k.status !== "cancelled";
   const [open, setOpen] = useState(false);
   const [msg, setMsg] = useState("");
@@ -135,7 +138,7 @@ function ChildReg({ k, T, reload }) {
       {msg && <p style={{ fontSize: 13, color: COLORS.ok, margin: "6px 0 0" }}>{msg}</p>}
       {active && !open && (
         <>
-          {k.status === "pending" && <p style={{ margin: "6px 0 0", fontSize: 13, color: COLORS.text2 || COLORS.muted }}>{T.payTo(money(k.annual_fee / 4))}</p>}
+          {k.status === "pending" && <p style={{ margin: "6px 0 0", fontSize: 13, color: COLORS.text2 || COLORS.muted }}>{T.payTo(money(k.annual_fee / 4, lang))}</p>}
           {k.status !== "confirmed" && (
             <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
               <button style={chip} onClick={() => { setMsg(""); setOpen(true); }}>{T.change}</button>
@@ -151,10 +154,11 @@ function ChildReg({ k, T, reload }) {
           )}
         </>
       )}
-      {!active && !open && <button style={{ ...ghostBtn, marginTop: 8 }} onClick={() => { setMsg(""); setOpen(true); }}>{T.register}</button>}
+      {!active && !open && <button style={{ ...bigBtn, marginTop: 10 }} onClick={() => { setMsg(""); setOpen(true); }}>{T.register}</button>}
       {open && (
         <RegForm k={k} T={T} onCancel={() => setOpen(false)}
           onSave={async (v) => {
+            if (preview) return "Preview: nothing is saved.";
             const { error } = await supabase.rpc("canteen_reg_submit", { p: { ...v, student_id: k.student_id } });
             if (error) return error.message;
             setOpen(false); setMsg(T.thanks); reload();
@@ -211,8 +215,9 @@ const STATUS_LABEL = { pending: "Waiting for Payment 1", confirmed: "Confirmed",
 const STATUS_TONE = { pending: "warn", confirmed: "ok", declined: "bad", cancelled: "neutral" };
 
 export function CanteenRegistrationsOffice() {
-  const [show, setShow] = useState(false);
+  const [preview, setPreview] = useState("");
   const [settings, setSettings] = useState(null);
+  const [error, setError] = useState("");
   const [rows, setRows] = useState([]);
   const [students, setStudents] = useState([]);
   const [deadline, setDeadline] = useState("");
@@ -220,7 +225,9 @@ export function CanteenRegistrationsOffice() {
   const [pick, setPick] = useState("");
 
   async function load() {
-    const { data: st } = await supabase.from("canteen_reg_settings").select("*").eq("id", 1).single();
+    const { data: st, error: err } = await supabase.from("canteen_reg_settings").select("*").eq("id", 1).single();
+    if (err) { setError(err.message); return; }
+    setError("");
     setSettings(st);
     setDeadline(st?.reg_deadline || "");
     const [r, s] = await Promise.all([
@@ -230,15 +237,9 @@ export function CanteenRegistrationsOffice() {
     setRows(r.data || []);
     setStudents(s.data || []);
   }
-  useEffect(() => { if (show) load(); }, [show]);
+  useEffect(() => { load(); }, []);
 
-  const head = (
-    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-      <span style={{ fontSize: 15, fontWeight: 600 }}>Registrations {settings?.reg_year || "2027-2028"}</span>
-      <button style={chip} onClick={() => setShow(!show)}>{show ? "Hide" : "Open"}</button>
-    </div>
-  );
-  if (!show || !settings) return <div style={card}>{head}</div>;
+  if (!settings) return <div style={card}>{error ? <>Could not load the registrations: {error} <button style={{ ...chip, marginLeft: 8 }} onClick={load}>Try again</button></> : "Loading…"}</div>;
 
   const nameOf = (id) => {
     const s = students.find((x) => x.id === id);
@@ -263,49 +264,34 @@ export function CanteenRegistrationsOffice() {
     load();
   }
 
+  if (preview) return (
+    <PreviewFrame lang={preview} setLang={setPreview} onClose={() => setPreview("")}>
+      <ParentPage lang={preview} preview reload={() => {}} kids={[{ student_id: "preview", name: preview === "fr" ? "Votre enfant" : "Your child", school_year: settings.reg_year, deadline: deadline || null, annual_fee: settings.annual_fee }]} />
+    </PreviewFrame>
+  );
+  if (paper) return (
+    <div style={{ ...card, borderRadius: 20 }}>
+      <h3 style={{ ...heading, margin: "0 0 2px" }}>Paper form</h3>
+      <p style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>{nameOf(paper.student_id)} · {gradeOf(paper.student_id)}</p>
+      <RegForm k={paper} T={TXT.en} office onCancel={() => setPaper(null)}
+        onSave={async (v) => {
+          const { error } = await supabase.rpc("canteen_reg_submit", { p: { ...v, student_id: paper.student_id } });
+          if (error) return error.message;
+          setPaper(null); setPick(""); load();
+          return null;
+        }} />
+    </div>
+  );
+
   return (
     <>
-      <div style={card}>
-        {head}
-        <p style={{ margin: "6px 0 10px", fontSize: 13, color: COLORS.muted }}>
-          {settings.reg_open ? "Open" : "Closed"} · {money(settings.annual_fee)} FCFA a year, 4 × {money(settings.annual_fee / 4)} due by 20 Aug, 31 Oct, 30 Jan and 31 Mar. A place is confirmed once Payment 1 is received.
-        </p>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-          {!settings.reg_open ? (
-            <>
-              <span style={{ fontSize: 13, color: COLORS.muted }}>Register by</span>
-              <input type="date" style={{ ...input, width: 170, minHeight: 36 }} value={deadline} onChange={(e) => setDeadline(e.target.value)} />
-              <button style={primaryBtn} onClick={() => toggle(true)}>Open and notify parents</button>
-            </>
-          ) : <button style={ghostBtn} onClick={() => toggle(false)}>Close registration</button>}
-        </div>
-        <p style={{ margin: "10px 0 0", fontSize: 13 }}>
-          <strong>{live.length}</strong> registered · <strong>{rows.filter((r) => r.status === "confirmed").length}</strong> confirmed · <strong>{withAllergies.length}</strong> with allergies
-        </p>
-        <div style={{ marginTop: 12, paddingTop: 10, borderTop: `1px solid ${COLORS.line}` }}>
-          <p style={{ margin: "0 0 8px", fontSize: 14, fontWeight: 600 }}>Enter a paper form</p>
-          {!paper ? (
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <select style={{ ...input, flex: 1, minWidth: 200 }} value={pick} onChange={(e) => setPick(e.target.value)}>
-                <option value="">Choose a student…</option>
-                {students.map((s) => <option key={s.id} value={s.id}>{nameOf(s.id)} · {s.grade}</option>)}
-              </select>
-              <button style={ghostBtn} disabled={!pick} onClick={() => setPaper({ student_id: pick, ...(rows.find((r) => r.student_id === pick) || {}) })}>Enter form</button>
-            </div>
-          ) : (
-            <>
-              <p style={{ margin: 0, fontSize: 14 }}>{nameOf(paper.student_id)} · {gradeOf(paper.student_id)}</p>
-              <RegForm k={paper} T={TXT.en} office onCancel={() => setPaper(null)}
-                onSave={async (v) => {
-                  const { error } = await supabase.rpc("canteen_reg_submit", { p: { ...v, student_id: paper.student_id } });
-                  if (error) return error.message;
-                  setPaper(null); setPick(""); load();
-                  return null;
-                }} />
-            </>
-          )}
-        </div>
-      </div>
+      <OfficeHeader title={`Canteen ${yearLabel(settings.reg_year)}`} open={settings.reg_open} />
+      <OfficeFees fees={[{ label: "Fee for the year", fee: settings.annual_fee }]} />
+      <OpenToFamilies open={settings.reg_open} deadline={deadline} setDeadline={setDeadline} onToggle={toggle} onPreview={() => setPreview("en")} />
+      <h3 style={heading}>Students registered</h3>
+      <OfficeStats stats={[{ label: "Registered", n: live.length, tone: "plain" }, { label: "Confirmed", n: rows.filter((r) => r.status === "confirmed").length, tone: "ok" }, { label: "Allergies", n: withAllergies.length, tone: "bad" }]} />
+      {rows.length === 0 && <p style={{ margin: "0 0 12px", background: COLORS.surface2, borderRadius: 16, padding: 18, textAlign: "center", fontSize: 15, color: COLORS.muted }}>No registrations yet. They will appear here as families register.</p>}
+      <PaperFormPicker students={students} nameOf={nameOf} pick={pick} setPick={setPick} onStart={() => setPaper({ student_id: pick, ...(rows.find((r) => r.student_id === pick) || {}) })} />
 
       {rows.map((r) => {
         const allergy = withAllergies.includes(r);

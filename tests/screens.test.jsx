@@ -80,6 +80,7 @@ const SCREENS = [
   ["Pick-up", () => import("../src/PickupTab"), (d, p) => ({ profile: p }), ["admin", "teacher", "parent"]],
   ["BrightPath", () => import("../src/BrightPath"), (d, p) => ({ profile: p, data: d }), ["admin", "teacher", "parent"]],
   ["Bus registrations office", () => import("../src/BusRegistration"), () => ({ __name: "BusRegistrationsOffice" }), ["admin"]],
+  ["Canteen registrations office", () => import("../src/CanteenRegistration"), () => ({ __name: "CanteenRegistrationsOffice" }), ["admin"]],
   ["Rubric marker", () => import("../src/RubricMarker"), (d) => ({ assessment: { title: "Retell", grading: "marks", max_points: 4, rubric: d.plans[0].rubric }, student: { id: "s1", full_name: "Ama Kouassi" }, mark: { rubric_levels: [2] }, onSave: async () => null, onClose: () => {} }), ["teacher"]]
 ];
 
