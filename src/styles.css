@@ -713,6 +713,8 @@
         .bsf-letterhead-legend p { margin: 0; }
         .bsf-signatureblock { display: flex; gap: 24px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; flex-wrap: wrap; }
 
+        /* Look-only accounts (lib/copyGuard.js): the browser's own Print gives a blank page. */
+        @media print { html.hub-no-copy body { display: none !important; } }
         @media print {
           body * { visibility: hidden; }
           .bsf-printable, .bsf-printable * { visibility: visible; }

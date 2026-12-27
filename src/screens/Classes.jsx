@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { copyBlocked } from "../lib/copyGuard";
 import { Plus, Trash2, Printer, Download, Pencil, AlertTriangle } from "lucide-react";
 import { GRADES } from "../data/constants";
 import { uid } from "../lib/format";
@@ -214,8 +215,8 @@ ${roster.map((s, i) => `<tr>${rowData(s, i).map((v) => `<td>${esc(v)}</td>`).joi
               <p className="bsf-muted" style={{ margin: "2px 0 0" }}>{current.grades.join(", ") || "No students yet"}</p>
             </div>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-              <button type="button" style={chip} onClick={printRoster} disabled={!roster.length}><Printer size={14} style={{ verticalAlign: -2 }} /> Print</button>
-              <button type="button" style={chip} onClick={downloadCsv} disabled={!roster.length}><Download size={14} style={{ verticalAlign: -2 }} /> Download</button>
+              {!copyBlocked() && <button type="button" style={chip} onClick={printRoster} disabled={!roster.length}><Printer size={14} style={{ verticalAlign: -2 }} /> Print</button>}
+              {!copyBlocked() && <button type="button" style={chip} onClick={downloadCsv} disabled={!roster.length}><Download size={14} style={{ verticalAlign: -2 }} /> Download</button>}
               {isAdmin && <button type="button" style={chip} onClick={() => openEdit(current)}><Pencil size={14} style={{ verticalAlign: -2 }} /> Edit class</button>}
               {isAdmin && <button type="button" style={{ ...chip, color: COLORS.bad }} onClick={() => removeClass(current)} aria-label="Remove class"><Trash2 size={14} style={{ verticalAlign: -2 }} /></button>}
             </div>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { copyBlocked } from "../lib/copyGuard";
 import { Plus, Trash2 } from "lucide-react";
 import { useLanguage, pluralKey } from "../lib/i18n";
 import { GRADES, ASSESS_LEVELS, getLevelColor, DEFAULT_SETTINGS, LETTER_GRADE_MEANING, LEARNING_PROGRESS_BAND, LETTER_GRADE_COLOR, isBaselineAssessment } from "../data/constants";
@@ -31,7 +32,7 @@ function ReportViewModal({ report, data, onClose, onRemove }) {
       }
       onClose={onClose}
     >
-      {(kind === "student" || kind === "transcript") && (
+      {(kind === "student" || kind === "transcript") && !copyBlocked() && (
         <button className="bsf-btn bsf-btn-block bsf-noprint" style={{ marginBottom: 16 }} onClick={() => window.print()}>
           {t("reports.print")}
         </button>
@@ -319,7 +320,7 @@ function ReportViewModal({ report, data, onClose, onRemove }) {
         </>
       )}
 
-      <button className="bsf-btn bsf-btn-block" onClick={() => window.print()}>{t("reports.print")}</button>
+      {!copyBlocked() && <button className="bsf-btn bsf-btn-block" onClick={() => window.print()}>{t("reports.print")}</button>}
       {onRemove && <button className="bsf-textbtn" style={{ marginTop: 10 }} onClick={() => onRemove(report.id)}>Delete this report</button>}
     </Modal>
   );

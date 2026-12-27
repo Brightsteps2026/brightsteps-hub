@@ -1,4 +1,5 @@
 import { useState, useEffect, lazy, Suspense } from "react";
+import { setCopyBlocked } from "./lib/copyGuard";
 import { usePickupOn } from "./PickupTab";
 import { useBrightPathOn } from "./lib/brightpathOn";
 import { useSchoolLogo } from "./lib/schoolLogo";
@@ -98,6 +99,7 @@ function BrightStepsHubInner() {
   // Look only (Mr Patrick, 22 Dec 2026): opens the admin screens except Finance, School fees, HR and the Canteen,
   // and changes nothing. The database enforces both; this only keeps the screens tidy.
   const isLookOnly = profile?.look_only === true;
+  setCopyBlocked(isLookOnly); // before the screens below draw their Print / Download buttons
   const isStudent = profile?.role === "student";
   // A Viewer can open and browse every screen in the app, but this makes it
   // impossible for anything they do to actually save, no matter which button,

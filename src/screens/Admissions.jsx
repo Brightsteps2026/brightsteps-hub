@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { copyBlocked } from "../lib/copyGuard";
 import { supabase } from "../lib/supabaseClient";
 import { getAttachmentUrl } from "../lib/attachments";
 import { uid, todayStr } from "../lib/format";
@@ -551,7 +552,7 @@ function Reenrol({ settings, reload }) {
         <span style={row}>
           {!settings.reenrol_open && <><span style={small}>Forms by</span><input type="date" style={{ ...input, width: 160, minHeight: 36 }} value={deadline} onChange={(e) => setDeadline(e.target.value)} /><button style={primaryBtn} onClick={openIt}>Open now and notify parents</button></>}
           {settings.reenrol_open && <button style={ghostBtn} onClick={closeIt}>Close re-enrollment</button>}
-          <button style={ghostBtn} onClick={csv}>Download list (CSV)</button>
+          {!copyBlocked() && <button style={ghostBtn} onClick={csv}>Download list (CSV)</button>}
         </span>
       </div>
 

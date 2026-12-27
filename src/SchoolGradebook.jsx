@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { copyBlocked } from "./lib/copyGuard";
 import { supabase } from "./lib/supabaseClient";
 import { useAutosaveMap } from "./lib/autosave";
 import SaveState from "./ui/SaveState";
@@ -1309,7 +1310,7 @@ function ClassGradebook({ grades, editGrades, early: earlySection, onlySubjects 
                 </tbody>
               </table>
             </div>
-            {assessments.length > 0 && (
+            {assessments.length > 0 && !copyBlocked() && (
               <button onClick={downloadCsv} style={{ background: "none", border: "none", padding: 0, marginTop: 10, color: COLORS.muted, fontSize: 12, textDecoration: "underline", cursor: "pointer", fontFamily: "inherit" }}>
                 Optional: save a copy as a spreadsheet
               </button>

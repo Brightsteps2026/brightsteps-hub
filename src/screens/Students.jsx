@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { copyBlocked } from "../lib/copyGuard";
 import { Plus, UserMinus, UserCheck, Flag, Printer, FolderOpen } from "lucide-react";
 import StudentPhotoField from "../StudentPhotoField";
 import { GRADES, behaviorGradesFor, GENDERS } from "../data/constants";
@@ -352,7 +353,7 @@ function StudentsTab({ data, persist, profile }) {
         {fileAccess.includes(s.id) && (
           <button className="bsf-iconbtn" onClick={(e) => { e.stopPropagation(); setFileId(s.id); }} aria-label="Student file" title="Student file"><FolderOpen size={16} /></button>
         )}
-        {isAdmin && <button className="bsf-iconbtn" onClick={(e) => { e.stopPropagation(); printStudentRecord({ student: s, attendance: attendanceOf(data, s.id), logoUrl: schoolLogoNow() }); }} aria-label="Print student record" title="Print student record"><Printer size={16} /></button>}
+        {isAdmin && !copyBlocked() && <button className="bsf-iconbtn" onClick={(e) => { e.stopPropagation(); printStudentRecord({ student: s, attendance: attendanceOf(data, s.id), logoUrl: schoolLogoNow() }); }} aria-label="Print student record" title="Print student record"><Printer size={16} /></button>}
         {isAdmin && <button className="bsf-iconbtn" onClick={(e) => { e.stopPropagation(); setWithdrawingId(s.id); }} aria-label="Withdraw" title="Withdraw student"><UserMinus size={16} /></button>}
       </div>
     </div>

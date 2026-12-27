@@ -4,6 +4,7 @@
 // While a receipt is open, printing the page prints only the receipt (works on phones too,
 // where printing a frame does not).
 import { useEffect, useState } from "react";
+import { copyBlocked } from "./lib/copyGuard";
 import { createRoot } from "react-dom/client";
 import { supabase } from "./lib/supabaseClient";
 import { receiptHtml } from "./lib/receiptHtml";
@@ -86,7 +87,7 @@ export default function ReceiptWindow({ receipt, children, send, fresh = false, 
           )}
           <div style={{ display: "flex", gap: 8 }}>
             <button style={{ ...ghostBtn, flex: 1 }} disabled={state.busy} onClick={close}>{send ? (state.sent ? "Done" : "Close") : "Close / Fermer"}</button>
-            <button style={{ ...(send ? ghostBtn : primaryBtn), flex: 1 }} onClick={onPrint || (() => window.print())}>{send ? "Print" : "Print / Imprimer"}</button>
+            {!copyBlocked() && <button style={{ ...(send ? ghostBtn : primaryBtn), flex: 1 }} onClick={onPrint || (() => window.print())}>{send ? "Print" : "Print / Imprimer"}</button>}
           </div>
         </div>
       </div>

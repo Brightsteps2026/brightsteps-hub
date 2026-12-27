@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { copyBlocked } from "./lib/copyGuard";
 import { createPortal } from "react-dom";
 import { supabase } from "./lib/supabaseClient";
 import { useAutosaveValue } from "./lib/autosave";
@@ -620,6 +621,7 @@ function PrintableReport({ report, reports, lang, logoUrl, label, style = ghostB
     waitForPhotos(rootRef.current).then(() => { if (alive) { fitToTwoPages(rootRef.current); window.print(); } });
     return () => { alive = false; window.removeEventListener("afterprint", done); document.body.classList.remove("bs-trc-printing"); };
   }, [printing]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (copyBlocked()) return null;
   return (
     <>
       <button style={style} disabled={disabled || !list.length || printing} onClick={() => setPrinting(true)}>{printing ? "Loading photos…" : label}</button>

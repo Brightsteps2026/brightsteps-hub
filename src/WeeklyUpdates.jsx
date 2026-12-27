@@ -7,6 +7,7 @@
 // Staff screens are English only; the family view follows the EN/FR toggle.
 
 import { useEffect, useMemo, useState } from "react";
+import { copyBlocked } from "./lib/copyGuard";
 import { supabase } from "./lib/supabaseClient";
 import { COLORS, TONES, card as cardToken, chip, chipOn, primaryBtn, ghostBtn, input, pill } from "./ui/tokens";
 import { GRADES as ALL_GRADES, isStaffOnlyEvent } from "./data/constants";
@@ -977,6 +978,7 @@ const PRINT_TEXT = {
 };
 
 export function printWeeklyUpdate({ row, notes, name, teacher, lang = "en" }) {
+  if (copyBlocked()) return;
   const l = lang === "fr" ? "fr" : "en";
   const t = T[l];
   const p = PRINT_TEXT[l];
@@ -1077,6 +1079,7 @@ function StaffPrintButtons({ rowId, grade, name }) {
     catch (e) { console.error("Print failed", e); setErr("Could not prepare the page. Please try again."); }
     setBusy(false);
   };
+  if (copyBlocked()) return null;
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
       <span style={small}>Print for the family:</span>

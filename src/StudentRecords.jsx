@@ -7,6 +7,7 @@
 // Staff screens are English only.
 
 import { useCallback, useEffect, useState } from "react";
+import { copyBlocked } from "./lib/copyGuard";
 import { supabase } from "./lib/supabaseClient";
 import { schoolLogoNow } from "./lib/schoolLogo";
 import { Modal, Field } from "./ui/common";
@@ -43,6 +44,7 @@ async function marksOf(legacyId) {
 
 // Prints a one-page student record (hidden frame, no pop-up). `withdrawn` = { date, note } or null.
 export async function printStudentRecord({ student, attendance, withdrawn = null, logoUrl = schoolLogoNow() }) {
+  if (copyBlocked()) return;
   const s = student || {};
   const marks = await marksOf(s.id);
   const days = Object.keys(attendance || {}).sort();
@@ -231,10 +233,10 @@ export function WithdrawnStudents({ data, persist }) {
                 <strong>{r.full_name}</strong>
                 <p className="bsf-muted" style={{ margin: 0 }}>{r.grade} · last day {longDate(r.withdrawn_on)}{r.note ? ` · ${r.note}` : ""}</p>
               </div>
-              <button className="bsf-btn bsf-btn-ghost" disabled={busy}
+              {!copyBlocked() && <button className="bsf-btn bsf-btn-ghost" disabled={busy}
                 onClick={() => printStudentRecord({ student: { ...r.record, id: r.legacy_id, name: r.record?.name || r.full_name, grade: r.grade }, attendance: r.attendance || {}, withdrawn: { date: r.withdrawn_on, note: r.note } })}>
                 Print record
-              </button>
+              </button>}
               <button className="bsf-btn bsf-btn-ghost" disabled={busy} onClick={() => bringBack(r)}>Bring back</button>
             </div>
           ))}
