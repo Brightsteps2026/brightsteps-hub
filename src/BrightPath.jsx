@@ -16,6 +16,7 @@ import {
   Volume2, Lightbulb, PenLine, Camera, CheckCircle2, XCircle, ArrowLeft, Milestone, Mic, Square, Loader2,
   Pencil, BookOpen, Backpack, Scissors, Ruler, Eraser, Laptop, Clock, Armchair, Calculator,
   Sun, Moon, Fish, Dog, Bus, Cat, Key, Pen, Heart, Leaf, Rabbit, Gift, Ship, Shell, Cherry, ThumbsUp, Bed, Map, Bell, Cake, Star, Bike, Book, Ear, CupSoda,
+  Banana, Bone, Box, Bug, Candy, Carrot, Crown, Drum, Fan, Flag, Guitar, Ham, Hammer, Hand, Lamp, Lock, Milk, Nut, Pizza, Plug, Rat, Rocket, Sandwich, Snail, Soup, Tent, TrainFront, Truck, Turtle, Umbrella, Worm,
   Circle, Triangle, RectangleHorizontal, Apple, Car, Undo2, Eraser as EraserIcon, Trash2, Maximize2, Minimize2
 } from "lucide-react";
 import { supabase } from "./lib/supabaseClient";
@@ -34,9 +35,10 @@ const h2 = { margin: 0, fontSize: 17, fontWeight: 600 };
 const small = { fontSize: 13, color: COLORS.muted };
 const wrap = { maxWidth: 960, margin: "0 auto" };
 
-const ICONS = { Pencil, BookOpen, Backpack, Scissors, Ruler, Eraser, Laptop, Clock, Armchair, Calculator,
+export const ICONS = { Pencil, BookOpen, Backpack, Scissors, Ruler, Eraser, Laptop, Clock, Armchair, Calculator,
   Sun, Moon, Fish, Dog, Bus, Cat, Key, Pen, Heart, Leaf, Rabbit, Gift, Ship, Shell, Cherry, ThumbsUp, Bed, Map, Bell, Cake, Star, Bike, Book, Ear, CupSoda,
-  Circle, Square, Triangle, RectangleHorizontal, Apple, Car };
+  Circle, Square, Triangle, RectangleHorizontal, Apple, Car,
+  Banana, Bone, Box, Bug, Candy, Carrot, Crown, Drum, Fan, Flag, Guitar, Ham, Hammer, Hand, Lamp, Lock, Milk, Nut, Pizza, Plug, Rat, Rocket, Sandwich, Snail, Soup, Tent, TrainFront, Truck, Turtle, Umbrella, Worm };
 
 export const SUBJECTS = [
   { id: "math", label: "Math", fr: "Mathématiques", color: COLORS.brand, bg: COLORS.tint },
@@ -153,6 +155,11 @@ const PTXT = {
     youngNote: "Pour les plus jeunes, asseyez-vous avec votre enfant : lisez la question ensemble et laissez-le répondre."
   }
 };
+
+// Grades 3-7 practice ESL by English level, not by grade (Myri, 20 Dec 2026): these stand where a grade stands.
+const ESL_LEVELS = ["Beginner", "Intermediate", "Advanced"];
+export const GROUPS = [...GRADES, "ESL Placement", ...ESL_LEVELS.map((l) => `ESL ${l}`)];
+const UPPER = ["Grade 3", "Grade 4", "Grade 5", "Grade 6", "Grade 7", "Grade 8"];
 
 const YOUNG = ["Pre-N", "PreK", "Kindergarten", "Grade 1", "Grade 2"];
 
@@ -337,6 +344,11 @@ function PathHome({ student, onPractise, fr, audience, practiseLabel }) {
 
       {list.length > 0 && <section style={card}>
         <h2 style={h2}>{active === "brain" && audience !== "staff" ? (fr ? "Énigmes" : "Brain teasers") : audience === "staff" ? `${subjectOf(active).label} standards` : fr ? `Compétences en ${subjectOf(active).fr.toLowerCase()}` : `${subjectOf(active).label} skills`}</h2>
+        {active === "esl" && ov.esl_upper && (
+          <p style={{ ...small, margin: "6px 0 0" }}>{ov.esl_level
+            ? (fr ? `Niveau d'anglais : ${{ Beginner: "débutant", Intermediate: "intermédiaire", Advanced: "avancé" }[ov.esl_level.level]}` : `English level: ${ov.esl_level.level}`)
+            : (fr ? "Commencez par ce petit test de 15 questions : il choisit les exercices au bon niveau." : "Start with this short check of 15 questions. It chooses practice at the right level.")}</p>
+        )}
         <div style={{ display: "grid", gap: 8, marginTop: 10 }}>
           {list.map((k) => {
             const st = STATUS[k.status] || STATUS.not_started;
@@ -581,6 +593,24 @@ function Visual({ v }) {
 // ---------------------------------------------------------------------------
 // The practice player
 
+// The steps to solve a math problem (Myri, 27 Dec 2026): always there in math, spelled out for word problems.
+const STEPS = [
+  ["Understand", "What do I know? What must I find?"],
+  ["Plan", "Which operation or drawing will help me?"],
+  ["Solve", "Work it out, one step at a time."],
+  ["Check", "Does my answer make sense?"]
+];
+export function MathSteps({ wordProblem }) {
+  return (
+    <div style={{ background: COLORS.infoBg, color: COLORS.info, borderRadius: 12, padding: "10px 12px", marginBottom: 14, fontSize: 14 }}>
+      {wordProblem && <strong style={{ display: "block", marginBottom: 6 }}>Word problem: follow the steps</strong>}
+      <ol aria-label="Steps to solve a math problem" style={{ listStyle: "none", margin: 0, padding: 0, display: wordProblem ? "grid" : "flex", flexWrap: "wrap", gap: wordProblem ? 6 : "4px 14px" }}>
+        {STEPS.map(([name, text], n) => <li key={name}><strong>{n + 1}. {name}</strong>{wordProblem ? `: ${text}` : ""}</li>)}
+      </ol>
+    </div>
+  );
+}
+
 const choiceBtn = { minHeight: 60, border: `2px solid ${COLORS.line}`, borderRadius: 14, background: "#fff", padding: "10px 14px", fontSize: 18, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", color: COLORS.ink, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, textAlign: "center" };
 
 export function Player({ hubStudentId, skill, assignment, count, onClose, parentFr, young }) {
@@ -691,6 +721,7 @@ export function Player({ hubStudentId, skill, assignment, count, onClose, parent
         <div style={{ width: `${Math.round((i / items.length) * 100)}%`, height: "100%", background: subj.color }} />
       </div>
       <section style={{ ...card, padding: 20 }}>
+        {skill.subject === "math" && <MathSteps wordProblem={!!item.word_problem} />}
         {needsWork && (
           <div style={{ display: "flex", gap: 10, alignItems: "flex-start", background: COLORS.warnBg, color: "#6B4700", borderRadius: 12, padding: "10px 12px", marginBottom: 14, fontSize: 14 }}>
             <PenLine size={18} style={{ flex: "none", marginTop: 1 }} />
@@ -699,7 +730,7 @@ export function Player({ hubStudentId, skill, assignment, count, onClose, parent
         )}
         <h2 style={{ margin: "0 0 12px", fontSize: 21, lineHeight: 1.35, fontWeight: 600, whiteSpace: "pre-line" }}>{item.prompt}</h2>
         <Visual v={item.visual} />
-        {young && canSpeak() && (
+        {(young || (skill.code || "").startsWith("ESL.B.")) && canSpeak() && (
           <button type="button" onClick={() => speak(readAloudText(item, skill.subject), false)}
             style={{ ...ghostBtn, minHeight: 40, display: "inline-flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
             <Volume2 size={18} /> Read it to me
@@ -782,7 +813,7 @@ export function Player({ hubStudentId, skill, assignment, count, onClose, parent
         {retry && !result && (
           <div role="status" style={{ display: "flex", gap: 10, background: COLORS.warnBg, color: "#6B4700", borderRadius: 12, padding: "10px 12px", marginTop: 14, fontSize: 15 }}>
             <XCircle size={18} style={{ flex: "none", marginTop: 2 }} />
-            <span><strong>Not yet.</strong> Check your work and try again. {retry.left === 1 ? "1 try left." : `${retry.left} tries left.`}{item.hint && hint === null ? " You can also ask for a hint." : ""}</span>
+            <span><strong>Not yet.</strong> {skill.subject === "math" ? "Go back through the steps: Understand, Plan, Solve, Check." : "Check your work and try again."} {retry.left === 1 ? "1 try left." : `${retry.left} tries left.`}{item.hint && hint === null ? " You can also ask for a hint." : ""}</span>
           </div>
         )}
 
@@ -1131,6 +1162,7 @@ function ClassProgress({ profile, data }) {
               </div>
             </section>
           )}
+          {UPPER.includes(grade) && <EslLevels key={grade} grade={grade} students={res.students || []} canSet={isTeacher} />}
           <MostMissed grade={grade} reloadKey={reload} />
           <ClassGames grade={grade} />
           {isTeacher && <AssignBox grade={grade} skills={skills} onDone={() => setReload((n) => n + 1)} />}
@@ -1199,6 +1231,43 @@ function StudentAnswers({ hubId }) {
           </div>
         ))}
       </div>
+    </section>
+  );
+}
+
+// English level of each student in Grades 3-7: set by the placement check, or by the teacher (whose choice is kept).
+function EslLevels({ grade, students, canSet }) {
+  const [levels, setLevels] = useState(null);
+  const [msg, setMsg] = useState("");
+  const load = () => supabase.rpc("bp_esl_levels_for", { p_grade: grade }).then(({ data, error }) => {
+    if (error) setMsg(error.message); else setLevels(data || {});
+  });
+  useEffect(() => { load(); }, [grade]); // eslint-disable-line react-hooks/exhaustive-deps
+  const save = async (hubId, level) => {
+    setMsg("");
+    const { error } = await supabase.rpc("bp_set_esl_level", { p_hub_student: hubId, p_level: level || null });
+    setMsg(error ? `Not saved: ${error.message}` : "Saved."); load();
+  };
+  if (!levels) return msg ? <p className="bsf-formerror">{msg}</p> : null;
+  return (
+    <section style={card}>
+      <h2 style={h2}>English level (ESL)</h2>
+      <p style={{ ...small, margin: "4px 0 10px" }}>A short check in the ESL tab sets the level the first time. You can change it here, and your choice is kept.</p>
+      <div style={{ display: "grid", gap: 8 }}>
+        {students.map((s) => {
+          const l = levels[s.hub_id];
+          return (
+            <label key={s.hub_id} style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", justifyContent: "space-between", borderTop: `1px solid ${COLORS.line}`, paddingTop: 8 }}>
+              <span><strong>{s.name}</strong><span style={{ ...small, display: "block" }}>{!l ? "Check not done yet" : l.source === "staff" ? "Set by staff" : `From the check: ${l.score} of ${l.total}`}</span></span>
+              <select value={l?.level || ""} disabled={!canSet} onChange={(e) => save(s.hub_id, e.target.value)} style={{ ...input, width: "auto", minWidth: 170 }}>
+                <option value="">{l ? "Take the check again" : "Not set"}</option>
+                {ESL_LEVELS.map((x) => <option key={x} value={x}>{x}</option>)}
+              </select>
+            </label>
+          );
+        })}
+      </div>
+      {msg && <p style={{ ...small, margin: "8px 0 0" }}>{msg}</p>}
     </section>
   );
 }
@@ -1316,9 +1385,9 @@ function ContentScreen({ isAdmin }) {
   if (!skills) return <p className="bsf-muted">Loading…</p>;
   // Every standard belongs to exactly one grade (Myri, 20 Dec 2026): shown grade by grade.
   const inSubject = skills.filter((s) => s.subject === subject);
-  const gradesHere = GRADES.filter((g) => inSubject.some((s) => (s.grades || [])[0] === g));
+  const gradesHere = GROUPS.filter((g) => inSubject.some((s) => (s.grades || [])[0] === g));
   const list = inSubject.filter((s) => grade === "all" || (s.grades || [])[0] === grade)
-    .sort((a, b) => GRADES.indexOf(a.grades?.[0]) - GRADES.indexOf(b.grades?.[0]) || a.sort - b.sort);
+    .sort((a, b) => GROUPS.indexOf(a.grades?.[0]) - GROUPS.indexOf(b.grades?.[0]) || a.sort - b.sort);
   const refresh = () => setReload((n) => n + 1);
 
   const approveSkill = async (s) => {
@@ -1411,7 +1480,7 @@ function ItemCard({ n, it, isAdmin, onSaved }) {
   return (
     <div style={{ border: `1px solid ${COLORS.line}`, borderRadius: 12, padding: 12, fontSize: 14, lineHeight: 1.5 }}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
-        <span style={small}>{n}. {KIND_LABEL[it.kind]} · level {it.difficulty}{it.show_work ? " · show work on paper" : ""}</span>
+        <span style={small}>{n}. {KIND_LABEL[it.kind]} · level {it.difficulty}{it.show_work ? " · show work on paper" : ""}{it.word_problem ? " · word problem (unlocks when the student improves)" : ""}</span>
         <span style={pill(it.status === "approved" ? "ok" : "warn")}>{it.status === "approved" ? "Approved" : "Draft"}</span>
       </div>
       <div style={{ fontWeight: 600, margin: "4px 0", fontSize: 15 }}>{it.prompt}</div>
@@ -1501,6 +1570,14 @@ function ItemForm({ initial, onCancel, onSaved }) {
   );
 }
 
+// Recognizes a question already in the database. The database returns the fields of a picture in another order
+// than the file, so they are sorted first (27 Dec 2026: before this, 43 math questions were added again each time
+// BrightPath was opened). The words read aloud count too: "Listen and write the word" is many different questions.
+export const itemKey = (it) => {
+  const visual = it.visual ? Object.keys(it.visual).sort().map((k) => [k, it.visual[k]]) : null;
+  return JSON.stringify([it.prompt, it.audio_text || null, visual, (it.choices || []).map((c) => c.label)]);
+};
+
 // New content packs (src/data/brightpathStarter.json) are added as drafts when the admin opens BrightPath:
 // any standard in the file that is not in the database yet (same subject and code) is added with its questions.
 function AdminStarter() {
@@ -1516,12 +1593,11 @@ function AdminStarter() {
       const starter = (await import("./data/brightpathStarter.json")).default;
       const missing = starter.skills.filter((s) => !known.has(`${s.code}|${(s.grades || [])[0]}`));
       // New questions for standards that already exist (Myri, 20 Dec 2026: 20+ questions per standard).
-      const itemKey = (it) => `${it.prompt}|${JSON.stringify(it.visual || null)}|${JSON.stringify((it.choices || []).map((c) => c.label))}`;
       const skillId = new globalThis.Map((have || []).map((h) => [`${h.code}|${(h.grades || [])[0]}`, h.id]));
       const dbItems = [];
       for (let from = 0; ; from += 1000) {
-        const { data: page, error: e1 } = await supabase.from("bp_items").select("skill_id, prompt, visual, choices").range(from, from + 999);
-        if (e1 || !page) break;
+        const { data: page, error: e1 } = await supabase.from("bp_items").select("skill_id, prompt, audio_text, visual, choices").order("id").range(from, from + 999);
+        if (e1 || !page) { if (live) setState("failed"); return; } // never guess what is missing
         dbItems.push(...page);
         if (page.length < 1000) break;
       }
@@ -1530,7 +1606,7 @@ function AdminStarter() {
       for (const st of starter.skills) {
         const id = skillId.get(`${st.code}|${(st.grades || [])[0]}`);
         if (!id) continue;
-        for (const { pack, ...it } of st.items || []) if (!haveItem.has(`${id}|${itemKey(it)}`)) newItems.push({ ...it, skill_id: id, status: "draft" });
+        for (const { pack, ...it } of st.items || []) if (!haveItem.has(`${id}|${itemKey(it)}`)) newItems.push({ ...it, word_problem: !!it.word_problem, skill_id: id, status: "draft" });
       }
       if (missing.length === 0 && newItems.length === 0) { setState("done"); return; }
       setState("loading");
@@ -1545,7 +1621,7 @@ function AdminStarter() {
           if (error) throw error;
           const id = rows?.[0]?.id;
           if (id) {
-            const { error: e2 } = await supabase.from("bp_items").insert(items.map(({ pack: _p, ...it }) => ({ ...it, skill_id: id })));
+            const { error: e2 } = await supabase.from("bp_items").insert(items.map(({ pack: _p, ...it }) => ({ ...it, word_problem: !!it.word_problem, skill_id: id })));
             if (e2) throw e2;
           }
         }
