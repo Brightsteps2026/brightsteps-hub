@@ -1580,50 +1580,52 @@ export const itemKey = (it) => {
 
 // New content packs (src/data/brightpathStarter.json) are added as drafts when the admin opens BrightPath:
 // any standard in the file that is not in the database yet (same subject and code) is added with its questions.
-function AdminStarter() {
+export function AdminStarter() {
   const [state, setState] = useState("checking");
   useEffect(() => {
     let live = true;
     (async () => {
       // A standard is known by its code and grade, whatever its subject, so a standard that was moved
       // to another tab (ESL to English, 20 Dec 2026) is never added twice.
-      const { data: have, error: e0 } = await supabase.from("bp_skills").select("id, code, grades");
+      // A few large steps, not one request per standard (28 Dec 2026: closing the page stopped the loading halfway).
+      // Whatever is still missing after an interruption is added the next time.
+      const { data: before, error: e0 } = await supabase.from("bp_skills").select("id, code, grades");
       if (!live || e0) return;
-      const known = new Set((have || []).map((h) => `${h.code}|${(h.grades || [])[0]}`));
+      const keyOf = (h) => `${h.code}|${(h.grades || [])[0]}`;
+      const known = new Set((before || []).map(keyOf));
       const starter = (await import("./data/brightpathStarter.json")).default;
-      const missing = starter.skills.filter((s) => !known.has(`${s.code}|${(s.grades || [])[0]}`));
-      // New questions for standards that already exist (Myri, 20 Dec 2026: 20+ questions per standard).
-      const skillId = new globalThis.Map((have || []).map((h) => [`${h.code}|${(h.grades || [])[0]}`, h.id]));
-      const dbItems = [];
-      for (let from = 0; ; from += 1000) {
-        const { data: page, error: e1 } = await supabase.from("bp_items").select("skill_id, prompt, audio_text, visual, choices").order("id").range(from, from + 999);
-        if (e1 || !page) { if (live) setState("failed"); return; } // never guess what is missing
-        dbItems.push(...page);
-        if (page.length < 1000) break;
-      }
-      const haveItem = new Set(dbItems.map((it) => `${it.skill_id}|${itemKey(it)}`));
-      const newItems = [];
-      for (const st of starter.skills) {
-        const id = skillId.get(`${st.code}|${(st.grades || [])[0]}`);
-        if (!id) continue;
-        for (const { pack, ...it } of st.items || []) if (!haveItem.has(`${id}|${itemKey(it)}`)) newItems.push({ ...it, word_problem: !!it.word_problem, skill_id: id, status: "draft" });
-      }
-      if (missing.length === 0 && newItems.length === 0) { setState("done"); return; }
-      setState("loading");
+      const missing = starter.skills.filter((st) => !known.has(keyOf(st)));
       try {
-        for (let n = 0; n < newItems.length; n += 200) {
-          const { error: e3 } = await supabase.from("bp_items").insert(newItems.slice(n, n + 200));
-          if (e3) throw e3;
-        }
-        for (const { pack, ...s } of missing) {
-          const { items, ...skill } = s;
-          const { data: rows, error } = await supabase.from("bp_skills").upsert(skill, { onConflict: "subject,code", ignoreDuplicates: true }).select("id");
+        let have = before || [];
+        if (missing.length) {
+          setState("loading");
+          const { error } = await supabase.from("bp_skills").upsert(missing.map(({ pack, items, ...skill }) => skill), { onConflict: "subject,code", ignoreDuplicates: true });
           if (error) throw error;
-          const id = rows?.[0]?.id;
-          if (id) {
-            const { error: e2 } = await supabase.from("bp_items").insert(items.map(({ pack: _p, ...it }) => ({ ...it, word_problem: !!it.word_problem, skill_id: id })));
-            if (e2) throw e2;
-          }
+          const { data: after, error: e1 } = await supabase.from("bp_skills").select("id, code, grades");
+          if (e1) throw e1;
+          have = after || [];
+        }
+        const skillId = new globalThis.Map(have.map((h) => [keyOf(h), h.id]));
+        const dbItems = [];
+        for (let from = 0; ; from += 1000) {
+          const { data: page, error } = await supabase.from("bp_items").select("skill_id, prompt, audio_text, visual, choices").order("id").range(from, from + 999);
+          if (error || !page) throw error || new Error("No answer"); // never guess what is missing
+          dbItems.push(...page);
+          if (page.length < 1000) break;
+        }
+        // New questions for every standard, old or new (Myri, 20 Dec 2026: 20+ questions per standard).
+        const haveItem = new Set(dbItems.map((it) => `${it.skill_id}|${itemKey(it)}`));
+        const newItems = [];
+        for (const st of starter.skills) {
+          const id = skillId.get(keyOf(st));
+          if (!id) continue;
+          for (const { pack, ...it } of st.items || []) if (!haveItem.has(`${id}|${itemKey(it)}`)) newItems.push({ ...it, word_problem: !!it.word_problem, skill_id: id, status: "draft" });
+        }
+        if (missing.length === 0 && newItems.length === 0) { if (live) setState("done"); return; }
+        if (live) setState("loading");
+        for (let n = 0; n < newItems.length; n += 300) {
+          const { error } = await supabase.from("bp_items").insert(newItems.slice(n, n + 300));
+          if (error) throw error;
         }
         if (live) setState("loaded");
       } catch (e) { if (live) setState("failed"); }
@@ -1631,7 +1633,7 @@ function AdminStarter() {
     return () => { live = false; };
   }, []);
   if (state === "loaded") return <section style={{ ...card, background: COLORS.okBg, borderColor: COLORS.okBg }}><strong>New BrightPath content is ready for you to review.</strong> Open Content to read and approve it. Close and reopen BrightPath to see it.</section>;
-  if (state === "loading") return <p className="bsf-muted">Preparing new BrightPath content…</p>;
+  if (state === "loading") return <section style={{ ...card, background: COLORS.warnBg, borderColor: COLORS.warnBg }}><strong>Preparing new BrightPath content…</strong> Please stay on this page for a few seconds.</section>;
   if (state === "failed") return <p className="bsf-formerror">The new content could not be loaded. Close BrightPath and open it again.</p>;
   return null;
 }
