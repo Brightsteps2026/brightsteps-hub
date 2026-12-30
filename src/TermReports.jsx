@@ -1199,7 +1199,7 @@ function PhotoPicker({ report, data, onSave }) {
   return (
     <div style={{ ...card, background: COLORS.surface2 }}>
       <p style={{ margin: "0 0 8px", fontSize: 13, color: COLORS.muted }}>
-        Pick up to {MAX_HIGHLIGHTS} photos from this term's portfolio ({chosen.length} chosen). Avoid photos where other children's faces can be recognised.
+        Pick up to {MAX_HIGHLIGHTS} photos from this term's portfolio ({chosen.length} chosen). Avoid photos where other children's faces can be recognized.
       </p>
       {options.length === 0 ? (
         <p style={{ margin: 0, fontSize: 14, color: COLORS.muted }}>No portfolio photos for this child this term yet. Add them in Portfolio.</p>

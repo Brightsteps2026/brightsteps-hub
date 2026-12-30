@@ -227,7 +227,7 @@ function AccreditationTab({ data, persist }) {
       {showForm && (
         <Modal title={editingId ? "Edit checklist item" : "Add checklist item"} onClose={() => setShowForm(false)}>
           <Field label="What needs to be done">
-            <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Written curriculum reflects the programme" />
+            <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Written curriculum reflects the program" />
           </Field>
           <Field label="Area">
             <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>

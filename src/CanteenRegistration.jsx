@@ -35,7 +35,7 @@ const TXT = {
     send: "Register",
     update: "Save changes",
     sending: "Sending…",
-    status: { pending: "Received. Waiting for Payment 1", confirmed: "Confirmed", declined: "Not confirmed. Please contact the school.", cancelled: "Cancelled" },
+    status: { pending: "Received. Waiting for Payment 1", confirmed: "Confirmed", declined: "Not confirmed. Please contact the school.", cancelled: "Canceled" },
     payTo: (n) => `Send Payment 1 of ${n} FCFA to ${PAY_TO} (mobile money), or pay at the school. Your place is confirmed as soon as the school records it.`,
     change: "Change",
     cancel: "Cancel registration",
@@ -211,7 +211,7 @@ function RegForm({ k, T, onSave, onCancel, office }) {
 
 // ---------- Office: Canteen › Registrations (admin, English only) ----------
 
-const STATUS_LABEL = { pending: "Waiting for Payment 1", confirmed: "Confirmed", declined: "Declined", cancelled: "Cancelled by parent" };
+const STATUS_LABEL = { pending: "Waiting for Payment 1", confirmed: "Confirmed", declined: "Declined", cancelled: "Canceled by parent" };
 const STATUS_TONE = { pending: "warn", confirmed: "ok", declined: "bad", cancelled: "neutral" };
 
 export function CanteenRegistrationsOffice() {

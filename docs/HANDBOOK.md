@@ -57,10 +57,10 @@ Times are Abidjan time (= UTC).
 | hub-push-retry | every 5 min | Resends phone notifications that failed |
 | bus-watchdog, bus-simulation-end | every 2 min | Bus trip safety checks |
 | bus/canteen/tuition payment reminders | 08:00 daily | Families with payments due |
-| flag-overdue-tuition | 00:00 daily | Marks overdue instalments |
+| flag-overdue-tuition | 00:00 daily | Marks overdue installments |
 | staff-close-day | 19:00 daily | Closes the day's staff check-ins |
 | hr-expiry-reminders, staff-file-overdue | 07:15 / 08:00 daily | Contracts and documents expiring |
-| reenrol-daily | 08:00 daily | Re-enrolment reminders |
+| reenrol-daily | 08:00 daily | Re-enrollment reminders |
 | pd-open-pyp-course, pd-open-english-course | 8 and 9 Feb 2027 | Open those PD courses, then remove themselves |
 | staff-purge-gps | 1 August | Deletes last year's check-in locations |
 

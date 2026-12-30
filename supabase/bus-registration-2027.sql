@@ -1,5 +1,5 @@
 -- School bus registration for 2027-2028 (Myri, 6 Dec 2026).
--- Annual transport fee, paid in 4 equal instalments:
+-- Annual transport fee, paid in 4 equal installments:
 --   by 30 Jun 2027, 15 Oct 2027, 10 Dec 2027, 15 Mar 2028 (changed 27 Dec 2026, no longer the tuition dates).
 --   Grand-Bassam / Modeste / Rosier 550,000 (4 x 137,500) · Yaou 650,000 (4 x 162,500).
 --   Covers the whole school year, first day (25 Aug 2027) to last day. No proration for short months.

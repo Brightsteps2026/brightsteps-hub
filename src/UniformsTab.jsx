@@ -47,7 +47,7 @@ function Office() {
     const who = studentOf(sale.student_id).full_name;
     if (!window.confirm(`Cancel receipt ${uniformReceiptNo(sale.receipt_no)} for ${who}? It will no longer count in Finance.${sale.receipt_emailed_at ? " The receipt was already emailed to the parents." : ""}`)) return;
     const { error: err } = await supabase.from("uniform_sales").update({ cancelled_at: new Date().toISOString() }).eq("id", sale.id);
-    setStatus(err ? err.message : `Receipt ${uniformReceiptNo(sale.receipt_no)} cancelled.`);
+    setStatus(err ? err.message : `Receipt ${uniformReceiptNo(sale.receipt_no)} canceled.`);
     load();
   }
 
@@ -80,7 +80,7 @@ function Office() {
               <p style={{ margin: "0 0 8px", fontSize: 12, color: COLORS.muted }}>{uniformReceiptNo(x.receipt_no)} · {dayOf(x.paid_on, "en-US")} · {x.method}{x.receipt_emailed_at ? " · sent" : x.cancelled_at ? "" : " · not sent"}</p>
               <div style={{ display: "flex", gap: 7, flexWrap: "wrap", alignItems: "center" }}>
                 <button style={chip} onClick={() => setOpen(x)}>{x.cancelled_at ? "Receipt" : "Send / print receipt"}</button>
-                {x.cancelled_at ? <span style={pill("bad")}>Cancelled</span> : <>
+                {x.cancelled_at ? <span style={pill("bad")}>Canceled</span> : <>
                   <button style={chip} onClick={() => cancel(x)}>Cancel receipt</button>
                 </>}
               </div>

@@ -55,7 +55,7 @@ const TXT = {
     },
     first: (n) => `${n}'s first language (the language learned first)`,
     home: "Languages spoken at home",
-    who: "Who speaks which language at home? (optional, e.g. Mum: Baoulé, Dad: French)",
+    who: "Who speaks which language at home? (optional, e.g. Mom: Baoulé, Dad: French)",
     rw: (n) => `Languages ${n} can read or write`,
     prev: "Languages of previous schools (leave empty if BrightSteps is the first school)",
     fr: (n) => `${n}'s French`,

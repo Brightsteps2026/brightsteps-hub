@@ -312,7 +312,7 @@ export default function Leadership({ onNavigate }) {
         <div style={tileRow}>
           <Tile label="Collected" value={`${fees.due ? Math.round((fees.paid / fees.due) * 100) : 0}%`} note={`${money(fees.paid)} of ${money(fees.due)}`} tone="green" />
           <Tile label="Overdue now" value={money(fees.pastDue)} note={`${fees.pastDueFamilies || 0} famil${fees.pastDueFamilies === 1 ? "y" : "ies"}`} tone={fees.pastDue > 0 ? "red" : "green"} />
-          <Tile label="Still to collect this year" value={money(fees.balance)} note="includes instalments not yet due" />
+          <Tile label="Still to collect this year" value={money(fees.balance)} note="includes installments not yet due" />
           <Tile label="Students with access paused for fees" value={fees.feeSuspended ?? 0} />
         </div>
         <Bar value={fees.paid} max={fees.due} />

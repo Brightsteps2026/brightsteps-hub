@@ -21,7 +21,7 @@ const PUBLIC_URL = "https://hub.bischoolci.org/apply";
 const GRADES = ["Pre-N", "PreK", "Kindergarten", "Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6", "Grade 7", "Grade 8"];
 
 export const STAGES = [
-  { id: "enquiry", label: "Enquiry", tone: "neutral" },
+  { id: "enquiry", label: "Inquiry", tone: "neutral" },
   { id: "visit_booked", label: "Visit booked", tone: "info" },
   { id: "applied", label: "Applied", tone: "info" },
   { id: "assessment", label: "Assessment", tone: "info" },
@@ -101,7 +101,7 @@ function Applications({ year, data, persist }) {
         <select style={{ ...input, width: 160, minHeight: 36 }} value={grade} onChange={(e) => setGrade(e.target.value)}>
           <option value="">All classes</option>{GRADES.map((g) => <option key={g}>{g}</option>)}
         </select>
-        <button style={primaryBtn} onClick={() => setAdding(true)}>Add enquiry</button>
+        <button style={primaryBtn} onClick={() => setAdding(true)}>Add inquiry</button>
       </div>
       {adding && <OfficeEnquiry year={year} onDone={() => { setAdding(false); load(); }} />}
       {shown.length === 0 && <p style={{ ...card, ...small }}>No applications here yet. Share the public link so families can apply online.</p>}
@@ -265,7 +265,7 @@ function OfficeEnquiry({ year, onDone }) {
   }
   return (
     <div style={{ ...card, borderColor: COLORS.brand }}>
-      <p style={{ margin: 0, fontWeight: 600 }}>New enquiry (phone, walk-in…)</p>
+      <p style={{ margin: 0, fontWeight: 600 }}>New inquiry (phone, walk-in…)</p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 8 }}>
         {[["child_first_name", "Child first name"], ["child_last_name", "Child last name"], ["parent1_name", "Parent name"], ["parent1_phone", "Phone"], ["parent1_email", "Email"]].map(([k, l]) => (
           <div key={k}><span style={label}>{l}</span><input style={input} value={f[k] || ""} onChange={set(k)} /></div>
@@ -690,7 +690,7 @@ function Numbers({ year }) {
   const st = s.by_stage || {};
   const total = Object.values(st).reduce((a, b) => a + b, 0);
   const won = (st.accepted || 0) + (st.enrolled || 0);
-  const tiles = [["Enquiries and applications", total], ["Visits booked", st.visit_booked || 0], ["Offers waiting", st.offered || 0], ["Accepted or enrolled", won], ["Conversion", total ? Math.round((won / total) * 100) + "%" : "—"]];
+  const tiles = [["Inquiries and applications", total], ["Visits booked", st.visit_booked || 0], ["Offers waiting", st.offered || 0], ["Accepted or enrolled", won], ["Conversion", total ? Math.round((won / total) * 100) + "%" : "—"]];
   const max = Math.max(1, ...(s.by_source || []).map((x) => x.total));
   return (
     <>
@@ -713,7 +713,7 @@ function Numbers({ year }) {
         {!(s.by_source || []).length && <p style={small}>No data yet.</p>}
       </div>
       <div style={card}>
-        <p style={{ margin: "0 0 8px", fontWeight: 600 }}>New enquiries and applications per month</p>
+        <p style={{ margin: "0 0 8px", fontWeight: 600 }}>New inquiries and applications per month</p>
         {(s.by_month || []).map((m) => <p key={m.month} style={{ margin: "2px 0", fontSize: 14 }}>{new Date(m.month + "-15").toLocaleDateString("en-GB", { month: "long", year: "numeric" })}: <strong>{m.total}</strong></p>)}
         {!(s.by_month || []).length && <p style={small}>No data yet.</p>}
       </div>

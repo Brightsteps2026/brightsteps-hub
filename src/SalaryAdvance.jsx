@@ -20,7 +20,7 @@ export const ADVANCE_STATUS = {
   approved: { label: "Approved, to be paid", tone: "info" },
   paid: { label: "Paid", tone: "ok" },
   refused: { label: "Not approved", tone: "bad" },
-  cancelled: { label: "Cancelled", tone: "neutral" }
+  cancelled: { label: "Canceled", tone: "neutral" }
 };
 const WHY = {
   no_salary: "Your salary is not set on the Hub yet. Ask Mr Kouamé.",

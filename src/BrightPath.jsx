@@ -1575,7 +1575,8 @@ function ItemForm({ initial, onCancel, onSaved }) {
 // BrightPath was opened). The words read aloud count too: "Listen and write the word" is many different questions.
 export const itemKey = (it) => {
   const visual = it.visual ? Object.keys(it.visual).sort().map((k) => [k, it.visual[k]]) : null;
-  return JSON.stringify([it.prompt, it.audio_text || null, visual, (it.choices || []).map((c) => c.label)]);
+  // "litre" and "liter" are the same question (American spelling since 30 Dec 2026), so none is added twice.
+  return JSON.stringify([String(it.prompt || "").replace(/\blitre/g, "liter"), it.audio_text || null, visual, (it.choices || []).map((c) => c.label)]);
 };
 
 // New content packs (src/data/brightpathStarter.json) are added as drafts when the admin opens BrightPath:

@@ -348,7 +348,7 @@ function StudentsTab({ data, persist, profile }) {
       <div className="bsf-student-actions">
         {!isViewer && <button className="bsf-iconbtn" onClick={(e) => { e.stopPropagation(); setFamilyViewId(s.id); }} aria-label="Family view"><UserCheck size={16} /></button>}
         {myBehaviorGrades.includes(s.grade) && (
-          <button className="bsf-iconbtn" onClick={(e) => { e.stopPropagation(); setBehaviorId(s.id); }} aria-label="Behaviour" title="Behaviour"><Flag size={16} /></button>
+          <button className="bsf-iconbtn" onClick={(e) => { e.stopPropagation(); setBehaviorId(s.id); }} aria-label="Behavior" title="Behavior"><Flag size={16} /></button>
         )}
         {fileAccess.includes(s.id) && (
           <button className="bsf-iconbtn" onClick={(e) => { e.stopPropagation(); setFileId(s.id); }} aria-label="Student file" title="Student file"><FolderOpen size={16} /></button>
@@ -530,7 +530,7 @@ function StudentsTab({ data, persist, profile }) {
       )}
 
       {behaviorStudent && (
-        <Modal title={`${behaviorStudent.name} · Behaviour`} onClose={() => setBehaviorId(null)}>
+        <Modal title={`${behaviorStudent.name} · Behavior`} onClose={() => setBehaviorId(null)}>
           <StudentBehavior student={behaviorStudent} data={data} persist={persist} profile={profile} />
         </Modal>
       )}

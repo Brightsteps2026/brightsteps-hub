@@ -443,7 +443,7 @@
      "show_work": false,
      "audio_text": "I don't understand. Can you say it again, please?",
      "difficulty": 1,
-     "explanation": "This is a very useful sentence in class. Practise until it sounds easy."
+     "explanation": "This is a very useful sentence in class. Practice until it sounds easy."
     },
     {
      "hint": null,
@@ -30818,7 +30818,7 @@
     },
     {
      "kind": "text",
-     "prompt": "A bottle has 3/4 litre of juice. Kofi drinks 1/3 litre. How much is left? Write a fraction.",
+     "prompt": "A bottle has 3/4 liter of juice. Kofi drinks 1/3 liter. How much is left? Write a fraction.",
      "audio_text": null,
      "visual": null,
      "choices": [],
@@ -30826,7 +30826,7 @@
       "5/12"
      ],
      "hint": "Use twelfths.",
-     "explanation": "3/4 = 9/12, 1/3 = 4/12. 9/12 − 4/12 = 5/12 litre.",
+     "explanation": "3/4 = 9/12, 1/3 = 4/12. 9/12 − 4/12 = 5/12 liter.",
      "difficulty": 2,
      "show_work": true,
      "sort": 1
@@ -30958,7 +30958,7 @@
     },
     {
      "kind": "text",
-     "prompt": "Awa has 1/2 litre of bissap juice and drinks 1/5 litre. How much is left? Write a fraction.",
+     "prompt": "Awa has 1/2 liter of bissap juice and drinks 1/5 liter. How much is left? Write a fraction.",
      "audio_text": null,
      "visual": null,
      "choices": [],
@@ -30974,7 +30974,7 @@
     },
     {
      "kind": "text",
-     "prompt": "Fatou has 4/5 litre of bissap juice and drinks 1/2 litre. How much is left? Write a fraction.",
+     "prompt": "Fatou has 4/5 liter of bissap juice and drinks 1/2 liter. How much is left? Write a fraction.",
      "audio_text": null,
      "visual": null,
      "choices": [],
@@ -30990,7 +30990,7 @@
     },
     {
      "kind": "text",
-     "prompt": "Salif has 7/8 litre of bissap juice and drinks 2/3 litre. How much is left? Write a fraction.",
+     "prompt": "Salif has 7/8 liter of bissap juice and drinks 2/3 liter. How much is left? Write a fraction.",
      "audio_text": null,
      "visual": null,
      "choices": [],
@@ -31023,7 +31023,7 @@
     },
     {
      "kind": "text",
-     "prompt": "Kofi has 2/3 litre of bissap juice and drinks 3/8 litre. How much is left? Write a fraction.",
+     "prompt": "Kofi has 2/3 liter of bissap juice and drinks 3/8 liter. How much is left? Write a fraction.",
      "audio_text": null,
      "visual": null,
      "choices": [],
@@ -31156,7 +31156,7 @@
     },
     {
      "kind": "text",
-     "prompt": "Aya has 1/2 litre of bissap juice and drinks 2/5 litre. How much is left? Write a fraction.",
+     "prompt": "Aya has 1/2 liter of bissap juice and drinks 2/5 liter. How much is left? Write a fraction.",
      "audio_text": null,
      "visual": null,
      "choices": [],
@@ -31185,7 +31185,7 @@
    "items": [
     {
      "kind": "number",
-     "prompt": "Fuel costs 875.5 francs per litre. How much do 20 litres cost?",
+     "prompt": "Fuel costs 875.5 francs per liter. How much do 20 liters cost?",
      "audio_text": null,
      "visual": null,
      "choices": [],
@@ -31292,15 +31292,15 @@
     },
     {
      "kind": "number",
-     "prompt": "Juice costs 1,200 francs for 1.5 L or 700 francs for 0.8 L. What is the price per litre of the cheaper option?",
+     "prompt": "Juice costs 1,200 francs for 1.5 L or 700 francs for 0.8 L. What is the price per liter of the cheaper option?",
      "audio_text": null,
      "visual": null,
      "choices": [],
      "answer": [
       "800"
      ],
-     "hint": "Find the price per litre of each.",
-     "explanation": "1,200 ÷ 1.5 = 800 per L; 700 ÷ 0.8 = 875 per L. The cheaper is 800 francs per litre.",
+     "hint": "Find the price per liter of each.",
+     "explanation": "1,200 ÷ 1.5 = 800 per L; 700 ÷ 0.8 = 875 per L. The cheaper is 800 francs per liter.",
      "difficulty": 3,
      "show_work": true,
      "sort": 7
@@ -31339,7 +31339,7 @@
     },
     {
      "kind": "number",
-     "prompt": "Fuel costs 875.5 francs per litre. How much do 40 litres cost?",
+     "prompt": "Fuel costs 875.5 francs per liter. How much do 40 liters cost?",
      "audio_text": null,
      "visual": null,
      "choices": [],
@@ -31355,7 +31355,7 @@
     },
     {
      "kind": "number",
-     "prompt": "Fuel costs 875.5 francs per litre. How much do 21 litres cost?",
+     "prompt": "Fuel costs 875.5 francs per liter. How much do 21 liters cost?",
      "audio_text": null,
      "visual": null,
      "choices": [],
@@ -31371,7 +31371,7 @@
     },
     {
      "kind": "number",
-     "prompt": "Fuel costs 775.5 francs per litre. How much do 35 litres cost?",
+     "prompt": "Fuel costs 775.5 francs per liter. How much do 35 liters cost?",
      "audio_text": null,
      "visual": null,
      "choices": [],
@@ -31419,7 +31419,7 @@
     },
     {
      "kind": "number",
-     "prompt": "Fuel costs 815.5 francs per litre. How much do 27 litres cost?",
+     "prompt": "Fuel costs 815.5 francs per liter. How much do 27 liters cost?",
      "audio_text": null,
      "visual": null,
      "choices": [],
@@ -31467,7 +31467,7 @@
     },
     {
      "kind": "number",
-     "prompt": "Fuel costs 815.5 francs per litre. How much do 13 litres cost?",
+     "prompt": "Fuel costs 815.5 francs per liter. How much do 13 liters cost?",
      "audio_text": null,
      "visual": null,
      "choices": [],
@@ -31574,14 +31574,14 @@
     },
     {
      "kind": "number",
-     "prompt": "A car uses 7.5 L of fuel per 100 km. How many litres for a 340 km trip?",
+     "prompt": "A car uses 7.5 L of fuel per 100 km. How many liters for a 340 km trip?",
      "audio_text": null,
      "visual": null,
      "choices": [],
      "answer": [
       "25.5"
      ],
-     "hint": "Find litres per km, or use 3.4 × 7.5.",
+     "hint": "Find liters per km, or use 3.4 × 7.5.",
      "explanation": "340 km = 3.4 × 100 km. 3.4 × 7.5 = 25.5 L.",
      "difficulty": 3,
      "show_work": true,
@@ -31673,7 +31673,7 @@
      "answer": [
       "7.5"
      ],
-     "hint": "How many litres are missing?",
+     "hint": "How many liters are missing?",
      "explanation": "Missing = 1/4 × 1,200 = 300 L. 300 ÷ 40 = 7.5 minutes.",
      "difficulty": 3,
      "show_work": true,
@@ -31688,7 +31688,7 @@
      "answer": [
       "10"
      ],
-     "hint": "How many litres are missing?",
+     "hint": "How many liters are missing?",
      "explanation": "Missing 500 L; 500 ÷ 50 = 10 minutes.",
      "difficulty": 3,
      "show_work": true,
@@ -31752,7 +31752,7 @@
      "answer": [
       "10"
      ],
-     "hint": "How many litres are missing?",
+     "hint": "How many liters are missing?",
      "explanation": "Missing 500 L; 500 ÷ 50 = 10 minutes.",
      "difficulty": 3,
      "show_work": true,
@@ -31848,7 +31848,7 @@
      "answer": [
       "7.5"
      ],
-     "hint": "How many litres are missing?",
+     "hint": "How many liters are missing?",
      "explanation": "Missing 300 L; 300 ÷ 40 = 7.5 minutes.",
      "difficulty": 3,
      "show_work": true,

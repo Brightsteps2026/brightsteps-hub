@@ -82,7 +82,7 @@ const FR = {
   "CNPS pension, school": "CNPS retraite, école",
   "CNPS work accidents (3%)": "CNPS accidents du travail (3 %)",
   "Cancel": "Annuler",
-  "Cancelled": "Annulée",
+  "Canceled": "Annulée",
   "Canteen": "Cantine",
   "Canteen food": "Nourriture cantine",
   "Canteen: money sent to the chef": "Cantine : argent envoyé au chef",

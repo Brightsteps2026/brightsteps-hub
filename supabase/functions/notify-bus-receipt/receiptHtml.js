@@ -32,7 +32,7 @@ export function receiptHtml(r) {
   const th = (t, al) => `<th align="${al}" style="padding:${h ? 6 : 9}px 8px;font:bold 11px ${SANS};color:#ffffff;background:${MAROON}">${t}</th>`;
   const td = (t, al) => `<td align="${al}" valign="top" style="padding:${h ? 7 : 12}px 8px;border-bottom:1px solid ${LINE};font:14px/1.35 ${SANS};color:${INK}">${t}</td>`;
   const rows = r.items.map((i) => `<tr>${td(`<strong>${esc(i.en)}</strong><br><span style="font-size:12px;color:${MUTED}">${esc(i.fr)}</span>`, "left")}${sized ? td(esc(i.size), "center") + td(esc(i.qty), "center") : ""}${td(money(i.amount), "right")}</tr>`).join("");
-  const mark = r.cancelled ? ["CANCELLED / ANNULÉ", "#B23A3A"] : ["PAID / PAYÉ", MAROON];
+  const mark = r.cancelled ? ["CANCELED / ANNULÉ", "#B23A3A"] : ["PAID / PAYÉ", MAROON];
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(r.no)}</title><style>@page{size:A4;margin:8mm}@media print{body>table>tbody>tr>td{padding:0!important}body{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head>
 <body style="margin:0;background:#F3EEEA"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:20px 8px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;background:#ffffff;text-align:left">

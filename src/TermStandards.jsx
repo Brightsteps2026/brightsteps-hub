@@ -15,7 +15,7 @@ export const STANDARD_SUBJECTS = ["English Language Arts", "Math", "French", "Un
 const SHORT = { "English Language Arts": "ELA", Math: "Math", French: "French", "Unit of Inquiry": "Unit of Inquiry" };
 const TRACKS = [
   { id: "learner", label: "Learning French", hint: "ACTFL levels" },
-  { id: "francophone", label: "French speakers", hint: "French national programme" }
+  { id: "francophone", label: "French speakers", hint: "French national program" }
 ];
 const EARLY = ["Pre-N", "PreK", "Kindergarten", "Grade 1", "Grade 2"];
 const LEVEL = {

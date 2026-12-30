@@ -159,12 +159,12 @@ const ACCRED_STATUS_COLOR = { "Not Started": "#6B7578", "In Progress": "#946200"
 
 const DEFAULT_MILESTONES = [
   "Study the accreditation standards and practices",
-  "Purchase and study the programme starter resources",
-  "Identify the programme coordinator",
+  "Purchase and study the program starter resources",
+  "Identify the program coordinator",
   "Coordinator completes leadership training",
   "Submit application",
   "Complete at least one academic year of trial implementation",
-  "Submit application for authorisation",
+  "Submit application for authorization",
   "Verification visit"
 ];
 

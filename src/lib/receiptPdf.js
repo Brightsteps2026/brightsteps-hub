@@ -22,7 +22,7 @@ function dateBoth(iso) {
   return `${d} ${MONTHS_EN[m - 1]} ${y} / ${d} ${MONTHS_FR[m - 1]} ${y}`;
 }
 
-const PLAN_FR = (p) => String(p || "").replace(/instalments?/i, "versements").replace(/^1 versements/, "1 versement");
+const PLAN_FR = (p) => String(p || "").replace(/instal{1,2}ments?/i, "versements").replace(/^1 versements/, "1 versement");
 
 // data = { receipt, family (tuition_family_status row), kids: [{full_name, grade}], schedule: [rows], breakdown: [{en, fr, amount}] | null }
 export function buildReceiptPdf({ receipt: r, family: f, kids = [], schedule = [], breakdown = null, logo = null }) {
@@ -77,7 +77,7 @@ export function buildReceiptPdf({ receipt: r, family: f, kids = [], schedule = [
   sectionTitle("1. Payment received / Paiement reçu");
   const lines = [];
   if (Number(r.registration) > 0) lines.push([twoLine("Registration fee — non-refundable", "Frais d'inscription — non remboursables"), amount(r.registration)]);
-  const dFr = r.description ? r.description.replace(/instalment/gi, "versement").replace(/payment/gi, "versement") : "";
+  const dFr = r.description ? r.description.replace(/instal{1,2}ment/gi, "versement").replace(/payment/gi, "versement") : "";
   if (Number(r.tuition) > 0) lines.push([twoLine(`Tuition${r.description ? ` — ${r.description}` : ""}`, `Scolarité${dFr ? ` — ${dFr}` : ""}`), amount(r.tuition)]);
   if (Number(r.uniform) > 0) lines.push([twoLine("Uniform", "Uniforme"), amount(r.uniform)]);
   if (Number(r.canteen) > 0) lines.push([twoLine("Canteen", "Cantine"), amount(r.canteen)]);
@@ -122,7 +122,7 @@ export function buildReceiptPdf({ receipt: r, family: f, kids = [], schedule = [
     const m = String(l || "").match(/^Payment (\d+)(?: of (\d+))?/i);
     if (m) return `${l} / Versement ${m[1]}${m[2] ? ` sur ${m[2]}` : ""}`;
     if (/remaining tuition/i.test(l || "")) return "Remaining tuition / Solde de scolarité";
-    return l || "Instalment / Versement";
+    return l || "Installment / Versement";
   };
   const remaining = schedule
     .filter((s) => s.status !== "cancelled" && Number(s.amount) - Number(s.received || 0) > 0)
@@ -131,7 +131,7 @@ export function buildReceiptPdf({ receipt: r, family: f, kids = [], schedule = [
     autoTable(doc, {
       startY: y, margin: { left: M, right: M }, theme: "grid",
       head: [[
-        { content: "REMAINING INSTALMENTS / VERSEMENTS RESTANTS", styles: { fillColor: MAROON, textColor: 255, fontStyle: "bold" } },
+        { content: "REMAINING INSTALLMENTS / VERSEMENTS RESTANTS", styles: { fillColor: MAROON, textColor: 255, fontStyle: "bold" } },
         { content: "DUE DATE / ÉCHÉANCE", styles: { fillColor: MAROON, textColor: 255, fontStyle: "bold", halign: "center" } },
         { content: "FCFA", styles: { fillColor: MAROON, textColor: 255, fontStyle: "bold", halign: "right" } }
       ]],

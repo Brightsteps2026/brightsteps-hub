@@ -532,7 +532,7 @@ function TuitionReceiptWindow({ receiptId, fresh = false, onClose }) {
       <p style={{ margin: "2px 0 12px", fontSize: 13, color: MUTED }}>{r.receipt_no}</p>
       {lines.map(([k, v]) => <div key={k} style={row}><span style={{ color: MUTED }}>{k}</span><span>{typeof v === "number" ? `${money(v)} FCFA` : v}</span></div>)}
       <div style={{ ...row, fontWeight: 700 }}><span>Total</span><span>{money(r.total)} FCFA</span></div>
-      <p style={{ margin: "12px 0 0", fontSize: 12, color: MUTED }}>The parents receive the full official receipt as a PDF, with the balance and the remaining instalments.</p>
+      <p style={{ margin: "12px 0 0", fontSize: 12, color: MUTED }}>The parents receive the full official receipt as a PDF, with the balance and the remaining installments.</p>
     </ReceiptWindow>
   );
 }
@@ -633,7 +633,7 @@ function OfficeFees({ readOnly = false }) {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12, marginBottom: 14 }}>
         <div style={tile}><span style={{ fontSize: 13, color: MUTED }}>Expected this year</span><span style={{ fontFamily: "'Fraunces', serif", fontSize: 24 }}>{money(totals.due)}</span><span style={{ fontSize: 12, color: MUTED }}>{totals.families} paying families</span></div>
         <div style={tile}><span style={{ fontSize: 13, color: MUTED }}>Collected</span><span style={{ fontFamily: "'Fraunces', serif", fontSize: 24, color: "#2F7A5C" }}>{money(totals.paid)}</span><span style={{ fontSize: 12, color: MUTED }}>{pct}% of the year</span></div>
-        <div style={tile}><span style={{ fontSize: 13, color: MUTED }}>Still to collect (whole year)</span><span style={{ fontFamily: "'Fraunces', serif", fontSize: 24 }}>{money(totals.balance)}</span><span style={{ fontSize: 12, color: MUTED }}>incl. instalments not yet due</span></div>
+        <div style={tile}><span style={{ fontSize: 13, color: MUTED }}>Still to collect (whole year)</span><span style={{ fontFamily: "'Fraunces', serif", fontSize: 24 }}>{money(totals.balance)}</span><span style={{ fontSize: 12, color: MUTED }}>incl. installments not yet due</span></div>
         <div style={{ ...tile, background: RED_BG, border: "none", color: RED }}><span style={{ fontSize: 13 }}>Past due today</span><span style={{ fontFamily: "'Fraunces', serif", fontSize: 24 }}>{money(totals.past)}</span><span style={{ fontSize: 12 }}>{totals.pastFamilies} families</span></div>
       </div>
 
@@ -657,7 +657,7 @@ function OfficeFees({ readOnly = false }) {
             {shown.map((r) => {
               const [label, bg, fg] = STANDING[r.standing] || [r.standing, GREY_BG, GREY];
               const checks = [];
-              if (Number(r.unscheduled) > 0) checks.push(`${money(r.unscheduled)} not in any instalment`);
+              if (Number(r.unscheduled) > 0) checks.push(`${money(r.unscheduled)} not in any installment`);
               if (r.needs_review && Number(r.unscheduled) === 0) checks.push("Amount to confirm");
               if (Number(r.receipts_pending) > 0) checks.push(`${r.receipts_pending} receipt${r.receipts_pending > 1 ? "s" : ""} to issue`);
               return (
@@ -978,10 +978,10 @@ function RecordPayment({ families, preset = "", onClose, onSaved }) {
               {["Cash", "Wave", "Orange Money", "Cheque", "Bank transfer", "Direct deposit"].map((m) => <option key={m}>{m}</option>)}
             </select>
           </label>
-          <label style={{ ...lab, gridColumn: "1 / -1" }}>Note on the receipt<input value={f.description} onChange={set("description")} placeholder="e.g. instalment 2 of 3" style={input} /></label>
+          <label style={{ ...lab, gridColumn: "1 / -1" }}>Note on the receipt<input value={f.description} onChange={set("description")} placeholder="e.g. installment 2 of 3" style={input} /></label>
         </div>
         <p style={{ margin: "14px 0 4px", fontSize: 15 }}>Total: <strong>{money(total)} FCFA</strong></p>
-        <p style={{ margin: "0 0 12px", fontSize: 12, color: MUTED }}>Registration + tuition are counted against the oldest instalment still due. Uniform, canteen and other are kept separate. Uniforms sold on their own go in the Uniforms page, not here as well, or Finance counts them twice.</p>
+        <p style={{ margin: "0 0 12px", fontSize: 12, color: MUTED }}>Registration + tuition are counted against the oldest installment still due. Uniform, canteen and other are kept separate. Uniforms sold on their own go in the Uniforms page, not here as well, or Finance counts them twice.</p>
         {msg && <p style={{ color: RED, fontSize: 13, margin: "0 0 10px" }}>{msg}</p>}
         <button className="bsf-btn" onClick={save} disabled={busy} style={{ width: "100%", minHeight: 44 }}>{busy ? "Saving…" : "Save payment"}</button>
       </div>

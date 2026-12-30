@@ -207,7 +207,7 @@ function StudentBehavior({ student, data, persist, profile }) {
   };
 
   const remove = () => {
-    if (!window.confirm("Delete this behaviour note? This cannot be undone.")) return;
+    if (!window.confirm("Delete this behavior note? This cannot be undone.")) return;
     persist({ ...data, behaviorIncidents: (data.behaviorIncidents || []).filter((i) => i.id !== editingId) });
     setForm(null);
     setEditingId(null);
@@ -232,7 +232,7 @@ function StudentBehavior({ student, data, persist, profile }) {
           <button className="bsf-btn bsf-btn-block" onClick={openAdd}><Plus size={16} /> Add note</button>
 
           <div style={{ marginTop: 12 }}>
-            {notes.length === 0 && <p className="bsf-empty">No behaviour notes for {student.name} yet.</p>}
+            {notes.length === 0 && <p className="bsf-empty">No behavior notes for {student.name} yet.</p>}
             {notes.map((i) => (
               <div
                 key={i.id}
@@ -263,7 +263,7 @@ function StudentBehavior({ student, data, persist, profile }) {
 
       {form && (
         <div>
-          <h3 style={{ margin: "0 0 8px" }}>{editingId ? "Edit behaviour note" : "New behaviour note"}</h3>
+          <h3 style={{ margin: "0 0 8px" }}>{editingId ? "Edit behavior note" : "New behavior note"}</h3>
           <Field label="Type">
             <div className="bsf-chiprow">
               {["Concern", "Positive"].map((t) => (

@@ -233,7 +233,7 @@ function StopTimesCard() {
               </tbody>
             </table>
             <p style={{ margin: "10px 0 0", fontSize: 13, color: COLORS.muted }}>
-              Total time stopped at homes: <strong style={{ color: COLORS.ink }}>{waitLabel(total)}</strong>. Waits over 3 minutes are shown in the school colour.
+              Total time stopped at homes: <strong style={{ color: COLORS.ink }}>{waitLabel(total)}</strong>. Waits over 3 minutes are shown in the school color.
               "–" means the bus phone had no location at that moment.
             </p>
           </>

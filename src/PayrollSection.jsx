@@ -300,7 +300,7 @@ function RunView({ runId, approver, onBack }) {
                 )}
                 {sg.status === "suggested" && !approver && <Pill tone="warn">{t("Ms Myriam decides")}</Pill>}
                 {sg.status === "kept" && <Pill tone="bad">{t("Kept")}</Pill>}
-                {sg.status === "cancelled" && <Pill tone="neutral">{t("Cancelled")}</Pill>}
+                {sg.status === "cancelled" && <Pill tone="neutral">{t("Canceled")}</Pill>}
                 {sg.status !== "suggested" && approver && editable && <button style={{ ...ghostBtn, minHeight: 32, padding: "4px 10px" }} onClick={() => decide(sg, sg.status !== "kept")}>{sg.status === "kept" ? t("Cancel") : t("Keep")}</button>}
               </span>
             </div>
@@ -549,7 +549,7 @@ function PersonForm({ person, accounts, onDone }) {
 // Requests sent by staff from HR > Salary advance (10 Dec 2026): Ms Myriam decides, Mr Kouamé pays.
 const ADV_STATUS = {
   pending: { label: "Waiting for Ms Myriam", tone: "warn" }, approved: { label: "Approved, to pay", tone: "info" },
-  paid: { label: "Paid", tone: "ok" }, refused: { label: "Not approved", tone: "bad" }, cancelled: { label: "Cancelled", tone: "neutral" }
+  paid: { label: "Paid", tone: "ok" }, refused: { label: "Not approved", tone: "bad" }, cancelled: { label: "Canceled", tone: "neutral" }
 };
 function AdvanceRequests({ approver, accounts }) {
   const [list, setList] = useState([]);

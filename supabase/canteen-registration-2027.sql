@@ -1,5 +1,5 @@
 -- Canteen registration for 2027-2028 (Myri, 6 Dec 2026).
--- Annual canteen fee 450,000 FCFA, paid in 4 equal instalments of 112,500:
+-- Annual canteen fee 450,000 FCFA, paid in 4 equal installments of 112,500:
 --   by 30 Jun 2027, 15 Oct 2027, 10 Dec 2027, 15 Mar 2028 (changed 27 Dec 2026, no longer the tuition dates). Whole school year, no proration.
 -- A place counts only once Payment 1 is received (the admin then confirms it).
 -- Allergies and dietary needs are collected at registration; only the admin and the child's parents see them.

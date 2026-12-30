@@ -62,7 +62,7 @@ insert into public.admission_assistant (id, facts) values (1, $facts$
 - Specialist subjects: PE, swimming, art and music. Pre-Nursery has music and movement, physical play, creative art and water confidence.
 - Report cards three times a year. Grades 3 and up receive percentages and letter grades; younger students are assessed by observation (Emerging, Developing, Meeting, Exceeding).
 - Students also build Approaches to Learning, social-emotional and life skills.
-- Behaviour approach: warm, firm and consistent, with three school-wide expectations: we listen the first time, we speak respectfully, we solve problems calmly.
+- Behavior approach: warm, firm and consistent, with three school-wide expectations: we listen the first time, we speak respectfully, we solve problems calmly.
 
 ## The school day
 - Class starts at 8:00 and ends at 15:00, Monday to Friday. Students arriving after 8:00 are marked late.
@@ -72,8 +72,8 @@ insert into public.admission_assistant (id, facts) values (1, $facts$
 
 ## Fees
 - Current annual tuition (FCFA); the Admissions team confirms the 2027–2028 amounts: Pre-Nursery 1,350,000 · Pre-Kindergarten 1,450,000 · Kindergarten 1,550,000 · Grade 1 1,650,000 · Grade 2 1,750,000 · Grade 3 1,850,000 · Grade 4 1,950,000 · Grade 5 2,000,000 · Grades 6–7 2,200,000 · Grade 8: to confirm.
-- Registration fee: 150,000 FCFA per child, non-refundable, paid with the first instalment. The place is confirmed once it is paid.
-- Tuition can be paid in 1, 2, 3 or 4 instalments, with a discount of 5%, 3%, 2% or 0%. Due dates: at registration, 31 October, 30 January and 31 March.
+- Registration fee: 150,000 FCFA per child, non-refundable, paid with the first installment. The place is confirmed once it is paid.
+- Tuition can be paid in 1, 2, 3 or 4 installments, with a discount of 5%, 3%, 2% or 0%. Due dates: at registration, 31 October, 30 January and 31 March.
 - Sibling discount: 5% for the second child, 10% for the third.
 - Early-bird discount: 3% of annual tuition. To confirm: the deadline.
 - Families joining during the year pay tuition from their child's start date.
@@ -81,7 +81,7 @@ insert into public.admission_assistant (id, facts) values (1, $facts$
 - Not included in tuition: uniforms, canteen, transport, after-school activities.
 
 ## Canteen, transport, uniforms, after school
-- Canteen: a hot meal with dessert. Children may bring lunch from home instead. For 2027–2028 the canteen is 450,000 FCFA for the year. To confirm: the instalment amounts and dates.
+- Canteen: a hot meal with dessert. Children may bring lunch from home instead. For 2027–2028 the canteen is 450,000 FCFA for the year. To confirm: the installment amounts and dates.
 - School bus: run by the school, with morning and afternoon routes. Parents get a notification when the bus is about 5 minutes away and can follow it live on the Hub. To confirm: 2027–2028 prices and the areas covered.
 - Uniform: trousers, shorts or skirt in khaki or navy, any style; no jeans. To confirm: the uniform top, where to buy it and its price.
 - After school: swimming (Tuesday) and robotics (Saturday). To confirm: the 2027–2028 activities and prices.
@@ -92,7 +92,7 @@ insert into public.admission_assistant (id, facts) values (1, $facts$
 2. The Admissions team reviews it and contacts the family within a few working days.
 3. The family visits the school with their child and meets the Head of School. The child spends a short, relaxed time with a teacher; it is not an exam.
 4. The family receives the decision by email and accepts the offer online.
-5. The place is confirmed once the registration fee and first instalment are paid.
+5. The place is confirmed once the registration fee and first installment are paid.
 - Documents: birth certificate, latest school report (if any), vaccination record, two passport photos, a copy of each parent's ID. A missing document can be brought to the visit.
 - When a class is full, the child is placed on the waiting list and the family is contacted when a place opens.
 - Families can book a school visit online before applying.

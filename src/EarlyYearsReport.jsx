@@ -897,7 +897,7 @@ export function EarlyYearsEditor({ report, data, onSave }) {
       <p style={hint}>
         Everything saves when you leave a box. Empty parts don't appear on the report.
         {preN ? " Pre-Nursery has no levels: describe what you see." : " Choose a level for each area: Beginning, Growing or Secure."}
-        {" "}Pick up to {MAX_AREA_PHOTOS} portfolio photos per area; avoid photos where other children's faces can be recognised.
+        {" "}Pick up to {MAX_AREA_PHOTOS} portfolio photos per area; avoid photos where other children's faces can be recognized.
       </p>
 
       {preN && (
