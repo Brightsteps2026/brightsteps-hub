@@ -387,6 +387,9 @@ function payDateFor(key) {
   return today < monthStart(key) ? monthStart(key) : monthEnd(key);
 }
 
+// The money sent to the chef is tracked from January 2027 (Ms Myriam, 30 Dec 2026): no weeks to fill in before.
+const CHEF_START = "2027-01-01";
+
 function RegularCosts({ month, items, accounts, categories, approver, onChanged, onEdit }) {
   const [fixed, setFixed] = useState([]);
   const [editFixed, setEditFixed] = useState(false);
@@ -435,7 +438,7 @@ function RegularCosts({ month, items, accounts, categories, approver, onChanged,
   const active = fixed.filter((r) => r.active);
   const paidFor = (r) => items.find((e) => e.recurring_id === r.id && e.status !== "rejected");
   const fixedTotal = active.reduce((s, r) => s + Number(r.amount), 0);
-  const weeks = mondaysOf(month);
+  const weeks = mondaysOf(month).filter((w) => w >= CHEF_START);
   const chefRows = items.filter((e) => e.week_of);
   const chefTotal = chefRows.filter(counts).reduce((s, e) => s + Number(e.amount), 0);
 
@@ -478,9 +481,11 @@ function RegularCosts({ month, items, accounts, categories, approver, onChanged,
       <section style={card}>
         <div style={{ ...row, justifyContent: "space-between" }}>
           <h3 style={{ ...h3, margin: 0 }}>{t("Canteen: money sent to the chef")}</h3>
-          <span style={small}>{monthLabel(month)}: {money(chefTotal)}</span>
+          {weeks.length > 0 && <span style={small}>{monthLabel(month)}: {money(chefTotal)}</span>}
         </div>
-        <p style={{ ...small, margin: "4px 0 6px" }}>{t("The amount changes with the menu. Enter what was sent each week.")}</p>
+        <p style={{ ...small, margin: "4px 0 6px" }}>{weeks.length
+          ? t("The amount changes with the menu. Enter what was sent each week.")
+          : t("Weekly tracking starts in January 2027.")}</p>
         {weeks.map((w) => {
           const done = chefRows.find((e) => e.week_of === w);
           const wl = new Date(w + "T12:00:00").toLocaleDateString(loc(), { weekday: "short", day: "numeric", month: "short" });

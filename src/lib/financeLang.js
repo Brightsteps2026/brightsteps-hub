@@ -357,6 +357,7 @@ const FR = {
   "Taxable pay": "Salaire imposable",
   "Teaching supplies and books": "Fournitures pédagogiques et livres",
   "The Hub copies everyone's pay from \"People and pay\", counts check-ins for the specialists, and suggests deductions for lateness and absences without approved leave.": "Le Hub reprend les salaires de « Personnel et salaires », compte les pointages des intervenants et propose des retenues pour les retards et les absences sans congé approuvé.",
+  "Weekly tracking starts in January 2027.": "Le suivi hebdomadaire commence en janvier 2027.",
   "The amount changes with the menu. Enter what was sent each week.": "Le montant varie selon le menu. Saisissez ce qui a été envoyé chaque semaine.",
   "The balance on the bank statement, the mobile money app, or counted in the cash box.": "Le solde du relevé bancaire, de l'application mobile money, ou compté dans la caisse.",
   "The money account for each payment method on School fees receipts, and for Canteen and bus payments. Methods not listed go to 471 (to allocate).": "Le compte de trésorerie de chaque mode de paiement des reçus de scolarité, de la cantine et du car. Les modes non listés vont en 471 (à affecter).",
