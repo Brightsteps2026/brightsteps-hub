@@ -140,7 +140,7 @@ export default function Leadership({ onNavigate }) {
     staff.leavePending > 0 && { tone: "amber", text: `${staff.leavePending} leave request${staff.leavePending === 1 ? "" : "s"} waiting for your decision`, tab: "leave" },
     (units.submitted || []).length > 0 && { tone: "amber", text: `${units.submitted.length} unit plan${units.submitted.length === 1 ? "" : "s"} waiting for your review`, tab: "planning" },
     fees.pastDueFamilies > 0 && { tone: "amber", text: `${fees.pastDueFamilies} famil${fees.pastDueFamilies === 1 ? "y" : "ies"} behind on fees (${money(fees.pastDue)})`, tab: "fees" },
-    fees.receiptsPending > 0 && { tone: "amber", text: `${fees.receiptsPending} payment receipt${fees.receiptsPending === 1 ? "" : "s"} still to issue`, tab: "fees" },
+    fees.receiptsPending > 0 && { tone: "amber", text: `${fees.receiptsPending} payment${fees.receiptsPending === 1 ? "" : "s"} without a receipt yet`, tab: "fees" },
     staff.toReview > 0 && { tone: "amber", text: `${staff.toReview} staff check-in${staff.toReview === 1 ? "" : "s"} flagged for review (last 30 days)`, tab: "checkin" },
     (gb.futureDated || []).length > 0 && { tone: "amber", text: `${gb.futureDated.length} gradebook assessment${gb.futureDated.length === 1 ? " has" : "s have"} a date far in the future (${gb.futureDated.map((a) => `${a.grade} ${a.subject}: ${shortDay(a.date)} ${String(a.date).slice(0, 4)}`).join("; ")})`, tab: "assessment" },
     units.changes > 0 && { tone: "plain", text: `${units.changes} unit plan${units.changes === 1 ? "" : "s"} sent back for changes, not resubmitted yet`, tab: "planning" },

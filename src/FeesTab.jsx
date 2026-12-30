@@ -569,9 +569,25 @@ const STANDING = {
 };
 const ORDER = ["past_due", "up_to_date", "paid_in_full", "scholarship", "withdrawn"];
 
+// What to say about a payment's receipt (Myri, 30 Dec 2026): once it is issued it says so, and a missing
+// receipt always names its payment, so it is never mistaken for the one just sent.
+export function receiptState(r, short) {
+  if (r.receipt_status !== "issued") return { done: false, text: "No receipt yet" };
+  return r.receipt_emailed_at ? { done: true, text: `Receipt sent · ${short(r.receipt_emailed_at.slice(0, 10))}` } : { done: true, text: "Receipt issued" };
+}
+export function receiptSummary(list, short) {
+  const all = [...(list || [])].sort((a, b) => String(b.payment_date || "").localeCompare(String(a.payment_date || "")) || String(b.created_at || "").localeCompare(String(a.created_at || "")));
+  return {
+    last: all[0] && all[0].receipt_status === "issued" ? receiptState(all[0], short).text : "",
+    missing: all.filter((r) => r.receipt_status === "receipt_pending").reverse()
+      .map((r) => `No receipt yet for the ${r.payment_date ? `${short(r.payment_date)} payment` : `payment of ${money(r.total)}`}`)
+  };
+}
+
 function OfficeFees({ readOnly = false }) {
   const [rows, setRows] = useState(null);
   const [kids, setKids] = useState({});
+  const [receipts, setReceipts] = useState({}); // family_id -> its payments, for the "Receipts" column
   const [filter, setFilter] = useState("all");
   const [preview, setPreview] = useState(null);
   const [justSaved, setJustSaved] = useState(null); // receipt to send after recording a payment
@@ -580,14 +596,18 @@ function OfficeFees({ readOnly = false }) {
   const [error, setError] = useState("");
 
   async function load() {
-    const [st, fs] = await Promise.all([
+    const [st, fs, rc] = await Promise.all([
       supabase.from("tuition_family_status").select("*"),
-      supabase.rpc("tuition_family_kids")
+      supabase.rpc("tuition_family_kids"),
+      supabase.from("tuition_receipts").select("family_id, payment_date, created_at, total, receipt_status, receipt_emailed_at").neq("receipt_status", "cancelled")
     ]);
     if (st.error) { setError(st.error.message); return; }
     const k = {};
     (fs.data || []).forEach((x) => { (k[x.family_id] ||= []).push((x.full_name || "").split(" ")[0]); });
     setKids(k);
+    const byFamily = {};
+    (rc.data || []).forEach((x) => { (byFamily[x.family_id] ||= []).push(x); });
+    setReceipts(byFamily);
     setRows((st.data || []).sort((a, b) =>
       ORDER.indexOf(a.standing) - ORDER.indexOf(b.standing) || Number(b.past_due) - Number(a.past_due) || Number(b.balance) - Number(a.balance)));
   }
@@ -650,7 +670,7 @@ function OfficeFees({ readOnly = false }) {
             <tr style={{ textAlign: "left", color: MUTED, fontSize: 12, textTransform: "uppercase", letterSpacing: "0.04em" }}>
               <th style={{ padding: "14px 16px" }}>Family</th><th style={{ padding: 14 }}>Status</th>
               <th style={{ padding: 14, textAlign: "right" }}>Past due</th><th style={{ padding: 14, textAlign: "right" }}>Balance (year)</th>
-              <th style={{ padding: 14 }}>Next payment</th><th style={{ padding: 14 }}>Check</th><th style={{ padding: "14px 16px" }}>Family can see</th>
+              <th style={{ padding: 14 }}>Next payment</th><th style={{ padding: 14 }}>Receipts and checks</th><th style={{ padding: "14px 16px" }}>Family can see</th>
             </tr>
           </thead>
           <tbody>
@@ -659,7 +679,8 @@ function OfficeFees({ readOnly = false }) {
               const checks = [];
               if (Number(r.unscheduled) > 0) checks.push(`${money(r.unscheduled)} not in any installment`);
               if (r.needs_review && Number(r.unscheduled) === 0) checks.push("Amount to confirm");
-              if (Number(r.receipts_pending) > 0) checks.push(`${r.receipts_pending} receipt${r.receipts_pending > 1 ? "s" : ""} to issue`);
+              const rs = receiptSummary(receipts[r.family_id], short);
+              checks.push(...rs.missing);
               return (
                 <tr key={r.family_id} style={{ borderTop: `1px solid ${LINE}` }}>
                   <td style={{ padding: "12px 16px" }}>
@@ -676,7 +697,10 @@ function OfficeFees({ readOnly = false }) {
                   </td>
                   <td style={{ padding: 12, textAlign: "right" }}>{money(r.balance)}</td>
                   <td style={{ padding: 12, fontSize: 13 }}>{r.next_due_date ? `${money(r.next_due_amount)} · ${short(r.next_due_date)}` : "—"}</td>
-                  <td style={{ padding: 12, fontSize: 12, color: "#8A4B00" }}>{checks.join(" · ")}</td>
+                  <td style={{ padding: 12, fontSize: 12, color: "#8A4B00" }}>
+                    {rs.last && <div style={{ color: GREEN, fontWeight: 600 }}>✓ {rs.last}</div>}
+                    {checks.map((c) => <div key={c}>{c}</div>)}
+                  </td>
                   <td style={{ padding: "12px 16px" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
                       <button onClick={() => setPreview(r)} style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, background: "none", border: "none", color: BURGUNDY, cursor: "pointer", fontSize: 13, fontFamily: "inherit", padding: 0 }}>
@@ -721,7 +745,7 @@ function OfficeFees({ readOnly = false }) {
           onRecord={() => setRecording({ family: openFamily.family_id })} onPreview={() => { setPreview(openFamily); setOpenFamily(null); }} />
       )}
       {recording && !readOnly && <RecordPayment families={rows.filter((r) => r.standing !== "scholarship")} preset={recording.family || ""} onClose={() => setRecording(false)} onSaved={(id) => { setRecording(false); load(); if (id) setJustSaved(id); }} />}
-      {justSaved && <TuitionReceiptWindow receiptId={justSaved} fresh onClose={() => { setJustSaved(null); setOpenFamily((f) => (f ? { ...f } : f)); }} />}
+      {justSaved && <TuitionReceiptWindow receiptId={justSaved} fresh onClose={() => { setJustSaved(null); load(); setOpenFamily((f) => (f ? { ...f } : f)); }} />}
     </div>
   );
 }
@@ -833,7 +857,7 @@ function FamilyOffice({ fam, onClose, onChanged, onRecord, onPreview, readOnly =
       <div style={{ background: "#FFFFFF", width: "100%", maxWidth: 560, height: "100%", overflowY: "auto", padding: 18, boxSizing: "border-box" }} onClick={(e) => e.stopPropagation()}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
           <h2 style={{ margin: 0, fontSize: 24 }}>{st.family_name}</h2>
-          {sending && <TuitionReceiptWindow receiptId={sending.id} fresh={sending.fresh} onClose={() => { setSending(null); load(); }} />}
+          {sending && <TuitionReceiptWindow receiptId={sending.id} fresh={sending.fresh} onClose={() => { setSending(null); load(); onChanged(); }} />}
           <button onClick={onClose} aria-label="Close" style={{ background: "none", border: "none", cursor: "pointer", minWidth: 44, minHeight: 44 }}><X size={20} /></button>
         </div>
         <p style={{ margin: "2px 0 12px", color: MUTED, fontSize: 13 }}>{st.payer_name || "—"}{st.payment_plan ? ` · ${st.payment_plan}` : ""}</p>
@@ -872,12 +896,13 @@ function FamilyOffice({ fam, onClose, onChanged, onRecord, onPreview, readOnly =
                 <div>
                   <strong style={{ fontSize: 14 }}>{money(r.total)} FCFA</strong>
                   <div style={{ fontSize: 12, color: MUTED }}>
-                    {[short(r.payment_date), r.method, r.description, r.registration > 0 ? `incl. registration ${money(r.registration)}` : null, r.receipt_status === "issued" ? r.receipt_no : null, r.receipt_emailed_at ? "sent" : null].filter(Boolean).join(" · ")}
+                    {[short(r.payment_date), r.method, r.description, r.registration > 0 ? `incl. registration ${money(r.registration)}` : null, r.receipt_status === "issued" ? r.receipt_no : null].filter(Boolean).join(" · ")}
                   </div>
+                  <span style={{ ...pill(...(receiptState(r, short).done ? [GREEN_BG, GREEN] : [GOLD_BG, GOLD])), display: "inline-block", marginTop: 6 }}>{receiptState(r, short).done ? "✓ " : ""}{receiptState(r, short).text}</span>
                 </div>
                 {r.receipt_status === "issued"
-                  ? <span style={{ display: "flex", gap: 6, alignItems: "center" }}>{readOnly ? <ReceiptPdfButton print receiptId={r.id} label="Print" /> : <button className="bsf-btn" onClick={() => setSending({ id: r.id })} style={{ minHeight: 36, fontSize: 13, whiteSpace: "nowrap" }}>Send / print</button>}<ReceiptPdfButton receiptId={r.id} label="PDF" /></span>
-                  : readOnly ? <span style={pill(GOLD_BG, GOLD)}>No receipt yet</span>
+                  ? <span style={{ display: "flex", gap: 6, alignItems: "center" }}>{readOnly ? <ReceiptPdfButton print receiptId={r.id} label="Print" /> : <button className={r.receipt_emailed_at ? undefined : "bsf-btn"} onClick={() => setSending({ id: r.id })} style={{ minHeight: 36, fontSize: 13, whiteSpace: "nowrap", ...(r.receipt_emailed_at ? { background: "none", border: `1px solid ${LINE}`, borderRadius: 10, padding: "0 12px", cursor: "pointer", color: BURGUNDY, fontFamily: "inherit" } : {}) }}>{r.receipt_emailed_at ? "Send again / print" : "Send / print"}</button>}<ReceiptPdfButton receiptId={r.id} label="PDF" /></span>
+                  : readOnly ? null
                   : <button className="bsf-btn" onClick={() => startIssue(r)} style={{ minHeight: 40, whiteSpace: "nowrap" }}>Issue receipt</button>}
               </div>
               {issuing?.id === r.id && (
